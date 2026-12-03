@@ -1,0 +1,19 @@
+# Delta · Leitlinien für die Entwicklung
+
+## Plattform-Entscheidung (03.12.2026)
+
+- **Jetzt:** Oberfläche auf Netlify (Ordner `app/`), Daten auf Supabase in Frankfurt.
+- **Ausweichlösung, immer mitdenken: STACKIT, Weg 2.** Verwaltete Datenbank (PostgreSQL Flex), Anmeldung über einen eigenen Identitätsdienst (z. B. Keycloak), dazu ein kleines eigenes Backend. Auslöser wären Mandanten oder Banken, die einen deutschen Anbieter oder ein C5-Testat verlangen.
+
+## Regeln, damit der Umzug zu STACKIT klein bleibt
+
+1. **Ein einziger Ort für den Datenzugriff.** Die Anwendung liest und schreibt Daten nur über eine Datenschicht (ein Modul). Ansichten rufen nie direkt Supabase auf.
+2. **Fachregeln in der Datenbank.** Rechte, Mandantentrennung, Freigaben, Obligo und Protokoll gehören in `datenbank/` (PostgreSQL, Zeilenrechte, Funktionen), nicht in die Oberfläche.
+3. **Nur `delta.ich()` ist plattformabhängig.** Es erkennt den angemeldeten Benutzer: Supabase-Token oder `app.user_id`, das ein Backend je Transaktion mit `set_config(..., true)` setzt. Keine weiteren Supabase-Abhängigkeiten im Schema.
+4. **Supabase-Spezialfunktionen sparsam nutzen.** Echtzeit, Edge Functions und Storage-Regeln nur dünn und austauschbar. Dateien werden S3-kompatibel abgelegt.
+5. **Prüfungen erweitern.** Jede neue Tabelle mit `mandant_id` bekommt Zeilenrechte und Tests in `datenbank/tests/`. Die GitHub-Prüfungen müssen grün sein, bevor etwas nach `main` geht.
+
+## Sonstiges
+
+- Sprache der Oberfläche und Dokumentation: Deutsch. Corporate Design: Navy #17253F, Bronze #795B42, Schrift Inter (opsz 18). Bearbeitbare Felder einheitlich, geänderte Werte mit bronzener Ecke.
+- Keine Zugangsdaten, Schlüssel oder echten Mandantendaten ins Repository.
