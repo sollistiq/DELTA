@@ -1,0 +1,62 @@
+# Delta · Datenbank mit Mandantentrennung
+
+Stand 03.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert auf Supabase und auf einer reinen PostgreSQL-Datenbank, etwa STACKIT PostgreSQL Flex.
+
+## Inhalt
+
+| Datei | Zweck |
+| --- | --- |
+| `migrations/20261203_01_mandanten_und_rechte.sql` | Tabellen, Rechteprüfung, Zeilenrechte (RLS), Protokoll, Budgets und Freigaben |
+| `migrations/20261203_02_grunddaten.sql` | Funktionen, Sonderrechte und die sechs Standardrollen wie im Prototyp |
+| `migrations/20261203_03_obligo.sql` | Obligo: importierte Rechnungen und Bestellungen, Bewertung, Import-Funktion, Budgetstand ohne Doppelzählung |
+| `tests/10_musterdaten.sql` | zwei Mandanten, sieben Benutzer, Buchungen, Budgets (nur für Tests) |
+| `tests/20_rechte_tests.sql` | 47 Prüfungen: wer sieht was, wer darf was |
+| `tests/30_obligo_tests.sql` | 28 Prüfungen zum Obligo: Import, Bewertung, keine Doppelzählung, Rechte |
+| `tests/ausfuehren.sh` | spielt alles in eine leere Testdatenbank und führt die Prüfungen aus |
+
+## So funktioniert die Trennung
+
+1. Jede fachliche Tabelle hat eine `mandant_id`. Die Datenbank liefert nur Zeilen, für die der angemeldete Benutzer ein Recht hat. Das gilt auch dann, wenn die Oberfläche einen Fehler hat.
+2. Das Recht setzt sich aus zwei Teilen zusammen:
+   - der **Rolle des Benutzers im Mandanten** (`benutzer_mandanten`), mit einer Stufe je Funktion: 0 kein Zugriff, 1 Lesen, 2 Bearbeiten
+   - den **Abweichungen je Benutzer und Mandant** (`zugriffe`, `zugriffe_sonderrechte`), also genau der Ansicht „Zugriffe im Mandanten“
+3. Sonderrechte schützen sensible Daten zusätzlich:
+   - Einzelbuchungen und Bankumsätze nur mit `buch`
+   - Gehälter nur mit `gehalt`
+   - fremde Budgets nur mit `allebud`
+4. Die Sicht `budget_stand` zeigt Budgetverantwortlichen ausgegeben, zugesagt und verfügbar, ohne die Einzelbuchungen freizugeben.
+5. Das **Protokoll** entsteht per Trigger bei jeder Änderung, mit Benutzer, Zeitpunkt sowie Werten vorher und nachher. Es lässt sich nicht ändern oder löschen, auch nicht vom Datenbank-Administrator.
+6. **Kommentare** sind unveränderlich und gehören zum Datenstand, zu dem sie geschrieben wurden.
+7. **Freigegebene Pläne** sind gesperrt.
+8. **Budgetanfragen** entscheidet man nur über `delta.anfrage_entscheiden(id, ok, grund)`. Diese Funktion prüft, ob der Benutzer an der Reihe ist. Administratoren können in Vertretung entscheiden, und das Protokoll vermerkt es.
+
+9. **Obligo** (Migration 03):
+   - Ein Import über `delta.obligo_ersetzen(mandant, datei, quelle, belege)` ersetzt die Stichtagsliste in einer Transaktion. Direktes Schreiben ist gesperrt.
+   - Die Sicht `obligo_bewertet` zeigt je Beleg: im Ist, prüfen, doppelt (schon ERP-Bestellung), im Obligo, in der Liquidität, Brutto und Fälligkeit.
+   - Rechnungen mit Bezug auf eine ERP-Bestellung oder eine Budgetanfrage (A-0101 …) mindern diese. `budget_stand` zählt dadurch nichts doppelt.
+   - Entscheidungen bei Prüfhinweisen hängen an Lieferant und Belegnummer. Sie überstehen neue Importe, solange der Beleg in der Liste bleibt.
+   - Sichtbar ist ein Beleg nur mit dem Recht „Obligo“: mit Budget, wenn das Budget sichtbar ist, ohne Budget nur mit „Alle Budgets sehen“.
+
+Den angemeldeten Benutzer liefert `delta.ich()`. Das ist der einzige plattformabhängige Punkt.
+
+## Einrichten auf Supabase
+
+1. Projekt in der Region **Frankfurt (eu-central-1)** anlegen und den Auftragsverarbeitungsvertrag (DPA) abschließen.
+2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
+3. Unter *Project Settings → Data API → Exposed schemas* das Schema `delta` ergänzen.
+4. Benutzer melden sich über Supabase Auth an. Die `id` in `delta.benutzer` muss der ID in `auth.users` entsprechen. `delta.ich()` liest sie aus dem Anmelde-Token.
+5. Die Oberfläche nutzt nur den öffentlichen Schlüssel („anon/publishable“). Der Service-Schlüssel umgeht alle Zeilenrechte und gehört nie in den Browser.
+
+## Einrichten auf reinem PostgreSQL (z. B. STACKIT)
+
+1. Eine Anwendungsrolle ohne RLS-Umgehung anlegen: `create role delta_app login password '…';` Die Migrationen vergeben die Rechte automatisch, wenn die Rolle vorher existiert.
+2. Das Backend meldet den Benutzer über den Identitätsdienst an, etwa Keycloak. In **jeder Transaktion** setzt es dann `select set_config('app.user_id', '<uuid>', true);`. Der dritte Parameter `true` begrenzt die Einstellung auf die Transaktion. Das ist bei einem Verbindungspool zwingend, sonst „erbt“ die nächste Anfrage den vorherigen Benutzer.
+3. Migration einer bestehenden Supabase-Datenbank: `pg_dump --schema=delta` und `pg_restore`. Die Benutzerkonten werden separat übertragen.
+
+## Prüfung ausführen
+
+```
+tests/ausfuehren.sh "postgresql://postgres@localhost:5432/delta_test"
+```
+
+Nur gegen eine **leere Testdatenbank** ausführen: Das Skript löscht das Schema `delta`.

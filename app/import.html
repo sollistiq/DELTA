@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta – SuSa einlesen</title>
+<link rel="icon" type="image/png" href="assets/delta-logo.png">
+<link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#1B2230;background:#EDEFF3;font-size:13px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:#795B42;text-decoration:none}a:hover{color:#5C4432}
+button,select,input{font-family:inherit}
+.shell{min-height:100vh;display:flex;flex-wrap:wrap}
+.rail{flex:0 0 76px;background:#17253F;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0}
+.rail a.item{width:64px;padding:8px 0;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#AEB8CC;font-size:10px;font-weight:500}
+.rail a.item.on{background:#2C4270;color:#fff}
+.content{flex:999 1 640px;min-width:0;display:flex;flex-direction:column}
+header{background:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 24px;box-shadow:0 1px 0 #E3E6EB}
+h1{margin:0;font-size:16px;font-weight:600;color:#17253F}
+h2{margin:0;font-size:13px;font-weight:600;color:#17253F}
+.sub{font-size:12px;color:#6B7383}
+main{padding:20px 24px 32px;display:flex;flex-direction:column;gap:18px}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(23,37,63,.06);padding:16px 18px}
+.drop{border:1.5px dashed #9AA5BA;border-radius:14px;background:#17253F;color:#fff;padding:28px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.drop.hover{border-color:#C9A889;background:#1F3052}
+.btn{height:34px;padding:0 16px;border-radius:999px;border:0;background:#795B42;color:#fff;font-size:12px;font-weight:500;cursor:pointer}
+.btn.ghost{background:#fff;border:1px solid #DADDE2;color:#3D4555}
+.btn.dark{background:#17253F}
+.grid{display:flex;flex-wrap:wrap;gap:18px}
+.grid>.card{flex:1 1 300px}
+dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:10px 0 0;font-size:12.5px}
+dt{color:#6B7383}dd{margin:0;font-weight:500}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #F1F2F4;font-size:12.5px;line-height:1.45}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.ok{background:#2F6B4F}.warn{background:#B07A12}.err{background:#A23B2A}.info{background:#8E9AB0}
+.tablebox{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:980px}
+th{font-size:11px;font-weight:500;color:#6B7383;text-align:right;padding:6px 8px;border-bottom:1px solid #E3E6EB;white-space:nowrap}
+th.l,td.l{text-align:left}
+td{padding:5px 8px;border-bottom:1px solid #F1F2F4;text-align:right;white-space:nowrap}
+tr.sum td{font-weight:600;background:#F7F5F1}
+tr.grp td{font-weight:600;color:#795B42;background:#fff;padding-top:12px}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('assets/InterVariable.woff2') format('woff2')}body{font-optical-sizing:none;font-variation-settings:'opsz' 18}select,input,button{font-variation-settings:inherit}select.pos{height:28px;border:1px solid #E2D8CA;border-radius:6px;font-size:12px;padding:0 6px;background-color:#FAF7F2;max-width:250px;color:#1B2230}select.pos:hover{border-color:#CDBFAC}select.pos:focus{outline:2px solid #795B42;outline-offset:-1px;border-color:#795B42}
+select.pos.changed{background-image:linear-gradient(225deg,#795B42 6px,transparent 6px)}
+.muted{color:#8A92A1}
+.pill{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;background:#F1ECE5;color:#5C4432}
+.hidden{display:none}
+.tabs{display:flex;gap:2px;background:#F3F4F7;border-radius:999px;padding:3px}
+.tabs button{border:0;height:26px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:500;background:transparent;color:#3D4555;cursor:pointer}
+.tabs button.on{background:#17253F;color:#fff}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="rail" aria-label="Hauptnavigation">
+<a href="index.html#/mandanten" aria-label="Delta – zur Mandantenübersicht" style="display:block;padding:4px 0 18px"><img src="assets/delta-logo-negativ.png" alt="Delta" style="width:58px;height:auto;display:block"></a>
+<a class="item" href="index.html#/mandanten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z"/></svg>Mandanten</a>
+<a class="item" href="index.html#/cockpit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>Dashboard</a>
+<a class="item" href="index.html#/planung"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Planung</a>
+<a class="item" href="index.html#/berichte"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg>Berichte</a>
+<a class="item on" href="index.html#/daten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Daten</a>
+</nav>
+
+<div class="content">
+<header>
+<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+<h1>Summen- und Saldenliste einlesen</h1>
+<span class="sub">Agenda FIBU · PDF · Auswertung nur im Browser, keine Übertragung</span>
+</div>
+<a href="index.html#/daten" style="font-size:12px;font-weight:500">Zurück zu Daten und Import</a>
+</header>
+
+<main>
+<section class="drop" id="drop" aria-label="Datei auswählen">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C9A889" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></svg>
+<strong style="font-size:14px">Agenda-SuSa als PDF hierher ziehen</strong>
+<span style="font-size:12px;color:#AEB8CC">„Summen- und Saldenliste“ aus Agenda FIBU, ein Monat, Sach- und Personenkonten</span>
+<label class="btn" style="display:inline-flex;align-items:center">Datei auswählen<input id="file" type="file" accept="application/pdf,.pdf" class="hidden"></label>
+<span id="status" style="font-size:12px;color:#E3D5C6" role="status"></span>
+</section>
+
+<div id="result" class="hidden" style="display:flex;flex-direction:column;gap:18px">
+<div class="grid">
+<section class="card" aria-labelledby="t-kopf"><h2 id="t-kopf">Erkannte Kopfdaten</h2><dl id="kopf"></dl></section>
+<section class="card" aria-labelledby="t-pruef"><h2 id="t-pruef">Prüfung</h2><div id="pruef" style="margin-top:6px"></div></section>
+</div>
+
+<section class="card" aria-labelledby="t-pos">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h2 id="t-pos">Werte je Delta-Position</h2>
+<span class="sub" id="pos-hinweis"></span>
+</div>
+<div class="tablebox" style="margin-top:8px"><table id="positionen" style="min-width:640px"></table></div>
+</section>
+
+<section class="card" aria-labelledby="t-konten">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h2 id="t-konten">Sachkonten und Zuordnung</h2>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<label class="sub" for="rahmen">Kontenrahmen</label>
+<select id="rahmen" class="pos"><option value="SKR04">SKR04</option><option value="SKR03">SKR03</option></select>
+<button class="btn dark" id="export" type="button">Als CSV für Delta speichern</button>
+</div>
+</div>
+<p class="sub" style="margin:8px 0 0">Die Zuordnung ist ein Vorschlag nach Kontenbereichen. Geänderte Zuordnungen tragen eine bronzene Ecke und fließen sofort in die Positionen oben.</p>
+<div class="tablebox" style="margin-top:8px"><table id="konten"></table></div>
+</section>
+
+<section class="card" aria-labelledby="t-pers">
+<h2 id="t-pers">Personenkonten (übersprungen)</h2>
+<p class="sub" style="margin:6px 0 0" id="pers"></p>
+</section>
+</div>
+</main>
+</div>
+</div>
+
+<script type="module">
+import * as pdfjs from './assets/pdfjs/pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = './assets/pdfjs/pdf.worker.min.mjs';
+
+const $ = (id) => document.getElementById(id);
+const fmt = (v) => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtSH = (v) => Math.abs(v) < 0.005 ? '0,00' : fmt(Math.abs(v)) + (v > 0 ? ' S' : ' H');
+const NUM = /^-?\d{1,3}(?:\.\d{3})*,\d{2}([SH])?$/;
+const toNum = (s) => { const m = s.match(/^(-?[\d.]+,\d{2})([SH])?$/); if (!m) return null; const v = parseFloat(m[1].replace(/\./g, '').replace(',', '.')); return m[2] === 'H' ? -v : v; };
+
+// Delta-Positionen: [Schlüssel, Bezeichnung, Gruppe, Vorzeichen für Anzeige (+1 Soll positiv, −1 Haben positiv)]
+const POS = [
+  ['ia', 'Immaterielle Vermögensgegenstände', 'Aktiva', 1], ['sa', 'Sachanlagen', 'Aktiva', 1], ['fa', 'Finanzanlagen', 'Aktiva', 1],
+  ['vor', 'Vorräte', 'Aktiva', 1], ['ford', 'Forderungen aus LuL', 'Aktiva', 1], ['svg', 'Sonstige Vermögensgegenstände', 'Aktiva', 1],
+  ['liq', 'Liquide Mittel', 'Aktiva', 1], ['arap', 'Aktive Rechnungsabgrenzung', 'Aktiva', 1],
+  ['ek', 'Eigenkapital', 'Passiva', -1], ['rst', 'Rückstellungen', 'Passiva', -1], ['bank', 'Verbindlichkeiten ggü. Kreditinstituten', 'Passiva', -1],
+  ['anz', 'Erhaltene Anzahlungen', 'Passiva', -1], ['vll', 'Verbindlichkeiten aus LuL', 'Passiva', -1], ['sv', 'Sonstige Verbindlichkeiten', 'Passiva', -1], ['prap', 'Passive Rechnungsabgrenzung', 'Passiva', -1],
+  ['ums', 'Umsatzerlöse', 'Erträge', -1], ['best', 'Bestandsveränderungen', 'Erträge', -1], ['aktei', 'Aktivierte Eigenleistungen', 'Erträge', -1], ['sbe', 'Sonstige betriebliche Erträge', 'Erträge', -1],
+  ['mat', 'Materialaufwand', 'Aufwendungen', 1], ['pers', 'Personalaufwand', 'Aufwendungen', 1], ['afa', 'Abschreibungen', 'Aufwendungen', 1], ['sba', 'Sonstige betriebliche Aufwendungen', 'Aufwendungen', 1],
+  ['zins', 'Zinsen und Finanzergebnis', 'Aufwendungen', 1], ['steu', 'Steuern', 'Aufwendungen', 1],
+  ['stat', 'Statistische Konten (ohne Wirkung)', 'Ohne Wirkung', 1]
+];
+const POSMAP = Object.fromEntries(POS.map((p) => [p[0], p]));
+const RANGES = {
+  SKR04: [[0, 199, 'ia'], [200, 899, 'sa'], [900, 999, 'fa'], [1000, 1199, 'vor'], [1200, 1249, 'ford'], [1250, 1599, 'svg'], [1600, 1899, 'liq'], [1900, 1999, 'arap'],
+    [2000, 2999, 'ek'], [3000, 3099, 'rst'], [3100, 3249, 'bank'], [3250, 3299, 'anz'], [3300, 3399, 'vll'], [3400, 3899, 'sv'], [3900, 3999, 'prap'],
+    [4000, 4799, 'ums'], [4800, 4819, 'best'], [4820, 4829, 'aktei'], [4830, 4999, 'sbe'], [5000, 5999, 'mat'], [6000, 6199, 'pers'], [6200, 6299, 'afa'], [6300, 6999, 'sba'],
+    [7000, 7599, 'zins'], [7600, 7699, 'steu'], [7700, 8999, 'sbe'], [9000, 9999, 'stat']],
+  SKR03: [[0, 99, 'ia'], [100, 499, 'sa'], [500, 599, 'fa'], [600, 699, 'bank'], [700, 799, 'sv'], [800, 999, 'ek'], [1000, 1099, 'liq'], [1100, 1299, 'liq'], [1300, 1399, 'svg'],
+    [1400, 1499, 'ford'], [1500, 1599, 'svg'], [1600, 1699, 'vll'], [1700, 1799, 'sv'], [1800, 1899, 'ek'], [1900, 1999, 'ek'], [2000, 2099, 'sba'], [2100, 2199, 'zins'], [2200, 2299, 'steu'],
+    [2300, 2699, 'sbe'], [2700, 2999, 'sbe'], [3000, 3999, 'mat'], [4000, 4199, 'pers'], [4200, 4799, 'sba'], [4800, 4899, 'afa'], [4900, 4999, 'sba'], [7000, 7999, 'vor'], [8000, 8799, 'ums'], [8800, 8999, 'sbe'], [9000, 9999, 'stat']]
+};
+const vorschlag = (kto, rahmen) => { const n = parseInt(kto, 10); const r = RANGES[rahmen].find(([a, b]) => n >= a && n <= b); return r ? r[2] : 'stat'; };
+
+let state = null;
+
+async function lese(file) {
+  $('status').textContent = 'Lese ' + file.name + ' …';
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const kopf = { datei: file.name, seiten: doc.numPages };
+  const konten = [], fuss = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p);
+    const items = (await page.getTextContent()).items.filter((i) => i.str.trim()).map((i) => ({ s: i.str.trim(), x: i.transform[4], y: i.transform[5], r: i.transform[4] + i.width }));
+    // Zeilen bilden
+    const zeilen = [];
+    items.sort((a, b) => b.y - a.y || a.x - b.x).forEach((it) => {
+      const z = zeilen.find((l) => Math.abs(l.y - it.y) < 2);
+      if (z) z.items.push(it); else zeilen.push({ y: it.y, items: [it] });
+    });
+    zeilen.forEach((z) => z.items.sort((a, b) => a.x - b.x));
+    // Spaltenköpfe: Zeile mit zwei mal Soll und Haben
+    const kz = zeilen.find((z) => z.items.filter((i) => i.s === 'Soll').length === 2 && z.items.filter((i) => i.s === 'Haben').length === 2);
+    if (!kz) throw new Error('Spaltenköpfe (Soll/Haben) auf Seite ' + p + ' nicht gefunden. Ist das eine Agenda-SuSa?');
+    const sh = kz.items.filter((i) => i.s === 'Soll' || i.s === 'Haben');
+    const ebKopf = zeilen.flatMap((z) => z.items).find((i) => i.s === 'EB-Wert');
+    const saldoKopf = kz.items.find((i) => /^\d{2}\.\d{2}\.\d{4}$/.test(i.s));
+    const anker = [
+      ['eb', ebKopf ? ebKopf.r : sh[0].r - 60], ['ms', sh[0].r], ['mh', sh[1].r], ['js', sh[2].r], ['jh', sh[3].r], ['saldo', saldoKopf ? saldoKopf.r : sh[3].r + 70]
+    ];
+    const spalte = (it) => anker.reduce((best, a) => Math.abs(a[1] - it.r) < Math.abs(best[1] - it.r) ? a : best)[0];
+    if (p === 1) {
+      const alle = zeilen.map((z) => z.items.map((i) => i.s).join(' '));
+      const titel = alle.find((t) => /Summen- und Saldenliste/.test(t)) || '';
+      kopf.titel = titel.replace(/^.*?(Summen- und Saldenliste)/, '$1');
+      const firma = alle.find((t) => /^\d+\/\d{4}\s/.test(t));
+      if (firma) { const m = firma.match(/^(\d+)\/(\d{4})\s+(.+?)(\s+Seite.*)?$/); if (m) { kopf.mandant = m[1]; kopf.jahr = m[2]; kopf.firma = m[3]; } }
+      kopf.stichtag = saldoKopf ? saldoKopf.s : '';
+      const zeitr = kz && zeilen.flatMap((z) => z.items).filter((i) => / - /.test(i.s)).map((i) => i.s);
+      kopf.monatSpalte = zeitr[0] || ''; kopf.jahrSpalte = zeitr[1] || '';
+      const sw = alle.find((t) => /Agenda/.test(t)); kopf.software = sw ? (sw.match(/Agenda[^:]*/) || [''])[0].trim() : 'unbekannt';
+      const erst = alle.find((t) => /Erstellt am/.test(t)); kopf.erstellt = erst ? (erst.match(/Erstellt am ([\d.]+ um [\d:]+)/) || ['', ''])[1] : '';
+    }
+    zeilen.forEach((z) => {
+      const first = z.items[0];
+      const zahlen = z.items.filter((i) => NUM.test(i.s));
+      const text = z.items.filter((i) => !NUM.test(i.s)).map((i) => i.s);
+      if (/^\d{4,5}$/.test(first.s) && first.x < 80) {
+        const k = { kto: first.s, bez: text.slice(1).join(' '), eb: 0, ms: 0, mh: 0, js: 0, jh: 0, saldo: 0 };
+        zahlen.forEach((i) => { const c = spalte(i); const v = toNum(i.s); k[c] = c === 'saldo' || c === 'eb' ? v : Math.abs(v); });
+        konten.push(k);
+      } else if (/^Summe Sachkonten/.test(text.join(' '))) {
+        const f = { ms: 0, mh: 0, js: 0, jh: 0 };
+        zahlen.forEach((i) => { const c = spalte(i); if (c in f) f[c] = Math.abs(toNum(i.s)); });
+        fuss.push(f);
+      }
+    });
+  }
+  return { kopf, konten, fuss: fuss[0] || null };
+}
+
+function personenkonto(k, alle) {
+  // Agenda: Personenkonten haben eine Stelle mehr als die Sachkonten (z. B. 10000–69999 Debitoren, 70000–99999 Kreditoren)
+  const sachLaenge = Math.min(...alle.map((x) => x.kto.length));
+  return k.kto.length > sachLaenge;
+}
+
+function auswerten() {
+  const { kopf, konten, fuss } = state.daten;
+  const sach = konten.filter((k) => !personenkonto(k, konten));
+  const pers = konten.filter((k) => personenkonto(k, konten));
+  sach.forEach((k) => { k.pos = state.manuell[k.kto] || vorschlag(k.kto, state.rahmen); });
+  const summe = (f) => sach.reduce((a, k) => a + f(k), 0);
+  const saldoSumme = summe((k) => k.saldo);
+  const pruef = [];
+  pruef.push(Math.abs(saldoSumme) < 0.01 ? ['ok', 'Salden der Sachkonten gleichen sich aus (Summe 0,00 €).'] : ['err', 'Salden ergeben nicht 0, Differenz ' + fmt(saldoSumme) + ' €. Fehlt eine Seite?']);
+  if (fuss) {
+    const js = summe((k) => k.js), jh = summe((k) => k.jh);
+    const okJ = Math.abs(js - fuss.js) < 0.01 && Math.abs(jh - fuss.jh) < 0.01;
+    pruef.push(okJ ? ['ok', 'Jahresverkehrszahlen stimmen mit der Zeile „Summe Sachkonten“ überein (' + fmt(js) + ' €).'] : ['err', 'Jahresverkehrszahlen weichen von „Summe Sachkonten“ ab: gelesen ' + fmt(js) + ' / ' + fmt(jh) + ', laut Liste ' + fmt(fuss.js) + ' / ' + fmt(fuss.jh) + '.']);
+  } else pruef.push(['warn', 'Keine Zeile „Summe Sachkonten“ gefunden, Gegenprüfung nicht möglich.']);
+  const hat = (keys) => sach.some((k) => keys.includes(k.pos) && Math.abs(k.saldo) > 0.005);
+  if (!sach.some((k) => k.pos === 'liq' && /bank|spark|volksb|giro|kredit/i.test(k.bez)) ) pruef.push(['warn', 'Kein Bankkonto gefunden. Liquidität besteht nur aus ' + sach.filter((k) => k.pos === 'liq').map((k) => k.bez).join(', ') + '.']);
+  if (!hat(['ums'])) pruef.push(['warn', 'Keine Umsatzerlöse gebucht.']);
+  if (!hat(['ek'])) pruef.push(['warn', 'Keine Eigenkapitalkonten gebucht (Eröffnungsbilanz fehlt?).']);
+  if (!sach.some((k) => Math.abs(k.eb) > 0.005)) pruef.push(['info', 'Keine EB-Werte vorhanden. Bilanzwerte zeigen nur die Bewegungen des Jahres.']);
+  pruef.push(['info', sach.length + ' Sachkonten gelesen, ' + pers.length + ' Personenkonten übersprungen (stecken in den Sammelkonten).']);
+
+  // Kopf
+  const kp = [['Bericht', kopf.titel], ['Mandant', (kopf.mandant || '–') + ' · ' + (kopf.firma || '–')], ['Wirtschaftsjahr', kopf.jahr || '–'], ['Stichtag Saldo', kopf.stichtag || '–'],
+    ['Monatsspalte', kopf.monatSpalte], ['Jahresspalte', kopf.jahrSpalte], ['Software', kopf.software], ['Erstellt', kopf.erstellt], ['Datei', kopf.datei + ' · ' + kopf.seiten + ' Seiten']];
+  $('kopf').innerHTML = kp.map(([a, b]) => '<dt>' + a + '</dt><dd>' + esc(b || '–') + '</dd>').join('');
+  $('pruef').innerHTML = pruef.map(([c, t]) => '<div class="check"><span class="dot ' + c + '"></span><span>' + esc(t) + '</span></div>').join('');
+
+  // Positionen
+  const gruppen = ['Aktiva', 'Passiva', 'Erträge', 'Aufwendungen', 'Ohne Wirkung'];
+  let html = '<thead><tr><th class="l">Position</th><th>Konten</th><th>Monat</th><th>' + esc(kopf.jahrSpalte || 'Jahr') + ' / Bestand</th></tr></thead><tbody>';
+  const tot = {};
+  gruppen.forEach((g) => {
+    const ps = POS.filter((p) => p[2] === g).map((p) => {
+      const ks = sach.filter((k) => k.pos === p[0]);
+      const bestand = ks.reduce((a, k) => a + k.saldo, 0) * p[3];
+      const monat = ks.reduce((a, k) => a + (k.ms - k.mh), 0) * p[3];
+      return { p, ks, bestand, monat };
+    }).filter((x) => x.ks.length);
+    if (!ps.length) return;
+    html += '<tr class="grp"><td class="l" colspan="4">' + g + '</td></tr>';
+    ps.forEach((x) => { html += '<tr><td class="l">' + x.p[1] + '</td><td class="muted">' + x.ks.map((k) => k.kto).join(', ') + '</td><td>' + fmt(x.monat) + '</td><td>' + fmt(x.bestand) + '</td></tr>'; });
+    tot[g] = ps.reduce((a, x) => a + x.bestand, 0);
+    tot[g + 'M'] = ps.reduce((a, x) => a + x.monat, 0);
+  });
+  const erg = (tot['Erträge'] || 0) - (tot['Aufwendungen'] || 0);
+  const ergM = (tot['ErträgeM'] || 0) - (tot['AufwendungenM'] || 0);
+  html += '<tr class="sum"><td class="l">Ergebnis (Erträge − Aufwendungen)</td><td></td><td>' + fmt(ergM) + '</td><td>' + fmt(erg) + '</td></tr>';
+  html += '<tr class="sum"><td class="l">Kontrolle: Aktiva − Passiva (muss dem Ergebnis entsprechen)</td><td></td><td></td><td>' + fmt((tot['Aktiva'] || 0) - (tot['Passiva'] || 0)) + '</td></tr></tbody>';
+  $('positionen').innerHTML = html;
+  $('pos-hinweis').textContent = 'Werte in € · Aktiva und Aufwand im Soll, Passiva und Erträge im Haben positiv';
+
+  // Konten
+  const opts = (sel) => POS.map((p) => '<option value="' + p[0] + '"' + (p[0] === sel ? ' selected' : '') + '>' + p[1] + '</option>').join('');
+  $('konten').innerHTML = '<thead><tr><th class="l">Konto</th><th class="l">Bezeichnung</th><th>EB-Wert</th><th>Monat Soll</th><th>Monat Haben</th><th>Jahr Soll</th><th>Jahr Haben</th><th>Saldo</th><th class="l">Delta-Position</th></tr></thead><tbody>' +
+    sach.map((k) => '<tr><td class="l">' + k.kto + '</td><td class="l">' + esc(k.bez) + '</td><td>' + (k.eb ? fmtSH(k.eb) : '') + '</td><td>' + (k.ms ? fmt(k.ms) : '') + '</td><td>' + (k.mh ? fmt(k.mh) : '') + '</td><td>' + (k.js ? fmt(k.js) : '') + '</td><td>' + (k.jh ? fmt(k.jh) : '') + '</td><td>' + fmtSH(k.saldo) + '</td><td class="l"><select class="pos' + (state.manuell[k.kto] ? ' changed' : '') + '" data-kto="' + k.kto + '" aria-label="Delta-Position für Konto ' + k.kto + '">' + opts(k.pos) + '</select></td></tr>').join('') +
+    '<tr class="sum"><td class="l"></td><td class="l">Summe Sachkonten</td><td></td><td>' + fmt(summe((k) => k.ms)) + '</td><td>' + fmt(summe((k) => k.mh)) + '</td><td>' + fmt(summe((k) => k.js)) + '</td><td>' + fmt(summe((k) => k.jh)) + '</td><td>' + fmtSH(saldoSumme) + '</td><td></td></tr></tbody>';
+  document.querySelectorAll('select.pos[data-kto]').forEach((s) => s.addEventListener('change', () => { state.manuell[s.dataset.kto] = s.value; auswerten(); }));
+  $('pers').textContent = pers.length ? pers.map((k) => k.kto + ' ' + k.bez).join(' · ') : 'Keine Personenkonten in der Datei.';
+  state.sach = sach;
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function exportCsv() {
+  const { kopf } = state.daten;
+  const n = (v) => v.toFixed(2).replace('.', ',');
+  const rows = [['Mandant', 'Stichtag', 'Konto', 'Bezeichnung', 'EB_Wert', 'Monat_Soll', 'Monat_Haben', 'Jahr_Soll', 'Jahr_Haben', 'Saldo', 'Delta_Position']]
+    .concat(state.sach.map((k) => [kopf.mandant || '', kopf.stichtag || '', k.kto, k.bez, n(k.eb), n(k.ms), n(k.mh), n(k.js), n(k.jh), n(k.saldo), POSMAP[k.pos][1]]));
+  const csv = '﻿' + rows.map((r) => r.map((c) => /[;"\n]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'delta-susa-' + (kopf.mandant || 'mandant') + '-' + (kopf.stichtag || '').split('.').reverse().slice(0, 2).join('-') + '.csv';
+  a.click();
+}
+
+async function verarbeite(file) {
+  try {
+    const daten = await lese(file);
+    if (!daten.konten.length) throw new Error('Keine Kontenzeilen erkannt.');
+    state = { daten, rahmen: $('rahmen').value, manuell: {} };
+    auswerten();
+    $('result').classList.remove('hidden');
+    $('status').textContent = file.name + ' eingelesen: ' + daten.konten.length + ' Konten.';
+  } catch (e) {
+    console.error(e);
+    $('status').textContent = 'Fehler: ' + e.message;
+  }
+}
+
+$('file').addEventListener('change', (e) => e.target.files[0] && verarbeite(e.target.files[0]));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('hover'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('hover'); }));
+drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) verarbeite(f); });
+$('rahmen').addEventListener('change', () => { if (state) { state.rahmen = $('rahmen').value; state.manuell = {}; auswerten(); } });
+$('export').addEventListener('click', exportCsv);
+window.__deltaImport = verarbeite;
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Netlify mit GitHub verbunden: veröffentlicht wird der Ordner app/ (kein Build-Schritt)
+[build]
+  publish = "app"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/*.mjs"
+  [headers.values]
+    Content-Type = "text/javascript; charset=utf-8"

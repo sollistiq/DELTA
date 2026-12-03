@@ -1,0 +1,35 @@
+DELTA – Soll-Ist-IQ · Prototyp (Musterdaten)
+
+Upload bei Netlify: Den kompletten Ordner (oder diese ZIP entpackt) per Drag-and-drop unter
+"Deploys" hochladen. Kein Build-Schritt nötig.
+
+Inhalt
+- index.html            Anwendung (alle Ansichten, Navigation über #/…)
+- import.html           SuSa-Import aus Agenda-PDF (läuft nur im Browser, keine Datenübertragung)
+- vorlagen/             Excel-Importvorlagen: Finanzdaten, Planung-Personal, Betriebsdaten, Obligo
+- assets/               Logos, Stile, Musterdaten (data.js), Anwendung (app.js), pdf.js
+
+Neu am 03.12.2026
+- Obligo (Planung › Obligo): Bestellungen und Eingangsrechnungen, die noch nicht in der SuSa stehen. Import aus Candis-Export
+  (CSV/Excel) oder neuer Vorlage vorlagen/Delta-Importvorlage-Obligo.xlsx; Prüfung zeilengenau mit Vorschau vor der Übernahme.
+- Keine Doppelzählung: Rechnungen mit Bezug auf eine ERP-Bestellung oder eine Delta-Freigabe mindern diese; gebuchte Rechnungen
+  zählen nur, bis die SuSa ihres Monats importiert ist; Belege mit Datum bis zum letzten SuSa-Monat ohne Status „gebucht“ erzeugen
+  einen Prüfhinweis.
+- Budgets und Freigaben: „Zugesagt“ enthält jetzt auch Eingangsrechnungen aus dem Obligo.
+- Erwartete Zahlungen: Obligo erscheint als erwartete Auszahlung (brutto nach Fälligkeit, Bestellungen geschätzt); der Planrest
+  wird entsprechend gemindert.
+- 13-Wochen-Prognose: Zeile „davon belegt durch Rechnungen und Bestellungen“ unter den Auszahlungen; gelb, wenn mehr bekannt als geplant.
+- Rechte: neue Funktion „Obligo“ übernimmt die Rechte von „Budgets und Freigaben“ (Fertigungsleitung nur lesen).
+
+Neu am 01.12.2026
+- Schrift Inter (Textschnitt 18pt) liegt jetzt im Paket (assets/InterVariable.woff2), kein Abruf bei Google.
+- Cockpit: Ampel je Steuerungsfeld und Handlungsbedarf; Klick öffnet Kennzahl-Detail mit Bewertung, erster Reaktion und Kommentaren.
+- Pläne und Szenarien: alle bearbeitbaren Felder einheitlich, geänderte Zellen mit bronzener Ecke (Mouseover: wer, wann, vorher),
+  Zeile anpassen (Prozent, Verteilung), Abgleich bei neuer Planungsdatei, Plan freigeben und sperren, Änderungsprotokoll je Plan.
+
+Ausprobieren
+- Liquiditätsplanung: Klick auf einen Wert zeigt Bankumsätze (Ist) bzw. erwartete Zahlungen (Prognose).
+- BWA / Cockpit: ▸ klappt Konten auf, Klick auf Kontowert zeigt Buchungen.
+- Mandant "Muster Stanztechnik KG" hat nur SuSa: dort erscheint statt der Buchungen ein Hinweis.
+- Daten und Import: Schalter "Einzelbuchungen vorhanden" zeigt beide Zustände beim selben Mandanten.
+- Obligo: Reiter Fälligkeiten, Klick auf eine Woche zeigt die Belege; „Ist schon gebucht“ im Prüfhinweis nimmt einen Beleg aus dem Obligo.
