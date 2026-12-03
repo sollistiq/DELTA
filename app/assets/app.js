@@ -116,7 +116,7 @@
     const m = md();
     return '<header class="top"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h1>' + title + '</h1><span class="crumb">' + (crumb || '') + '</span></div><div class="right">' + (right || '') +
       select('mandant', meineMandanten().map((x) => [x.id, x.name]), S.mandant, 'Mandant') + '<span class="badge ' + (m.buchungen ? 'gr' : 'gb') + '" title="Datenstand">' + (m.buchungen ? 'SuSa + Einzelbuchungen' : 'nur SuSa') + '</span>' + (S.ro ? '<span class="badge gy">nur lesen</span>' : '') +
-      '<span style="display:flex;align-items:center;gap:6px;border-left:1px solid var(--line);padding-left:10px"><span style="width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">' + ich().name.split(' ').map((x) => x[0]).slice(0, 2).join('') + '</span>' + select('als', U.benutzer.filter((b) => b.status === 'aktiv').map((b) => [b.id, b.name + ' · ' + U.rollen[b.rolle].name]), U.aktiv, 'Angemeldet als (Demo)') + '</span></div></header>';
+      kontoKopf() + '</div></header>';
   }
 
   // ---------- Schublade ----------
@@ -1609,6 +1609,49 @@
 
   // ---------- Rendern und Ereignisse ----------
   function alertHint(t) { const n = document.querySelector('main.page'); if (n) { const h = document.createElement('div'); h.className = 'hint'; h.innerHTML = '<strong>' + t + '</strong>'; n.prepend(h); } }
+  // ---------- Angemeldeter Benutzer (Datenschicht) ----------
+  const LIVE = () => window.DELTA_ICH && !window.DELTA_ICH.demo ? window.DELTA_ICH : null;
+  const kuerzel = (n) => (n || '?').split(/[\s@.]+/).filter(Boolean).map((x) => x[0].toUpperCase()).slice(0, 2).join('');
+  function kontoKopf() {
+    const live = LIVE(), demoSel = select('als', U.benutzer.filter((b) => b.status === 'aktiv').map((b) => [b.id, b.name + ' · ' + U.rollen[b.rolle].name]), U.aktiv, live ? 'Ansicht als (Demo)' : 'Angemeldet als (Demo)');
+    const kreis = (t) => '<span style="width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">' + t + '</span>';
+    if (!live) return '<span style="display:flex;align-items:center;gap:6px;border-left:1px solid var(--line);padding-left:10px">' + kreis(kuerzel(ich().name)) + demoSel + '</span>';
+    return '<span style="display:flex;align-items:center;gap:8px;border-left:1px solid var(--line);padding-left:10px">' + (istAdmin() ? demoSel : '') +
+      '<button class="konto-knopf" data-act="konto" title="Ihr Konto" aria-label="Ihr Konto: ' + esc(live.name) + '">' + kreis(kuerzel(live.name)) + '<span>' + esc(live.name) + '</span></button></span>';
+  }
+  async function kontoDrawer(neu) {
+    const live = LIVE(); if (!live) return;
+    let mfaHtml;
+    if (neu) mfaHtml = '<div class="card" style="box-shadow:none;background:#F7F5F1"><b>Zwei-Faktor-Anmeldung einrichten</b><ol class="small" style="padding-left:18px;line-height:1.6;margin:8px 0">' +
+      '<li>Authenticator-App öffnen (z. B. Microsoft Authenticator, Google Authenticator oder 1Password).</li><li>Den QR-Code scannen oder den Schlüssel von Hand eingeben.</li><li>Den sechsstelligen Code aus der App hier eintragen.</li></ol>' +
+      '<div style="text-align:center;margin:10px 0"><img id="mfa-qr" alt="QR-Code für die Authenticator-App" style="width:180px;height:180px;background:#fff;border-radius:8px;padding:8px"></div>' +
+      '<p class="small" style="word-break:break-all">Schlüssel: <code>' + esc(neu.geheim) + '</code></p>' +
+      '<label class="small" for="mfa-code" style="display:block;margin:10px 0 4px">Code aus der App</label><input id="mfa-code" class="eingabe" inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="max-width:160px">' +
+      '<div style="margin-top:10px"><button class="btn" data-act="mfa-ok" data-id="' + neu.id + '">Bestätigen und aktivieren</button></div></div>';
+    else {
+      let aktivMfa = false; try { aktivMfa = (await window.DeltaDaten.mfaFaktoren()).some((f) => f.status === 'verified'); } catch (e) {}
+      mfaHtml = aktivMfa ? '<p><span class="badge gr">aktiv</span> Bei jeder Anmeldung wird zusätzlich ein Code aus Ihrer Authenticator-App abgefragt.</p><button class="btn gh keep" data-act="mfa-aus">Zwei-Faktor-Anmeldung entfernen</button>'
+        : '<p><span class="badge gb">nicht eingerichtet</span> Empfohlen für alle, die Finanzdaten sehen: Neben dem Passwort wird ein Code aus einer App auf dem Handy abgefragt.</p><button class="btn" data-act="mfa-ein">Jetzt einrichten</button>';
+    }
+    drawer('Ihr Konto', esc(live.mail || live.email || ''),
+      '<table class="t"><tr><td class="l">Name</td><td class="l">' + esc(live.name) + '</td></tr><tr><td class="l">E-Mail</td><td class="l">' + esc(live.mail || live.email || '') + '</td></tr><tr><td class="l">Rolle</td><td class="l">' + (live.ist_admin ? 'Administrator Soll-Ist-IQ' : 'Benutzer') + '</td></tr></table>' +
+      '<h2 style="font-size:13px;margin:18px 0 8px">Zwei-Faktor-Anmeldung</h2><div id="mfa-bereich">' + mfaHtml + '</div>' +
+      '<h2 style="font-size:13px;margin:18px 0 8px">Abmelden</h2><p class="small">Beendet die Sitzung in diesem Browser.</p><button class="btn gh keep" data-act="abmelden">Abmelden</button>' +
+      '<p class="small" style="margin-top:18px">Passwort ändern: abmelden und auf der Anmeldeseite „Passwort vergessen?“ wählen.</p>');
+    const qr = document.getElementById('mfa-qr'); if (qr && neu) qr.src = neu.qr;   // als Eigenschaft setzen: SVG-Daten enthalten Anführungszeichen
+  }
+  async function kontoAktion(a, el) {
+    const D = window.DeltaDaten;
+    try {
+      if (a === 'konto') return kontoDrawer();
+      if (a === 'abmelden') { await D.abmelden(); location.replace('anmeldung.html?hinweis=abgemeldet'); return; }
+      if (a === 'mfa-ein') return kontoDrawer(await D.mfaEinrichten());
+      if (a === 'mfa-ok') { await D.mfaBestaetigen(el.dataset.id, (document.getElementById('mfa-code') || {}).value || ''); await kontoDrawer(); alertHint('Zwei-Faktor-Anmeldung ist aktiv.'); return; }
+      if (a === 'mfa-aus') { await D.mfaEntfernen(); await kontoDrawer(); alertHint('Zwei-Faktor-Anmeldung entfernt.'); return; }
+    } catch (e) { alertHint(esc(e.message)); }
+  }
+  window.addEventListener('delta:angemeldet', () => render());
+
   function render() {
     const route = (location.hash.replace('#/', '') || 'mandanten').split('?')[0];
     const mm = meineMandanten(); if (!mm.find((x) => x.id === S.mandant) && mm.length) S.mandant = mm[0].id;
@@ -1626,6 +1669,7 @@
     const el = e.target.closest('[data-act]'); if (!el) return;
     const a = el.dataset.act;
     if (a === 'close') return closeDrawer();
+    if (['konto', 'abmelden', 'mfa-ein', 'mfa-ok', 'mfa-aus'].includes(a)) { kontoAktion(a, el); return; }
     if (a === 'menue') { S.eng = !S.eng; try { localStorage.setItem('delta-menue', S.eng ? 'eng' : 'weit'); } catch (x) {} render(); return; }
     if (a === 'erwtog') { S.erwOpen[el.dataset.p] = !S.erwOpen[el.dataset.p]; render(); return; }
     if (a === 'ksicht') { if (KB) kontoBuchungen(KB.nr, KB.von, KB.bis, KB.art, el.dataset.v, KB.zurueck); return; }

@@ -50,6 +50,12 @@ select.pos.changed{background-image:linear-gradient(225deg,#795B42 6px,transpare
 .tabs button{border:0;height:26px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:500;background:transparent;color:#3D4555;cursor:pointer}
 .tabs button.on{background:#17253F;color:#fff}
 </style>
+<script>
+// Einladungs- und Rücksetz-Links von Supabase landen auf der Startseite: weiter zur Anmeldeseite
+if (/(^#|&)(access_token|error_description)=/.test(location.hash)) location.replace('anmeldung.html' + location.hash);
+document.documentElement.classList.add('pruefe');
+</script>
+<style>html.pruefe body>*{visibility:hidden}</style>
 </head>
 <body>
 <div class="shell">
@@ -310,6 +316,22 @@ drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f)
 $('rahmen').addEventListener('change', () => { if (state) { state.rahmen = $('rahmen').value; state.manuell = {}; auswerten(); } });
 $('export').addEventListener('click', exportCsv);
 window.__deltaImport = verarbeite;
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/konfig.js"></script>
+<script src="assets/daten.js"></script>
+<script>
+// Schutz: ohne gültige Anmeldung bleibt die Seite unsichtbar und leitet zur Anmeldung weiter
+(async () => {
+  try {
+    const ich = await window.DeltaDaten.schutz();
+    window.DELTA_ICH = ich;
+    document.documentElement.classList.remove('pruefe');
+      } catch (e) {
+    document.documentElement.classList.remove('pruefe');
+    document.body.innerHTML = '<p style="font:14px Inter,system-ui,sans-serif;padding:40px;color:#A23B2A">' + String(e.message).replace(/[<>&]/g, '') + ' <a href="anmeldung.html">Zur Anmeldung</a></p>';
+  }
+})();
 </script>
 </body>
 </html>

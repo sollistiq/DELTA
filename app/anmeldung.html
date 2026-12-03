@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Delta – Anmeldung</title>
+<link rel="icon" type="image/png" href="assets/delta-logo.png">
+<link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<script>window.DELTA_HASH = location.hash; window.DELTA_SUCHE = location.search;</script>
+<style>
+@font-face{font-family:'Inter';src:url('assets/InterVariable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--navy:#17253F;--bronze:#795B42;--ink:#1B2230;--mut:#6B7383;--line:#E3E6EB;--feld-bg:#FAF7F2;--feld-rand:#E2D8CA;--krit:#A23B2A;--gut:#2F6B4F}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Inter',system-ui,sans-serif;font-variation-settings:'opsz' 18;color:var(--ink);background:#EDEFF3;font-size:14px;-webkit-font-smoothing:antialiased}
+.wrap{min-height:100%;display:flex;flex-wrap:wrap}
+.links{flex:1 1 380px;background:var(--navy);color:#C8D0DE;display:flex;flex-direction:column;justify-content:space-between;padding:48px 56px}
+.links img{width:150px;height:auto}
+.links h2{color:#fff;font-weight:500;font-size:26px;line-height:1.3;margin:0 0 12px;max-width:420px}
+.links p{margin:0;max-width:420px;line-height:1.6;font-size:13.5px}
+.links .fuss{font-size:12px;color:#8E9AB0}
+.links .fuss b{color:#B08A68;font-weight:500}
+.rechts{flex:1 1 440px;display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.karte{width:100%;max-width:380px;background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(23,37,63,.06),0 12px 32px rgba(23,37,63,.08);padding:32px 30px}
+h1{font-size:19px;font-weight:600;color:var(--navy);margin:0 0 6px}
+.unter{color:var(--mut);font-size:13px;line-height:1.5;margin:0 0 22px}
+label{display:block;font-size:12px;font-weight:500;color:#3D4555;margin:0 0 6px}
+input{width:100%;height:42px;border-radius:8px;border:1px solid var(--feld-rand);background:var(--feld-bg);padding:0 12px;font:inherit;color:var(--ink);margin:0 0 16px}
+input:focus{outline:2px solid #C9A889;outline-offset:0;border-color:var(--bronze);background:#fff}
+input.code{font-size:22px;letter-spacing:.35em;text-align:center;font-variant-numeric:tabular-nums}
+button.haupt{width:100%;height:42px;border:0;border-radius:999px;background:var(--bronze);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.haupt:hover{background:#5C4432}
+button.haupt:disabled{opacity:.6;cursor:wait}
+.link{background:none;border:0;padding:0;color:var(--bronze);font:inherit;font-size:13px;cursor:pointer}
+.link:hover{text-decoration:underline}
+.zeile{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px}
+.meldung{border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;margin:0 0 16px}
+.meldung.fehler{background:#F8E7E3;color:var(--krit)}
+.meldung.ok{background:#E6F0EA;color:var(--gut)}
+.meldung.info{background:#F1F3F7;color:#3D4555}
+.hinweis{font-size:12px;color:var(--mut);line-height:1.5;margin:-8px 0 16px}
+[hidden]{display:none!important}
+@media (max-width:760px){.links{padding:28px 24px;flex-basis:100%}.links h2,.links p{display:none}.rechts{padding:24px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="links" aria-hidden="true">
+    <img src="assets/delta-logo-negativ.png" alt="">
+    <div><h2>Soll, Ist und die Differenz, die zählt.</h2><p>Liquidität, Controlling, Planung und Budgets für Ihr Unternehmen, betreut von Soll-Ist-IQ.</p></div>
+    <div class="fuss"><b>Soll-Ist-IQ</b> · Daten verschlüsselt übertragen, gespeichert in Frankfurt am Main</div>
+  </section>
+  <main class="rechts">
+    <div class="karte">
+      <div id="meldung" class="meldung" role="alert" hidden></div>
+
+      <form id="f-login" hidden>
+        <h1>Anmelden</h1>
+        <p class="unter">Mit Ihrer E-Mail-Adresse und Ihrem Passwort.</p>
+        <label for="l-mail">E-Mail-Adresse</label>
+        <input id="l-mail" type="email" autocomplete="username" required>
+        <label for="l-pass">Passwort</label>
+        <input id="l-pass" type="password" autocomplete="current-password" required>
+        <button class="haupt" type="submit">Anmelden</button>
+        <div class="zeile"><button class="link" type="button" data-zu="vergessen">Passwort vergessen?</button></div>
+      </form>
+
+      <form id="f-mfa" hidden>
+        <h1>Bestätigungscode</h1>
+        <p class="unter">Bitte den sechsstelligen Code aus Ihrer Authenticator-App eingeben.</p>
+        <label for="m-code">Code</label>
+        <input id="m-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" required>
+        <button class="haupt" type="submit">Bestätigen</button>
+        <div class="zeile"><button class="link" type="button" data-act="abmelden">Abbrechen und abmelden</button></div>
+      </form>
+
+      <form id="f-vergessen" hidden>
+        <h1>Passwort zurücksetzen</h1>
+        <p class="unter">Wir senden Ihnen einen Link, mit dem Sie ein neues Passwort festlegen.</p>
+        <label for="v-mail">E-Mail-Adresse</label>
+        <input id="v-mail" type="email" autocomplete="username" required>
+        <button class="haupt" type="submit">Link senden</button>
+        <div class="zeile"><button class="link" type="button" data-zu="login">Zurück zur Anmeldung</button></div>
+      </form>
+
+      <form id="f-setzen" hidden novalidate>
+        <h1 id="s-titel">Neues Passwort festlegen</h1>
+        <p class="unter" id="s-unter">Bitte wählen Sie ein Passwort mit mindestens 12 Zeichen.</p>
+        <label for="s-pass">Neues Passwort</label>
+        <input id="s-pass" type="password" autocomplete="new-password" minlength="12" required>
+        <label for="s-pass2">Passwort wiederholen</label>
+        <input id="s-pass2" type="password" autocomplete="new-password" minlength="12" required>
+        <p class="hinweis">Tipp: Ein Satz aus mehreren Wörtern ist sicher und gut zu merken.</p>
+        <button class="haupt" type="submit">Passwort speichern</button>
+      </form>
+
+      <div id="f-warten"><h1>Einen Moment …</h1><p class="unter">Die Anmeldung wird geprüft.</p></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/konfig.js"></script>
+<script src="assets/daten.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = window.DeltaDaten, $ = (id) => document.getElementById(id);
+  const hash = new URLSearchParams((window.DELTA_HASH || '').replace(/^#/, ''));
+  const suche = new URLSearchParams(window.DELTA_SUCHE || '');
+  const FORMS = ['login', 'mfa', 'vergessen', 'setzen', 'warten'];
+  const zeige = (n) => { FORMS.forEach((f) => { $('f-' + f).hidden = f !== n; }); const i = $('f-' + n).querySelector('input'); if (i) setTimeout(() => i.focus(), 0); };
+  const melde = (text, art) => { const m = $('meldung'); m.hidden = !text; m.textContent = text || ''; m.className = 'meldung ' + (art || 'fehler'); };
+  const zurApp = () => location.replace('index.html');
+  const arbeite = async (form, fn) => {
+    const b = form.querySelector('button.haupt'); b.disabled = true; melde('');
+    try { await fn(); } catch (e) { melde(e.message); } finally { b.disabled = false; }
+  };
+
+  if (!D || !D.aktiv) {
+    zeige('warten'); $('f-warten').innerHTML = '<h1>Anmeldung nicht verfügbar</h1><p class="unter">Die Verbindung zum Anmeldedienst konnte nicht geladen werden. Bitte die Seite neu laden oder später erneut versuchen.</p>';
+    return;
+  }
+
+  document.addEventListener('click', async (e) => {
+    const z = e.target.closest('[data-zu]'); if (z) { melde(''); if (z.dataset.zu === 'vergessen') $('v-mail').value = $('l-mail').value; zeige(z.dataset.zu); }
+    if (e.target.closest('[data-act="abmelden"]')) { await D.abmelden(); melde(''); zeige('login'); }
+  });
+
+  // Nach Passwort und ggf. zweitem Faktor: Konto prüfen und weiter zur Anwendung
+  async function nachAnmeldung() {
+    const st = await D.mfaStufe();
+    if (st.noetig === 'aal2' && st.aktuell !== 'aal2') { zeige('mfa'); return; }
+    const ich = await D.ich().catch(() => null);
+    if (!ich || ich.status !== 'aktiv' || (D.nurAdministratoren && !ich.ist_admin)) {
+      await D.abmelden(); zeige('login');
+      melde('Ihr Konto ist für Delta noch nicht freigeschaltet. Bitte wenden Sie sich an Soll-Ist-IQ.');
+      return;
+    }
+    zurApp();
+  }
+
+  $('f-login').addEventListener('submit', (e) => { e.preventDefault(); arbeite(e.target, async () => { await D.anmelden($('l-mail').value, $('l-pass').value); $('l-pass').value = ''; await nachAnmeldung(); }); });
+  $('f-mfa').addEventListener('submit', (e) => { e.preventDefault(); arbeite(e.target, async () => { await D.mfaPruefen($('m-code').value); $('m-code').value = ''; await nachAnmeldung(); }); });
+  $('f-vergessen').addEventListener('submit', (e) => { e.preventDefault(); arbeite(e.target, async () => {
+    await D.passwortVergessen($('v-mail').value);
+    zeige('login'); melde('Falls ein Konto mit dieser Adresse besteht, ist der Link unterwegs. Bitte auch den Spam-Ordner prüfen.', 'ok');
+  }); });
+  $('f-setzen').addEventListener('submit', (e) => { e.preventDefault(); arbeite(e.target, async () => {
+    const p = $('s-pass').value;
+    if (p.length < 12) throw new Error('Bitte mindestens 12 Zeichen verwenden.');
+    if (p !== $('s-pass2').value) throw new Error('Die beiden Passwörter stimmen nicht überein.');
+    await D.passwortSetzen(p); $('s-pass').value = $('s-pass2').value = '';
+    melde('Passwort gespeichert.', 'ok'); await nachAnmeldung();
+  }); });
+
+  // Start
+  (async () => {
+    zeige('warten');
+    if (hash.get('error_description')) {
+      zeige('vergessen');
+      melde(/expired|invalid/i.test(hash.get('error_description')) ? 'Der Link ist abgelaufen oder wurde schon verwendet. Bitte fordern Sie einen neuen an.' : hash.get('error_description'));
+      history.replaceState(null, '', 'anmeldung.html');
+      return;
+    }
+    const typ = hash.get('type');
+    if (typ === 'invite' || typ === 'recovery') {
+      // Supabase liest die Anmeldung aus dem Link; danach ein eigenes Passwort festlegen
+      for (let i = 0; i < 20 && !(await D.sitzung()); i++) await new Promise((r) => setTimeout(r, 150));
+      history.replaceState(null, '', 'anmeldung.html');
+      if (await D.sitzung()) {
+        if (typ === 'invite') { $('s-titel').textContent = 'Willkommen bei Delta'; $('s-unter').textContent = 'Bitte legen Sie Ihr Passwort fest (mindestens 12 Zeichen).'; }
+        zeige('setzen'); return;
+      }
+      zeige('vergessen'); melde('Der Link konnte nicht verwendet werden. Bitte fordern Sie einen neuen an.'); return;
+    }
+    if (suche.get('hinweis') === 'kein-zugang') { zeige('login'); melde('Ihr Konto ist für Delta noch nicht freigeschaltet. Bitte wenden Sie sich an Soll-Ist-IQ.'); return; }
+    if (suche.get('hinweis') === 'abgemeldet') { zeige('login'); melde('Sie wurden abgemeldet.', 'info'); return; }
+    if (await D.sitzung()) { await nachAnmeldung(); return; }
+    zeige('login');
+  })().catch((e) => { zeige('login'); melde(e.message); });
+})();
+</script>
+</body>
+</html>
