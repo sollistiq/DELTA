@@ -7,12 +7,35 @@
 <link rel="icon" type="image/png" href="assets/delta-logo.png">
 <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/app.css">
+<script>
+// Einladungs- und Rücksetz-Links von Supabase landen auf der Startseite: weiter zur Anmeldeseite
+if (/(^#|&)(access_token|error_description)=/.test(location.hash)) location.replace('anmeldung.html' + location.hash);
+document.documentElement.classList.add('pruefe');
+</script>
+<style>html.pruefe body>*{visibility:hidden}</style>
 </head>
 <body>
 <div id="app" class="app"></div>
 <div id="drawer-bg" class="drawer-bg"></div>
 <aside id="drawer" class="drawer" aria-label="Details"></aside>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/konfig.js"></script>
+<script src="assets/daten.js"></script>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script>
+// Schutz: ohne gültige Anmeldung bleibt die Seite unsichtbar und leitet zur Anmeldung weiter
+(async () => {
+  try {
+    const ich = await window.DeltaDaten.schutz();
+    window.DELTA_ICH = ich;
+    document.documentElement.classList.remove('pruefe');
+    window.dispatchEvent(new CustomEvent('delta:angemeldet', { detail: ich }));
+  } catch (e) {
+    document.documentElement.classList.remove('pruefe');
+    document.body.innerHTML = '<p style="font:14px Inter,system-ui,sans-serif;padding:40px;color:#A23B2A">' + String(e.message).replace(/[<>&]/g, '') + ' <a href="anmeldung.html">Zur Anmeldung</a></p>';
+  }
+})();
+</script>
 </body>
 </html>
