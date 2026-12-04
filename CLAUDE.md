@@ -13,6 +13,16 @@
 4. **Supabase-Spezialfunktionen sparsam nutzen.** Echtzeit, Edge Functions und Storage-Regeln nur dünn und austauschbar. Dateien werden S3-kompatibel abgelegt.
 5. **Prüfungen erweitern.** Jede neue Tabelle mit `mandant_id` bekommt Zeilenrechte und Tests in `datenbank/tests/`. Die GitHub-Prüfungen müssen grün sein, bevor etwas nach `main` geht.
 
+## Grundsatz Nachvollziehbarkeit (04.12.2026, Vorgabe von Patrick)
+
+**Jede berechnete Summe muss per Klick nachvollziehbar sein.** Ohne Herkunft fehlt der Detailblick des Controllings („Was ist passiert?“).
+
+- Jeder berechnete Wert in Tabellen, Kacheln und Detailfenstern ist anklickbar und öffnet seine Herkunft: Formel in Worten, Bestandteile mit Beträgen, Quelle (Import, Plan, Freigabe, Beleg) und Stand.
+- Bestandteile sind ihrerseits anklickbar, bis zur untersten verfügbaren Ebene (Konto → Monat → Buchung bzw. Beleg). Im Detailfenster gibt es „← zurück“.
+- Geänderte Eingabewerte (z. B. Budgets) haben einen Verlauf: Ausgangswert, wer, wann, alt → neu.
+- Summen der Aufschlüsselung stimmen exakt mit dem angeklickten Wert überein (Rundungsrest auf die letzte Zeile).
+- Neue Ansichten werden erst übernommen, wenn diese Regel erfüllt ist. Werkzeug: `hkDrawer()` in `app/assets/app.js`.
+
 ## Sonstiges
 
 - Sprache der Oberfläche und Dokumentation: Deutsch. Corporate Design: Navy #17253F, Bronze #795B42, Schrift Inter (opsz 18). Bearbeitbare Felder einheitlich, geänderte Werte mit bronzener Ecke.
