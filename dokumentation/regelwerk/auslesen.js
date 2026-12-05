@@ -2,7 +2,8 @@
 /* Delta · Regelwerk auslesen
  *
  * Liest Regeln und Formeln aus dem Code (app.js, pakete.js, data.js, Migrationen) und aus regeln.js und schreibt
- * dokumentation/regelwerk/regelwerk.json. Daraus erzeugt excel.py die Excel-Datei dokumentation/Delta-Regelwerk.xlsx.
+ * app/regelwerk/regelwerk.json. Daraus erzeugt excel.py die Excel-Datei app/regelwerk/Delta-Regelwerk.xlsx.
+ * Beide liegen in der Anwendung: Delta zeigt sie unter Verwaltung → Regelwerk (nur Administrator und Berater).
  *
  *   node dokumentation/regelwerk/auslesen.js                  regelwerk.json schreiben (bricht ab, wenn sich eine Quelle geändert hat)
  *   node dokumentation/regelwerk/auslesen.js --aktualisieren  nach Prüfung der Beschreibungen: Prüfsummen neu setzen und schreiben
@@ -13,7 +14,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = r
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const lies = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const ZIEL = path.join(__dirname, 'regelwerk.json'), PRUEF = path.join(__dirname, 'pruefsummen.json');
+const ZIEL = path.join(ROOT, 'app/regelwerk/regelwerk.json'), XLSX = path.join(ROOT, 'app/regelwerk/Delta-Regelwerk.xlsx'), PRUEF = path.join(__dirname, 'pruefsummen.json');
 const modus = process.argv.includes('--pruefen') ? 'pruefen' : process.argv.includes('--aktualisieren') ? 'aktualisieren' : 'schreiben';
 const fehler = [];
 
@@ -182,7 +183,9 @@ const ergebnis = {
   kennzahlen, formeln: R.formeln.map((f) => Object.assign({ hinweis: '' }, f)), bwa, annahmen: R.annahmen.map((a) => Object.assign({ hinweis: '' }, a)),
   pakete, kreditauflagen, quellen: Object.values(quellen).sort((a, b) => a.ref.localeCompare(b.ref))
 };
-const json = JSON.stringify(ergebnis, null, 1) + '\n';
+// Fassung: Kennung des Inhalts. Steht in Delta und in der Excel-Datei, damit ein gesicherter Abzug als veraltet erkennbar ist.
+ergebnis.fassung = crypto.createHash('sha1').update(JSON.stringify(ergebnis)).digest('hex').slice(0, 8);
+const json = JSON.stringify(Object.assign({ stand: ergebnis.stand, fassung: ergebnis.fassung }, ergebnis), null, 1) + '\n';
 
 // ---------- Ausgabe und Prüfung ----------
 const alt = fs.existsSync(PRUEF) ? JSON.parse(fs.readFileSync(PRUEF, 'utf8')) : {};
@@ -204,14 +207,13 @@ if (geaendert.length || neu.length) {
 if (modus === 'pruefen') {
   const bisher = fs.existsSync(ZIEL) ? fs.readFileSync(ZIEL, 'utf8') : '';
   if (bisher !== json) { console.error('Regelwerk: regelwerk.json ist nicht aktuell. Bitte ausführen: node dokumentation/regelwerk/auslesen.js && python3 dokumentation/regelwerk/excel.py'); process.exit(1); }
-  // Excel-Datei aus genau dieser regelwerk.json erzeugt? (Kennung in den Dateieigenschaften, gesetzt von excel.py)
-  const kennung = 'regelwerk.json ' + crypto.createHash('sha1').update(Buffer.from(json, 'utf8')).digest('hex').slice(0, 12);
+  // Excel-Datei aus genau dieser Fassung erzeugt? (Kennung in den Dateieigenschaften, gesetzt von excel.py)
   let kern = null;
-  try { kern = require('child_process').execFileSync('unzip', ['-p', path.join(ROOT, 'dokumentation/Delta-Regelwerk.xlsx'), 'docProps/core.xml'], { encoding: 'utf8' }); } catch (e) { kern = null; }
-  if (kern == null) { console.error('Regelwerk: dokumentation/Delta-Regelwerk.xlsx fehlt oder ist nicht lesbar.'); process.exit(1); }
-  if (!kern.includes(kennung)) { console.error('Regelwerk: Delta-Regelwerk.xlsx passt nicht zu regelwerk.json. Bitte ausführen: python3 dokumentation/regelwerk/excel.py'); process.exit(1); }
-  console.log('Regelwerk: aktuell (' + ergebnis.regeln.length + ' Regeln, ' + (ergebnis.kennzahlen.length + ergebnis.formeln.length + ergebnis.bwa.length + pakete.reduce((s, p) => s + p.kennzahlen.length, 0)) + ' Formeln, ' + ergebnis.quellen.length + ' Quellen).');
+  try { kern = require('child_process').execFileSync('unzip', ['-p', XLSX, 'docProps/core.xml'], { encoding: 'utf8' }); } catch (e) { kern = null; }
+  if (kern == null) { console.error('Regelwerk: app/regelwerk/Delta-Regelwerk.xlsx fehlt oder ist nicht lesbar.'); process.exit(1); }
+  if (!kern.includes('Fassung ' + ergebnis.fassung)) { console.error('Regelwerk: Delta-Regelwerk.xlsx passt nicht zu regelwerk.json. Bitte ausführen: python3 dokumentation/regelwerk/excel.py'); process.exit(1); }
+  console.log('Regelwerk: aktuell, Fassung ' + ergebnis.fassung + ' (' + ergebnis.regeln.length + ' Regeln, ' + (ergebnis.kennzahlen.length + ergebnis.formeln.length + ergebnis.bwa.length + pakete.reduce((s, p) => s + p.kennzahlen.length, 0)) + ' Formeln, ' + ergebnis.quellen.length + ' Quellen).');
   process.exit(0);
 }
 fs.writeFileSync(ZIEL, json);
-console.log('Regelwerk: regelwerk.json geschrieben (' + ergebnis.regeln.length + ' Regeln, ' + ergebnis.formeln.length + ' Formeln, ' + kennzahlen.length + ' Kennzahlen, ' + pakete.length + ' Pakete).');
+console.log('Regelwerk: regelwerk.json geschrieben, Fassung ' + ergebnis.fassung + ' (' + ergebnis.regeln.length + ' Regeln, ' + ergebnis.formeln.length + ' Formeln, ' + kennzahlen.length + ' Kennzahlen, ' + pakete.length + ' Pakete).');

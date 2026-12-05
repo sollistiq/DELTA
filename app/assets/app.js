@@ -47,7 +47,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const cls = (v, gut) => (Math.abs(v) < 0.5 ? '' : (v > 0) === gut ? 'pos' : 'neg');
   const ICON = {
-    home: 'M3 10l9-7 9 7v10H3z', liq: 'M3 17l5-5 4 4 8-8M15 8h5v5', week: 'M4 5h16v15H4zM4 9h16M9 3v4M15 3v4', budget: 'M4 19V9M10 19V5M16 19v-7M22 19H2',
+    home: 'M3 10l9-7 9 7v10H3z', regel: 'M5 4.5A1.5 1.5 0 016.5 3H19v15H6.5A1.5 1.5 0 005 19.5zM5 19.5A1.5 1.5 0 006.5 21H19v-3M9 7h6M9 11h6', liq: 'M3 17l5-5 4 4 8-8M15 8h5v5', week: 'M4 5h16v15H4zM4 9h16M9 3v4M15 3v4', budget: 'M4 19V9M10 19V5M16 19v-7M22 19H2',
     bank: 'M3 9l9-5 9 5M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18', erw: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0', cock: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',
     bwa: 'M7 3h8l4 4v14H7zM10 12h6M10 16h6', prog: 'M3 3v18h18M7 14l4-4 3 3 5-6', bil: 'M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0z', kz: 'M12 21a9 9 0 110-18 9 9 0 010 18zM12 12l4-3',
     plan: 'M4 6h16M4 12h10M4 18h7', pers: 'M16 11a3 3 0 100-6 3 3 0 000 6zM8 11a3 3 0 100-6 3 3 0 000 6zM2 20a6 6 0 0112 0M14 20a6 6 0 018-5.6', betr: 'M3 21V9l6 4V9l6 4V5h6v16z',
@@ -71,7 +71,7 @@
     ['BETRIEB', [['betrieb', 'Betriebskennzahlen', 'betr', 1]]],
     ['AUSGABE', [['berichte', 'Berichte', 'ber'], ['dashboards', 'Dashboards', 'dash']]],
     ['DATEN', [['daten', 'Daten und Import', 'daten']]],
-    ['VERWALTUNG', [['zugriffe', 'Zugriffe im Mandanten', 'pers'], ['benutzer', 'Benutzer und Rollen', 'lock']]]
+    ['VERWALTUNG', [['zugriffe', 'Zugriffe im Mandanten', 'pers'], ['benutzer', 'Benutzer und Rollen', 'lock'], ['regelwerk', 'Regelwerk', 'regel']]]
   ];
   // ---------- Benutzer, Rollen, Rechte ----------
   const MODULE = [['liq', 'Liquidität'], ['ctrl', 'Controlling'], ['plan', 'Planung'], ['pers', 'Personal'], ['betr', 'Betrieb'], ['aus', 'Berichte und Dashboards'], ['daten', 'Daten und Import'], ['admin', 'Benutzer und Rollen'], ['risk', 'Risiko und Frühwarnung']];
@@ -79,7 +79,9 @@
   const ROUTE_MOD = { mandanten: '*', liquiditaet: 'liq', wochen: 'liq', budget: 'liq', transaktionen: 'liq', erwartet: 'liq', cockpit: 'ctrl', bwa: 'ctrl', prognose: 'ctrl', bilanz: 'ctrl', kennzahlen: 'ctrl', planung: 'plan', personal: 'pers', betrieb: 'betr', berichte: 'aus', dashboards: 'aus', daten: 'daten', benutzer: 'admin', zugriffe: 'admin', budgets: 'plan', obligo: 'plan', risiko: 'risk', finanzstatus: 'risk', vorschau: 'risk', risikoinventar: 'risk', banken: 'risk', befunde: 'risk', risikobericht: 'risk' };
   const STUFE = ['Kein Zugriff', 'Lesen', 'Bearbeiten'];
   // Funktionen = einzelne Ansichten. Rollen sind Vorlagen je Funktion; je Mandant und Benutzer sind Abweichungen möglich.
-  const FUNKTIONEN = NAV.filter(([g]) => g).flatMap(([g, it]) => it.map(([r, l]) => [r, l, g]));
+  // Nur für Soll-Ist-IQ intern, fest an die Rolle gebunden und nicht über Rollen oder Abweichungen freizugeben
+  const NUR_INTERN = { regelwerk: ['admin', 'berater'] };
+  const FUNKTIONEN = NAV.filter(([g]) => g).flatMap(([g, it]) => it.map(([r, l]) => [r, l, g])).filter(([r]) => !NUR_INTERN[r]);
   const FNAME = Object.fromEntries(FUNKTIONEN.map(([r, l]) => [r, l]));
   const rolle = (name, beschr, r, f, fest, ausnahmen) => ({ name, beschr,
     rechte: Object.fromEntries(FUNKTIONEN.map(([rt]) => [rt, (ausnahmen || {})[rt] != null ? ausnahmen[rt] : r[MODULE.findIndex(([k]) => k === ROUTE_MOD[rt])]])),
@@ -122,7 +124,7 @@
   const istAdmin = (b) => (b || ich()).rolle === 'admin';
   const rollenRecht = (b, r) => ((U.rollen[b.rolle] || {}).rechte || {})[r] || 0;
   const abwRecht = (b, r, m) => (istAdmin(b) ? null : (((U.zugriff || {})[m || S.mandant] || {})[b.id] || {})[r]);
-  const rechtFuer = (b, r, m) => { if (r === 'mandanten' || !FNAME[r]) return 2; const ab = abwRecht(b, r, m); return ab != null ? ab : rollenRecht(b, r); };
+  const rechtFuer = (b, r, m) => { if (NUR_INTERN[r]) return NUR_INTERN[r].includes(b.rolle) ? 2 : 0; if (r === 'mandanten' || !FNAME[r]) return 2; const ab = abwRecht(b, r, m); return ab != null ? ab : rollenRecht(b, r); };
   const permR = (r) => rechtFuer(ich(), r);
   const abwFlag = (b, f, m) => (istAdmin(b) ? null : (((U.zflags || {})[m || S.mandant] || {})[b.id] || {})[f]);
   const flagFuer = (b, f, m) => { const ab = abwFlag(b, f, m); return ab != null ? ab : !!((U.rollen[b.rolle] || {}).flags || {})[f]; };
@@ -1015,6 +1017,57 @@
         '<div class="card"><h2>Kontozuordnung (SKR04 → BWA-Zeile)</h2><div class="tbox" style="max-height:360px;overflow:auto;margin-top:8px"><table class="t"><thead><tr><th class="l">Konto</th><th class="l">Bezeichnung</th><th class="l">BWA-Zeile</th><th>Saldo Jan–Okt</th></tr></thead><tbody>' + Object.values(d.konten).map((k) => '<tr><td class="l">' + k.nr + '</td><td class="l">' + esc(k.name) + '</td><td class="l">' + D.BWA.find((b) => b[0] === k.zeile)[1] + '</td><td>' + eur(sum(k.ist.map((v, j) => (M[j].y === 2026 && v ? v : 0)))) + '</td></tr>').join('') + '</tbody></table></div></div>' };
   };
 
+  // ---------- Regelwerk (nur intern: Administrator und Berater) ----------
+  // Erzeugt aus dem Code (dokumentation/regelwerk), liegt mit der Anwendung unter regelwerk/ und ist damit nach jeder Übernahme aktuell.
+  let RW = null, RWL = false;
+  function rwLaden() {
+    if (RW || RWL) return; RWL = true;
+    fetch('regelwerk/regelwerk.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((j) => { RW = j; }, () => { RW = { fehler: true }; }).then(() => { RWL = false; if (/^#\/regelwerk/.test(location.hash)) render(); });
+  }
+  V.regelwerk = () => {
+    rwLaden();
+    const tab = S.rwTab || 'regeln', right = pills('rwTab', [['regeln', 'Beurteilungsregeln'], ['kz', 'Kennzahlen'], ['branche', 'Branchenkennzahlen'], ['formeln', 'Formeln'], ['pakete', 'Pakete'], ['annahmen', 'Annahmen'], ['aend', 'Änderungen']], tab);
+    const v = (html) => ({ title: 'Regelwerk', crumb: 'Beurteilungsregeln und Formeln von Delta · nur Soll-Ist-IQ intern', right, html });
+    if (!RW) return v('<div class="card"><p class="sub">Regelwerk wird geladen …</p></div>');
+    if (RW.fehler) return v('<div class="card"><h2>Regelwerk nicht verfügbar</h2><p class="sub">Die Datei regelwerk/regelwerk.json konnte nicht geladen werden.</p></div>');
+    const j = RW, ort = Object.fromEntries(j.quellen.map((q) => [q.ref, q.ort]));
+    const t = (x) => esc(x == null ? '' : String(x)).replace(/\n/g, '<br>');
+    const z = (x) => (x == null || x === '' ? '' : String(x).replace('.', ','));
+    const ber = (b) => (b ? z(b[0]) + ' bis ' + z(b[1]) : '');
+    const fund = (qs) => ((qs || []).length ? '<span class="fund">' + qs.map((q) => t(ort[q] || q)).join('<br>') + '</span>' : '');
+    const td = (inhalt, cls) => '<td class="l' + (cls ? ' ' + cls : '') + '">' + inhalt + '</td>';
+    const tabelle = (titel, info, kopf, zeilen, breiten) => '<div class="card"><div class="hd"><h2>' + titel + '</h2><span class="small">' + zeilen.length + (zeilen.length === 1 ? ' Eintrag' : ' Einträge') + '</span></div>' + (info ? '<p class="sub">' + info + '</p>' : '') +
+      '<div class="tbox"><table class="t rw"><thead><tr>' + kopf.map((k, i) => '<th class="l" style="width:' + breiten[i] + '%">' + k + '</th>').join('') + '</tr></thead><tbody>' + zeilen.map((r) => '<tr>' + r.join('') + '</tr>').join('') + '</tbody></table></div></div>';
+    const iso = j.stand.split('.').reverse().join('-');
+    const kopf = '<div class="card rw-kopf"><div class="hd"><h2>Stand ' + j.stand + ' · Fassung ' + j.fassung + '</h2>' +
+      (flag('export') ? '<a class="btn" href="regelwerk/Delta-Regelwerk.xlsx?f=' + j.fassung + '" download="Delta-Regelwerk-' + iso + '-' + j.fassung + '.xlsx">' + ico('ber', 14) + 'Excel herunterladen</a>' : '') + '</div>' +
+      '<p class="sub"><b>Gültig ist nur die Fassung hier in Delta.</b> Eine heruntergeladene Datei ist ein Abzug und veraltet, sobald Regeln geändert werden. Ihre Fassung steht oben in der Datei und in der Fußzeile; weicht sie von ' + j.fassung + ' ab, ist sie nicht mehr aktuell. Sichtbar nur für Administrator und Berater.</p></div>';
+    let html = '';
+    if (tab === 'regeln') html = tabelle('Beurteilungsregeln', 'Regeln, nach denen Delta die Lage eines Mandanten einordnet. Ampeln und Segmente sind Prüfanlässe, keine Feststellungen.', ['ID', 'Bereich', 'Regel', 'Bedingung bzw. Schwelle', 'Ergebnis und Folge', 'Gilt für', 'Je Mandant einstellbar', 'Hinweis und Fundstelle'],
+      j.regeln.map((r) => [td(t(r.id), 'id'), td(t(r.bereich)), td('<b>' + t(r.titel) + '</b>'), td(t(r.bedingung)), td(t(r.ergebnis)), td(t(r.gilt)), td(t(r.einstellbar) + (r.datenbank ? '<span class="fund">Datenbank: ' + t(r.datenbank) + '</span>' : '')), td(t(r.hinweis) + fund(r.quellen))]), [7, 9, 12, 18, 20, 9, 9, 16]);
+    else if (tab === 'kz') html = tabelle('Finanzkennzahlen', 'Für alle Branchenpakete. Zielbereich und Branchenwert sind Standardwerte; Abweichungen je Paket unter „Pakete“.', ['ID', 'Kennzahl', 'Bereich', 'Formel', 'Einheit', 'Richtung', 'Zielbereich', 'Branchenwert', 'Plan', 'Erste Reaktion'],
+      j.kennzahlen.map((k) => [td(t(k.id), 'id'), td('<b>' + t(k.name) + '</b><span class="fund">' + t(k.text) + '</span>'), td(t(k.bereich)), td(t(k.formel)), td(t(k.einheit)), td(t(k.richtung)), td(ber(k.ziel), 'nw'), td(z(k.branche)), td(t(z(k.plan))), td(t(k.reaktion))]), [5, 16, 9, 18, 6, 9, 8, 7, 7, 15]);
+    else if (tab === 'branche') html = tabelle('Branchenkennzahlen', 'Formeln der Branchenpakete. Plan ist dieselbe Formel auf Planwerten, sofern kein fester Plan angegeben ist.', ['ID', 'Paket', 'Kennzahl', 'Formel in Worten', 'Einheit', 'Richtung', 'Zielbereich', 'Branchenwert', 'Auswertung je', 'Erste Reaktion'],
+      j.pakete.flatMap((p) => p.kennzahlen.map((k) => [td(t(k.id), 'id'), td(t(p.name)), td('<b>' + t(k.name) + '</b><span class="fund">' + t(k.text) + '</span>'), td(t(k.worte)), td(t(k.einheit)), td(t(k.richtung)), td(ber(k.ziel), 'nw'), td(z(k.branche)), td(t(k.dimension)), td(t(k.reaktion))])), [5, 10, 16, 20, 6, 9, 8, 7, 9, 10]);
+    else if (tab === 'formeln') html = tabelle('Formeln', 'Berechnungen hinter Frühwarnung, Finanzstatus, Liquiditätsvorschau, Stresstest, Kreditauflagen, Risikoinventar, Budgets, Obligo und BWA. Feste Werte stehen zusätzlich unter „Annahmen“.', ['ID', 'Bereich', 'Größe', 'Formel in Worten', 'Einheit', 'Hinweis und Fundstelle'],
+      j.bwa.map((b) => [td(t(b.id), 'id'), td('BWA'), td('<b>' + t(b.name) + '</b>'), td(t(b.name + ' = ' + b.formel)), td('Währung'), td('<span class="fund">app/assets/data.js · SUMMEN</span>')])
+        .concat(j.formeln.map((f) => [td(t(f.id), 'id'), td(t(f.bereich)), td('<b>' + t(f.name) + '</b>'), td(t(f.formel)), td(t(f.einheit)), td(t(f.hinweis) + fund(f.quellen))])), [9, 13, 16, 34, 8, 20]);
+    else if (tab === 'pakete') {
+      const regeln = j.pakete.flatMap((p) => { const m = p.mandanten.join(', '), r = [];
+        p.nichtAnwendbar.forEach((x) => r.push([p.name, 'Frühwarnung nicht anwendbar', x.name, x.grund, m]));
+        p.namen.forEach((x) => r.push([p.name, 'Andere Bezeichnung', x.standard, 'heißt hier „' + x.name + '“', m]));
+        if (p.sammel.length) r.push([p.name, 'Sammelkonten', 'Anteil größter Kunde', 'Partner, deren Name einen dieser Teile enthält, zählen zum Umsatz, aber nicht als Kunde: ' + p.sammel.map((x) => '„' + x + '“').join(', '), m]);
+        if (!r.length) r.push([p.name, 'Frühwarnung', 'alle Kennzahlen', 'alle Frühwarn-Kennzahlen anwendbar, keine Sammelkonten außer „(Sammel)“', m]);
+        return r; });
+      const werte = j.pakete.flatMap((p) => p.kzAbweichung.map((x) => { const k = j.kennzahlen.find((y) => y.id === x.id) || {}; return [td(t(p.name)), td(t(x.id), 'id'), td(t(k.name || x.id)), td(t(x.name)), td(ber(x.ziel), 'nw'), td(z(x.branche)), td(z(x.plan)), td(t(x.reaktion))]; }));
+      html = tabelle('Frühwarnung je Branchenpaket', 'Nicht anwendbare Kennzahlen zählen nicht für das Segment. „(Sammel)“ gilt in allen Paketen als Sammelkonto.', ['Paket', 'Art', 'Betrifft', 'Regel', 'Mustermandanten'], regeln.map((r) => r.map((x, i) => td(i === 0 ? '<b>' + t(x) + '</b>' : t(x)))), [14, 16, 16, 36, 18]) +
+        tabelle('Abweichende Werte der Finanzkennzahlen', 'Leere Felder: Standard aus „Kennzahlen“.', ['Paket', 'ID', 'Kennzahl (Standard)', 'Bezeichnung im Paket', 'Zielbereich', 'Branchenwert', 'Plan fest', 'Erste Reaktion'], werte, [12, 6, 14, 16, 9, 8, 7, 28]);
+    } else if (tab === 'annahmen') html = tabelle('Annahmen', 'Feste Werte im Code, die Ergebnisse beeinflussen. Vor der Weitergabe eines Ergebnisses mit dem Mandanten abstimmen.', ['ID', 'Wert', 'Bedeutung', 'Wirkt auf', 'Hinweis und Fundstelle'],
+      j.annahmen.map((a) => [td(t(a.id), 'id'), td('<b>' + t(a.wert) + '</b>'), td(t(a.bedeutung)), td(t(a.wirkt)), td(t(a.hinweis) + fund(a.quellen))]), [6, 16, 32, 20, 26]);
+    else html = tabelle('Änderungen', '', ['Datum', 'Änderung'], j.aenderungen.slice().reverse().map((a) => [td(t(a[0]), 'id'), td(t(a[1]))]), [12, 88]);
+    return v(kopf + html);
+  };
   V.keinzugriff = () => ({ title: 'Kein Zugriff', crumb: '', html: '<div class="card"><h2>Für diesen Bereich fehlt die Berechtigung</h2><p class="sub">Ihre Rolle „' + U.rollen[ich().rolle].name + '“ hat hier keinen Zugriff. <a href="#/mandanten">Zur Startseite</a></p></div>' });
 
   V.zugriffe = () => {
@@ -1036,7 +1089,7 @@
     const html = '<div class="hint" style="padding:10px 14px">Die Rolle legt fest, was ein Benutzer standardmäßig sieht. Hier lassen sich für <b>' + esc(m.name) + '</b> einzelne Funktionen je Benutzer zusätzlich freigeben oder sperren. Abweichungen von der Rolle sind bronze umrandet. Rollen selbst werden unter <a href="#/benutzer">Benutzer und Rollen</a> gepflegt.</div>' +
       '<div class="card"><div class="hd"><h2>' + nutzer.length + ' Benutzer mit Zugang zu ' + esc(m.name) + '</h2><span class="small">Änderungen wirken sofort und werden protokolliert</span></div><div class="tbox"><table class="t zmatrix"><thead><tr><th class="l">Funktion</th>' +
       nutzer.map((b) => '<th class="l">' + esc(b.name) + '<div style="font-weight:400;font-size:10px">' + U.rollen[b.rolle].name + (nAbw(b) ? ' · ' + nAbw(b) + ' Abweichung' + (nAbw(b) > 1 ? 'en' : '') : '') + '</div>' + (!istAdmin(b) && nAbw(b) && darf ? '<button class="mini keep" data-act="zreset" data-u="' + b.id + '" style="margin:4px 0 0">auf Rolle zurücksetzen</button>' : '') + (b.id !== U.aktiv && b.status === 'aktiv' ? '<button class="mini keep" data-act="als" data-id="' + b.id + '" style="margin:4px 0 0 0">Ansicht als</button>' : '') + '</th>').join('') + '</tr></thead><tbody>' +
-      NAV.filter(([g]) => g).map(([g, it]) => '<tr class="h"><td class="l" colspan="' + (nutzer.length + 1) + '">' + g.charAt(0) + g.slice(1).toLowerCase() + '</td></tr>' + it.map(([rt, n]) => '<tr><td class="l">' + n + '</td>' + nutzer.map((b) => zelle(b, rt)).join('') + '</tr>').join('')).join('') +
+      NAV.filter(([g]) => g).map(([g, it]) => '<tr class="h"><td class="l" colspan="' + (nutzer.length + 1) + '">' + g.charAt(0) + g.slice(1).toLowerCase() + '</td></tr>' + it.filter(([rt]) => !NUR_INTERN[rt]).map(([rt, n]) => '<tr><td class="l">' + n + '</td>' + nutzer.map((b) => zelle(b, rt)).join('') + '</tr>').join('')).join('') +
       '<tr class="h"><td class="l" colspan="' + (nutzer.length + 1) + '">Zusätzliche Rechte</td></tr>' + FLAGS.map(([f, n]) => '<tr><td class="l">' + n + '</td>' + nutzer.map((b) => fzelle(b, f)).join('') + '</tr>').join('') +
       '</tbody></table></div></div>';
     return { title: 'Zugriffe im Mandanten', crumb: esc(m.name) + ' · Funktionen je Benutzer freigeben oder sperren', html };
@@ -1056,7 +1109,7 @@
     } else if (tab === 'rollen') {
       const sel = (k, rt) => '<select class="sel" data-rchg="' + rt + '" data-r="' + k + '"' + (R[k].fest ? ' disabled' : '') + ' aria-label="' + R[k].name + ' ' + FNAME[rt] + '" style="min-width:110px">' + STUFE.map((t, n) => '<option value="' + n + '"' + ((R[k].rechte[rt] || 0) === n ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
       html = '<div class="card"><div class="hd"><h2>Rollen als Vorlagen je Funktion</h2><span class="small">Kein Zugriff blendet die Funktion aus · Lesen zeigt sie ohne Bearbeitung · Abweichungen je Benutzer und Mandant unter <a href="#/zugriffe">Zugriffe im Mandanten</a></span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Funktion</th>' + rk.map((k) => '<th class="l" style="min-width:130px">' + R[k].name + '<div style="font-weight:400;font-size:10px">' + U.benutzer.filter((b) => b.rolle === k).length + ' Benutzer</div></th>').join('') + '</tr></thead><tbody>' +
-        NAV.filter(([g]) => g).map(([g, it]) => '<tr class="h"><td class="l" colspan="' + (rk.length + 1) + '">' + g.charAt(0) + g.slice(1).toLowerCase() + '</td></tr>' + it.map(([rt, n]) => '<tr><td class="l">' + n + '</td>' + rk.map((k) => '<td class="l">' + sel(k, rt) + '</td>').join('') + '</tr>').join('')).join('') +
+        NAV.filter(([g]) => g).map(([g, it]) => '<tr class="h"><td class="l" colspan="' + (rk.length + 1) + '">' + g.charAt(0) + g.slice(1).toLowerCase() + '</td></tr>' + it.filter(([rt]) => !NUR_INTERN[rt]).map(([rt, n]) => '<tr><td class="l">' + n + '</td>' + rk.map((k) => '<td class="l">' + sel(k, rt) + '</td>').join('') + '</tr>').join('')).join('') +
         '<tr class="h"><td class="l" colspan="' + (rk.length + 1) + '">Zusätzliche Rechte</td></tr>' +
         FLAGS.map(([f, n]) => '<tr><td class="l">' + n + '</td>' + rk.map((k) => '<td class="l"><input type="checkbox" data-fchg="' + f + '" data-r="' + k + '"' + (R[k].flags[f] ? ' checked' : '') + (R[k].fest ? ' disabled' : '') + ' aria-label="' + n + '"></td>').join('') + '</tr>').join('') +
         '<tr><td class="l small">Beschreibung</td>' + rk.map((k) => '<td class="l small">' + R[k].beschr + '</td>').join('') + '</tr></tbody></table></div></div>' +

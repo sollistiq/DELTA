@@ -6,7 +6,7 @@ Controlling-Anwendung für Mandanten von Soll-Ist-IQ: Liquidität, Controlling, 
 | --- | --- |
 | `app/` | Anwendung ohne Build-Schritt: `index.html`, `import.html`, `assets/` und Importvorlagen in `vorlagen/` |
 | `datenbank/` | PostgreSQL-Schema mit Mandantentrennung und Zeilenrechten, Grunddaten, Prüfungen (siehe `datenbank/LIESMICH.md`) |
-| `dokumentation/` | `Delta-Regelwerk.xlsx`: alle Beurteilungsregeln und Formeln, erzeugt aus dem Code (siehe `dokumentation/regelwerk/`) |
+| `dokumentation/` | Erzeugung des Regelwerks (alle Beurteilungsregeln und Formeln) aus dem Code; Ergebnis in `app/regelwerk/`, in Delta unter Verwaltung → Regelwerk |
 | `.github/workflows/` | automatische Prüfungen bei jeder Änderung |
 | `netlify.toml` | Veröffentlichung: Netlify stellt den Ordner `app/` bereit |
 
@@ -19,4 +19,4 @@ Controlling-Anwendung für Mandanten von Soll-Ist-IQ: Liquidität, Controlling, 
 ## Wichtig
 
 - Keine Zugangsdaten, Schlüssel oder echten Mandantendaten in dieses Repository legen. Der Supabase-Service-Schlüssel gehört nur in die Umgebungsvariablen der Server, nie in `app/`.
-- Alles in `app/` ist für jeden mit Zugang zur Netlify-Seite abrufbar. Die Ordner `datenbank/` und `dokumentation/` werden nicht veröffentlicht.
+- Alles in `app/` ist für jeden mit Zugang zur Netlify-Seite abrufbar, auch `app/regelwerk/`: Die Seite Regelwerk ist nur für Administrator und Berater sichtbar, die Dateien selbst sind bis zur Anmeldung über die Datenbank (Stufe 2) aber über ihre Adresse erreichbar. Die Ordner `datenbank/` und `dokumentation/` werden nicht veröffentlicht.

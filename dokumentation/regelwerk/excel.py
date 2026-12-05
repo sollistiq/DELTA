@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Delta · Regelwerk als Excel-Datei.
 
-Liest dokumentation/regelwerk/regelwerk.json (erzeugt von auslesen.js) und schreibt dokumentation/Delta-Regelwerk.xlsx.
+Liest app/regelwerk/regelwerk.json (erzeugt von auslesen.js) und schreibt app/regelwerk/Delta-Regelwerk.xlsx.
+Delta bietet die Datei unter Verwaltung → Regelwerk zum Herunterladen an.
 Aufruf aus dem Projektordner: python3 dokumentation/regelwerk/excel.py
 """
-import hashlib
 import json
 import os
 
@@ -14,8 +14,10 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-QUELLE = os.path.join(HIER, 'regelwerk.json')
-ZIEL = os.path.join(HIER, '..', 'Delta-Regelwerk.xlsx')
+APP = os.path.join(HIER, '..', '..', 'app', 'regelwerk')
+QUELLE = os.path.join(APP, 'regelwerk.json')
+ZIEL = os.path.join(APP, 'Delta-Regelwerk.xlsx')
+ORT = 'Delta → Verwaltung → Regelwerk'
 
 NAVY, BRONZE, SAND, HELL = '17253F', '795B42', 'F3ECE3', 'F7F5F1'
 SCHRIFT = 'Arial'
@@ -28,9 +30,8 @@ F_KLEIN = Font(name=SCHRIFT, size=9, color='5A6372')
 OBEN = Alignment(vertical='top', wrap_text=True)
 LINIE = Border(bottom=Side(style='thin', color='E3E6EB'))
 
-ROH = open(QUELLE, 'rb').read()
-KENNUNG = 'regelwerk.json ' + hashlib.sha1(ROH).hexdigest()[:12]  # prüft auslesen.js --pruefen
-j = json.loads(ROH.decode('utf-8'))
+j = json.load(open(QUELLE, encoding='utf-8'))
+KENNUNG = 'Fassung ' + j['fassung']  # prüft auslesen.js --pruefen
 ort = {q['ref']: q['ort'] for q in j['quellen']}
 summe = {q['ref']: q['summe'] for q in j['quellen']}
 
@@ -155,8 +156,13 @@ ws.title = 'Übersicht'
 ws.sheet_properties.tabColor = NAVY
 ws['A1'] = 'Delta · Regelwerk und Formeln'
 ws['A1'].font = F_TITEL
-ws['A2'] = 'Stand ' + j['stand'] + ' · erzeugt aus dem Code von Delta (dokumentation/regelwerk). Musterwerte und Annahmen sind gekennzeichnet.'
+ws['A2'] = 'Stand ' + j['stand'] + ' · Fassung ' + j['fassung'] + ' · erzeugt aus dem Code von Delta. Musterwerte und Annahmen sind gekennzeichnet.'
 ws['A2'].font = F_KLEIN
+ws['A3'] = 'Gültig ist nur die Fassung in ' + ORT + '. Diese Datei ist ein Abzug und veraltet, sobald Regeln geändert werden: Fassung dort vergleichen.'
+ws['A3'].font = Font(name=SCHRIFT, size=10, bold=True, color=BRONZE)
+ws.merge_cells('A3:C3')
+ws['A3'].alignment = OBEN
+ws.row_dimensions[3].height = 28
 ws['A4'] = 'Inhalt'
 ws['A4'].font = F_UNTER
 inhalt = [
@@ -199,7 +205,7 @@ for n, t in enumerate(lesen, r + 1):
 r = r + len(lesen) + 2
 ws.cell(row=r, column=1, value='Pflege').font = F_UNTER
 pflege = [
-    'Die Datei wird aus dem Code erzeugt: node dokumentation/regelwerk/auslesen.js, danach python3 dokumentation/regelwerk/excel.py.',
+    'Die Datei wird aus dem Code erzeugt (dokumentation/regelwerk im Repository) und steht nach jeder Änderung in ' + ORT + ', sichtbar für Administrator und Berater.',
     'Ändert sich eine Regel oder Formel im Code, schlägt die GitHub-Prüfung an, bis die Beschreibung in dokumentation/regelwerk/regeln.js geprüft und die Datei neu erzeugt ist.',
     'Neue Regeln und Formeln werden in regeln.js ergänzt; Schwellen, Kennzahlen, Pakete, BWA und Kreditauflagen kommen automatisch.',
 ]
@@ -221,7 +227,7 @@ for s in wb.worksheets:
     s.page_setup.fitToHeight = 0
     s.sheet_properties.pageSetUpPr.fitToPage = True
     s.print_options.gridLines = False
-    s.oddFooter.left.text = 'Delta · Regelwerk · Stand ' + j['stand']
+    s.oddFooter.left.text = 'Delta · Regelwerk · Stand ' + j['stand'] + ' · Fassung ' + j['fassung'] + ' · gültig nur die Fassung in Delta'
     s.oddFooter.right.text = 'Seite &P von &N'
 
 wb.properties.title = 'Delta · Regelwerk und Formeln'
