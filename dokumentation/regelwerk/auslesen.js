@@ -91,7 +91,7 @@ const ebene = {}; FW.replace(/\{ id: '(\w+)', ebene: '(\w+)'/g, (m, id, e) => { 
 const festDrawer = (APP.match(/darfR\('risiko'\) && !\[([^\]]*)\]\.includes\(id\)/) || [])[1];
 const nichtEinstellbar = festDrawer ? literal('[' + festDrawer + ']') : [];
 const dbVorgabe = {};
-MIGR.forEach(({ t }) => { const a = t.indexOf('insert into delta.risiko_kennzahlen values'); if (a < 0) return; t.slice(a, t.indexOf(';', a)).replace(/\('(\w+)',\s*'([^']*)',\s*'([^']*)',\s*(-?[\d.]+),\s*(-?[\d.]+),\s*'(\w+)'\)/g, (m, id, n, e, g, r, ri) => { dbVorgabe[id] = { gelb: +g, rot: +r, richtung: ri }; }); });
+MIGR.forEach(({ t }) => { const a = t.indexOf('insert into delta.risiko_kennzahlen values'); if (a < 0) return; t.slice(a, t.indexOf(';', a)).replace(/\('(\w+)',\s*'([^']*)',\s*'([^']*)',\s*(-?[\d.]+|null),\s*(-?[\d.]+|null),\s*'(\w+)'\)/g, (m, id, n, e, g, r, ri) => { dbVorgabe[id] = { gelb: g === 'null' ? null : +g, rot: r === 'null' ? null : +r, einheit: e, richtung: ri }; }); });
 
 // ---------- Konstanten der Beurteilung ----------
 const STUFEN = literal(rechteSeite('STUFEN'));
@@ -146,9 +146,9 @@ const nichtFuer = (id) => pakete.filter((p) => p.nichtAnwendbar.some((x) => x.id
 const fwRegeln = Object.entries(SCHWELLEN).map(([id, s]) => {
   const [g, r] = s.std, db = dbVorgabe[id], nf = nichtFuer(id), um = umbenannt(id);
   return { id: 'FW-' + id.toUpperCase(), bereich: 'Frühwarnung · ' + (EBENE[ebene[id]] || 'Frühwarnung'), titel: s.name + (um.length ? ' (' + um.join('; ') + ')' : ''),
-    bedingung: s.text(g, r), ergebnis: 'gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar',
+    bedingung: g == null ? s.text(0, r, () => 'X').replace('von X', 'des Mandanten') + '; ohne Festlegung ist Gelb nicht bewertbar (nicht verfügbar)' : s.text(g, r), ergebnis: 'gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar',
     gilt: nf.length ? 'alle Pakete außer ' + nf.join(', ') + ' (dort nicht anwendbar)' : 'alle Pakete', einstellbar: nichtEinstellbar.includes(id) ? 'nein' : 'ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf',
-    datenbank: db ? 'gelb ' + db.gelb + ' · rot ' + db.rot + ' (' + (db.richtung === 'hoch' ? 'ab Schwelle schlechter' : 'bis Schwelle schlechter') + ')' : '–',
+    datenbank: db ? (db.gelb == null ? 'gelb ohne Vorgabe (je Mandant)' : 'gelb ' + db.gelb) + ' · rot ' + db.rot + (db.einheit && db.einheit !== 'Währung' ? ' ' + db.einheit : '') + ' (' + (db.richtung === 'hoch' ? 'ab Schwelle schlechter' : 'bis Schwelle schlechter') + ')' : '–',
     hinweis: '', quellen: ['app:SCHWELLEN', 'app:fruehwarnung'].concat(db ? ['db:risiko_ampel'] : []), auto: true };
 });
 const stufenRegeln = STUFEN.slice(1).map(([n, t], i) => ({ id: 'FW-STUFE-' + (i + 1), bereich: 'Frühwarnung · Stufen', titel: 'Stufe ' + (i + 1) + ': ' + n, bedingung: i === 4 ? 'nur nach Prüfung durch Rechtsanwalt oder Sachverständige, mit Angabe, wer geprüft hat' : 'Einstufung in der Befund-Akte durch die Mandatsverantwortung',

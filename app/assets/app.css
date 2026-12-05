@@ -456,3 +456,9 @@ table.t.rw td{line-height:1.45}
 table.t.rw td.id{font-weight:600}
 table.t.rw .fund{display:block;margin-top:4px;font-size:11px;color:var(--mut)}
 .rw-kopf .hd{flex-wrap:wrap;gap:10px}
+/* Stammdaten: Umsatzsteuer je Konto */
+.ust-h{font-size:13px;margin:14px 0 6px}
+.ust-edit{display:flex;gap:6px;align-items:center}
+.ust-edit input[data-ust]{width:64px}
+.ust-edit input[data-ustg]{width:200px}
+.ust-hk{white-space:normal;min-width:260px}

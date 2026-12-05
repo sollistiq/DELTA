@@ -27,7 +27,7 @@ jobs:
       - run: node dokumentation/regelwerk/auslesen.js --pruefen
 
   datenbank:
-    name: Datenbank (Zeilenrechte, Obligo, Anlagen, Risiko, Währung, KOST)
+    name: Datenbank (Zeilenrechte, Obligo, Anlagen, Risiko, Währung, KOST, USt und Rückstände)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -50,4 +50,5 @@ jobs:
           grep -q "Währung: alle Tests bestanden" ergebnis.txt
           grep -q "KOST-Zuordnung: alle Tests bestanden" ergebnis.txt
           grep -q "Budgetbuchungen: alle Tests bestanden" ergebnis.txt
+          grep -q "USt, Mindestliquidität, Rückstände: alle Tests bestanden" ergebnis.txt
           ! grep -q "FEHLER" ergebnis.txt

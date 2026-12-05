@@ -59,3 +59,6 @@ Ausprobieren
 - Daten und Import: Schalter "Einzelbuchungen vorhanden" zeigt beide Zustände beim selben Mandanten.
 - Obligo: Reiter Fälligkeiten, Klick auf eine Woche zeigt die Belege; „Ist schon gebucht“ im Prüfhinweis nimmt einen Beleg aus dem Obligo.
 - Verwaltung → Regelwerk (nur Administrator und Berater): alle Beurteilungsregeln und Formeln; Excel-Download trägt Stand und Fassung, gültig ist nur die Fassung in Delta.
+- Daten und Import → Umsatzsteuer je Konto: Satz je Erlös- und Materialkonto (Kontenrahmen oder Festlegung mit Verlauf); Forderungs- und Kreditorenlaufzeit rechnen damit, ohne Mischsatz.
+- Frühwarnung → Freie Liquidität in 13 Wochen: Mindestliquidität je Mandant festlegen, Vorschlag aus der Planung per Klick nachvollziehbar.
+- Frühwarnung → Rückstände: Verzug in Tagen je Fall (fällig, bezahlt, offen); Schwellen je Mandant einstellbar.

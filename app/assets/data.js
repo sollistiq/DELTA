@@ -475,7 +475,7 @@
       covenants: [
         { id: 'c1', bank: 'Volksbank Südwestfalen', k: 'ekq', grenze: 25, richtung: 'min', takt: 'quartalsweise', quelle: 'Kreditvertrag Pressenlinie, Nr. 7' },
         { id: 'c2', bank: 'Volksbank Südwestfalen', k: 'dscr', grenze: 1.25, richtung: 'min', takt: 'jährlich', quelle: 'Kreditvertrag Pressenlinie, Nr. 7' }],
-      auffaellig: [['2026-10-13', 'fa', 'saeumnis', 'USt-Voranmeldung September 3 Tage nach Fälligkeit bezahlt, Säumniszuschlag', 41, 'Steuerkonto Finanzamt Siegen']],
+      auffaellig: [['2026-10-16', 'fa', 'saeumnis', 'USt-Voranmeldung September 4 Tage nach Fälligkeit (Montag, 12.10.) bezahlt, Säumniszuschlag', 41, 'Steuerkonto Finanzamt Siegen', '2026-10-12', '2026-10-16']],
       risiken: [
         ['R-01', 'Kunden', 'Großkunde zahlt deutlich später', 'Nadine Arndt', 'Ratenvereinbarung, Kreditlimit überprüfen', 'dso', [['2026-Q2', 2, 160000], ['2026-Q3', 3, 160000], ['2026-Q4', 4, 160000]]],
         ['R-02', 'Lieferanten', 'Bandstahlpreise und Zuschläge', 'Nadine Arndt', 'Zuschläge ab 01/2027 an Kunden weitergeben', 'roh', [['2026-Q2', 3, 220000], ['2026-Q3', 4, 220000], ['2026-Q4', 4, 220000]]],
@@ -502,12 +502,12 @@
         { id: 'c2', bank: 'Sparkasse Olpe', k: 'kka', grenze: 90, richtung: 'max', takt: 'monatlich', quelle: 'Kreditvertrag Kontokorrent, Nr. 4' },
         { id: 'c3', bank: 'Sparkasse Olpe', k: 'dscr', grenze: 1.1, richtung: 'min', takt: 'jährlich', quelle: 'Kreditvertrag Schmelzofen, Nr. 8' }],
       auffaellig: [
-        ['2026-09-14', 'fa', 'verspaetet', 'USt-Voranmeldung Juli 4 Tage nach Fälligkeit bezahlt', 0, 'Steuerkonto Finanzamt Olpe'],
-        ['2026-10-16', 'fa', 'saeumnis', 'USt-Voranmeldung August 6 Tage verspätet, Säumniszuschlag', 118, 'Steuerkonto Finanzamt Olpe'],
-        ['2026-10-28', 'sv', 'teilzahlung', 'Beiträge AOK Oktober in zwei Teilen gezahlt', 0, 'Kontoumsätze'],
+        ['2026-09-14', 'fa', 'verspaetet', 'USt-Voranmeldung Juli 4 Tage nach Fälligkeit bezahlt', 0, 'Steuerkonto Finanzamt Olpe', '2026-09-10', '2026-09-14'],
+        ['2026-10-19', 'fa', 'saeumnis', 'USt-Voranmeldung August 7 Tage nach Fälligkeit (Montag, 12.10.) bezahlt, Säumniszuschlag', 118, 'Steuerkonto Finanzamt Olpe', '2026-10-12', '2026-10-19'],
+        ['2026-11-06', 'sv', 'teilzahlung', 'Beiträge AOK Oktober in zwei Teilen gezahlt, zweiter Teil 9 Tage nach Fälligkeit', 0, 'Kontoumsätze', '2026-10-28', '2026-11-06'],
         ['2026-11-03', 'bank', 'ruecklast', 'Rücklastschrift Leasingrate Formanlage, nach 3 Tagen ausgeglichen', 4150, 'Kontoumsätze'],
-        ['2026-11-12', 'fa', 'saeumnis', 'USt-Voranmeldung September 2 Tage verspätet, Säumniszuschlag', 64, 'Steuerkonto Finanzamt Olpe'],
-        ['2026-11-20', 'fa', 'rate', 'Antrag auf Ratenzahlung für die Lohnsteuer Oktober', 21400, 'Schreiben an das Finanzamt'],
+        ['2026-11-16', 'fa', 'saeumnis', 'USt-Voranmeldung September 6 Tage nach Fälligkeit bezahlt, Säumniszuschlag', 64, 'Steuerkonto Finanzamt Olpe', '2026-11-10', '2026-11-16'],
+        ['2026-11-20', 'fa', 'rate', 'Antrag auf Ratenzahlung für die Lohnsteuer Oktober, noch nicht bezahlt', 21400, 'Schreiben an das Finanzamt', '2026-11-10', null],
         ['2026-11-24', 'lief', 'mahnung', 'Zweite Mahnung eines Roheisenlieferanten', 38600, 'Posteingang']],
       risiken: [
         ['R-01', 'Finanzierung', 'Kontokorrent ausgeschöpft, Prolongation offen', 'Frank Brandt', 'Bankgespräch mit 13-Wochen-Plan und Maßnahmenliste', 'kk', [['2026-Q2', 3, 500000], ['2026-Q3', 4, 650000], ['2026-Q4', 5, 650000]]],
@@ -597,5 +597,21 @@
     }
   };
 
-  window.DELTA = { MONATE, idx, KONTEN, BWA, SUMMEN, KATEGORIEN, BLAETTER, MANDANTEN, IST_ENDE, BANK_ENDE, HEUTE, baue, SAISON, PARTNER_STAMM, RISIKO, PAKETE, paket, struktur, FORMEL };
+  // ---------- Festlegungen aus der Einrichtung der Mustermandanten (05.12.2026) ----------
+  // Umsatzsteuersatz je Konto, soweit der Kontenrahmen keinen festen Satz kennt: [Satz, Grund, wer, wann]
+  const BH = (wer) => (s, g) => [s, g || 'Steuerschlüssel laut Buchhaltung', wer, '01.12.2026 09:00'];
+  const mmB = BH('Sabine Hesse'), lv = BH('Lisa Vogt');
+  const metall = { 5100: mmB(19), 5190: mmB(19), 5900: mmB(19) };
+  const UST_FEST = {
+    mm: metall, ms: { 5100: lv(19), 5190: lv(19), 5900: lv(19) }, mg: { 5100: lv(19), 5190: lv(19), 5900: lv(19) },
+    mp: { 4405: lv(19, 'Zuschläge werden mit der Lieferung abgerechnet'), 5100: lv(19), 5190: lv(19), 5800: lv(19), 5900: lv(19) },
+    mh: { 5200: lv(19), 5730: lv(19, 'Skonti und Boni auf Wareneinkauf zu 19 %'), 5800: lv(19) },
+    me: { 4125: lv(20, 'Fernverkäufe in andere EU-Länder (OSS): Satz des Bestimmungslands, überwiegend Österreich'), 5200: lv(19), 5800: lv(19, 'überwiegend Frachten zu 19 %, Zölle ohne Umsatzsteuer') },
+    mw: { 5100: lv(19), 5900: lv(0, 'Bauleistungen von Subunternehmern: Steuerschuld beim Leistungsempfänger (§ 13b UStG), Rechnungen ohne Umsatzsteuer') }
+  };
+  // Mindestliquidität: mit der Geschäftsführung festgelegt, Ausgangspunkt waren die Pflichtzahlungen zum Monatswechsel laut Planung
+  const MIND_FEST = { mm: 450000, ms: 250000, mg: 200000, mp: 250000, mh: 200000, me: 175000, mw: 125000 };
+  Object.entries(MIND_FEST).forEach(([m, v]) => { if (!RISIKO[m]) return; RISIKO[m].schwellen = { liq13: [v, 0] }; RISIKO[m].schwellenLog = [{ id: 'liq13', am: '01.12.2026 09:00', wer: 'Lisa Vogt', alt: [null, 0], neu: [v, 0] }]; });
+
+  window.DELTA = { MONATE, idx, KONTEN, BWA, SUMMEN, KATEGORIEN, BLAETTER, MANDANTEN, IST_ENDE, BANK_ENDE, HEUTE, baue, SAISON, PARTNER_STAMM, RISIKO, PAKETE, paket, struktur, FORMEL, UST_FEST };
 })();
