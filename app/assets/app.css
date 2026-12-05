@@ -377,3 +377,5 @@ textarea.entwurf{width:100%;font-size:12px;line-height:1.5;background:#FBF7EF}
 table.fs td:first-child{white-space:normal;min-width:230px;max-width:340px}
 table.fs td:nth-child(4){white-space:normal;min-width:250px;max-width:330px}
 table.fs td:nth-child(4) .small{margin-top:3px;line-height:1.35}
+/* Währung des Mandanten in der Kopfzeile */
+.badge.wkz{background:#E8ECF4;color:var(--navy)}

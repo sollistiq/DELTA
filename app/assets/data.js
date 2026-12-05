@@ -92,10 +92,10 @@
   };
 
   const MANDANTEN = [
-    { id: 'mm', name: 'Musterfirma Metallbau GmbH', kurz: 'MM', branche: 'Herstellung von Metallerzeugnissen', paket: 'Metall', faktor: 1, seed: 11, buchungen: true, kkLinie: 1000000, start: 640000 },
-    { id: 'ms', name: 'Muster Stanztechnik KG', kurz: 'MS', branche: 'Schmiede-, Press- und Stanzteile', paket: 'Metall', faktor: 0.58, seed: 29, buchungen: false, kkLinie: 600000, start: 380000,
+    { id: 'mm', wkz: 'EUR', name: 'Musterfirma Metallbau GmbH', kurz: 'MM', branche: 'Herstellung von Metallerzeugnissen', paket: 'Metall', faktor: 1, seed: 11, buchungen: true, kkLinie: 1000000, start: 640000 },
+    { id: 'ms', wkz: 'EUR', name: 'Muster Stanztechnik KG', kurz: 'MS', branche: 'Schmiede-, Press- und Stanzteile', paket: 'Metall', faktor: 0.58, seed: 29, buchungen: false, kkLinie: 600000, start: 380000,
       profil: { ums: -0.02, mat: 0.095, kunde: 0.68, lief: 0.1, fc: 0.5 } },
-    { id: 'mg', name: 'Muster Gießerei GmbH', kurz: 'MG', branche: 'Eisen- und Stahlguss', paket: 'Metall', faktor: 0.46, seed: 47, buchungen: true, kkLinie: 500000, start: 150000, gebuchtBis: '2026-09',
+    { id: 'mg', wkz: 'EUR', name: 'Muster Gießerei GmbH', kurz: 'MG', branche: 'Eisen- und Stahlguss', paket: 'Metall', faktor: 0.46, seed: 47, buchungen: true, kkLinie: 500000, start: 150000, gebuchtBis: '2026-09',
       profil: { ums: -0.2, mat: 0.11, pers: 0.03, kunde: 1, lief: 1, fc: 0.85, ekBasis: 420000, kkZiel: -1.012 } }
   ];
 
