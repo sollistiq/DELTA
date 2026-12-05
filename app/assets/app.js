@@ -34,7 +34,9 @@
     bank: 'M3 9l9-5 9 5M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18', erw: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0', cock: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',
     bwa: 'M7 3h8l4 4v14H7zM10 12h6M10 16h6', prog: 'M3 3v18h18M7 14l4-4 3 3 5-6', bil: 'M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0z', kz: 'M12 21a9 9 0 110-18 9 9 0 010 18zM12 12l4-3',
     plan: 'M4 6h16M4 12h10M4 18h7', pers: 'M16 11a3 3 0 100-6 3 3 0 000 6zM8 11a3 3 0 100-6 3 3 0 000 6zM2 20a6 6 0 0112 0M14 20a6 6 0 018-5.6', betr: 'M3 21V9l6 4V9l6 4V5h6v16z',
-    ber: 'M7 3h8l4 4v14H7zM15 3v4h4', dash: 'M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z', daten: 'M12 3v12M7 10l5 5 5-5M4 21h16', chev: 'M9 6l6 6-6 6', lock: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4', bud: 'M3 7h18v13H3zM3 7l3-4h12l3 4M16 13.5h2', obl: 'M14 3H6v18h6M14 3l4 4v3M14 3v4h4M17 14v3l2 1.5M22 17a5 5 0 11-10 0 5 5 0 0110 0'
+    ber: 'M7 3h8l4 4v14H7zM15 3v4h4', dash: 'M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z', daten: 'M12 3v12M7 10l5 5 5-5M4 21h16', chev: 'M9 6l6 6-6 6', lock: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4', bud: 'M3 7h18v13H3zM3 7l3-4h12l3 4M16 13.5h2', obl: 'M14 3H6v18h6M14 3l4 4v3M14 3v4h4M17 14v3l2 1.5M22 17a5 5 0 11-10 0 5 5 0 0110 0',
+    risk: 'M12 3l9.5 17h-19zM12 10v4.5M12 17.2v.3', fst: 'M12 4v16M5 20h14M4 8h16M6 8l-3 6a3 3 0 006 0zM18 8l-3 6a3 3 0 006 0z', vor: 'M3 17l5-5 4 3 5-6M14 9h3v3M3 21h18M17 9l4-4',
+    inv: 'M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16', akte: 'M3 6h6l2 2h10v12H3zM8 13h8M8 16h5', pak: 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'
   };
   const ico = (n, s) => '<svg width="' + (s || 16) + '" height="' + (s || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICON[n] + '"/></svg>';
   const tog = (open, act) => '<button class="tog' + (open ? ' o' : '') + '" data-act="' + act + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-label="Aufklappen"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="' + ICON.chev + '"/></svg></button>';
@@ -47,6 +49,7 @@
     ['', [['mandanten', 'Mandanten', 'home']]],
     ['LIQUIDITÄT', [['liquiditaet', 'Liquiditätsplanung', 'liq'], ['wochen', '13-Wochen-Prognose', 'week'], ['budget', 'Budget-Ist-Vergleich', 'budget'], ['transaktionen', 'Banktransaktionen', 'bank'], ['erwartet', 'Erwartete Zahlungen', 'erw']]],
     ['CONTROLLING', [['cockpit', 'Cockpit', 'cock'], ['bwa', 'BWA', 'bwa'], ['prognose', 'Prognose-BWA', 'prog'], ['bilanz', 'Bilanz', 'bil'], ['kennzahlen', 'Kennzahlen', 'kz']]],
+    ['RISIKO', [['risiko', 'Frühwarnung', 'risk'], ['finanzstatus', 'Finanzstatus', 'fst'], ['vorschau', 'Liquiditätsvorschau', 'vor'], ['risikoinventar', 'Risikoinventar', 'inv'], ['banken', 'Banken und Covenants', 'bank'], ['befunde', 'Befunde', 'akte'], ['risikobericht', 'Auswertungspaket', 'pak']]],
     ['PLANUNG', [['planung', 'Pläne und Szenarien', 'plan'], ['budgets', 'Budgets und Freigaben', 'bud'], ['obligo', 'Obligo', 'obl'], ['personal', 'Personal', 'pers']]],
     ['BETRIEB', [['betrieb', 'Betriebskennzahlen', 'betr', 1]]],
     ['AUSGABE', [['berichte', 'Berichte', 'ber'], ['dashboards', 'Dashboards', 'dash']]],
@@ -54,9 +57,9 @@
     ['VERWALTUNG', [['zugriffe', 'Zugriffe im Mandanten', 'pers'], ['benutzer', 'Benutzer und Rollen', 'lock']]]
   ];
   // ---------- Benutzer, Rollen, Rechte ----------
-  const MODULE = [['liq', 'Liquidität'], ['ctrl', 'Controlling'], ['plan', 'Planung'], ['pers', 'Personal'], ['betr', 'Betrieb'], ['aus', 'Berichte und Dashboards'], ['daten', 'Daten und Import'], ['admin', 'Benutzer und Rollen']];
-  const FLAGS = [['buch', 'Einzelbuchungen und Bankumsätze sehen'], ['gehalt', 'Gehälter einzelner Personen sehen'], ['frei', 'Berichte für Mandanten freigeben'], ['export', 'Exportieren (PDF, Excel, CSV)'], ['allebud', 'Alle Budgets sehen (sonst nur eigene)']];
-  const ROUTE_MOD = { mandanten: '*', liquiditaet: 'liq', wochen: 'liq', budget: 'liq', transaktionen: 'liq', erwartet: 'liq', cockpit: 'ctrl', bwa: 'ctrl', prognose: 'ctrl', bilanz: 'ctrl', kennzahlen: 'ctrl', planung: 'plan', personal: 'pers', betrieb: 'betr', berichte: 'aus', dashboards: 'aus', daten: 'daten', benutzer: 'admin', zugriffe: 'admin', budgets: 'plan', obligo: 'plan' };
+  const MODULE = [['liq', 'Liquidität'], ['ctrl', 'Controlling'], ['plan', 'Planung'], ['pers', 'Personal'], ['betr', 'Betrieb'], ['aus', 'Berichte und Dashboards'], ['daten', 'Daten und Import'], ['admin', 'Benutzer und Rollen'], ['risk', 'Risiko und Frühwarnung']];
+  const FLAGS = [['buch', 'Einzelbuchungen und Bankumsätze sehen'], ['gehalt', 'Gehälter einzelner Personen sehen'], ['frei', 'Berichte und Hinweise für Mandanten freigeben'], ['export', 'Exportieren (PDF, Excel, CSV)'], ['allebud', 'Alle Budgets sehen (sonst nur eigene)']];
+  const ROUTE_MOD = { mandanten: '*', liquiditaet: 'liq', wochen: 'liq', budget: 'liq', transaktionen: 'liq', erwartet: 'liq', cockpit: 'ctrl', bwa: 'ctrl', prognose: 'ctrl', bilanz: 'ctrl', kennzahlen: 'ctrl', planung: 'plan', personal: 'pers', betrieb: 'betr', berichte: 'aus', dashboards: 'aus', daten: 'daten', benutzer: 'admin', zugriffe: 'admin', budgets: 'plan', obligo: 'plan', risiko: 'risk', finanzstatus: 'risk', vorschau: 'risk', risikoinventar: 'risk', banken: 'risk', befunde: 'risk', risikobericht: 'risk' };
   const STUFE = ['Kein Zugriff', 'Lesen', 'Bearbeiten'];
   // Funktionen = einzelne Ansichten. Rollen sind Vorlagen je Funktion; je Mandant und Benutzer sind Abweichungen möglich.
   const FUNKTIONEN = NAV.filter(([g]) => g).flatMap(([g, it]) => it.map(([r, l]) => [r, l, g]));
@@ -66,16 +69,16 @@
     flags: Object.fromEntries(FLAGS.map(([k], n) => [k, !!f[n]])), fest: !!fest });
   const STANDARD = () => ({
     rollen: {
-      admin: rolle('Administrator', 'Soll-Ist-IQ · alle Rechte, verwaltet Benutzer', [2, 2, 2, 2, 2, 2, 2, 2], [1, 1, 1, 1, 1], true),
-      berater: rolle('Berater', 'Soll-Ist-IQ · bearbeitet zugeordnete Mandanten', [2, 2, 2, 2, 2, 2, 2, 0], [1, 1, 1, 1, 1], false, { zugriffe: 1 }),
-      gf: rolle('Geschäftsführung Mandant', 'Sieht alles, plant mit, importiert nicht', [1, 1, 2, 1, 1, 1, 0, 0], [1, 1, 0, 1, 1], false, { zugriffe: 1 }),
-      buha: rolle('Buchhaltung Mandant', 'Liefert Daten, pflegt Bankkategorien', [2, 1, 0, 0, 0, 1, 2, 0], [1, 0, 0, 1, 0], false, { budgets: 2, obligo: 2 }),
-      fert: rolle('Fertigungsleitung', 'Pflegt Betriebsdaten, sieht keine Liquidität', [0, 0, 0, 0, 2, 1, 0, 0], [0, 0, 0, 0, 0], false, { dashboards: 0, budgets: 2, obligo: 1 }),
-      bank: rolle('Bank (Firmenkundenberater)', 'Liest Berichte und Kennzahlen, keine Einzelbuchungen', [1, 1, 0, 0, 0, 1, 0, 0], [0, 0, 0, 1, 0], false, { transaktionen: 0, erwartet: 0, budgets: 0, obligo: 0 })
+      admin: rolle('Administrator', 'Soll-Ist-IQ · alle Rechte, verwaltet Benutzer', [2, 2, 2, 2, 2, 2, 2, 2, 2], [1, 1, 1, 1, 1], true),
+      berater: rolle('Berater', 'Soll-Ist-IQ · bearbeitet zugeordnete Mandanten', [2, 2, 2, 2, 2, 2, 2, 0, 2], [1, 1, 1, 1, 1], false, { zugriffe: 1 }),
+      gf: rolle('Geschäftsführung Mandant', 'Sieht alles, plant mit, importiert nicht', [1, 1, 2, 1, 1, 1, 0, 0, 1], [1, 1, 0, 1, 1], false, { zugriffe: 1, finanzstatus: 2, vorschau: 2, risikoinventar: 2, befunde: 0 }),
+      buha: rolle('Buchhaltung Mandant', 'Liefert Daten, pflegt Bankkategorien', [2, 1, 0, 0, 0, 1, 2, 0, 0], [1, 0, 0, 1, 0], false, { budgets: 2, obligo: 2, finanzstatus: 2, vorschau: 1 }),
+      fert: rolle('Fertigungsleitung', 'Pflegt Betriebsdaten, sieht keine Liquidität', [0, 0, 0, 0, 2, 1, 0, 0, 0], [0, 0, 0, 0, 0], false, { dashboards: 0, budgets: 2, obligo: 1 }),
+      bank: rolle('Bank (Firmenkundenberater)', 'Liest Berichte und Kennzahlen, keine Einzelbuchungen', [1, 1, 0, 0, 0, 1, 0, 0, 1], [0, 0, 0, 1, 0], false, { transaktionen: 0, erwartet: 0, budgets: 0, obligo: 0, finanzstatus: 0, risikoinventar: 0, befunde: 0 })
     },
     benutzer: [
       { id: 'u1', name: 'Patrick', mail: 'patrick@sollistiq.com', rolle: 'admin', mandanten: ['*'], status: 'aktiv', mfa: true, zuletzt: '30.11.2026 15:40' },
-      { id: 'u2', name: 'Lisa Vogt', mail: 'l.vogt@sollistiq.com', rolle: 'berater', mandanten: ['mm', 'ms'], status: 'aktiv', mfa: true, zuletzt: '30.11.2026 09:12' },
+      { id: 'u2', name: 'Lisa Vogt', mail: 'l.vogt@sollistiq.com', rolle: 'berater', mandanten: ['mm', 'ms', 'mg'], status: 'aktiv', mfa: true, zuletzt: '30.11.2026 09:12' },
       { id: 'u3', name: 'Thomas Krämer', mail: 'gf@musterfirma-metallbau.de', rolle: 'gf', mandanten: ['mm'], status: 'aktiv', mfa: true, zuletzt: '28.11.2026 17:05' },
       { id: 'u4', name: 'Sabine Hesse', mail: 'buchhaltung@musterfirma-metallbau.de', rolle: 'buha', mandanten: ['mm'], status: 'aktiv', mfa: false, zuletzt: '27.11.2026 10:33' },
       { id: 'u5', name: 'Marco Schulte', mail: 'fertigung@musterfirma-metallbau.de', rolle: 'fert', mandanten: ['mm'], status: 'aktiv', mfa: false, zuletzt: '24.11.2026 06:58' },
@@ -90,6 +93,9 @@
   let U; try { U = JSON.parse(localStorage.getItem('delta-benutzer-v3')) || STANDARD(); } catch (e) { U = STANDARD(); }
   // Neue Funktion Obligo (03.12.2026): gespeicherte Rollen übernehmen das Recht von „Budgets und Freigaben“
   Object.values(U.rollen).forEach((r) => { if (r.rechte && r.rechte.obligo == null) r.rechte.obligo = r.fest ? 2 : r.rechte.budgets === 2 && r.name === 'Fertigungsleitung' ? 1 : r.rechte.budgets || 0; });
+  // Neue Funktionen Risiko und Frühwarnung (05.12.2026): gespeicherte Rollen erhalten die Rechte der Standardrolle, eigene Rollen keinen Zugriff
+  (() => { const st = STANDARD(); Object.entries(U.rollen).forEach(([k, r]) => { if (!r.rechte) return; FUNKTIONEN.filter(([rt]) => ROUTE_MOD[rt] === 'risk').forEach(([rt]) => { if (r.rechte[rt] == null) r.rechte[rt] = st.rollen[k] ? st.rollen[k].rechte[rt] : r.fest ? 2 : 0; }); });
+    if (!U.migMg) { const l = U.benutzer.find((b) => b.id === 'u2'); if (l && !l.mandanten.includes('mg') && !l.mandanten.includes('*')) l.mandanten.push('mg'); U.migMg = true; } })();
   const speichern = () => { try { localStorage.setItem('delta-benutzer-v3', JSON.stringify(U)); } catch (e) {} };
   const jetzt = () => { const d = new Date(); return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
   const ich = () => U.benutzer.find((b) => b.id === U.aktiv) || U.benutzer[0];
@@ -227,17 +233,18 @@
   const V = {};
 
   V.mandanten = () => {
+    const segOk = (m) => rechtFuer(ich(), 'risiko', m.id) >= 1 && rechtFuer(ich(), 'befunde', m.id) >= 1, segs = Object.fromEntries(meineMandanten().filter(segOk).map((m) => [m.id, fwFuer(m.id).seg]));
     const tiles = meineMandanten().map((m) => {
       const d = cache[m.id] || (cache[m.id] = D.baue(m));
       const umsI = sum(M.map((mo, i) => (mo.y === 2026 && i <= iIst ? d.zeileWert('ums', i, 'ist') : 0)));
       const umsP = sum(M.map((mo, i) => (mo.y === 2026 && i <= iIst ? d.zeileWert('ums', i, 'plan') : 0)));
       const min = Math.min(...M.map((mo, i) => (i > iBank && i <= iBank + 6 ? d.liq.haupt.ende[i] : Infinity)));
-      return '<a class="tile" href="#/liquiditaet" data-act="mandant" data-v="' + m.id + '"><div style="display:flex;justify-content:space-between"><span style="width:38px;height:38px;border-radius:10px;background:#E8ECF4;color:var(--navy);font-weight:600;display:flex;align-items:center;justify-content:center">' + m.kurz + '</span><span class="badge">' + m.paket + '</span></div>' +
+      return '<a class="tile" href="#/liquiditaet" data-act="mandant" data-v="' + m.id + '"><div style="display:flex;justify-content:space-between"><span style="width:38px;height:38px;border-radius:10px;background:#E8ECF4;color:var(--navy);font-weight:600;display:flex;align-items:center;justify-content:center">' + m.kurz + '</span><span style="display:flex;gap:6px;align-items:center">' + (segs[m.id] ? segChip(segs[m.id]) : '') + '<span class="badge">' + m.paket + '</span></span></div>' +
         '<div><div style="font-size:14px;font-weight:600;color:var(--navy)">' + m.name + '</div><div class="small">' + m.branche + '</div></div>' +
         '<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div class="stat"><span class="small">Liquidität heute</span><b>' + te(d.liq.haupt.ende[iBank]) + ' T€</b></div><div class="stat"><span class="small">Umsatz vs. Plan</span><b class="' + cls(umsI - umsP, true) + '">' + sg((umsI / umsP - 1) * 100, nf1.format) + ' %</b></div><div class="stat"><span class="small">Tiefpunkt 6 Mon.</span><b class="' + (min < 0 ? 'neg' : '') + '">' + te(min) + ' T€</b></div></div>' +
         '<div class="small" style="border-top:1px solid var(--line2);padding-top:8px;display:flex;justify-content:space-between"><span>SuSa ' + D.IST_ENDE.split('-').reverse().join('/') + '</span><span>' + (m.buchungen ? 'Bank und Buchungen bis 30.11.' : 'keine Einzelbuchungen') + '</span></div></a>';
     }).join('');
-    return { title: 'Mandanten', crumb: 'Beraterzugang Soll-Ist-IQ', html: '<div class="grid-tiles">' + tiles + '<a class="tile" href="#/daten" style="border:1.5px dashed #C3C9D4;background:transparent;box-shadow:none;align-items:center;justify-content:center;color:var(--ink2)"><b>Neuen Mandanten anlegen</b><span class="small">Stammdaten, Branchenpaket, Datenquellen</span></a></div>' +
+    return { title: 'Mandanten', crumb: 'Beraterzugang Soll-Ist-IQ', html: mandantenFruehwarnung() + '<div class="grid-tiles">' + tiles + '<a class="tile" href="#/daten" style="border:1.5px dashed #C3C9D4;background:transparent;box-shadow:none;align-items:center;justify-content:center;color:var(--ink2)"><b>Neuen Mandanten anlegen</b><span class="small">Stammdaten, Branchenpaket, Datenquellen</span></a></div>' +
       '<div class="card"><h2>So hängt Delta zusammen</h2><p class="sub" style="line-height:1.6;margin:8px 0 0">Liquidität (Bankumsätze und erwartete Zahlungen) · Controlling (SuSa → BWA, Bilanz, Kennzahlen) · Planung (Szenarien) · Betrieb (Mengen aus ERP/MES). Jeder Wert lässt sich bis auf Konto und, wenn importiert, bis zur einzelnen Buchung oder Zahlung aufklappen.</p></div>' };
   };
 
@@ -273,8 +280,9 @@
     };
   };
 
-  V.wochen = () => {
-    const d = data(), L = d.liq[S.szen];
+  // 13 Wochen ab Montag 30.11.2026: Tageswerte je Kategorie aus den Monatswerten des Szenarios
+  function w13Calc(sz) {
+    const d = data(), L = d.liq[sz || S.szen];
     const start = new Date(2026, 10, 30); // Mo 30.11.2026
     const wochen = []; for (let w = 0; w < 13; w++) { const a = new Date(start); a.setDate(a.getDate() + 7 * w); const e = new Date(a); e.setDate(e.getDate() + 6); wochen.push({ a, e }); }
     const kw = (dt) => { const t = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); };
@@ -292,6 +300,10 @@
     const mind = 250000 * md().faktor;
     let best = L.ende[iBank]; const anf = [], end = [];
     wochen.forEach((w) => { anf.push(best); best += sum(D.BLAETTER.map((b) => (b.typ === 'ein' ? 1 : -1) * wsum(b.id, w))); end.push(best); });
+    return { wochen, tagWert, anf, end, wsum, kw, L, mind };
+  }
+  V.wochen = () => {
+    const d = data(), { wochen, tagWert, anf, end, wsum, kw, L, mind } = w13Calc();
     const head = '<tr><th class="l">Woche</th>' + wochen.map((w) => '<th>KW ' + kw(w.a) + '<div style="font-weight:400;font-size:10px">' + w.a.getDate() + '.' + (w.a.getMonth() + 1) + '.–' + w.e.getDate() + '.' + (w.e.getMonth() + 1) + '.</div></th>').join('') + '</tr>';
     let rows = '<tr class="k"><td class="l">Anfangsbestand</td>' + anf.map((v, j) => '<td class="click" data-act="w13s" data-t="anf" data-j="' + j + '">' + z0(v) + '</td>').join('') + '</tr>';
     // Bekannte Auszahlungen je Woche: offene Posten (Kreditoren) und Obligo (Rechnungen, Bestellungen); Überfälliges zählt in die erste Woche
@@ -899,7 +911,7 @@
     return { title: 'Berichte', crumb: 'Im Branding von Soll-Ist-IQ · PDF und Excel',
       html: '<div class="row"><div class="card" style="flex:1 1 260px;display:flex;flex-direction:column;gap:6px"><h2>Berichtstyp</h2>' + T.map((x) => '<button class="kpi" data-act="set" data-k="berTyp" data-v="' + x[0] + '" style="' + (S.berTyp === x[0] ? 'background:var(--navy);color:#fff;border-color:var(--navy)' : '') + '"><b style="font-size:12.5px">' + x[1] + '</b><span class="small" style="' + (S.berTyp === x[0] ? 'color:#C8D0DE' : '') + '">' + x[2] + '</span></button>').join('') + '</div>' +
         '<div class="card" style="flex:2 1 320px;display:flex;flex-direction:column;gap:12px"><h2>' + t[1] + ' konfigurieren</h2><label class="small">Ist-Stand<br>' + select('bwaMonat', [[D.IST_ENDE, M[iIst].lang]], D.IST_ENDE) + '</label><label class="small">Zusammenfassung für den Mandanten<textarea style="width:100%;border:1px solid #DADDE2;border-radius:8px;padding:8px;margin-top:4px" rows="4">Umsatz kumuliert ' + kp[0][2] + ' zum Budget, EBIT ' + kp[1][2] + '. Liquidität 30.11.: ' + kp[2][1] + '.</textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Bericht erstellen</button>' + (flag('export') ? '<button class="btn gh">PDF</button><button class="btn gh">Excel</button>' : '') + (flag('frei') ? '<button class="btn gh">Für Mandant freigeben</button>' : '') + '</div></div>' +
-        '<div style="flex:2 1 320px"><div style="background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(23,37,63,.12);aspect-ratio:1/1.414;padding:26px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;border-bottom:2px solid var(--navy);padding-bottom:8px"><b style="font-size:10px;letter-spacing:.18em;color:var(--navy)">SOLL·IST·<span style="color:var(--bronze)">IQ</span></b><span class="small">' + t[1] + ' · ' + M[iIst].lang + '</span></div><b style="font-size:16px;color:var(--navy)">' + t[1] + ' ' + M[iIst].lang + '</b><span class="small">' + md().name + '</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + kp.map((k) => '<div style="background:#F5F6F8;border-radius:6px;padding:8px"><div class="small">' + k[0] + '</div><b style="color:var(--navy)">' + k[1] + '</b><div class="small">' + k[2] + '</div></div>').join('') + '</div>' + ['Überblick', 'Abweichungen', 'Kennzahlen', 'Maßnahmen'].map((x, j) => '<div><b style="font-size:9.5px;letter-spacing:.06em;color:var(--bronze)">' + x.toUpperCase() + '</b><div style="height:5px;background:#E8EAEE;border-radius:3px;margin-top:5px;width:' + (90 - j * 6) + '%"></div><div style="height:5px;background:#E8EAEE;border-radius:3px;margin-top:5px;width:' + (70 - j * 5) + '%"></div></div>').join('') + '<span class="small" style="margin-top:auto">Soll-Ist-IQ · Seite 1</span></div></div></div>' };
+        '<div style="flex:2 1 320px"><div style="background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(23,37,63,.12);aspect-ratio:1/1.414;padding:26px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;border-bottom:2px solid var(--navy);padding-bottom:8px"><img src="assets/soll-ist-iq-logo.png" alt="Soll-Ist-IQ" style="height:20px;width:auto"><span class="small">' + t[1] + ' · ' + M[iIst].lang + '</span></div><b style="font-size:16px;color:var(--navy)">' + t[1] + ' ' + M[iIst].lang + '</b><span class="small">' + md().name + '</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + kp.map((k) => '<div style="background:#F5F6F8;border-radius:6px;padding:8px"><div class="small">' + k[0] + '</div><b style="color:var(--navy)">' + k[1] + '</b><div class="small">' + k[2] + '</div></div>').join('') + '</div>' + ['Überblick', 'Abweichungen', 'Kennzahlen', 'Maßnahmen'].map((x, j) => '<div><b style="font-size:9.5px;letter-spacing:.06em;color:var(--bronze)">' + x.toUpperCase() + '</b><div style="height:5px;background:#E8EAEE;border-radius:3px;margin-top:5px;width:' + (90 - j * 6) + '%"></div><div style="height:5px;background:#E8EAEE;border-radius:3px;margin-top:5px;width:' + (70 - j * 5) + '%"></div></div>').join('') + '<span class="small" style="margin-top:auto">Soll-Ist-IQ · Seite 1</span></div></div></div>' };
   };
 
   V.dashboards = () => {
@@ -1941,6 +1953,7 @@
   }
   const xesc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const spaltName = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const XLSX_STIL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts><fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17253F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   function excelExport(tb, titel) {
     const zeilen = [[{ t: titel, st: 1 }], [{ t: md().name + ' · Stand ' + jetzt() + ' · Musterdaten', st: 0 }], []];
     [...(tb.tHead ? tb.tHead.rows : [])].forEach((r) => { const z = []; [...r.cells].forEach((c) => { z.push({ t: zellText(c), st: 2 }); for (let i = 1; i < (c.colSpan || 1); i++) z.push({ t: '', st: 2 }); }); zeilen.push(z); });
@@ -1948,7 +1961,7 @@
     const breite = []; zeilen.forEach((z) => z.forEach((c, i) => { breite[i] = Math.min(60, Math.max(breite[i] || 8, String(c.t != null ? c.t : c.n).length + 2)); }));
     const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"/></sheetViews><cols>' + breite.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' +
       zeilen.map((z, ri) => '<row r="' + (ri + 1) + '">' + z.map((c, ci) => { const ref = spaltName(ci) + (ri + 1); if (c.n != null) return '<c r="' + ref + '" s="' + (c.dez ? (c.st === 4 ? 6 : 5) : c.st) + '"><v>' + c.n + '</v></c>'; return c.t ? '<c r="' + ref + '" t="inlineStr" s="' + c.st + '"><is><t xml:space="preserve">' + xesc(c.t) + '</t></is></c>' : ''; }).join('') + '</row>').join('') + '</sheetData></worksheet>';
-    const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts><fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17253F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    const styles = XLSX_STIL;
     const blattName = xesc(titel.replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31));
     const blob = zip([
       ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
@@ -2024,6 +2037,973 @@
     } catch (e) { alertHint(esc(e.message)); }
   }
   window.addEventListener('delta:angemeldet', () => render());
+
+  // =====================================================================
+  // ---------- Risiko und Frühwarnung ----------
+  // Grundsätze (Seminar „Frühwarnung in der Steuerberatung“, Rechtsstand 01.12.2026, und CLAUDE.md):
+  //  * Delta zeigt Warnsignale und Prüfanlässe. Ob ein Insolvenzgrund vorliegt, stellt nie die Software fest.
+  //  * Keine Entwarnung bei einer Lücke unter 10 %, kein Drei-Wochen-Countdown, keine Urteile wie „zahlungsunfähig“.
+  //  * Jeder berechnete Wert öffnet seine Herkunft; fehlende Daten werden benannt, nicht geschätzt.
+  // =====================================================================
+  const T21 = '2026-12-21', T42 = '2027-01-11', T90 = '2026-09-01';
+  const dat = (iso) => (iso ? iso.split('-').reverse().join('.') : '–');
+  const RD = (m) => D.RISIKO[m || S.mandant] || { gf: 'Geschäftsführung', finanzierungen: [], covenants: [], auffaellig: [], risiken: [], massnahmen: [], befunde: [] };
+  const mitMandant = (m, fn) => { const alt = S.mandant; S.mandant = m; try { return fn(); } finally { S.mandant = alt; } };
+  const AMP = { gruen: ['unauffällig', '#2F6B4F', 'gr'], gelb: ['Rückfrage', '#B07A12', 'gb'], rot: ['Hinweis prüfen', '#A23B2A', 'rt'], na: ['nicht verfügbar', '#8A93A3', 'gy'] };
+  const ampDot = (st) => '<i class="rdot" style="background:' + AMP[st][1] + '"></i>';
+  const STUFEN = [null, ['Warnsignal', 'beobachten, Wiedervorlage'], ['Rückfrageanlass', 'gezielt nachfragen, Antwort festhalten'], ['Hinweisanlass', 'Geschäftsführung auf möglichen Insolvenzgrund und Prüfpflicht hinweisen'], ['Prüfanlass', 'Prüfung durch die Geschäftsführung bzw. beauftragte Spezialisten'], ['Feststellung', 'nur nach Prüfung durch Rechtsanwalt oder Sachverständige']];
+  const stufeChip = (n) => (n ? '<span class="stufe s' + n + '">' + n + ' · ' + STUFEN[n][0] + '</span>' : '<span class="small">–</span>');
+  const SEGMENT = {
+    gruen: ['Grün', 'jährlich beim Jahresabschluss, Frühwarnung quartalsweise', 'Sachbearbeitung', '#2F6B4F'],
+    gelb: ['Gelb', 'Frühwarnung monatlich, Rückfrage dokumentieren', 'Sachbearbeitung und Mandatsverantwortung', '#B07A12'],
+    rot: ['Rot', 'sofortige Bewertung durch die Mandatsverantwortung, Wiedervorlage 14 Tage', 'Mandatsverantwortung', '#A23B2A'],
+    akut: ['Akut', 'Bewertung am selben Tag, Gespräch mit der Geschäftsführung, Hinweis in Textform', 'Mandatsverantwortung und Leitung', '#6E1F14']
+  };
+  const segChip = (s) => '<span class="seg seg-' + s + '">' + SEGMENT[s][0] + '</span>';
+  const AUSSAGE = 'Betriebswirtschaftliches Steuerungsinstrument auf Basis der Buchhaltung und der Angaben der Geschäftsführung. Keine Prüfung und keine insolvenzrechtliche Beurteilung.';
+
+  // ---------- gespeicherter Zustand (Prototyp: localStorage; mit Stufe 3 in delta.risiko_* ) ----------
+  let RS; try { RS = JSON.parse(localStorage.getItem('delta-risiko-1')) || {}; } catch (e) { RS = {}; }
+  const rsSpeichern = () => { try { localStorage.setItem('delta-risiko-1', JSON.stringify(RS)); } catch (e) {} };
+  function rs(m) {
+    const k = m || S.mandant;
+    if (!RS[k]) {
+      const r = RD(k);
+      RS[k] = {
+        schwellen: {}, schwellenLog: [], ansatz: {}, berichte: [], stress: { ums: 0, kunde: false, mat15: false, ziel15: false, zins2: false },
+        risiken: r.risiken.map(([nr, kat, titel, verantw, massnahme, ind, bew]) => ({ nr, kat, titel, verantw, massnahme, ind, status: 'aktiv', pruefung: '2027-03-31',
+          bew: bew.map(([q, w, s]) => ({ q, w, s, wer: 'Risikoworkshop', am: { Q1: '18.03.2026', Q2: '17.06.2026', Q3: '16.09.2026', Q4: '18.11.2026' }[q.slice(5)] })) })),
+        massnahmen: r.massnahmen.map((x) => Object.assign({ art: /^Stundung/.test(x.titel) ? 'stundung' : 'zufluss', hist: [{ status: x.status, wer: 'Erfassung', am: '27.11.2026 16:00' }] }, x)),
+        befunde: r.befunde.map((b) => ({ nr: b.nr, titel: b.titel, status: b.status, verantw: b.verantw, wv: b.wv, eintraege: b.eintraege.map(([art, am, von, text, stand, quelle, stufe]) => ({ art, am, von, text, stand, quelle, stufe })) }))
+      };
+      if (k === 'mg') mitMandant('mg', () => mgMuster(RS[k]));
+      rsSpeichern();
+    }
+    return RS[k];
+  }
+  // Musterbetrieb mit Krisensignalen: Stundung und bestrittene Rechnung festhalten, Befund aus dem Finanzstatus anlegen
+  function mgMuster(st) {
+    const r = RD(), kred = fsPostenRoh().filter((p) => p.seite === 'p' && p.typ === 'kred' && p.gruppe !== 'III').sort((a, b) => b.betrag - a.betrag);
+    if (kred[0]) { st.ansatz[kred[0].id] = [{ wert: 'nein-gestundet', grund: r.ansatz.gestundet + ' (' + kred[0].partner + ')', wer: 'Frank Brandt (Geschäftsführung)', am: '27.11.2026 16:05' }]; const m2 = st.massnahmen.find((x) => x.id === 'M2'); if (m2) { m2.betrag = Math.round(kred[0].betrag); m2.titel = 'Stundung ' + kred[0].partner + ' bis 31.01.2027'; } }
+    if (kred[1]) st.ansatz[kred[1].id] = [{ wert: 'bestritten', grund: r.ansatz.bestritten, wer: 'Frank Brandt (Geschäftsführung)', am: '28.11.2026 09:30' }];
+    const f = finanzstatus(), t42 = f.varianten.find((x) => x.id === 't42');
+    st.befunde.push({ nr: 'B-2026-14', titel: 'Lücke im Finanzstatus', status: 'offen', verantw: 'Patrick', wv: '2026-12-02', eintraege: [
+      { art: 'erfasst', am: '30.11.2026 08:10', von: 'Patrick', text: 'Finanzstatus zum 30.11.2026: bis 21.12. fällig ' + eur(f.basis.faell) + ', verfügbar ' + eur(f.basis.verf) + ', Lücke ' + eur(f.basis.luecke) + ' (' + p1(f.basis.quote) + '); bis 11.01.2027 wächst die Lücke auf ' + p1(t42.quote) + '. Kontokorrent zum Monatsende überzogen, USt-Zahlungen August und September verspätet, Ratenantrag Lohnsteuer.', stand: 'Bank 30.11.2026, OP-Liste 30.11.2026, SuSa Okt 26 (vorläufig)', quelle: 'Finanzstatus, Frühwarnung, Steuerkonto' },
+      { art: 'eingestuft', am: '30.11.2026 08:25', von: 'Patrick', stufe: 4, text: 'Prüfanlass: Die Zahlen sind ein Anhaltspunkt, dass ein Insolvenzgrund, insbesondere Zahlungsunfähigkeit (§ 17 InsO), vorliegen kann. Keine Feststellung durch uns.', stand: '', quelle: '' },
+      { art: 'gespraech', am: '30.11.2026 10:30', von: 'Patrick', text: 'Telefonat mit Frank Brandt (einziger Geschäftsführer), 10:30–10:55 Uhr. Befund mit Zahlen erläutert, keine Feststellung. Auf die Pflicht zur sofortigen Prüfung und auf die kurzen gesetzlichen Fristen hingewiesen. Empfehlung: noch heute einen auf Insolvenzrecht spezialisierten Rechtsanwalt einschalten.', stand: '', quelle: 'Telefonat' },
+      { art: 'reaktion', am: '30.11.2026 10:55', von: 'Patrick', text: '„Die Automobilkunden rufen im Januar wieder mehr ab, das gleicht sich aus.“ Sagt zu, bis 02.12. mit seiner Rechtsanwältin zu sprechen.', stand: '', quelle: 'Telefonat, möglichst wörtlich' },
+      { art: 'hinweis', am: '30.11.2026 11:20', von: 'Patrick', text: 'Schriftlicher Hinweis an die Geschäftsführung per E-Mail mit Lesebestätigung (Textform): Befund, möglicher Insolvenzgrund ohne Feststellung, Pflichten der Geschäftsführung, Empfehlung Rechtsanwalt, Bitte um Rückmeldung bis 02.12.2026.', stand: '', quelle: 'E-Mail, Lesebestätigung 11:42 Uhr', adressat: 'Geschäftsführung (alle Mitglieder)' },
+      { art: 'wiedervorlage', am: '30.11.2026 11:25', von: 'Patrick', text: 'Wiedervorlage 02.12.2026: Rückmeldung zur Prüfung einholen, ohne Rückmeldung zweiter Hinweis mit Frist.', stand: '', quelle: '' }] });
+  }
+
+  // ---------- Schwellen ----------
+  // [gelb, rot]; Richtung: „hoch“ = je höher, desto schlechter
+  const SCHWELLEN = {
+    kka: { name: 'Auslastung Kontokorrent', e: '%', std: [85, 100], text: (g, r) => 'gelb über ' + g + ' % in zwei Monaten, rot ab ' + r + ' % oder Überziehung' },
+    rueck: { name: 'Rückstände Finanzamt, SV, Löhne', e: '', std: [1, 2], text: (g, r) => 'gelb ab ' + g + ' Auffälligkeit, rot ab ' + r + ' oder bei Ratenantrag, Teilzahlung, Vollstreckung' },
+    dso: { name: 'Forderungslaufzeit gegenüber Vorjahr', e: ' Tage', std: [15, 30], text: (g, r) => 'gelb ab +' + g + ' Tagen, rot ab +' + r + ' Tagen' },
+    dpo: { name: 'Kreditorenlaufzeit gegenüber Vorjahr', e: ' Tage', std: [15, 30], text: (g, r) => 'gelb ab +' + g + ' Tagen, rot ab +' + r + ' Tagen' },
+    roh: { name: 'Rohertragsmarge gegenüber Vorjahr', e: ' Pp', std: [3, 5], text: (g, r) => 'gelb ab −' + g + ' Prozentpunkten, rot ab −' + r },
+    erg: { name: 'Ergebnis der letzten 12 Monate', e: '', std: [0, 0], text: () => 'gelb negativ, rot negativ und schlechter als vor drei Monaten' },
+    ekq: { name: 'Eigenkapitalquote', e: '%', std: [10, 0], text: (g, r) => 'gelb unter ' + g + ' %, rot ' + (r ? 'unter ' + r + ' %' : 'negativ (Fehlbetrag)') },
+    buch: { name: 'Buchungsrückstand', e: ' Monate', std: [1, 2], text: (g, r) => 'gelb über ' + g + ' Monat, rot über ' + r + ' Monate' },
+    top1: { name: 'Anteil größter Kunde', e: '%', std: [15, 25], text: (g, r) => 'gelb über ' + g + ' %, rot über ' + r + ' %' },
+    reich: { name: 'Auftragsreichweite', e: ' Wochen', std: [8, 6], text: (g, r) => 'gelb unter ' + g + ' Wochen, rot unter ' + r + ' Wochen' },
+    mat: { name: 'Materialquote gegenüber Plan', e: ' Pp', std: [2, 4], text: (g, r) => 'gelb ab +' + g + ' Prozentpunkten, rot ab +' + r },
+    liq13: { name: 'Freie Liquidität in 13 Wochen', e: '', std: [0, 0], text: () => 'gelb unter Mindestliquidität, rot unter null (inklusive Kontokorrentlinie)' }
+  };
+  const schwelle = (id, m) => (rs(m).schwellen[id] || SCHWELLEN[id].std);
+
+  // ---------- Bausteine der Kennzahlen ----------
+  const W3 = (key, j, art) => bwaW(key, j - 2, art || 'ist') + bwaW(key, j - 1, art || 'ist') + bwaW(key, j, art || 'ist');
+  const W12 = (key, j) => { let s = 0; for (let x = j - 11; x <= j; x++) s += bwaW(key, x, x <= iIst ? 'ist' : 'fc'); return s; };
+  const dsoW = (j) => data().bilanz[j].ford / (W3('ums', j) * 1.13) * 91.25;
+  const dpoW = (j) => data().bilanz[j].vll / (W3('mat', j) * 1.19) * 91.25;
+  const rohW = (j) => W3('roh', j) / W3('gl', j) * 100;
+  const matW = (j, art) => W3('mat', j, art) / W3('gl', j, art) * 100;
+  function kkMonat(j) {
+    const d = data(), linie = md().kkLinie, L = d.liq.haupt, ende = Math.max(0, -L.ende[j]) / linie * 100;
+    if (buchOk() && j <= iBank) {
+      const mo = M[j], tage = new Date(mo.y, mo.m + 1, 0).getDate(), proTag = {};
+      d.transaktionen.filter((t) => t.monat === mo.key).forEach((t) => { const tg = +t.iso.slice(8, 10); proTag[tg] = (proTag[tg] || 0) + t.betrag; });
+      let b = L.anfang[j], s = 0, max = 0;
+      for (let t = 1; t <= tage; t++) { b += proTag[t] || 0; s += Math.max(0, -b); max = Math.max(max, -b); }
+      return { wert: s / tage / linie * 100, ende, max: max / linie * 100, art: 'Tagesdurchschnitt aus den Kontoumsätzen', tage };
+    }
+    return { wert: ende, ende, max: ende, art: 'Stand Monatsende (ohne Kontoumsätze kein Tagesdurchschnitt)' };
+  }
+  function auffaellig(m) {
+    return RD(m).auffaellig.map(([datum, gl, art, text, betrag, quelle]) => ({ datum, gl, art, text, betrag, quelle }));
+  }
+  const GL = { fa: 'Finanzamt', sv: 'Sozialversicherung', lohn: 'Löhne', bank: 'Bank', lief: 'Lieferant' };
+  const AUF_ART = { verspaetet: 'verspätet', saeumnis: 'Säumniszuschlag', teilzahlung: 'Teilzahlung', rate: 'Ratenantrag', mahnung: 'Mahnung', mahnbescheid: 'Mahnbescheid', vollstreckung: 'Vollstreckung', ruecklast: 'Rücklastschrift' };
+  function topKunden() {
+    if (!buchOk()) return null;
+    const j = partnerJahr(['4400', '4125', '4120'], D.idx('2026-01'), iIst), ges = sum(Object.values(j));
+    const liste = Object.entries(j).sort((a, b) => b[1] - a[1]).map(([p, v]) => ({ p, v, a: v / ges * 100 }));
+    return { liste, ges };
+  }
+  function topLieferant() {
+    if (!buchOk()) return null;
+    const j = partnerJahr(['5100', '5900', '5190'], D.idx('2026-01'), iIst), ges = sum(Object.values(j));
+    const [p, v] = Object.entries(j).sort((a, b) => b[1] - a[1])[0] || ['–', 0];
+    return { p, v, a: ges ? v / ges * 100 : 0, ges };
+  }
+  function auftragsbestand() {
+    const P = md().profil || {}, f = md().faktor * (1 + 2.2 * (P.ums || 0));
+    const kunden = D.KONTEN.filter((k) => ['4400', '4125', '4120'].includes(k[0])).flatMap((k) => k[4]);
+    const liste = kunden.map((p) => [p, (D.PARTNER_STAMM[p] || [0, 0, 0, 0])[3] * f]).filter((x) => x[1] > 0);
+    return { liste, summe: sum(liste.map((x) => x[1])) };
+  }
+  // Maßnahmen für die 13 Wochen; Basis = erhalten und zugesagt, Szenario zusätzlich verhandelt
+  const MASS_ST = { idee: ['Idee', 'gy'], verhandelt: ['verhandelt', 'gb'], zugesagt: ['zugesagt', 'gr'], erhalten: ['erhalten', 'gr'] };
+  const inBasis = (x) => x.status === 'erhalten' || x.status === 'zugesagt';
+  function vorschau13() {
+    const w = w13Calc('haupt'), ms = rs().massnahmen, kk = md().kkLinie;
+    const kum = (f) => { let s = 0; return w.wochen.map((x, j) => { s += sum(ms.filter((m) => f(m) && m.woche === j + 1).map((m) => m.betrag)); return s; }); };
+    const mb = kum(inBasis), mv = kum((m) => inBasis(m) || m.status === 'verhandelt');
+    // Stress: Kundenzahlungen −10 % und eine Woche später
+    let b = w.L.ende[iBank]; const stress = w.wochen.map((x, j) => { const ein = sum(D.BLAETTER.filter((bl) => bl.typ === 'ein').map((bl) => (bl.id === 'kunden' ? 0.9 * (j ? w.wsum('kunden', w.wochen[j - 1]) : 0) : w.wsum(bl.id, x)))); const aus = sum(D.BLAETTER.filter((bl) => bl.typ === 'aus').map((bl) => w.wsum(bl.id, x))); b += ein - aus; return b + mb[j]; });
+    const basis = w.end.map((v, j) => v + mb[j]), mitV = w.end.map((v, j) => v + mv[j]);
+    const frei = basis.map((v) => v + kk);
+    const erste = frei.findIndex((v) => v < 0), ersteMind = basis.findIndex((v) => v + kk < w.mind);
+    return { w, mb, mv, basis, mitV, stress, frei, erste, ersteMind, kk, min: Math.min(...frei), minStress: Math.min(...stress.map((v) => v + kk)) };
+  }
+  function covenantWert(c, j) {
+    const d = data(), b = d.bilanz[j], fin = RD().finanzierungen;
+    const art = j <= iIst ? 'Ist' : 'Prognose';
+    if (c.k === 'ekq') return { wert: b.ek / b.aktiva * 100, e: ' %', name: 'Eigenkapitalquote', formel: 'Eigenkapital / Bilanzsumme × 100', teile: [['Eigenkapital', b.ek], ['Bilanzsumme', b.aktiva]], art };
+    if (c.k === 'nfv') { const e = W12('ebitda', j), n = b.bankv + b.kk - b.liquide; return { wert: n / e, e: ' x', name: 'Nettofinanzverbindlichkeiten / EBITDA', formel: '(Bankdarlehen + Kontokorrent − liquide Mittel) / EBITDA der letzten 12 Monate', teile: [['Bankdarlehen', b.bankv], ['+ Kontokorrent in Anspruch', b.kk], ['− liquide Mittel', -b.liquide], ['EBITDA 12 Monate', e]], art }; }
+    if (c.k === 'dscr') { const e = W12('ebitda', j), st = W12('steu', j), z = W12('zins', j), t = sum(fin.filter((f) => f.art === 'darlehen').map((f) => f.tilgung || 0)) * 12; return { wert: (e - st) / (z + t), e: ' x', name: 'Schuldendienstdeckung (DSCR)', formel: '(EBITDA − Ertragsteuern) / (Zinsen + Tilgung), jeweils 12 Monate', teile: [['EBITDA 12 Monate', e], ['− Ertragsteuern', -st], ['Zinsen 12 Monate', z], ['Tilgung 12 Monate', t]], art }; }
+    if (c.k === 'kka') { const k = j <= iBank ? kkMonat(j) : { wert: Math.max(0, -d.liq.haupt.ende[j]) / md().kkLinie * 100, art: 'Monatsende laut Liquiditätsplanung' }; return { wert: k.wert, e: ' %', name: 'Ausnutzung Kontokorrent (Ø Monat)', formel: 'durchschnittlich in Anspruch genommener Kontokorrent / Linie × 100 (' + k.art + ')', teile: [['Linie', md().kkLinie]], art: j <= iBank ? 'Ist' : 'Prognose' }; }
+    return { wert: NaN, e: '', name: c.k, formel: '', teile: [], art };
+  }
+  const QUARTALE = () => [D.idx('2026-12'), D.idx('2027-03'), D.idx('2027-06'), D.idx('2027-09')];
+  function covenants() {
+    return RD().covenants.map((c) => {
+      const jetzt = c.k === 'kka' ? iBank : iIst, v = covenantWert(c, jetzt), verl = (x) => (c.richtung === 'min' ? x < c.grenze : x > c.grenze);
+      const abstand = c.richtung === 'min' ? (v.wert - c.grenze) / Math.abs(c.grenze) * 100 : (c.grenze - v.wert) / Math.abs(c.grenze) * 100;
+      const vorschau = QUARTALE().map((j) => ({ j, v: covenantWert(c, j) }));
+      const st = verl(v.wert) ? 'rot' : abstand < 10 || vorschau.some((x) => verl(x.v.wert)) ? 'gelb' : 'gruen';
+      return Object.assign({}, c, { v, jetzt, abstand, vorschau, st, verletzt: verl(v.wert), verl });
+    });
+  }
+
+  // ---------- Finanzstatus (Stichtag 30.11.2026, Drei-Wochen-Sicht bis 21.12.2026) ----------
+  const ANSATZ = {
+    ja: ['angesetzt', 1], 'ja-gesetzlich': ['angesetzt: gesetzlich fällig', 1], bestritten: ['Einzelfall: bestritten (angesetzt)', 1],
+    'nein-gesperrt': ['nicht angesetzt: verpfändet oder gesperrt', 0], 'nein-unsicher': ['nicht angesetzt: Eingang nicht sicher', 0], 'nein-90': ['nicht angesetzt: über 90 Tage überfällig', 0],
+    'nein-aussicht': ['nicht angesetzt: nur in Aussicht gestellt', 0], 'nein-gekuendigt': ['nicht angesetzt: Linie gekündigt oder nicht abrufbar', 0],
+    'nein-gestundet': ['nicht angesetzt: schriftlich gestundet', 0], 'nein-faktisch': ['nicht angesetzt: faktisch gestundet (Vorsicht)', 0]
+  };
+  const ANSATZ_A = ['ja', 'nein-gesperrt', 'nein-unsicher', 'nein-90', 'nein-aussicht', 'nein-gekuendigt'];
+  const ANSATZ_P = ['ja', 'ja-gesetzlich', 'bestritten', 'nein-gestundet', 'nein-faktisch'];
+  const FS_GRUPPE = { 'aI': 'Aktiva I · am Stichtag verfügbar', 'aII': 'Aktiva II · bis 21.12. sicher zufließend', 'aIII': 'nach Tag 21 · bis 11.01.2027 zufließend', 'pI': 'Passiva I · am Stichtag fällig', 'pII': 'Passiva II · bis 21.12. fällig werdend', 'pIII': 'nach Tag 21 · bis 11.01.2027 fällig werdend' };
+  const GESETZLICH = ['ust', 'ertragst', 'sozial', 'loehne'];
+  function fsPostenRoh() {
+    const d = data(), m = md(), r = RD(), L = d.liq.haupt, out = [], add = (o) => out.push(o);
+    const gr = (iso, seite) => (iso < D.HEUTE ? 'I' : iso <= T21 ? 'II' : iso <= T42 ? 'III' : null);
+    add({ id: 'kasse', seite: 'a', gruppe: 'I', typ: 'kasse', text: 'Kasse', partner: '', quelle: 'Kassenbuch (SuSa Konto 1000)', faellig: D.HEUTE, betrag: r.kasse != null ? r.kasse : 2500 * m.faktor, auto: 'ja', autoGrund: 'tatsächlich verfügbar' });
+    const bestand = L.ende[iBank];
+    d.bankkonten.forEach((k) => add({ id: 'bank:' + k.id, seite: 'a', gruppe: 'I', typ: 'bank', text: 'Guthaben ' + k.name, partner: k.iban, quelle: 'Kontoumsätze bis 30.11.2026', faellig: D.HEUTE, betrag: Math.max(0, bestand * k.anteil), auto: 'ja', autoGrund: bestand > 0 ? 'frei verfügbar, keine Pfändung bekannt' : 'Konto im Soll, kein Guthaben' }));
+    const kkFin = r.finanzierungen.filter((f) => f.art === 'kk'), linien = sum(kkFin.map((f) => f.linie)) || m.kkLinie, inA = Math.max(0, -bestand);
+    (kkFin.length ? kkFin : [{ id: 'kk', bank: 'Hausbank', linie: m.kkLinie }]).forEach((f) => { const ia = inA * f.linie / linien; add({ id: 'kk:' + f.id, seite: 'a', gruppe: 'I', typ: 'kk', text: 'Freie Kontokorrentlinie ' + f.bank, partner: 'Linie ' + eur(f.linie) + ', in Anspruch ' + eur(ia), quelle: 'Kreditvertrag, Kontostand 30.11.2026', faellig: D.HEUTE, betrag: Math.max(0, f.linie - ia), auto: 'ja', autoGrund: 'zugesagt und sofort abrufbar; Kündigung oder Covenant-Bruch prüfen' }); });
+    (r.gesperrt || []).forEach(([t, v], n) => add({ id: 'gesp:' + n, seite: 'a', gruppe: 'I', typ: 'gesperrt', text: t, partner: '', quelle: 'Sicherheitenvertrag', faellig: D.HEUTE, betrag: v, auto: 'nein-gesperrt', autoGrund: 'nicht frei verfügbar' }));
+    zahlungen().forEach((e) => {
+      const g = gr(e.faellig);
+      if (!g) return;
+      if (e.richtung === 'ein' && e.quelle.startsWith('Offener')) {
+        if (g === 'I' || g === 'II') { const auto = e.faellig < T90 ? 'nein-90' : e.sicherheit !== 'sicher' ? 'nein-unsicher' : 'ja'; add({ id: e.id, seite: 'a', gruppe: 'II', typ: 'deb', text: e.text, partner: e.partner, quelle: e.quelle + (e.ueberfaellig ? ', überfällig' : ''), faellig: e.faellig, betrag: e.betrag, auto, autoGrund: auto === 'nein-90' ? 'älter als 90 Tage' : auto === 'nein-unsicher' ? 'in der OP-Liste als unsicher markiert' : 'Eingang nach Zahlungsverhalten sicher' }); }
+        else add({ id: e.id, seite: 'a', gruppe: 'III', typ: 'deb', text: e.text, partner: e.partner, quelle: e.quelle, faellig: e.faellig, betrag: e.betrag, auto: e.sicherheit !== 'sicher' ? 'nein-unsicher' : 'ja', autoGrund: e.sicherheit !== 'sicher' ? 'als unsicher markiert' : 'Eingang sicher' });
+      }
+      if (e.richtung === 'aus') {
+        const kred = e.quelle.startsWith('Offener'), obl = e.quelle.startsWith('Obligo') && e.sicherheit !== 'geschätzt', wdh = e.quelle === 'Wiederholung';
+        if (!(kred || obl || wdh)) return;
+        const auto = wdh && GESETZLICH.includes(e.kat) ? 'ja-gesetzlich' : 'ja';
+        add({ id: e.id, seite: 'p', gruppe: g, typ: kred ? 'kred' : obl ? 'obligo' : 'wdh', text: e.text, partner: e.partner, quelle: e.quelle, faellig: e.faellig, betrag: -e.betrag, auto, autoGrund: wdh ? 'regelmäßige Zahlungspflicht' : 'Rechnung mit Fälligkeit; ernsthaft eingefordert' });
+      }
+    });
+    auffaellig().filter((a) => a.art === 'rate' && a.betrag).forEach((a, n) => add({ id: 'rueck:' + n, seite: 'p', gruppe: 'I', typ: 'steuer', text: a.text, partner: GL[a.gl], quelle: a.quelle, faellig: a.datum, betrag: a.betrag, auto: 'ja-gesetzlich', autoGrund: 'Ratenantrag ist keine Stundung, solange er nicht bewilligt ist' }));
+    rs().massnahmen.filter((x) => x.art === 'zufluss' && x.woche <= 3).forEach((x) => add({ id: 'mass:' + x.id, seite: 'a', gruppe: 'II', typ: 'mass', text: x.titel, partner: x.verantw, quelle: 'Maßnahme ' + MASS_ST[x.status][0] + (x.nachweis ? ': ' + x.nachweis : ''), faellig: D.HEUTE, betrag: x.betrag, auto: inBasis(x) ? 'ja' : 'nein-aussicht', autoGrund: inBasis(x) ? 'verbindlich zugesagt' : 'noch nicht verbindlich' }));
+    return out;
+  }
+  const ansatzVerlauf = (id) => rs().ansatz[id] || [];
+  function finanzstatus() {
+    const posten = fsPostenRoh().map((p) => { const v = ansatzVerlauf(p.id), a = v.length ? v[v.length - 1].wert : p.auto; return Object.assign(p, { ansatz: a, manuell: v.length > 0, angesetzt: p.betrag * ANSATZ[a][1] }); });
+    const s = (seite, gr, f) => sum(posten.filter((p) => p.seite === seite && p.gruppe === gr && (!f || f(p))).map((p) => p.angesetzt));
+    const aI = s('a', 'I'), aII = s('a', 'II'), aIII = s('a', 'III'), pI = s('p', 'I'), pII = s('p', 'II'), pIII = s('p', 'III');
+    const best = sum(posten.filter((p) => p.ansatz === 'bestritten' && p.gruppe !== 'III').map((p) => p.angesetzt));
+    const verh = sum(rs().massnahmen.filter((x) => x.art === 'zufluss' && x.woche <= 3 && x.status === 'verhandelt').map((x) => x.betrag));
+    const v = (id, name, verf, faell, hinweis) => { const luecke = faell - verf; return { id, name, verf, faell, luecke, quote: faell ? luecke / faell * 100 : 0, hinweis }; };
+    const basis = v('basis', 'Basis: Ansatz wie erfasst', aI + aII, pI + pII, 'Stichtag 30.11.2026 und fällig Werdendes bis 21.12.2026');
+    const varianten = [basis];
+    if (best) varianten.push(v('best', 'Bestrittene Rechnungen außer Ansatz', aI + aII, pI + pII - best, 'nur, wenn die Einwendungen berechtigt sind; rechtliche Würdigung im Einzelfall'));
+    varianten.push(v('t42', 'Entwicklung bis Tag 42 (11.01.2027)', aI + aII + aIII, pI + pII + pIII, 'zeigt, ob die Lücke nach Tag 21 wächst'));
+    if (verh) varianten.push(v('verh', 'Zusätzlich verhandelte Maßnahmen', aI + aII + verh, pI + pII, 'nur, wenn die Mittel belastbar gesichert sind'));
+    return { posten, aI, aII, aIII, pI, pII, pIII, basis, varianten, best };
+  }
+  // Einordnung nach BGH-Linie: ab 10 % Lücke regelmäßig, darunter, wenn absehbar ist, dass die Lücke demnächst 10 % erreicht (q42 = Lücke bis Tag 42)
+  function fsEinordnung(q, q42) {
+    const tendenz = q42 != null && q42 > Math.max(0, q) + 0.5;
+    if (q > 0 && q < 10 && q42 >= 10) return { st: 'rot', titel: 'Prüfanlass: Lücke wächst', text: 'Die Lücke liegt bis Tag 21 unter 10 %, wächst aber bis Tag 42 auf ' + p1(q42) + '. Ist absehbar, dass sie demnächst 10 % erreicht, kann ebenfalls Zahlungsunfähigkeit (§ 17 InsO) vorliegen. Die Geschäftsführung muss das sofort prüfen (lassen), in der Regel mit einem auf Insolvenzrecht spezialisierten Rechtsanwalt. Delta trifft keine Feststellung.' };
+    if (q <= 0 && q42 > 0) return { st: 'gelb', titel: 'Lücke nach Tag 21 – keine Entwarnung', text: 'Bis Tag 21 decken die angesetzten Mittel die fälligen Verbindlichkeiten, bis Tag 42 entsteht aber eine Lücke von ' + p1(q42) + '. Entwicklung eng verfolgen.' };
+    if (q >= 10) return { st: 'rot', titel: 'Prüfanlass', text: 'Die Lücke beträgt 10 % oder mehr der fälligen Verbindlichkeiten. Das ist ein Anhaltspunkt, dass Zahlungsunfähigkeit (§ 17 InsO) vorliegen kann. Ob das so ist, muss die Geschäftsführung sofort prüfen (lassen), in der Regel mit einem auf Insolvenzrecht spezialisierten Rechtsanwalt. Delta trifft keine Feststellung.' };
+    if (q > 0) return { st: 'gelb', titel: 'Lücke unter 10 % – keine Entwarnung', text: 'Eine Lücke unter 10 % ist kein sicherer Hafen. Entscheidend ist, ob sie demnächst wächst.' + (tendenz ? ' Bis Tag 42 wächst sie auf ' + p1(q42) + '.' : ' Entwicklung nach Tag 21 und Einwendungen prüfen.') };
+    return { st: 'gruen', titel: 'Keine Lücke nach den angesetzten Posten', text: 'Im Drei-Wochen-Zeitraum decken die angesetzten Mittel die fälligen Verbindlichkeiten. Das ist eine Rechnung auf Basis der erfassten Posten, keine Beurteilung der Zahlungsfähigkeit.' + (tendenz ? '' : '') };
+  }
+
+  // ---------- Frühwarnung: Kennzahlen mit Ampel ----------
+  function fruehwarnung() {
+    const d = data(), m = md(), i = iIst, out = [], add = (o) => out.push(o);
+    const st2 = (v, [g, r], hoch) => (hoch ? (v >= r ? 'rot' : v >= g ? 'gelb' : 'gruen') : (v <= -r ? 'rot' : v <= -g ? 'gelb' : 'gruen'));
+    // Liquidität und Finanzierung
+    const k0 = kkMonat(iBank), k1 = kkMonat(iBank - 1), [kg, kr] = schwelle('kka');
+    add({ id: 'kka', ebene: 'fin', wert: k0.wert, txt: nf0.format(k0.wert) + ' %', vgl: 'Vormonat ' + nf0.format(k1.wert) + ' %' + (k0.ende >= 100 ? ' · Monatsende ' + nf0.format(k0.ende) + ' %' : ''), st: k0.wert >= kr || k0.ende >= kr ? 'rot' : k0.wert > kg && k1.wert > kg ? 'gelb' : 'gruen', daten: buchOk() ? 'vorhanden' : 'teilweise' });
+    const seit = '2026-06-01', af = auffaellig().filter((a) => ['fa', 'sv', 'lohn'].includes(a.gl) && a.datum >= seit), schwer = af.filter((a) => ['rate', 'vollstreckung', 'teilzahlung'].includes(a.art)), [rg, rr] = schwelle('rueck');
+    add({ id: 'rueck', ebene: 'fin', wert: af.length, txt: af.length ? af.length + (af.length === 1 ? ' Auffälligkeit' : ' Auffälligkeiten') : 'keine', vgl: schwer.length ? schwer.map((a) => AUF_ART[a.art]).join(', ') : 'seit Juni 2026', st: af.length >= rr || schwer.length ? 'rot' : af.length >= rg ? 'gelb' : 'gruen', daten: 'teilweise' });
+    const dso = dsoW(i), dsoV = dsoW(i - 12), dpo = dpoW(i), dpoV = dpoW(i - 12);
+    add({ id: 'dso', ebene: 'fin', wert: dso - dsoV, txt: sg(dso - dsoV, nf0.format) + ' Tage', vgl: nf0.format(dso) + ' Tage, Vorjahr ' + nf0.format(dsoV), st: st2(dso - dsoV, schwelle('dso'), true), daten: 'vorhanden' });
+    add({ id: 'dpo', ebene: 'fin', wert: dpo - dpoV, txt: sg(dpo - dpoV, nf0.format) + ' Tage', vgl: nf0.format(dpo) + ' Tage, Vorjahr ' + nf0.format(dpoV), st: st2(dpo - dpoV, schwelle('dpo'), true), daten: 'vorhanden' });
+    const b = d.bilanz[i], ekq = b.ek / b.aktiva * 100, [eg, er] = schwelle('ekq');
+    add({ id: 'ekq', ebene: 'fin', wert: ekq, txt: p1(ekq), vgl: 'Eigenkapital ' + te(b.ek) + ' T€', st: ekq < er || (er === 0 && b.ek < 0) ? 'rot' : ekq < eg ? 'gelb' : 'gruen', daten: 'vorhanden' });
+    const v13 = vorschau13();
+    add({ id: 'liq13', ebene: 'fin', wert: v13.min, txt: te(v13.min) + ' T€', vgl: 'tiefster Stand inkl. Linie' + (v13.erste >= 0 ? ' · unter null ab KW ' + v13.w.kw(v13.w.wochen[v13.erste].a) : ''), st: v13.min < 0 ? 'rot' : v13.min < v13.w.mind ? 'gelb' : 'gruen', daten: 'vorhanden' });
+    const cov = covenants(), cr = cov.filter((c) => c.st === 'rot'), cg = cov.filter((c) => c.st === 'gelb');
+    if (cov.length) add({ id: 'cov', ebene: 'fin', wert: cr.length, txt: cr.length ? cr.length + ' verletzt' : cg.length ? cg.length + ' knapp' : 'eingehalten', vgl: cov.length + ' Kreditauflagen', st: cr.length ? 'rot' : cg.length ? 'gelb' : 'gruen', daten: 'vorhanden' });
+    // Ertrag und Wettbewerbsfähigkeit
+    const roh = rohW(i) - rohW(i - 12);
+    add({ id: 'roh', ebene: 'wett', wert: roh, txt: sg(roh, nf1.format) + ' Pp', vgl: p1(rohW(i)) + ', Vorjahr ' + p1(rohW(i - 12)) + ' (je 3 Monate)', st: st2(roh, schwelle('roh'), false), daten: 'vorhanden' });
+    const e12 = W12('jue', i), e12v = W12('jue', i - 3);
+    add({ id: 'erg', ebene: 'wett', wert: e12, txt: te(e12) + ' T€', vgl: 'vor drei Monaten ' + te(e12v) + ' T€', st: e12 < 0 && e12 < e12v ? 'rot' : e12 < 0 ? 'gelb' : 'gruen', daten: 'vorhanden' });
+    const mat = matW(i) - matW(i, 'plan');
+    add({ id: 'mat', ebene: 'wett', wert: mat, txt: sg(mat, nf1.format) + ' Pp', vgl: p1(matW(i)) + ', Plan ' + p1(matW(i, 'plan')) + ' (je 3 Monate)', st: st2(mat, schwelle('mat'), true), daten: 'vorhanden' });
+    const tk = topKunden();
+    add(tk ? { id: 'top1', ebene: 'wett', wert: tk.liste[0].a, txt: p1(tk.liste[0].a), vgl: esc(tk.liste[0].p) + ' · Top 5: ' + p1(sum(tk.liste.slice(0, 5).map((x) => x.a))), st: st2(tk.liste[0].a, schwelle('top1'), true), daten: 'vorhanden' }
+      : { id: 'top1', ebene: 'wett', wert: NaN, txt: '–', vgl: 'Einzelbuchungen fehlen', st: 'na', daten: 'fehlt' });
+    const ab = auftragsbestand(), mu = W3('ums', i) / 3, reich = ab.summe / (mu / 4.33), [hg, hr] = schwelle('reich');
+    add({ id: 'reich', ebene: 'wett', wert: reich, txt: nf1.format(reich) + ' Wochen', vgl: 'Auftragsbestand ' + te(ab.summe) + ' T€', st: reich < hr ? 'rot' : reich < hg ? 'gelb' : 'gruen', daten: 'teilweise' });
+    // Datenqualität
+    const gb = m.gebuchtBis || D.IST_ENDE, rueckM = D.idx('2026-11') - D.idx(gb), [bg, br] = schwelle('buch');
+    add({ id: 'buch', ebene: 'daten', wert: rueckM, txt: rueckM + (rueckM === 1 ? ' Monat' : ' Monate'), vgl: 'abgestimmt bis ' + M[D.idx(gb)].lang + (gb !== D.IST_ENDE ? ', ' + M[iIst].lang + ' vorläufig' : ''), st: rueckM > br ? 'rot' : rueckM > bg ? 'gelb' : 'gruen', daten: 'vorhanden' });
+    out.forEach((k) => { k.name = (SCHWELLEN[k.id] || { name: k.id === 'cov' ? 'Kreditauflagen (Covenants)' : k.id }).name; k.regel = SCHWELLEN[k.id] ? SCHWELLEN[k.id].text(...schwelle(k.id)) : 'rot bei Verletzung, gelb bei weniger als 10 % Abstand oder Verletzung in der Vorschau'; });
+    const fs = finanzstatus(), t42 = fs.varianten.find((x) => x.id === 't42'), ein = fsEinordnung(fs.basis.quote, t42 && t42.quote);
+    // Segment nach Kanzleiregel (Seminar): Grün, Gelb, Rot, Akut
+    const rot = out.filter((k) => k.st === 'rot'), gelb = out.filter((k) => k.st === 'gelb'), by = (id) => out.find((k) => k.id === id);
+    let seg = 'gruen'; const gruende = [];
+    if (ein.st === 'rot') { seg = 'akut'; gruende.push('Finanzstatus: Lücke ' + p1(fs.basis.quote) + (fs.basis.quote < 10 ? ', bis Tag 42 ' + p1(t42.quote) : '')); }
+    if (auffaellig().some((a) => a.art === 'vollstreckung')) { seg = 'akut'; gruende.push('Vollstreckung'); }
+    if (seg !== 'akut') {
+      if (rot.length >= 2 || by('rueck').st === 'rot' || (by('ekq').wert < 0 && by('erg').wert < 0)) { seg = 'rot'; gruende.push(rot.length + ' rote Signale' + (by('rueck').st === 'rot' ? ', Rückstände öffentlicher Gläubiger' : '')); }
+      else if (gelb.length >= 2 || rot.length === 1 || by('erg').wert < 0 || by('buch').st !== 'gruen') { seg = 'gelb'; gruende.push((rot.length ? rot.length + ' rotes, ' : '') + gelb.length + ' gelbe Signale' + (by('erg').wert < 0 ? ', Verlust in 12 Monaten' : '') + (by('buch').st !== 'gruen' ? ', Buchhaltung nicht aktuell' : '')); }
+      else gruende.push('kein rotes und höchstens ein gelbes Signal, Buchhaltung aktuell');
+    } else if (rot.length) gruende.push(rot.length + ' rote Signale');
+    const auto = ein.st === 'rot' ? 4 : rot.length ? 3 : gelb.length ? 2 : 0;
+    const offen = rs().befunde.filter((x) => x.status === 'offen'), stufeB = Math.max(0, ...offen.map(befundStufe));
+    return { kz: out, fs, ein, seg, gruende, auto, stufeB, offen, v13, cov };
+  }
+  const befundStufe = (b) => { const e = b.eintraege.filter((x) => x.art === 'eingestuft'); return e.length ? e[e.length - 1].stufe : 0; };
+  const fwFuer = (m) => mitMandant(m, () => fruehwarnung());
+  // ---------- Stresstest über 24 Monate ----------
+  const SCHOCKS = [['kunde', 'Ausfall des größten Kunden'], ['mat15', 'Materialpreise +15 %'], ['ziel15', 'Kunden zahlen 15 Tage später'], ['zins2', 'Zinsen +2 Prozentpunkte']];
+  function stresstest() {
+    const d = data(), L = d.liq.haupt, st = rs().stress, von = iBank + 1, mon = []; for (let i = von; i < von + 24; i++) mon.push(i);
+    const kun = (i) => L.werte.kunden[i] || 0, lie = (i) => L.werte.lieferanten[i] || 0;
+    const tk = topKunden(), anteil = tk ? tk.liste[0].a / 100 : 0;
+    const opTop = tk ? zahlungen().filter((e) => e.partner === tk.liste[0].p && e.richtung === 'ein' && e.quelle.startsWith('Offener')) : [];
+    const roh12 = sum(mon.slice(0, 12).map((i) => bwaW('gl', i, 'fc') - bwaW('mat', i, 'fc'))), mat12 = sum(mon.slice(0, 12).map((i) => bwaW('mat', i, 'fc')));
+    const eff = {}, erg = {};
+    const x = (st.ums || 0) / 100;
+    if (x) { eff.ums = mon.map((i, j) => (j >= 1 ? -x * (kun(i) - 0.9 * lie(i)) : 0)); erg.ums = -x * roh12; }
+    if (st.kunde && tk) { eff.kunde = mon.map((i, j) => (j >= 2 ? -anteil * (kun(i) - 0.6 * lie(i)) : 0) - sum(opTop.filter((e) => e.faellig.slice(0, 7) === M[i].key).map((e) => e.betrag))); erg.kunde = -anteil * roh12 - sum(opTop.map((e) => e.betrag)) / 1.19; }
+    if (st.mat15) { eff.mat15 = mon.map((i, j) => (j >= 1 ? -0.15 * lie(i) : 0)); erg.mat15 = -0.15 * mat12; }
+    if (st.ziel15) { eff.ziel15 = mon.map((i, j) => -0.5 * kun(i) + 0.5 * kun(i - 1)); erg.ziel15 = 0; }
+    if (st.zins2) { eff.zins2 = mon.map((i) => -0.02 / 12 * (d.bilanz[i].bankv + d.bilanz[i].kk)); erg.zins2 = sum(eff.zins2.slice(0, 12)); }
+    let kumD = 0; const delta = mon.map((i, j) => sum(Object.values(eff).map((a) => a[j])));
+    const stress = mon.map((i, j) => { kumD += delta[j]; return L.ende[i] + kumD; });
+    const kk = md().kkLinie, basis = mon.map((i) => L.ende[i]);
+    const reich = (arr) => { const n = arr.findIndex((v) => v + kk < 0); return n < 0 ? null : n; };
+    const ek12 = d.bilanz[mon[11]].ek, ak12 = d.bilanz[mon[11]].aktiva, dErg = sum(Object.values(erg));
+    return { mon, basis, stress, delta, eff, erg, kk, reichB: reich(basis), reichS: reich(stress), minB: Math.min(...basis.map((v) => v + kk)), minS: Math.min(...stress.map((v) => v + kk)), dErg, ekqB: ek12 / ak12 * 100, ekqS: (ek12 + dErg) / ak12 * 100, tk, anteil, roh12, mat12, opTop };
+  }
+  // ---------- Plausibilität der Planung („Hockey-Stick“) ----------
+  function hockey() {
+    const q = (y, n, art) => { const a = D.idx(y + '-' + String(n * 3 + 1).padStart(2, '0')); return { e: bwaW('ebitda', a, art) + bwaW('ebitda', a + 1, art) + bwaW('ebitda', a + 2, art), g: bwaW('gl', a, art) + bwaW('gl', a + 1, art) + bwaW('gl', a + 2, art) }; };
+    const ist = [[2025, 0], [2025, 1], [2025, 2], [2025, 3], [2026, 0], [2026, 1], [2026, 2]].map(([y, n]) => Object.assign({ l: 'Q' + (n + 1) + '/' + String(y).slice(2) }, q(y, n, 'ist')));
+    const plan = [[2026, 3], [2027, 0], [2027, 1], [2027, 2], [2027, 3]].map(([y, n]) => Object.assign({ l: 'Q' + (n + 1) + '/' + String(y).slice(2) }, q(y, n, 'plan')));
+    const a4 = (arr) => sum(arr.map((x) => x.e)) / arr.length;
+    const fallend = ist.slice(-3).every((x, n, arr) => n === 0 || x.e < arr[n - 1].e) && ist[ist.length - 1].e < ist[ist.length - 3].e;
+    const sprung = a4(plan.slice(1)) > a4(ist.slice(-4)) * 1.15;
+    const ytdI = sum(ist.slice(4).map((x) => x.e)), ytdP = sum([[2026, 0], [2026, 1], [2026, 2]].map(([y, n]) => q(y, n, 'plan').e));
+    const verfehlt = ytdI < ytdP * 0.95;
+    const margeP = Math.max(...plan.slice(1).map((x) => x.e / x.g * 100)), margeI = Math.max(...ist.map((x) => x.e / x.g * 100));
+    const besser = margeP > margeI + 0.5;
+    const krit = [['Ist fällt seit drei Quartalen', fallend], ['Plan der nächsten vier Quartale über 15 % über dem Ist der letzten vier', sprung], ['Plan 2026 bis September um mehr als 5 % verfehlt (' + te(ytdI) + ' statt ' + te(ytdP) + ' T€)', verfehlt], ['Geplante EBITDA-Marge besser als je erreicht (' + p1(margeP) + ' gegen bestes Ist ' + p1(margeI) + ')', besser]];
+    const n = krit.filter((k) => k[1]).length;
+    return { ist, plan, krit, n, st: n >= 3 ? 'rot' : n === 2 ? 'gelb' : 'gruen' };
+  }
+  // ---------- Risikoinventar ----------
+  const W_KL = [null, ['sehr gering', 'unter 5 %', 0.03], ['gering', '5–20 %', 0.125], ['mittel', '20–50 %', 0.35], ['hoch', '50–80 %', 0.65], ['sehr hoch', 'über 80 %', 0.9]];
+  const sKlassen = () => [50000, 150000, 400000, 1000000].map((v) => v * md().faktor);
+  const sKlasse = (s) => 1 + sKlassen().filter((g) => s >= g).length;
+  const aktBew = (r) => r.bew[r.bew.length - 1];
+  const erwartung = (r) => { const b = aktBew(r); return b ? b.s * W_KL[b.w][2] : 0; };
+  const QUARTAL_AKT = '2026-Q4';
+  // ---------- Ansichten: Risiko und Frühwarnung ----------
+  const rhk = (o) => 'data-act="rhk" ' + attr(o);
+  const rLink = (o, inhalt, cls) => '<td class="click' + (cls ? ' ' + cls : '') + '" ' + rhk(o) + ' title="Herkunft anzeigen">' + inhalt + '</td>';
+  const darfR = (r) => permR(r) === 2;
+  const ohneDaten = (txt) => '<div class="card"><h2>Für diesen Bereich fehlen Daten</h2><p class="small" style="margin-top:6px">' + txt + '</p></div>';
+  const STAND_TXT = () => 'SuSa ' + M[iIst].kurz + (md().gebuchtBis && md().gebuchtBis !== D.IST_ENDE ? ' (vorläufig)' : '') + ' · Bank und OP-Liste 30.11.2026';
+  const fwZeile = (k) => '<button class="fw" ' + rhk({ t: 'kz', id: k.id }) + '>' + ampDot(k.st) + '<span class="fw-n">' + k.name + '</span><b>' + k.txt + '</b><em>' + k.vgl + '</em><span class="badge ' + AMP[k.st][2] + '">' + AMP[k.st][0] + '</span></button>';
+  function krisenStreifen(fw) {
+    const worst = (ids) => { const st = fw.kz.filter((k) => ids.includes(k.id)).map((k) => k.st); return st.includes('rot') ? 'rot' : st.includes('gelb') ? 'gelb' : 'gruen'; };
+    const fsSt = fw.ein.st;
+    const stufen = [['Stakeholder', 'Konflikte, Nachfolge, Schlüsselpersonen', 'gespraech'], ['Strategie', 'Geschäftsmodell, Markt, Technologie', 'gespraech'], ['Produkt und Absatz', 'Nachfrage, Preise, Kunden', worst(['top1', 'reich'])], ['Erfolg', 'Verluste, Eigenkapitalverzehr', worst(['erg', 'roh', 'mat', 'ekq'])], ['Liquidität', 'Zahlungsprobleme', [worst(['kka', 'rueck', 'liq13', 'cov', 'dso', 'dpo']), fsSt].includes('rot') ? 'rot' : [worst(['kka', 'rueck', 'liq13', 'cov', 'dso', 'dpo']), fsSt].includes('gelb') ? 'gelb' : 'gruen']];
+    return '<div class="card"><div class="hd"><h2>Wo zeigt sich die Krise?</h2><span class="small">Krisen beginnen selten in der Liquidität, sie enden dort. Frühe Stadien zeigen sich eher im Gespräch als in den Zahlen.</span></div><div class="kstreifen">' +
+      stufen.map(([n, t, st], j) => '<div class="kst ' + (st === 'gespraech' ? 'gs' : st) + '"><span class="kst-nr">' + (j + 1) + '</span><b>' + n + '</b><span class="small">' + t + '</span><span class="kst-st">' + (st === 'gespraech' ? 'nur im Gespräch erkennbar' + (permR('befunde') >= 1 ? ' · <a href="#/befunde">Gesprächsnotiz</a>' : '') : AMP[st][0]) + '</span></div>').join('') + '</div></div>';
+  }
+  function hockeyKarte(h) {
+    const alle = h.ist.concat(h.plan), mx = Math.max(...alle.map((x) => x.e), 1), mn = Math.min(0, ...alle.map((x) => x.e)), H = 120, W = 420, sx = W / alle.length;
+    const y = (v) => 8 + (mx - v) / (mx - mn) * (H - 24);
+    const pts = (arr, o) => arr.map((x, n) => (sx * (n + o) + sx / 2) + ',' + y(x.e)).join(' ');
+    const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="EBITDA je Quartal, Ist und Plan">' + (mn < 0 ? '<line x1="0" x2="' + W + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#B9C0CC"/>' : '') +
+      '<polyline fill="none" stroke="#17253F" stroke-width="2" points="' + pts(h.ist, 0) + '"/><polyline fill="none" stroke="#795B42" stroke-width="2" stroke-dasharray="5 4" points="' + (sx * (h.ist.length - 1) + sx / 2) + ',' + y(h.ist[h.ist.length - 1].e) + ' ' + pts(h.plan, h.ist.length) + '"/>' +
+      alle.map((x, n) => '<circle cx="' + (sx * n + sx / 2) + '" cy="' + y(x.e) + '" r="3" fill="' + (n < h.ist.length ? '#17253F' : '#795B42') + '"><title>' + x.l + ': ' + eur(x.e) + '</title></circle><text x="' + (sx * n + sx / 2) + '" y="' + (H - 2) + '" font-size="9" text-anchor="middle" fill="#6B7383">' + x.l + '</text>').join('') + '</svg>';
+    return '<div class="card"><div class="hd"><h2>Plausibilität der Planung</h2><span class="badge ' + AMP[h.st][2] + '">' + (h.st === 'rot' ? 'Hockey-Stick: Annahmen prüfen' : h.st === 'gelb' ? 'beobachten' : 'unauffällig') + '</span></div>' +
+      '<div class="small" style="display:flex;gap:14px;margin-bottom:4px"><span><span class="dot" style="background:#17253F"></span> EBITDA Ist je Quartal</span><span><span class="dot" style="background:#795B42"></span> Plan</span></div>' + svg +
+      '<ul class="krit">' + h.krit.map(([t, ok]) => '<li class="' + (ok ? 'ja' : '') + '">' + (ok ? '✕' : '✓') + ' ' + t + '</li>').join('') + '</ul>' +
+      '<p class="small">Wer eine solche Planung ungeprüft in Bankunterlagen oder eine Fortbestehensprognose übernimmt, trägt ein Aussagerisiko. Plausibilisieren heißt nicht prüfen. <a href="#" ' + rhk({ t: 'hockey' }) + '>Quartalswerte anzeigen</a></p></div>';
+  }
+  function datenKarte(fw) {
+    const m = md(), luecken = [];
+    if (!m.buchungen) luecken.push('Einzelbuchungen und Kontoumsätze fehlen: Kundenkonzentration nicht verfügbar, Kontokorrent nur zum Monatsende.');
+    luecken.push('Steuerkonto und SV-Konten sind nicht angebunden: Rückstände stammen aus Kontoumsätzen und Eingaben.');
+    luecken.push('Auftragsbestand aus der ERP-Vorlage (Musterdaten).');
+    if (m.gebuchtBis && m.gebuchtBis !== D.IST_ENDE) luecken.unshift('Buchhaltung nur bis ' + M[D.idx(m.gebuchtBis)].lang + ' abgestimmt; ' + M[iIst].lang + ' ist vorläufig.');
+    const b = fw.kz.find((k) => k.id === 'buch');
+    return '<div class="card"><div class="hd"><h2>Datenstand und Lücken</h2>' + ampDot(b.st) + '</div><table class="t"><tbody>' +
+      '<tr><td class="l">Summen- und Saldenliste</td><td class="l">bis ' + M[iIst].lang + (m.gebuchtBis && m.gebuchtBis !== D.IST_ENDE ? ' (vorläufig)' : '') + '</td></tr><tr><td class="l">Kontoumsätze</td><td class="l">' + (m.buchungen ? 'bis 30.11.2026' : 'nicht importiert') + '</td></tr><tr><td class="l">Offene Posten</td><td class="l">' + (m.buchungen ? 'Stand 30.11.2026' : 'nicht importiert') + '</td></tr><tr><td class="l">Buchungsrückstand</td><td class="l">' + b.txt + '</td></tr></tbody></table>' +
+      '<ul class="luecken">' + luecken.map((l) => '<li>' + l + '</li>').join('') + '</ul><p class="small">Fehlende Daten werden benannt, nicht geschätzt. Ein Datenrückstand ist selbst ein Warnsignal.</p></div>';
+  }
+  function klumpenKarte() {
+    const tk = topKunden(), tl = topLieferant();
+    if (!tk) return '<div class="card"><h2>Klumpen- und Ausfallrisiken</h2>' + sperre() + '</div>';
+    const op = {}; zahlungen().filter((e) => e.richtung === 'ein' && e.quelle.startsWith('Offener')).forEach((e) => { const o = (op[e.partner] = op[e.partner] || { s: 0, ue: 0 }); o.s += e.betrag; if (e.ueberfaellig) o.ue += e.betrag; });
+    return '<div class="card"><div class="hd"><h2>Klumpen- und Ausfallrisiken</h2><span class="small">Umsatz Jan–' + M[iIst].kurz + ' aus Einzelbuchungen · offene Posten 30.11.2026</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Kunde</th><th>Umsatz 2026</th><th>Anteil</th><th>offen</th><th>davon überfällig</th></tr></thead><tbody>' +
+      tk.liste.slice(0, 5).map((x) => { const o = op[x.p] || { s: 0, ue: 0 }; return '<tr><td class="l click" data-act="partner" data-p="' + esc(x.p) + '">' + esc(x.p) + '</td><td>' + eur(x.v) + '</td><td>' + p1(x.a) + '</td><td>' + (o.s ? eur(o.s) : '–') + '</td><td class="' + (o.ue ? 'neg' : '') + '">' + (o.ue ? eur(o.ue) : '–') + '</td></tr>'; }).join('') +
+      '<tr class="s"><td class="l">Top 5</td>' + rLink({ t: 'top5' }, eur(sum(tk.liste.slice(0, 5).map((x) => x.v)))) + '<td>' + p1(sum(tk.liste.slice(0, 5).map((x) => x.a))) + '</td><td></td><td></td></tr></tbody></table></div>' +
+      '<p class="small">Größter Lieferant: <b>' + esc(tl.p) + '</b> mit ' + p1(tl.a) + ' des Einkaufs. Kreditlimits je Kunde sind nicht hinterlegt.</p></div>';
+  }
+  V.risiko = () => {
+    const fw = fruehwarnung(), seg = SEGMENT[fw.seg], fin = fw.kz.filter((k) => k.ebene === 'fin'), wett = fw.kz.filter((k) => k.ebene === 'wett'), h = hockey();
+    const befundBtn = darfR('befunde') ? '<button class="btn" data-act="rbneu">Befund anlegen</button>' : '', intern = permR('befunde') >= 1;
+    const kopf = !intern ? '' : '<div class="row"><div class="card segkarte" style="flex:1 1 360px;border-left:6px solid ' + seg[3] + '"><span class="small">Segment nach Kanzleiregel</span><div style="display:flex;align-items:center;gap:10px;margin:6px 0">' + segChip(fw.seg) + '<b style="font-size:15px;color:var(--navy)">' + fw.gruende.join(' · ') + '</b></div>' +
+      '<div class="small">Überwachung: ' + seg[1] + '<br>Verantwortung: ' + seg[2] + '</div></div>' +
+      '<div class="card" style="flex:1 1 360px"><span class="small">Einordnung</span><table class="t" style="margin-top:6px"><tbody><tr><td class="l">Automatischer Vorschlag</td><td class="l">' + stufeChip(fw.auto) + '</td></tr><tr><td class="l">Bewertung durch den Berater</td><td class="l">' + (fw.stufeB ? stufeChip(fw.stufeB) + ' <a href="#/befunde" class="small">' + fw.offen.map((b) => b.nr).join(', ') + '</a>' : '<span class="small">noch kein offener Befund</span>') + '</td></tr></tbody></table><div style="margin-top:8px">' + befundBtn + '</div></div></div>';
+    const fsZeile = '<button class="fw" ' + rhk({ t: 'fs', v: 'basis' }) + '>' + ampDot(fw.ein.st) + '<span class="fw-n">Finanzstatus · drei Wochen</span><b>' + (fw.fs.basis.luecke > 0 ? 'Lücke ' + p1(fw.fs.basis.quote) : 'keine Lücke') + '</b><em>' + (fw.fs.basis.luecke > 0 ? eur(fw.fs.basis.luecke) + ' bis 21.12.' : 'Überdeckung ' + eur(-fw.fs.basis.luecke)) + '</em><span class="badge ' + AMP[fw.ein.st][2] + '">' + fw.ein.titel + '</span></button>';
+    const html = kopf +
+      '<div class="hint" style="margin-bottom:16px"><b>Ampel = Prüfanlass, kein Urteil.</b> Gelb heißt Rückfrage, Rot heißt: Hinweisanlass prüfen. Ob ein Insolvenzgrund vorliegt, stellt Delta nicht fest. Schwellen sind Orientierungswerte und je Mandant einstellbar. ' + AUSSAGE + '</div>' +
+      '<div class="row"><div class="card" style="flex:1 1 480px;min-width:0"><div class="hd"><h2>Durchfinanziert?</h2><span class="small">Liquidität, Linien, Fälligkeiten, Kreditauflagen</span></div>' + fsZeile + fin.map(fwZeile).join('') + '</div>' +
+      '<div class="card" style="flex:1 1 480px;min-width:0"><div class="hd"><h2>Wettbewerbsfähig?</h2><span class="small">Marge, Ergebnis, Kunden, Auftragsbestand</span></div>' + wett.map(fwZeile).join('') + '<p class="small" style="margin-top:10px">Ein Unternehmen kann wettbewerbsfähig, aber nicht durchfinanziert sein oder umgekehrt. Beides verlangt unterschiedliche Antworten.</p></div></div>' +
+      krisenStreifen(fw) +
+      '<div class="row"><div style="flex:1 1 460px;min-width:0">' + hockeyKarte(h) + '</div><div style="flex:1 1 380px;min-width:0">' + datenKarte(fw) + '</div></div>' + klumpenKarte();
+    return { title: 'Frühwarnung', crumb: 'Krisenfrüherkennung nach § 1 StaRUG · ' + STAND_TXT(), html };
+  };
+
+  // ---------- Finanzstatus ----------
+  V.finanzstatus = () => {
+    if (!md().buchungen) return { title: 'Finanzstatus', crumb: '', html: ohneDaten('Der Finanzstatus braucht offene Posten mit Fälligkeiten und Kontostände. Für diesen Mandanten sind nur Summen- und Saldenlisten importiert. Ohne gepflegte Fälligkeiten wäre jede Quote eine Scheingenauigkeit.') };
+    const f = finanzstatus(), t42 = f.varianten.find((x) => x.id === 't42'), ein = fsEinordnung(f.basis.quote, t42 && t42.quote), darf = darfR('finanzstatus');
+    const karte = (n, wert, sub, o, cls) => '<div class="card stat click" ' + rhk(o) + ' title="Herkunft anzeigen"><span class="small">' + n + '</span><span class="v ' + (cls || '') + '">' + wert + '</span><span class="small">' + sub + '</span></div>';
+    const stats = '<div class="stats">' + karte('Verfügbar bis 21.12.', eur(f.basis.verf), 'Aktiva I ' + te(f.aI) + ' + II ' + te(f.aII) + ' T€', { t: 'fs', v: 'basis', f: 'verf' }) + karte('Fällig bis 21.12.', eur(f.basis.faell), 'Passiva I ' + te(f.pI) + ' + II ' + te(f.pII) + ' T€', { t: 'fs', v: 'basis', f: 'faell' }) +
+      karte(f.basis.luecke > 0 ? 'Lücke' : 'Überdeckung', eur(Math.abs(f.basis.luecke)), 'fällig minus verfügbar', { t: 'fs', v: 'basis' }, f.basis.luecke > 0 ? 'neg' : 'pos') + karte('Lücke in % der fälligen Verbindlichkeiten', f.basis.luecke > 0 ? p1(f.basis.quote) : '–', ein.titel, { t: 'fs', v: 'basis' }, ein.st === 'rot' ? 'neg' : ein.st === 'gelb' ? 'wn' : '') + '</div>';
+    const box = '<div class="fs-einordnung fs-' + ein.st + '"><b>' + ein.titel + '.</b> ' + ein.text + '<div class="small" style="margin-top:6px">' + AUSSAGE + ' Fälligkeit, Stundung und Bestreiten sind Rechtsfragen; der Ansatz je Posten zeigt, wer ihn wann festgelegt hat.</div></div>';
+    const zeile = (p) => { const opts = (p.seite === 'a' ? ANSATZ_A : ANSATZ_P), v = ansatzVerlauf(p.id);
+      const sel = darf && p.typ !== 'kasse' ? '<select class="sel eingabe ansatz' + (p.manuell ? ' man' : '') + '" data-rans="' + esc(p.id) + '" aria-label="Ansatz ' + esc(p.text) + '">' + opts.map((o) => '<option value="' + o + '"' + (o === p.ansatz ? ' selected' : '') + '>' + ANSATZ[o][0] + '</option>').join('') + '</select>' : '<span class="small">' + ANSATZ[p.ansatz][0] + '</span>';
+      return '<tr class="' + (p.angesetzt ? '' : 'aus') + '"><td class="l"><b>' + esc(p.text) + '</b><div class="small">' + esc(p.partner || '') + (p.partner ? ' · ' : '') + esc(p.quelle) + '</div></td><td class="l">' + dat(p.faellig) + '</td><td>' + eur(p.betrag) + '</td><td class="l">' + sel + (v.length ? '<button class="mini" ' + rhk({ t: 'ans', id: p.id }) + ' title="Verlauf">Verlauf</button>' : '') + '<div class="small">' + esc(v.length ? v[v.length - 1].grund + ' · ' + v[v.length - 1].wer + ', ' + v[v.length - 1].am : p.autoGrund) + '</div></td><td>' + (p.angesetzt ? eur(p.angesetzt) : '–') + '</td></tr>'; };
+    const block = (seite, gruppen, titel) => '<div class="card"><div class="hd"><h2>' + titel + '</h2><span class="small">' + (darf ? 'Ansatz je Posten wählbar · Änderungen mit Verlauf' : 'Nur Lesen') + '</span></div><div class="tbox"><table class="t fs"><thead><tr><th class="l">Posten</th><th class="l">Fällig / Stand</th><th>Betrag</th><th class="l">Ansatz</th><th>angesetzt</th></tr></thead><tbody>' +
+      gruppen.map((g) => { const ps = f.posten.filter((p) => p.seite === seite && p.gruppe === g).sort((a, b) => b.betrag - a.betrag), su = sum(ps.map((p) => p.angesetzt));
+        return '<tr class="h"><td class="l" colspan="5">' + FS_GRUPPE[seite + g] + '</td></tr>' + (ps.length ? ps.map(zeile).join('') : '<tr><td class="l small" colspan="5">keine Posten</td></tr>') + '<tr class="s"><td class="l" colspan="4">Summe ' + FS_GRUPPE[seite + g].split(' · ')[0] + '</td>' + rLink({ t: 'fs', v: 'basis', f: seite + g }, eur(su)) + '</tr>'; }).join('') + '</tbody></table></div></div>';
+    const varT = '<div class="card"><div class="hd"><h2>Varianten: wo das Ergebnis kippt</h2><span class="small">automatisch aus dem Ansatz je Posten</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Variante</th><th>Verfügbar</th><th>Fällig</th><th>Lücke</th><th>Lücke in %</th><th class="l">Einordnung</th></tr></thead><tbody>' +
+      f.varianten.map((v) => { const e = fsEinordnung(v.quote, v.id === 'basis' && t42 ? t42.quote : null); return '<tr><td class="l"><b>' + v.name + '</b><div class="small">' + v.hinweis + '</div></td>' + rLink({ t: 'fs', v: v.id, f: 'verf' }, eur(v.verf)) + rLink({ t: 'fs', v: v.id, f: 'faell' }, eur(v.faell)) + rLink({ t: 'fs', v: v.id }, eur(v.luecke), v.luecke > 0 ? 'neg' : '') + '<td>' + (v.luecke > 0 ? p1(v.quote) : '–') + '</td><td class="l"><span class="badge ' + AMP[e.st][2] + '">' + e.titel + '</span></td></tr>'; }).join('') + '</tbody></table></div><p class="small">Eine Quote unter 10 % wird nicht als „keine Insolvenzreife“ kommuniziert. Ergebnis, Annahmen und offene Punkte immer zusammen nennen.</p></div>';
+    return { title: 'Finanzstatus', crumb: 'Stichtag 30.11.2026 · Drei-Wochen-Sicht bis 21.12.2026 · ' + STAND_TXT(), html: stats + box + varT + block('a', ['I', 'II', 'III'], 'Verfügbare Mittel') + block('p', ['I', 'II', 'III'], 'Fällige Verbindlichkeiten') };
+  };
+
+  // ---------- Liquiditätsvorschau: 13 Wochen mit Maßnahmen, Plan-Ist, 24 Monate und Stresstest ----------
+  function vorschauChart(reihen, labels, nullLinie, extra) {
+    const W = 1000, H = 260, pl = 64, pr = 14, pt = 16, pb = 28, alle = reihen.flatMap((r) => r.werte).concat(extra || [], [0]);
+    const mx = Math.max(...alle) * 1.08 + 1, mn = Math.min(...alle) * 1.08 - 1, n = labels.length, cw = (W - pl - pr) / n;
+    const y = (v) => pt + (mx - v) / (mx - mn) * (H - pt - pb), x = (j) => pl + j * cw + cw / 2;
+    const roh = (mx - mn) / 5, p10 = Math.pow(10, Math.floor(Math.log10(roh))), step = [1, 2, 2.5, 5, 10].map((f) => f * p10).find((s) => s >= roh);
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Liquiditätsverlauf" style="display:block">';
+    for (let v = Math.ceil(mn / step) * step; v <= mx; v += step) s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#EEF0F3"/><text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" font-size="11" text-anchor="end" fill="#6B7383">' + te(Math.abs(v) < 1 ? 0 : v) + '</text>';
+    s += '<text x="' + (pl - 6) + '" y="10" font-size="11" text-anchor="end" fill="#6B7383">T€</text><line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#8A93A3"/>';
+    (nullLinie || []).forEach(([v, t, c]) => { s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + c + '" stroke-dasharray="5 4"/><text x="' + (W - pr) + '" y="' + (y(v) - 5) + '" font-size="11" text-anchor="end" fill="' + c + '">' + t + '</text>'; });
+    reihen.filter((r) => r.band).forEach((r) => { s += '<polygon fill="' + r.farbe + '" opacity=".18" points="' + r.werte.map((v, j) => x(j) + ',' + y(v)).join(' ') + ' ' + r.band.map((v, j) => x(j) + ',' + y(v)).reverse().join(' ') + '"/>'; });
+    reihen.forEach((r) => { s += '<polyline fill="none" stroke="' + r.farbe + '" stroke-width="2"' + (r.strich ? ' stroke-dasharray="' + r.strich + '"' : '') + ' points="' + r.werte.map((v, j) => x(j) + ',' + y(v)).join(' ') + '"/>' + r.werte.map((v, j) => '<circle cx="' + x(j) + '" cy="' + y(v) + '" r="' + (r.punkte ? 3 : 0) + '" fill="' + r.farbe + '"><title>' + labels[j] + ' · ' + r.name + ': ' + eur(v) + '</title></circle>').join(''); });
+    labels.forEach((l, j) => { if (n <= 13 || j % 2 === 0) s += '<text x="' + x(j) + '" y="' + (H - 9) + '" font-size="11" text-anchor="middle" fill="#6B7383">' + l + '</text>'; });
+    return s + '</svg><div class="legende">' + reihen.map((r) => '<span><i style="background:' + r.farbe + '"></i>' + r.name + '</span>').join('') + '</div>';
+  }
+  V.vorschau = () => {
+    const tab = String(S.vorTab || '13'), tabs = pills('vorTab', [['13', '13 Wochen mit Maßnahmen'], ['pi', 'Plan-Ist-Brücke'], ['24', '24 Monate und Stresstest']], tab);
+    let html = '';
+    if (tab === '13') {
+      const v = vorschau13(), w = v.w, labels = w.wochen.map((x) => 'KW ' + w.kw(x.a)), darf = darfR('vorschau');
+      const kopfStat = (n, val, sub, o, cls) => '<div class="card stat click" ' + rhk(o) + '><span class="small">' + n + '</span><span class="v ' + (cls || '') + '">' + val + '</span><span class="small">' + sub + '</span></div>';
+      html += '<div class="stats">' + kopfStat('Freie Liquidität 30.11.', eur(w.L.ende[iBank] + v.kk), 'Bank ' + te(w.L.ende[iBank]) + ' T€ + Linie ' + te(v.kk) + ' T€', { t: 'v13', f: 'heute' }) +
+        kopfStat('Erste Unterdeckung', v.erste >= 0 ? labels[v.erste] : 'keine', v.erste >= 0 ? 'Basis inkl. Linie unter null' : v.ersteMind >= 0 ? 'unter Mindestliquidität ab ' + labels[v.ersteMind] : 'in 13 Wochen', { t: 'v13', f: 'erste' }, v.erste >= 0 ? 'neg' : v.ersteMind >= 0 ? 'wn' : 'pos') +
+        kopfStat('Tiefster Punkt (Stress)', eur(v.minStress), 'Kunden −10 %, eine Woche später', { t: 'v13', f: 'stress' }, v.minStress < 0 ? 'neg' : '') +
+        kopfStat('Maßnahmen in der Basis', eur(v.mb[12]), 'erhalten und zugesagt · verhandelt ' + te(v.mv[12] - v.mb[12]) + ' T€', { t: 'v13', f: 'mass' }) + '</div>';
+      html += '<div class="card"><div class="hd"><h2>Freie Liquidität inklusive Kontokorrentlinie</h2><span class="small">Basis = Planung + erhaltene und zugesagte Maßnahmen · Szenario zusätzlich verhandelte · Band = Stress</span></div>' +
+        vorschauChart([{ name: 'Basis mit zugesagten Maßnahmen', farbe: '#17253F', werte: v.basis.map((x) => x + v.kk), punkte: 1, band: v.stress.map((x) => x + v.kk) }, { name: 'Szenario mit verhandelten Maßnahmen', farbe: '#2F6B4F', strich: '3 4', werte: v.mitV.map((x) => x + v.kk) }, { name: 'Stress: Kunden −10 %, eine Woche später', farbe: '#A23B2A', strich: '2 3', werte: v.stress.map((x) => x + v.kk) }], labels, [[w.mind, 'Mindestliquidität ' + te(w.mind) + ' T€', '#B07A12']]) +
+        (v.erste >= 0 ? '<div class="fs-einordnung fs-rot" style="margin-top:10px"><b>Unterdeckung in der Basisprognose ab ' + labels[v.erste] + '.</b> Das ist ein Prüfanlass: Die Geschäftsführung muss die Zahlungsfähigkeit sofort prüfen (lassen). Maßnahmen schaffen Zeit, beseitigen aber keine Insolvenzreife.</div>' : '') + '</div>';
+      const rows = (name, arr, o, cls) => '<tr class="' + (cls || '') + '"><td class="l">' + name + '</td>' + arr.map((x, j) => rLink(Object.assign({ j }, o), z0(x), x < 0 ? 'neg' : '')).join('') + '</tr>';
+      html += '<div class="card"><div class="hd"><h2>Wochenwerte in €</h2><span class="small">Klick zeigt die Zusammensetzung</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Woche</th>' + labels.map((l) => '<th>' + l + '</th>').join('') + '</tr></thead><tbody>' +
+        rows('Endbestand laut Planung', w.end, { t: 'v13w', f: 'plan' }) + rows('+ Maßnahmen erhalten und zugesagt (kumuliert)', v.mb, { t: 'v13w', f: 'mb' }) + rows('= Basis', v.basis, { t: 'v13w', f: 'basis' }, 's') + rows('Freie Liquidität inkl. Linie', v.frei, { t: 'v13w', f: 'frei' }, 'k') +
+        rows('Szenario mit verhandelten Maßnahmen', v.mitV.map((x) => x + v.kk), { t: 'v13w', f: 'szen' }) + rows('Stress inkl. Linie', v.stress.map((x) => x + v.kk), { t: 'v13w', f: 'stress' }) + '</tbody></table></div></div>';
+      const ms = rs().massnahmen;
+      html += '<div class="card"><div class="hd"><h2>Maßnahmen nach Status</h2><span class="small">In der Basis zählen nur erhaltene und zugesagte Maßnahmen. Für jede Maßnahme: Verantwortlich, Woche, Wirkung, Nachweis.</span></div>' +
+        (ms.length ? '<div class="tbox"><table class="t"><thead><tr><th class="l">Maßnahme</th><th class="l">Art</th><th>Woche</th><th>Wirkung</th><th class="l">Status</th><th class="l">Verantwortlich und Nachweis</th></tr></thead><tbody>' +
+          ms.map((x) => '<tr><td class="l"><b>' + esc(x.titel) + '</b></td><td class="l">' + (x.art === 'stundung' ? 'Stundung' : 'Zufluss') + '</td><td>' + labels[x.woche - 1] + '</td><td>' + eur(x.betrag) + '</td><td class="l">' + (darf ? '<select class="sel eingabe" data-rmst="' + x.id + '" aria-label="Status ' + esc(x.titel) + '">' + Object.entries(MASS_ST).map(([k, [l]]) => '<option value="' + k + '"' + (k === x.status ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' : '<span class="badge ' + MASS_ST[x.status][1] + '">' + MASS_ST[x.status][0] + '</span>') + '</td><td class="l small" style="white-space:normal;min-width:240px">' + esc(x.verantw) + (x.nachweis ? ' · ' + esc(x.nachweis) : ' · <span class="wn">kein Nachweis</span>') + ' <button class="mini" ' + rhk({ t: 'mass', id: x.id }) + '>Verlauf</button></td></tr>').join('') + '</tbody></table></div>' : '<p class="small">Keine Maßnahmen erfasst.</p>') +
+        (darf ? '<div class="bform" style="margin-top:12px"><label class="small" style="grid-column:span 2">Maßnahme<input class="eingabe" id="rm-titel" placeholder="z. B. Factoring für Inlandsforderungen"></label><label class="small">Wirkung in €<input class="eingabe" id="rm-betrag" inputmode="decimal" placeholder="0"></label><label class="small">Woche<select class="sel eingabe" id="rm-woche">' + labels.map((l, j) => '<option value="' + (j + 1) + '">' + l + '</option>').join('') + '</select></label>' +
+          '<label class="small">Art<select class="sel eingabe" id="rm-art"><option value="zufluss">Zufluss</option><option value="stundung">Stundung</option></select></label><label class="small">Status<select class="sel eingabe" id="rm-status">' + Object.entries(MASS_ST).map(([k, [l]]) => '<option value="' + k + '">' + l + '</option>').join('') + '</select></label><label class="small">Verantwortlich<input class="eingabe" id="rm-verantw" value="' + esc(RD().gf || '') + '"></label><label class="small">Nachweis<input class="eingabe" id="rm-nachweis" placeholder="z. B. Zusage vom …"></label></div><div style="margin-top:10px"><button class="btn" data-act="rmneu">Maßnahme erfassen</button></div>' : '') + '</div>';
+    } else if (tab === 'pi') {
+      if (!buchOk()) html = '<div class="card"><h2>Plan-Ist-Brücke</h2>' + sperre() + '</div>';
+      else {
+        const pi = planIst();
+        html += '<div class="card"><div class="hd"><h2>November 2026: Plan (Stand 02.11.) gegen Ist</h2><span class="small">Endbestand Plan ' + eur(pi.planEnde) + ' · Ist ' + eur(pi.istEnde) + ' · Abweichung ' + sg(pi.istEnde - pi.planEnde) + ' €</span></div>' +
+          '<div class="tbox"><table class="t"><thead><tr><th class="l">Kategorie</th>' + pi.wochen.map((w) => '<th colspan="2" style="text-align:center">' + w.l + '</th>').join('') + '<th>Abweichung Monat</th></tr><tr><th></th>' + pi.wochen.map(() => '<th>Plan</th><th>Ist</th>').join('') + '<th></th></tr></thead><tbody>' +
+          pi.zeilen.map((z) => '<tr><td class="l">' + (z.typ === 'ein' ? '+ ' : '− ') + z.name + '</td>' + z.w.map((x, j) => '<td class="small">' + z0(x.plan) + '</td>' + rLink({ t: 'pi', b: z.id, j }, z0(x.ist))).join('') + rLink({ t: 'pi', b: z.id, j: -1 }, sg(z.abw), z.abw * (z.typ === 'ein' ? 1 : -1) < 0 ? 'neg' : 'pos') + '</tr>').join('') + '</tbody></table></div></div>' +
+          '<div class="card"><div class="hd"><h2>Brücke vom geplanten zum tatsächlichen Endbestand</h2><span class="small">Summe der Abweichungen = Differenz der Endbestände, exakt</span></div><table class="t" style="max-width:640px"><tbody><tr class="k"><td class="l">Endbestand 30.11. laut Plan vom 02.11.</td>' + rLink({ t: 'pi', b: '', j: -2 }, eur(pi.planEnde)) + '</tr>' +
+          pi.bruecke.map((z) => '<tr><td class="l">' + z.name + '</td>' + rLink({ t: 'pi', b: z.id, j: -1 }, sg(z.wirkung), z.wirkung < 0 ? 'neg' : 'pos') + '</tr>').join('') + '<tr class="k"><td class="l">= Endbestand 30.11. Ist (Bank)</td><td>' + eur(pi.istEnde) + '</td></tr></tbody></table><p class="small">Wer jede Woche Plan und Ist abgleicht, sieht früh, ob die Annahmen tragen. Abweichungen erklären, Plan fortschreiben.</p></div>';
+      }
+    } else {
+      const st = stresstest(), cfg = rs().stress, darf = darfR('vorschau'), labels = st.mon.map((i) => M[i].kurz), kk = st.kk;
+      const schalter = '<div class="card"><div class="hd"><h2>Stresstest</h2><span class="small">Schocks lassen sich kombinieren · Wirkung auf Liquidität, Kontokorrent, Ergebnis und Eigenkapitalquote</span></div><div class="schocks">' +
+        '<span class="small">Umsatz</span>' + pills('rstums', [[0, 'unverändert'], [10, '−10 %'], [20, '−20 %']], cfg.ums || 0).replace(/data-act="set"/g, 'data-act="rstress"') +
+        SCHOCKS.map(([k, n]) => '<label class="schock' + (k === 'kunde' && !st.tk ? ' aus' : '') + '"><input type="checkbox" data-rst="' + k + '"' + (cfg[k] ? ' checked' : '') + (k === 'kunde' && !st.tk ? ' disabled' : '') + (darf ? '' : ' disabled') + '> ' + n + (k === 'kunde' && st.tk ? ' <span class="small">(' + esc(st.tk.liste[0].p) + ', ' + p1(st.anteil * 100) + ')</span>' : k === 'kunde' ? ' <span class="small">braucht Einzelbuchungen</span>' : '') + '</label>').join('') + '</div></div>';
+      const reichTxt = (r) => (r == null ? 'über 24 Monate' : M[st.mon[r]].lang);
+      const kopfStat = (n, val, sub, o, cls) => '<div class="card stat click" ' + rhk(o) + '><span class="small">' + n + '</span><span class="v ' + (cls || '') + '">' + val + '</span><span class="small">' + sub + '</span></div>';
+      html += schalter + '<div class="stats">' + kopfStat('Wie lange reicht das Geld?', reichTxt(st.reichS), 'Stress · Basis: ' + reichTxt(st.reichB), { t: 'st', f: 'reich' }, st.reichS != null ? 'neg' : 'pos') +
+        kopfStat('Tiefster Stand inkl. Linie', eur(st.minS), 'Basis ' + eur(st.minB), { t: 'st', f: 'min' }, st.minS < 0 ? 'neg' : '') + kopfStat('Ergebniswirkung 12 Monate', sg(st.dErg) + ' €', 'aus den gewählten Schocks', { t: 'st', f: 'erg' }, st.dErg < 0 ? 'neg' : '') +
+        kopfStat('Eigenkapitalquote in 12 Monaten', p1(st.ekqS), 'Basis ' + p1(st.ekqB), { t: 'st', f: 'ekq' }, st.ekqS < st.ekqB - 0.05 ? 'wn' : '') + '</div>';
+      html += '<div class="card"><div class="hd"><h2>Liquidität Monatsende, 24 Monate</h2><span class="small">Dezember 2026 bis November 2028 · Prognose aus der Liquiditätsplanung (Hauptszenario)</span></div>' +
+        vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: st.basis, punkte: 1 }, { name: 'Stress', farbe: '#A23B2A', strich: '5 4', werte: st.stress, band: st.basis }], labels, [[-kk, 'Kontokorrentlinie −' + te(kk) + ' T€', '#A23B2A']]) + '</div>';
+      const zeileM = (n, arr, o, cls, fmt) => '<tr class="' + (cls || '') + '"><td class="l">' + n + '</td>' + arr.map((x, j) => (o ? rLink(Object.assign({ j }, o), (fmt || te)(x), x < 0 ? 'neg' : '') : '<td class="' + (x < 0 ? 'neg' : '') + '">' + (fmt || te)(x) + '</td>')).join('') + '</tr>';
+      html += '<div class="card"><div class="hd"><h2>Monatswerte in T€</h2><span class="small">Ergebnis und Eigenkapital aus demselben Modell wie Liquidität (Plan-GuV, Plan-Bilanz, Liquidität)</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Monat</th>' + labels.map((l) => '<th>' + l + '</th>').join('') + '</tr></thead><tbody>' +
+        zeileM('Ergebnis nach Steuern (Prognose)', st.mon.map((i) => bwaW('jue', i, 'fc'))) + zeileM('Eigenkapitalquote', st.mon.map((i) => data().bilanz[i].ek / data().bilanz[i].aktiva * 100), null, '', p1) +
+        zeileM('Liquidität Basis', st.basis, { t: 'stm', f: 'basis' }, 's') + zeileM('Wirkung der Schocks', st.delta, { t: 'stm', f: 'delta' }) + zeileM('Liquidität Stress', st.stress, { t: 'stm', f: 'stress' }, 's') + zeileM('Freie Liquidität Stress inkl. Linie', st.stress.map((x) => x + kk), { t: 'stm', f: 'frei' }, 'k') + '</tbody></table></div>' +
+        '<p class="small">Annahmen: Umsatzrückgang wirkt ab dem zweiten Monat, 90 % der Materialeinkäufe sinken mit. Ausfall des größten Kunden: Umsatzanteil ab dem dritten Monat, seine offenen Posten gehen nicht ein. Materialpreise wirken auf alle Lieferantenzahlungen. Längere Zahlungsziele verschieben einen halben Monat Kundenzahlungen. Zinsen auf Bankdarlehen und Kontokorrent.</p></div>';
+    }
+    return { title: 'Liquiditätsvorschau', crumb: 'Rollierend · 13 Wochen auf Wochenbasis, 24 Monate auf Monatsbasis · ' + STAND_TXT(), right: tabs, html };
+  };
+  // Plan-Ist November: Plan = Liquiditätsplan auf Basis Budget 2026, verteilt auf Tage wie in der 13-Wochen-Sicht; Ist = Kontoumsätze
+  function planIst() {
+    const d = data(), L = d.liq.haupt, i = iBank, mo = M[i], tage = 30, WO = [[1, 8, 'KW 45'], [9, 15, 'KW 46'], [16, 22, 'KW 47'], [23, 30, 'KW 48']];
+    const arbeitstage = []; for (let t = 1; t <= tage; t++) { const dt = new Date(mo.y, mo.m, t); if (dt.getDay() % 6) arbeitstage.push(t); }
+    const planTag = (b, t) => { const v = L.budget[b.id][i] || 0; return b.tag === 'spread' ? (arbeitstage.includes(t) ? v / arbeitstage.length : 0) : (t === Math.min(b.tag, tage) ? v : 0); };
+    const istTag = (b, t) => sum((d.bank[b.id][mo.key] || []).filter((x) => +x.iso.slice(8, 10) === t).map((x) => Math.abs(x.betrag)));
+    const zeilen = D.BLAETTER.map((b) => { const w = WO.map(([a, e]) => { let p = 0, s = 0; for (let t = a; t <= e; t++) { p += planTag(b, t); s += istTag(b, t); } return { plan: p, ist: s }; }); const plan = sum(w.map((x) => x.plan)), ist = sum(w.map((x) => x.ist)); return { id: b.id, name: b.name, typ: b.typ, w, plan, ist, abw: ist - plan }; }).filter((z) => z.plan > 0.5 || z.ist > 0.5);
+    const planEnde = L.anfang[i] + sum(zeilen.map((z) => (z.typ === 'ein' ? 1 : -1) * z.plan)), istEnde = L.ende[i];
+    const bruecke = zeilen.map((z) => ({ id: z.id, name: (z.typ === 'ein' ? 'Einzahlungen ' : 'Auszahlungen ') + z.name, wirkung: (z.typ === 'ein' ? 1 : -1) * z.abw })).filter((z) => Math.abs(z.wirkung) >= 0.5).sort((a, b) => Math.abs(b.wirkung) - Math.abs(a.wirkung));
+    // Rundungsrest auf die letzte Zeile, damit die Brücke exakt aufgeht
+    const rest = istEnde - planEnde - sum(bruecke.map((z) => z.wirkung)); if (bruecke.length) bruecke[bruecke.length - 1].wirkung += rest;
+    return { wochen: WO.map(([a, e, l]) => ({ l: l + ' (' + a + '.–' + e + '.11.)', a, e })), zeilen, planEnde, istEnde, bruecke, anfang: L.anfang[i], planTag, istTag };
+  }
+
+  // ---------- Risikoinventar ----------
+  V.risikoinventar = () => {
+    const rr = rs().risiken.filter((r) => r.status !== 'geschlossen'), darf = darfR('risikoinventar'), d = data(), b = d.bilanz[iIst], kl = sKlassen();
+    const ew = sum(rr.map(erwartung)), groesst = rr.slice().sort((a, b2) => aktBew(b2).s - aktBew(a).s)[0], frei = d.liq.haupt.ende[iBank] + md().kkLinie;
+    const tragf = Math.max(0, b.ek) + Math.max(0, frei);
+    const stats = '<div class="stats"><div class="card stat"><span class="small">Aktive Risiken</span><span class="v">' + rr.length + '</span><span class="small">' + rr.filter((r) => aktBew(r).w >= 4).length + ' mit hoher Wahrscheinlichkeit</span></div>' +
+      '<div class="card stat click" ' + rhk({ t: 'inv', f: 'ew' }) + '><span class="small">Summe der Erwartungswerte</span><span class="v">' + eur(ew) + '</span><span class="small">Schaden × Wahrscheinlichkeit</span></div>' +
+      '<div class="card stat"><span class="small">Größtes Einzelrisiko</span><span class="v">' + (groesst ? eur(aktBew(groesst).s) : '–') + '</span><span class="small">' + (groesst ? groesst.nr + ' ' + esc(groesst.titel) : '') + '</span></div>' +
+      '<div class="card stat click" ' + rhk({ t: 'inv', f: 'tragf' }) + '><span class="small">Risikotragfähigkeit</span><span class="v ' + (ew > tragf * 0.5 ? 'neg' : '') + '">' + (tragf ? p1(ew / tragf * 100) : '–') + '</span><span class="small">Erwartungswerte in % von Eigenkapital und freier Liquidität</span></div></div>';
+    const zelle = (w, s) => { const n = rr.filter((r) => aktBew(r).w === w && sKlasse(aktBew(r).s) === s); const stufe = w * s >= 15 ? 'h' : w * s >= 8 ? 'm' : 'n'; return '<td class="mz mz-' + stufe + (n.length ? ' click" ' + rhk({ t: 'matrix', w, s }) + ' title="Risiken anzeigen' : '') + '">' + n.map((r) => '<span class="mz-r">' + r.nr + '</span>').join('') + '</td>'; };
+    const sTxt = (s) => (s === 1 ? 'unter ' + te(kl[0]) : s === 5 ? 'ab ' + te(kl[3]) : te(kl[s - 2]) + '–' + te(kl[s - 1])) + ' T€';
+    const matrix = '<div class="card" style="flex:1 1 460px;min-width:0"><div class="hd"><h2>Risikomatrix</h2><span class="small">aktuelle Bewertung ' + QUARTAL_AKT.replace('-', ' ') + '</span></div><table class="matrix"><tbody>' +
+      [5, 4, 3, 2, 1].map((w) => '<tr><th class="l">' + W_KL[w][0] + '<div class="small">' + W_KL[w][1] + '</div></th>' + [1, 2, 3, 4, 5].map((s) => zelle(w, s)).join('') + '</tr>').join('') +
+      '<tr><th></th>' + [1, 2, 3, 4, 5].map((s) => '<th class="small">' + sTxt(s) + '</th>').join('') + '</tr></tbody></table><p class="small">Zeilen: Eintrittswahrscheinlichkeit in 12 Monaten. Spalten: Schaden, Klassen nach Unternehmensgröße.</p></div>';
+    const fw = fruehwarnung(), ind = (id) => { const k = fw.kz.find((x) => x.id === id); return k ? ampDot(k.st) + ' ' + k.name : id === 'kk' ? ampDot(fw.kz.find((x) => x.id === 'kka').st) + ' Kontokorrent' : id === 'liq' ? ampDot(fw.kz.find((x) => x.id === 'liq13').st) + ' Liquidität 13 Wochen' : ''; };
+    const trend = (r) => { const n = r.bew.length; if (n < 2) return '<span class="small">neu</span>'; const a = r.bew[n - 2], c = r.bew[n - 1], d1 = c.w * sKlasse(c.s) - a.w * sKlasse(a.s); return d1 > 0 ? '<span class="neg">↑ steigend</span>' : d1 < 0 ? '<span class="pos">↓ fallend</span>' : '<span class="small">→ gleich</span>'; };
+    const liste = '<div class="card"><div class="hd"><h2>Risiken</h2><span class="small">Klick auf ein Risiko zeigt den Bewertungsverlauf' + (darf ? ' und nimmt eine neue Bewertung auf' : '') + '</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Nr.</th><th class="l">Risiko</th><th class="l">Kategorie</th><th>Wahrscheinlichkeit</th><th>Schaden</th><th>Erwartungswert</th><th class="l">Trend</th><th class="l">Frühwarnindikator</th><th class="l">Verantwortlich</th><th class="l">Gegenmaßnahme</th></tr></thead><tbody>' +
+      rr.slice().sort((a, c) => erwartung(c) - erwartung(a)).map((r) => { const bw = aktBew(r); return '<tr><td class="l click" ' + rhk({ t: 'risk', nr: r.nr }) + '><b>' + r.nr + '</b></td><td class="l click" ' + rhk({ t: 'risk', nr: r.nr }) + '><b>' + esc(r.titel) + '</b></td><td class="l">' + esc(r.kat) + '</td><td>' + W_KL[bw.w][0] + '</td><td>' + eur(bw.s) + '</td>' + rLink({ t: 'risk', nr: r.nr }, eur(erwartung(r))) + '<td class="l">' + trend(r) + '</td><td class="l small">' + ind(r.ind) + '</td><td class="l small">' + esc(r.verantw) + '</td><td class="l small" style="white-space:normal;min-width:220px">' + esc(r.massnahme) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      (darf ? '<div class="bform" style="margin-top:14px"><label class="small" style="grid-column:span 2">Neues Risiko<input class="eingabe" id="ri-titel" placeholder="z. B. Ausfall eines Schlüssellieferanten"></label><label class="small">Kategorie<select class="sel eingabe" id="ri-kat">' + ['Markt', 'Kunden', 'Lieferanten', 'Produktion', 'Personal', 'Finanzierung', 'IT', 'Recht'].map((k) => '<option>' + k + '</option>').join('') + '</select></label><label class="small">Wahrscheinlichkeit<select class="sel eingabe" id="ri-w">' + [1, 2, 3, 4, 5].map((w) => '<option value="' + w + '"' + (w === 3 ? ' selected' : '') + '>' + W_KL[w][0] + ' (' + W_KL[w][1] + ')</option>').join('') + '</select></label>' +
+        '<label class="small">Schaden in €<input class="eingabe" id="ri-s" inputmode="decimal" placeholder="0"></label><label class="small">Verantwortlich<input class="eingabe" id="ri-verantw" value="' + esc(RD().gf || '') + '"></label><label class="small" style="grid-column:span 2">Gegenmaßnahme<input class="eingabe" id="ri-mass"></label></div><div style="margin-top:10px"><button class="btn" data-act="rineu">Risiko aufnehmen</button></div>' : '') + '</div>';
+    return { title: 'Risikoinventar', crumb: 'Risiken mit Wahrscheinlichkeit, Schaden, Verantwortung und Gegenmaßnahme · Bewertung je Quartal mit Verlauf', html: stats + '<div class="row">' + matrix + '<div class="card" style="flex:1 1 360px;min-width:0"><h2>So wird bewertet</h2><table class="t" style="margin-top:8px"><tbody>' + [1, 2, 3, 4, 5].map((w) => '<tr><td class="l">' + W_KL[w][0] + '</td><td class="l small">' + W_KL[w][1] + ' · Faktor ' + nf1.format(W_KL[w][2] * 100) + ' %</td></tr>').join('') + '</tbody></table><p class="small">Erwartungswert = Schaden × Faktor der Wahrscheinlichkeit. Risiken mit Frühwarnindikator zeigen dessen aktuelle Ampel. Jede Bewertung bleibt mit Datum und Person erhalten.</p></div></div>' + liste };
+  };
+
+  // ---------- Banken und Covenants ----------
+  V.banken = () => {
+    const r = RD(), d = data(), b = d.bilanz[iIst], inA = Math.max(0, -d.liq.haupt.ende[iBank]), kks = r.finanzierungen.filter((f) => f.art === 'kk'), linien = sum(kks.map((f) => f.linie)) || 1;
+    if (!r.finanzierungen.length) return { title: 'Banken und Covenants', crumb: '', html: ohneDaten('Für diesen Mandanten sind keine Finanzierungen hinterlegt.') };
+    const valuta = (f) => (f.art === 'kk' ? inA * f.linie / linien : f.art === 'darlehen' ? b.bankv * f.anteil : f.betrag);
+    const spiegel = '<div class="card"><div class="hd"><h2>Bankenspiegel</h2><span class="small">Linien und Darlehen · in Anspruch: Kontokorrent zum 30.11.2026, Darlehen laut Bilanz ' + M[iIst].kurz + '</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Kreditgeber</th><th class="l">Finanzierung</th><th>Linie bzw. Betrag</th><th>in Anspruch</th><th>frei</th><th>Zins</th><th>Tilgung je Monat</th><th class="l">Laufzeit</th><th class="l">Sicherheiten</th></tr></thead><tbody>' +
+      r.finanzierungen.map((f) => { const v = valuta(f); return '<tr><td class="l"><b>' + esc(f.bank) + '</b></td><td class="l">' + esc(f.bez) + '</td><td>' + (f.linie ? eur(f.linie) : f.betrag ? eur(f.betrag) : '–') + '</td>' + rLink({ t: 'fin', id: f.id }, eur(v), f.art === 'kk' && v > f.linie ? 'neg' : '') + '<td class="' + (f.art === 'kk' && v > f.linie ? 'neg' : '') + '">' + (f.art === 'kk' ? eur(f.linie - v) : '–') + '</td><td>' + nf2.format(f.zins) + ' %</td><td>' + (f.tilgung ? eur(f.tilgung) : '–') + '</td><td class="l small">' + esc(f.bis) + '</td><td class="l small">' + esc(f.sich) + '</td></tr>'; }).join('') +
+      '<tr class="s"><td class="l" colspan="3">Summe Bank- und Gesellschafterfinanzierung</td>' + rLink({ t: 'fin', id: '' }, eur(sum(r.finanzierungen.map(valuta)))) + '<td colspan="5"></td></tr></tbody></table></div>' +
+      (r.finanzierungen.some((f) => f.art === 'gesellschafter') ? '<div class="hint" style="margin-top:10px"><b>Gesellschafterdarlehen ohne Rangrücktritt.</b> Es zählt bei einer Überschuldungsprüfung als Verbindlichkeit mit; nur ein qualifizierter Rangrücktritt nimmt es heraus (§ 19 Abs. 2 S. 2 InsO). Ein Rangrücktritt verbessert den Status, ersetzt aber keine Liquidität. Formulierung durch einen Rechtsanwalt.</div>' : '') + '</div>';
+    const cov = covenants(), qn = QUARTALE().map((j) => M[j].kurz);
+    const ctab = '<div class="card"><div class="hd"><h2>Kreditauflagen (Covenants)</h2><span class="small">Ist zum letzten Stand, Vorschau zu den nächsten Quartalsenden aus Plan-Bilanz und Liquiditätsplanung</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Bank</th><th class="l">Auflage</th><th>Grenze</th><th>Ist</th><th>Abstand</th>' + qn.map((q) => '<th>' + q + '</th>').join('') + '<th class="l">Status</th><th class="l">Quelle</th></tr></thead><tbody>' +
+      cov.map((c) => { const f = (v) => (c.v.e === ' %' ? nf1.format(v) + ' %' : nf2.format(v) + ' x'); return '<tr><td class="l">' + esc(c.bank) + '</td><td class="l"><b>' + c.v.name + '</b><div class="small">' + c.takt + '</div></td><td>' + (c.richtung === 'min' ? 'mind. ' : 'höchstens ') + f(c.grenze) + '</td>' + rLink({ t: 'cov', id: c.id, j: c.jetzt }, f(c.v.wert), c.verletzt ? 'neg' : '') + '<td class="' + (c.abstand < 0 ? 'neg' : c.abstand < 10 ? 'wn' : '') + '">' + sg(c.abstand, nf1.format) + ' %</td>' + c.vorschau.map((x) => rLink({ t: 'cov', id: c.id, j: x.j }, f(x.v.wert), c.verl(x.v.wert) ? 'neg' : 'small')).join('') + '<td class="l"><span class="badge ' + AMP[c.st][2] + '">' + (c.st === 'rot' ? 'verletzt' : c.st === 'gelb' ? 'knapp' : 'eingehalten') + '</span></td><td class="l small">' + esc(c.quelle) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<p class="small">Ein Verstoß gegen eine Auflage kann ein Kündigungsrecht der Bank auslösen. Wer ihn früh sieht, spricht rechtzeitig mit der Bank. Abstand = Entfernung zur Grenze in % der Grenze.</p></div>';
+    return { title: 'Banken und Covenants', crumb: 'Bankenspiegel und Kreditauflagen · ' + STAND_TXT(), html: spiegel + ctab };
+  };
+
+  // ---------- Befunde und Wiedervorlagen ----------
+  const BEF_ART = { erfasst: 'Befund erfasst', eingestuft: 'Eingestuft', rueckfrage: 'Rückfrage', gespraech: 'Gespräch', hinweis: 'Hinweis erteilt', reaktion: 'Reaktion der Geschäftsführung', wiedervorlage: 'Wiedervorlage', abschluss: 'Abgeschlossen' };
+  V.befunde = () => {
+    const alle = rs().befunde, f = S.befF || 'offen', list = alle.filter((b) => f === 'alle' || b.status === 'offen').slice().reverse(), darf = darfR('befunde');
+    const tab = '<div class="card"><div class="hd">' + pills('befF', [['offen', 'Offen'], ['alle', 'Alle']], f) + (darf ? '<button class="btn" data-act="rbneu">Neuer Befund</button>' : '') + '</div>' +
+      (list.length ? '<div class="tbox"><table class="t"><thead><tr><th class="l">Nr.</th><th class="l">Befund</th><th class="l">Stufe</th><th class="l">Verantwortlich</th><th class="l">Wiedervorlage</th><th class="l">Letzter Eintrag</th><th class="l">Status</th></tr></thead><tbody>' +
+        list.map((b) => { const l = b.eintraege[b.eintraege.length - 1], faellig = b.status === 'offen' && b.wv && b.wv <= '2026-12-07'; return '<tr class="click" data-act="rbzeig" data-nr="' + b.nr + '" style="cursor:pointer"><td class="l"><b>' + b.nr + '</b></td><td class="l"><b>' + esc(b.titel) + '</b></td><td class="l">' + stufeChip(befundStufe(b)) + '</td><td class="l">' + esc(b.verantw) + '</td><td class="l ' + (faellig ? 'wn' : '') + '">' + (b.wv ? dat(b.wv) : '–') + '</td><td class="l small" style="white-space:normal;min-width:240px">' + BEF_ART[l.art] + ', ' + l.am + ' · ' + esc(l.text.length > 90 ? l.text.slice(0, 90) + ' …' : l.text) + '</td><td class="l"><span class="badge ' + (b.status === 'offen' ? 'gb' : 'gr') + '">' + b.status + '</span></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="small">Keine Befunde in dieser Auswahl.</p>') + '</div>';
+    const regeln = '<div class="card"><h2>So arbeitet die Befund-Akte</h2><ol class="small" style="line-height:1.7;margin:8px 0 0;padding-left:18px"><li><b>Festhalten:</b> Auffälligkeit, Zahlen, Datenstand und Quelle.</li><li><b>Einordnen:</b> Stufe 1 bis 4 durch die Mandatsverantwortung. Stufe 5 (Feststellung) nur mit Angabe der Prüfung durch Rechtsanwalt oder Sachverständige.</li><li><b>Handeln:</b> Rückfrage, Gespräch, Hinweis in Textform an alle Geschäftsführer, Empfehlung eines spezialisierten Rechtsanwalts.</li><li><b>Dokumentieren:</b> Reaktion möglichst wörtlich, Wiedervorlage mit Termin, bei Schweigen zweiter Hinweis mit Frist.</li></ol><p class="small">Einträge lassen sich ergänzen, aber nie ändern oder löschen. Ein geschuldeter Hinweis hängt nie von einem Zusatzauftrag ab: erst der Hinweis, dann getrennt das Angebot.</p></div>';
+    return { title: 'Befunde', crumb: 'Befund-Akte und Wiedervorlagen · nur für die Mandatsverantwortung sichtbar', html: tab + regeln };
+  };
+
+  // ---------- Startseite: Frühwarnung über alle Mandanten ----------
+  function mandantenFruehwarnung() {
+    const ms = meineMandanten().filter((m) => rechtFuer(ich(), 'risiko', m.id) >= 1 && rechtFuer(ich(), 'befunde', m.id) >= 1);
+    if (!ms.length) return '';
+    const zeilen = ms.map((m) => ({ m, fw: fwFuer(m.id) }));
+    const k = (fw, id) => fw.kz.find((x) => x.id === id) || { st: 'na', txt: '–' };
+    const zelle = (fw, id) => { const x = k(fw, id); return '<td class="pz pz-' + x.st + '">' + x.txt + '</td>'; };
+    const n = (s) => zeilen.filter((z) => z.fw.seg === s).length;
+    const wv = [];
+    ms.forEach((m) => { if (rechtFuer(ich(), 'befunde', m.id) < 1) return; rs(m.id).befunde.filter((b) => b.status === 'offen' && b.wv && b.wv <= '2026-12-07').forEach((b) => wv.push({ m, b })); });
+    return '<div class="card"><div class="hd"><h2>Frühwarnung Mandantenbestand</h2><span class="small">' + zeilen.length + ' Mandanten · ' + ['gruen', 'gelb', 'rot', 'akut'].map((s) => segChip(s) + ' ' + n(s)).join(' ') + ' · Ampel = Prüfanlass für die Mandatsverantwortung, keine Feststellung</span></div><div class="tbox"><table class="t pzt"><thead><tr><th class="l">Mandant</th><th class="l">Segment</th><th>Finanzstatus</th><th>Kontokorrent</th><th>Rückstände FA/SV</th><th>DSO ggü. VJ</th><th>DPO ggü. VJ</th><th>Marge ggü. VJ</th><th>EK-Quote</th><th>Ergebnis 12 M</th><th>Buchung</th></tr></thead><tbody>' +
+      zeilen.map(({ m, fw }) => '<tr><td class="l click" data-act="rmand" data-v="' + m.id + '"><b>' + esc(m.name) + '</b></td><td class="l">' + segChip(fw.seg) + '</td><td class="pz pz-' + fw.ein.st + '">' + (m.buchungen ? (fw.fs.basis.luecke > 0 ? 'Lücke ' + p1(fw.fs.basis.quote) : 'keine Lücke') : '–') + '</td>' + ['kka', 'rueck', 'dso', 'dpo', 'roh', 'ekq', 'erg', 'buch'].map((id) => zelle(fw, id)).join('') + '</tr>').join('') + '</tbody></table></div>' +
+      (wv.length ? '<h2 style="font-size:13px;margin:14px 0 6px">Wiedervorlagen dieser Woche</h2>' + wv.map(({ m, b }) => '<div class="wvz"><span class="dot" style="background:' + (befundStufe(b) >= 4 ? '#A23B2A' : '#B07A12') + '"></span><b class="click" data-act="rmand" data-v="' + m.id + '" data-z="befunde">' + esc(m.name) + '</b> · ' + b.nr + ' ' + esc(b.titel) + ' · ' + dat(b.wv) + ' · ' + esc(b.verantw) + '</div>').join('') : '') + '</div>';
+  }
+  // ---------- Herkunft der Risikowerte (jede Zahl per Klick, bis zur untersten Ebene) ----------
+  const tz = (v) => nf0.format(v) + ' Tage';
+  function kzDrawer(id) {
+    const fw = fruehwarnung(), k = fw.kz.find((x) => x.id === id); if (!k) return;
+    const i = iIst, d = data(), mo = (j) => M[j].kurz, b = d.bilanz;
+    let o = { formel: '', zeilen: [], quelle: '' }, link = '';
+    if (id === 'kka') { const ms = []; for (let j = iBank - 5; j <= iBank; j++) ms.push(j); const k0 = kkMonat(iBank);
+      o = { formel: '<b>Auslastung</b> = in Anspruch genommener Kontokorrent / Kreditlinie (' + eur(md().kkLinie) + ') × 100', kopf: ['Monat', 'Ø Monat', 'Monatsende', 'Höchststand'], zeilen: ms.map((j) => { const x = kkMonat(j); return { zellen: [M[j].lang, p1(x.wert), p1(x.ende), p1(x.max)] }; }), quelle: k0.art + '. Kreditlinien laut Bankenspiegel.' }; link = '#/banken'; }
+    else if (id === 'rueck') { const a = auffaellig(); o = { formel: 'Auffälligkeiten bei Finanzamt, Sozialversicherung und Löhnen seit Juni 2026. Weitere Signale zum Zahlungsverhalten stehen darunter.', kopf: ['Datum', 'Gläubiger', 'Art', 'Betrag'], links: [1, 2], zeilen: a.map((x) => ({ zellen: [dat(x.datum) + '<div class="small">' + esc(x.text) + '</div>', GL[x.gl], AUF_ART[x.art], x.betrag ? eur(x.betrag) : '–'] })), leer: 'Keine Auffälligkeiten erfasst.', quelle: 'Steuerkonto, Kontoumsätze und Posteingang (Eingabe). Zahlungseinstellung kann auch ohne Liquiditätsbilanz vorliegen, etwa bei dauerhaft verspäteten Zahlungen an Finanzamt und SV-Träger.' }; }
+    else if (id === 'dso' || id === 'dpo') { const f = id === 'dso', key = f ? 'ford' : 'vll', basis = (j) => (f ? W3('ums', j) * 1.13 : W3('mat', j) * 1.19), lz = f ? dsoW : dpoW;
+      const zeilen = []; [i, i - 12].forEach((j) => { zeilen.push({ zellen: [(f ? 'Forderungen aus Lieferungen und Leistungen' : 'Verbindlichkeiten aus Lieferungen und Leistungen') + ' ' + mo(j), eur(b[j][key])], act: attr({ act: 'bil', k: key, i: j }) }, { zellen: [(f ? 'Umsatz' : 'Materialaufwand') + ' brutto ' + mo(j - 2) + ' – ' + mo(j), eur(basis(j))] }, { zellen: ['= Laufzeit ' + mo(j), tz(lz(j))], cls: 's' }); });
+      zeilen.push({ zellen: ['Veränderung gegenüber Vorjahr', sg(lz(i) - lz(i - 12), nf0.format) + ' Tage'], cls: 'k' });
+      o = { formel: '<b>' + (f ? 'Forderungslaufzeit' : 'Kreditorenlaufzeit') + '</b> = ' + (f ? 'Forderungen LuL / Umsatz brutto' : 'Verbindlichkeiten LuL / Materialaufwand brutto') + ' der letzten drei Monate × 91 Tage. Vergleich mit dem Vorjahresmonat, nicht mit dem Vormonat (Saison).', zeilen, quelle: 'Bilanz und BWA aus der Summen- und Saldenliste. Brutto mit ' + (f ? 'Mischsatz 13 % (Inland 19 %, Export steuerfrei)' : '19 % Umsatzsteuer') + '.' }; }
+    else if (id === 'ekq') { o = { formel: '<b>Eigenkapitalquote</b> = Eigenkapital / Bilanzsumme × 100', zeilen: [{ zellen: ['Eigenkapital ' + mo(i), eur(b[i].ek)], act: attr({ act: 'bil', k: 'ek', i }) }, { zellen: ['Bilanzsumme ' + mo(i), eur(b[i].aktiva)], act: attr({ act: 'bil', k: 'aktiva', i }) }, { zellen: ['= Eigenkapitalquote', p1(b[i].ek / b[i].aktiva * 100)], cls: 's' }], quelle: 'Unterjährige Bilanz aus der SuSa, vorläufig. ' + (b[i].ek < 0 ? 'Ein nicht durch Eigenkapital gedeckter Fehlbetrag ist für sich kein Insolvenzgrund, aber ein Anlass, eine Überschuldung im insolvenzrechtlichen Sinn prüfen zu lassen.' : '') }; link = '#/bilanz'; }
+    else if (id === 'liq13') { const v = fw.v13, w = v.w; o = { formel: '<b>Freie Liquidität</b> = Endbestand laut Planung + erhaltene und zugesagte Maßnahmen + Kontokorrentlinie. Gelb unter Mindestliquidität (' + eur(w.mind) + '), rot unter null.', kopf: ['Woche', 'Planung', 'Maßnahmen', 'Linie', 'Frei'], zeilen: w.wochen.map((x, j) => ({ zellen: ['KW ' + w.kw(x.a), z0(w.end[j]), z0(v.mb[j]), z0(v.kk), '<b class="' + (v.frei[j] < 0 ? 'neg' : '') + '">' + z0(v.frei[j]) + '</b>'] })), quelle: 'Liquiditätsplanung (Hauptszenario) und Maßnahmen.' }; link = '#/vorschau'; }
+    else if (id === 'cov') { o = { formel: 'Status aller Kreditauflagen aus den Darlehensverträgen.', kopf: ['Auflage', 'Ist', 'Grenze', 'Status'], links: [3], zeilen: fw.cov.map((c) => ({ zellen: [esc(c.bank) + ' · ' + c.v.name, c.v.e === ' %' ? p1(c.v.wert) : nf2.format(c.v.wert) + ' x', (c.richtung === 'min' ? 'mind. ' : 'höchstens ') + (c.v.e === ' %' ? p1(c.grenze) : nf2.format(c.grenze) + ' x'), '<span class="badge ' + AMP[c.st][2] + '">' + (c.st === 'rot' ? 'verletzt' : c.st === 'gelb' ? 'knapp' : 'eingehalten') + '</span>'] })), quelle: 'Bankenspiegel und Covenants.' }; link = '#/banken'; }
+    else if (id === 'roh' || id === 'mat') { const r = id === 'roh', zeilen = [];
+      (r ? [[i, 'ist', mo(i)], [i - 12, 'ist', mo(i - 12)]] : [[i, 'ist', 'Ist'], [i, 'plan', 'Plan']]).forEach(([j, art, l]) => { zeilen.push({ zellen: [(r ? 'Rohertrag ' : 'Materialaufwand ') + mo(j - 2) + ' – ' + mo(j) + ' ' + (r ? '' : l), eur(W3(r ? 'roh' : 'mat', j, art))] }, { zellen: ['Gesamtleistung ' + mo(j - 2) + ' – ' + mo(j) + ' ' + (r ? '' : l), eur(W3('gl', j, art))] }, { zellen: ['= ' + (r ? 'Rohertragsmarge ' + l : 'Materialquote ' + l), p1(r ? rohW(j) : matW(j, art))], cls: 's' }); });
+      zeilen.push({ zellen: ['Veränderung', sg(k.wert, nf1.format) + ' Prozentpunkte'], cls: 'k' });
+      o = { formel: r ? '<b>Rohertragsmarge</b> = Rohertrag / Gesamtleistung × 100, letzte drei Monate gegen denselben Zeitraum im Vorjahr' : '<b>Materialquote</b> = Materialaufwand / Gesamtleistung × 100, letzte drei Monate gegen Plan', zeilen, quelle: 'BWA aus der Summen- und Saldenliste' + (r ? '' : ', Plan aus „Budget 2026“') + '.' }; link = '#/bwa'; }
+    else if (id === 'erg') { const ms = []; for (let j = i - 11; j <= i; j++) ms.push(j); o = { formel: '<b>Ergebnis der letzten 12 Monate</b> = Summe der Monatsergebnisse nach Steuern (rollierend, glättet die Saison). Rot, wenn negativ und schlechter als vor drei Monaten (' + eur(W12('jue', i - 3)) + ').', zeilen: ms.map((j) => ({ zellen: [M[j].lang, eur(bwaW('jue', j, 'ist'))] })), summe: W12('jue', i), summeLabel: '= Ergebnis 12 Monate', quelle: 'BWA aus der Summen- und Saldenliste.' }; link = '#/bwa'; }
+    else if (id === 'top1') { const tk = topKunden(); o = tk ? { formel: '<b>Anteil größter Kunde</b> = Umsatz des größten Kunden / Umsatz gesamt, Januar bis ' + M[i].lang, kopf: ['Kunde', 'Anteil', 'Umsatz'], zeilen: tk.liste.map((x) => ({ zellen: [esc(x.p), p1(x.a), eur(x.v)], act: 'data-act="partner" data-p="' + esc(x.p) + '"' })), summe: tk.ges, summeLabel: 'Umsatz gesamt', fmt: eur, quelle: 'Einzelbuchungen der Erlöskonten.' } : { formel: 'Nicht verfügbar: Für diesen Mandanten sind keine Einzelbuchungen importiert. Delta schätzt den Wert nicht.', zeilen: [] }; }
+    else if (id === 'reich') { const ab = auftragsbestand(), mu = W3('ums', i) / 3; o = { formel: '<b>Auftragsreichweite</b> = offener Auftragsbestand / Umsatz je Woche (Durchschnitt der letzten drei Monate: ' + eur(mu / 4.33) + ')', kopf: ['Kunde', 'Auftragsbestand'], zeilen: ab.liste.map(([p, v]) => ({ zellen: [esc(p), eur(v)] })), summe: ab.summe, summeLabel: '= Auftragsbestand (' + nf1.format(k.wert) + ' Wochen)', quelle: 'Auftragsbestand aus der ERP-Vorlage (Musterdaten), Umsatz aus der BWA.' }; }
+    else if (id === 'buch') { const gb = md().gebuchtBis || D.IST_ENDE; o = { formel: '<b>Buchungsrückstand</b> = volle Monate zwischen dem letzten abgestimmten Buchungsmonat und heute. Normal ist ein Monat (der laufende).', zeilen: [{ zellen: ['Abgestimmt bis', M[D.idx(gb)].lang] }, { zellen: ['Heute', '30.11.2026'] }, { zellen: ['= Rückstand', k.txt], cls: 's' }], quelle: 'Importstand der Summen- und Saldenliste. Bei Rückständen die Aussagekraft ausdrücklich einschränken.' }; link = '#/daten'; }
+    const sw = SCHWELLEN[id], [g, r] = sw ? schwelle(id) : [], log = rs().schwellenLog.filter((x) => x.id === id);
+    const swBox = sw ? '<h2 style="font-size:13px;margin:18px 0 8px">Schwellen für ' + esc(md().name) + '</h2><p class="small" style="margin:0 0 8px">' + sw.text(g, r) + (rs().schwellen[id] ? ' · angepasst' : ' · Orientierungswert') + '</p>' +
+      (darfR('risiko') && !['erg', 'liq13', 'rueck'].includes(id) ? '<div class="schw"><label class="small">Gelb<input class="eingabe zahl" id="sw-g" value="' + g + '" inputmode="decimal"></label><label class="small">Rot<input class="eingabe zahl" id="sw-r" value="' + r + '" inputmode="decimal"></label><button class="btn gh" data-act="rschw" data-id="' + id + '">Schwellen speichern</button>' + (rs().schwellen[id] ? '<button class="mini" data-act="rschw" data-id="' + id + '" data-std="1">Orientierungswert</button>' : '') + '</div>' : '') +
+      (log.length ? '<table class="t" style="margin-top:8px"><tbody>' + log.slice().reverse().map((x) => '<tr><td class="l small">' + x.am + ' · ' + esc(x.wer) + '</td><td class="l small">' + x.alt.join(' / ') + ' → ' + x.neu.join(' / ') + '</td></tr>').join('') + '</tbody></table>' : '') : '';
+    hkDrawer(k.name, '<span class="badge ' + AMP[k.st][2] + '">' + AMP[k.st][0] + '</span> ' + k.txt + ' · ' + k.vgl, Object.assign(o, {
+      nach: (o.nach || '') + swBox + '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">' + (darfR('befunde') && k.st !== 'gruen' && k.st !== 'na' ? '<button class="btn" data-act="rbneu" data-k="' + id + '">Befund anlegen</button>' : '') + (link ? '<a class="btn gh" href="' + link + '">Zur Ansicht</a>' : '') + '</div>'
+    }));
+  }
+  function fsDrawer(vid, f) {
+    const fs = finanzstatus(), v = fs.varianten.find((x) => x.id === vid) || fs.basis;
+    const grp = (k) => ({ zellen: [FS_GRUPPE[k], eur(fs[k] != null ? fs[k] : 0)], act: rhk({ t: 'fs', v: vid, f: k }) });
+    const teileV = { basis: [['aI', 'aII'], ['pI', 'pII']], best: [['aI', 'aII'], ['pI', 'pII']], t42: [['aI', 'aII', 'aIII'], ['pI', 'pII', 'pIII']], verh: [['aI', 'aII'], ['pI', 'pII']] }[v.id];
+    if (f === 'verf' || f === 'faell') {
+      const z = teileV[f === 'verf' ? 0 : 1].map(grp);
+      if (v.id === 'verh' && f === 'verf') z.push({ zellen: ['+ verhandelte Maßnahmen bis Woche 3', eur(v.verf - fs.aI - fs.aII)] });
+      if (v.id === 'best' && f === 'faell') z.push({ zellen: ['− bestrittene Rechnungen', eur(-fs.best)] });
+      return hkDrawer(f === 'verf' ? 'Verfügbare Mittel' : 'Fällige Verbindlichkeiten', v.name, { formel: f === 'verf' ? 'Kasse, freie Guthaben, freie zugesagte Linien und sicher eingehende Zahlungen' : 'Fällige und ernsthaft eingeforderte sowie bis zum Ende des Zeitraums fällig werdende Verbindlichkeiten', zeilen: z, summe: f === 'verf' ? v.verf : v.faell, quelle: 'Ansatz je Posten unter Finanzstatus. Klick auf eine Gruppe zeigt die einzelnen Posten.' });
+    }
+    if (f && FS_GRUPPE[f]) {
+      const ps = fs.posten.filter((p) => p.seite + p.gruppe === f).sort((a, b) => b.betrag - a.betrag);
+      return hkDrawer(FS_GRUPPE[f], 'Stichtag 30.11.2026', { kopf: ['Posten', 'Fällig', 'Ansatz', 'angesetzt'], links: [2], zeilen: ps.map((p) => ({ zellen: [esc(p.text) + '<div class="small">' + esc(p.quelle) + '</div>', dat(p.faellig), '<span class="small">' + ANSATZ[p.ansatz][0] + '</span>', eur(p.angesetzt)], cls: p.angesetzt ? '' : 'aus' })), summe: sum(ps.map((p) => p.angesetzt)), leer: 'Keine Posten.', quelle: 'Offene Posten, Obligo, Wiederholungen, Kontostände und Maßnahmen. Nicht angesetzte Posten sind grau.' });
+    }
+    const t42 = fs.varianten.find((x) => x.id === 't42'), e = fsEinordnung(v.quote, v.id === 'basis' && t42 ? t42.quote : null);
+    hkDrawer(v.luecke > 0 ? 'Lücke im Finanzstatus' : 'Überdeckung im Finanzstatus', v.name + ' · <span class="badge ' + AMP[e.st][2] + '">' + e.titel + '</span>', {
+      formel: '<b>Lücke</b> = fällige Verbindlichkeiten − verfügbare Mittel; <b>Lücke in %</b> = Lücke / fällige Verbindlichkeiten × 100',
+      zeilen: [{ zellen: ['Fällige Verbindlichkeiten', eur(v.faell)], act: rhk({ t: 'fs', v: v.id, f: 'faell' }) }, { zellen: ['− verfügbare Mittel', eur(-v.verf)], act: rhk({ t: 'fs', v: v.id, f: 'verf' }) }],
+      summe: v.luecke, summeLabel: (v.luecke > 0 ? '= Lücke (' + p1(v.quote) + ')' : '= Überdeckung'),
+      nach: '<div class="fs-einordnung fs-' + e.st + '" style="margin-top:12px">' + e.text + '</div>', quelle: v.hinweis + '. ' + AUSSAGE
+    });
+  }
+  function ansatzDrawer(id) {
+    const p = finanzstatus().posten.find((x) => x.id === id); if (!p) return;
+    const v = ansatzVerlauf(id);
+    hkDrawer('Ansatz: ' + esc(p.text), eur(p.betrag) + ' · fällig ' + dat(p.faellig), { kopf: ['Zeitpunkt', 'Ansatz', 'Begründung'], links: [1, 2], zeilen: [{ zellen: ['automatisch', ANSATZ[p.auto][0], esc(p.autoGrund)] }].concat(v.map((x) => ({ zellen: [x.am + '<div class="small">' + esc(x.wer) + '</div>', ANSATZ[x.wert][0], esc(x.grund)] }))), quelle: 'Jede Änderung bleibt mit Person, Zeitpunkt und Begründung erhalten.' });
+  }
+  function ansatzAendernDrawer(id, wert) {
+    const p = finanzstatus().posten.find((x) => x.id === id); if (!p || !darfR('finanzstatus')) return;
+    drawer('Ansatz ändern', esc(p.text) + ' · ' + eur(p.betrag), '<table class="t"><tbody><tr><td class="l">Bisher</td><td class="l">' + ANSATZ[p.ansatz][0] + '</td></tr><tr><td class="l">Neu</td><td class="l"><b>' + ANSATZ[wert][0] + '</b></td></tr></tbody></table>' +
+      '<label class="small" for="ans-grund" style="display:block;margin:12px 0 4px">Begründung und Nachweis (Pflicht)</label><textarea id="ans-grund" class="eingabe" rows="3" placeholder="z. B. schriftliche Stundung vom 27.11.2026 bis 31.01.2027"></textarea>' +
+      '<p class="small">' + (wert === 'bestritten' ? 'Bestrittene Forderungen bleiben in der Basis angesetzt. Ob die Einwendungen tragen, ist eine Rechtsfrage. Die Variante „außer Ansatz“ zeigt die Wirkung.' : wert === 'nein-faktisch' ? 'Vorsicht: „Der Lieferant wartet schon“ ist keine Stundung. Ohne belastbare Vereinbarung gehört die Forderung in den Status.' : wert === 'nein-gestundet' ? 'Nur mit belastbarer, dokumentierter Stundungsvereinbarung.' : '') + '</p>' +
+      '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-act="ransok" data-id="' + esc(id) + '" data-v="' + wert + '">Speichern</button><button class="btn gh" data-act="close">Abbrechen</button></div><div id="ans-msg" class="small"></div>');
+  }
+  function v13Drawer(f, j) {
+    const v = vorschau13(), w = v.w, ms = rs().massnahmen, wl = (n) => 'KW ' + w.kw(w.wochen[n].a);
+    if (f === 'heute') return hkDrawer('Freie Liquidität am 30.11.2026', 'Bank und Kontokorrentlinie', { zeilen: [{ zellen: ['Bankbestand 30.11.2026', eur(w.L.ende[iBank])], act: 'data-act="bestand" data-i="' + iBank + '"' }, { zellen: ['+ Kontokorrentlinie', eur(v.kk)] }], summe: w.L.ende[iBank] + v.kk, summeLabel: '= Freie Liquidität', quelle: 'Kontoumsätze bis 30.11.2026, Linien laut Bankenspiegel.' });
+    if (f === 'mass') { const xs = ms.filter(inBasis); return hkDrawer('Maßnahmen in der Basis', 'erhalten und zugesagt', { kopf: ['Maßnahme', 'Woche', 'Status', 'Wirkung'], links: [2], zeilen: xs.map((x) => ({ zellen: [esc(x.titel), wl(x.woche - 1), MASS_ST[x.status][0], eur(x.betrag)], act: rhk({ t: 'mass', id: x.id }) })), summe: sum(xs.map((x) => x.betrag)), leer: 'Keine.', quelle: 'Verhandelte Maßnahmen und Ideen zählen nicht in der Basis.' }); }
+    if (f === 'erste' || f === 'stress') { const arr = f === 'stress' ? v.stress.map((x) => x + v.kk) : v.frei; return hkDrawer(f === 'stress' ? 'Stress: Kunden −10 %, eine Woche später' : 'Freie Liquidität je Woche', f === 'stress' ? 'mit zugesagten Maßnahmen' : 'Basis inklusive Kontokorrentlinie', { kopf: ['Woche', 'frei'], zeilen: arr.map((x, n) => ({ zellen: [wl(n), '<b class="' + (x < 0 ? 'neg' : x < w.mind ? 'wn' : '') + '">' + eur(x) + '</b>'], act: rhk({ t: 'v13w', f: f === 'stress' ? 'stress' : 'frei', j: n }) })), quelle: 'Mindestliquidität ' + eur(w.mind) + '.' }); }
+  }
+  function v13WocheDrawer(f, j) {
+    const v = vorschau13(), w = v.w, ms = rs().massnahmen, wo = w.wochen[j], wl = 'KW ' + w.kw(wo.a);
+    const ein = sum(D.BLAETTER.filter((b) => b.typ === 'ein').map((b) => w.wsum(b.id, wo))), aus = sum(D.BLAETTER.filter((b) => b.typ === 'aus').map((b) => w.wsum(b.id, wo)));
+    if (f === 'plan') return hkDrawer('Endbestand laut Planung', wl, { zeilen: [{ zellen: ['Anfangsbestand', eur(w.anf[j])] }, { zellen: ['+ Einzahlungen der Woche', eur(ein)] }, { zellen: ['− Auszahlungen der Woche', eur(-aus)] }], summe: w.end[j], summeLabel: '= Endbestand', nach: '<p class="small"><a href="#/wochen">13-Wochen-Prognose</a> zeigt jede Kategorie und Tag für Tag.</p>', quelle: 'Liquiditätsplanung, Hauptszenario.' });
+    if (f === 'mb' || f === 'szen') { const xs = ms.filter((x) => x.woche <= j + 1 && (inBasis(x) || (f === 'szen' && x.status === 'verhandelt'))); return hkDrawer(f === 'mb' ? 'Maßnahmen bis ' + wl : 'Szenario mit verhandelten Maßnahmen', wl, { kopf: ['Maßnahme', 'Woche', 'Status', 'Wirkung'], links: [2], zeilen: (f === 'szen' ? [{ zellen: ['Endbestand laut Planung', '', '', eur(w.end[j])] }] : []).concat(xs.map((x) => ({ zellen: [esc(x.titel), 'KW ' + w.kw(w.wochen[x.woche - 1].a), MASS_ST[x.status][0], eur(x.betrag)], act: rhk({ t: 'mass', id: x.id }) }))).concat(f === 'szen' ? [{ zellen: ['+ Kontokorrentlinie', '', '', eur(v.kk)] }] : []), summe: f === 'mb' ? v.mb[j] : v.mitV[j] + v.kk, leer: 'Keine.', quelle: 'Maßnahmenliste.' }); }
+    if (f === 'basis' || f === 'frei') return hkDrawer(f === 'basis' ? 'Basis' : 'Freie Liquidität', wl, { zeilen: [{ zellen: ['Endbestand laut Planung', eur(w.end[j])], act: rhk({ t: 'v13w', f: 'plan', j }) }, { zellen: ['+ Maßnahmen erhalten und zugesagt', eur(v.mb[j])], act: rhk({ t: 'v13w', f: 'mb', j }) }].concat(f === 'frei' ? [{ zellen: ['+ Kontokorrentlinie', eur(v.kk)] }] : []), summe: f === 'basis' ? v.basis[j] : v.frei[j], quelle: 'Planung und Maßnahmen.' });
+    if (f === 'stress') { const kd = (n) => (n ? 0.9 * w.wsum('kunden', w.wochen[n - 1]) : 0) - w.wsum('kunden', w.wochen[n]); let kum = 0; for (let n = 0; n <= j; n++) kum += kd(n);
+      return hkDrawer('Stress inklusive Linie', wl, { formel: 'Kundenzahlungen −10 % und eine Woche später; übrige Zahlungen wie geplant', zeilen: [{ zellen: ['Basis bis ' + wl, eur(v.basis[j])], act: rhk({ t: 'v13w', f: 'basis', j }) }, { zellen: ['Wirkung des Stresses (kumuliert)', eur(kum)] }, { zellen: ['+ Kontokorrentlinie', eur(v.kk)] }], summe: v.stress[j] + v.kk, quelle: 'Rundungsrest in der letzten Zeile.' }); }
+  }
+  function massDrawer(id) {
+    const x = rs().massnahmen.find((m) => m.id === id); if (!x) return;
+    hkDrawer(esc(x.titel), MASS_ST[x.status][0] + ' · ' + eur(x.betrag) + ' · Woche ' + x.woche, { kopf: ['Zeitpunkt', 'Status', 'durch'], links: [1, 2], zeilen: x.hist.map((h) => ({ zellen: [h.am, MASS_ST[h.status][0], esc(h.wer)] })), quelle: 'Verantwortlich: ' + esc(x.verantw) + '. Nachweis: ' + esc(x.nachweis || 'keiner') + '. Status zugesagt nur mit verbindlicher Zusage; „in Aussicht gestellt“ genügt nicht.' });
+  }
+  function piDrawer(bid, j) {
+    const pi = planIst(), z = pi.zeilen.find((x) => x.id === bid);
+    if (j === -2) return hkDrawer('Endbestand laut Plan vom 02.11.', 'November 2026', { zeilen: [{ zellen: ['Anfangsbestand 01.11.', eur(pi.anfang)] }].concat(pi.zeilen.map((x) => ({ zellen: [(x.typ === 'ein' ? '+ ' : '− ') + x.name, eur((x.typ === 'ein' ? 1 : -1) * x.plan)] }))), summe: pi.planEnde, quelle: 'Liquiditätsplan auf Basis Budget 2026.' });
+    if (!z) return;
+    if (j < 0) return hkDrawer(z.name + ': Plan gegen Ist', 'November 2026', { kopf: ['Woche', 'Plan', 'Ist', 'Abweichung'], zeilen: z.w.map((x, n) => ({ zellen: [pi.wochen[n].l, eur(x.plan), eur(x.ist), sg(x.ist - x.plan)], act: rhk({ t: 'pi', b: bid, j: n }) })), summe: z.abw, summeLabel: 'Abweichung Monat', fmt: (v) => sg(v) + ' €', quelle: 'Plan: Liquiditätsplan vom 02.11.; Ist: Kontoumsätze.' });
+    const wo = pi.wochen[j], tx = (data().bank[bid][M[iBank].key] || []).filter((x) => { const t = +x.iso.slice(8, 10); return t >= wo.a && t <= wo.e; });
+    hkDrawer(z.name, wo.l + ' · Plan ' + eur(z.w[j].plan) + ' · Ist ' + eur(z.w[j].ist), { kopf: ['Datum', 'Umsatz', 'Betrag'], links: [1], zeilen: tx.map((x) => ({ zellen: [x.datum, esc(x.text), eur2(Math.abs(x.betrag))] })), summe: z.w[j].ist, summeLabel: 'Summe Ist', fmt: eur2, leer: 'Keine Kontoumsätze in dieser Woche.', quelle: 'Kontoumsätze (CAMT.053).' });
+  }
+  function stDrawer(f, j) {
+    const st = stresstest(), names = Object.fromEntries([['ums', 'Umsatz −' + (rs().stress.ums || 0) + ' %']].concat(SCHOCKS));
+    if (f === 'erg') return hkDrawer('Ergebniswirkung der Schocks', 'erste 12 Monate', { formel: 'Umsatz: Anteil × Rohertrag · größter Kunde: Umsatzanteil × Rohertrag + Ausfall der offenen Posten (netto) · Material: 15 % des Materialaufwands · Zinsen: 2 % auf Darlehen und Kontokorrent', zeilen: Object.entries(st.erg).map(([k, v]) => ({ zellen: [names[k], eur(v)] })), summe: st.dErg, leer: 'Kein Schock gewählt.', quelle: 'Rohertrag 12 Monate laut Prognose ' + eur(st.roh12) + ', Materialaufwand ' + eur(st.mat12) + '. Längere Zahlungsziele wirken nur auf die Liquidität.' });
+    if (f === 'ekq') return hkDrawer('Eigenkapitalquote in 12 Monaten', M[st.mon[11]].lang, { zeilen: [{ zellen: ['Eigenkapital laut Plan-Bilanz', eur(data().bilanz[st.mon[11]].ek)] }, { zellen: ['+ Ergebniswirkung der Schocks', eur(st.dErg)], act: rhk({ t: 'st', f: 'erg' }) }, { zellen: ['Bilanzsumme', eur(data().bilanz[st.mon[11]].aktiva)] }, { zellen: ['= Eigenkapitalquote Stress', p1(st.ekqS)], cls: 's' }], quelle: 'Vereinfachung: Ergebniswirkung vor Steuern, Bilanzsumme unverändert.' });
+    return hkDrawer(f === 'reich' ? 'Wie lange reicht das Geld?' : 'Tiefster Stand inklusive Linie', '24 Monate', { kopf: ['Monat', 'Basis inkl. Linie', 'Stress inkl. Linie'], zeilen: st.mon.map((i, n) => ({ zellen: [M[i].lang, eur(st.basis[n] + st.kk), '<b class="' + (st.stress[n] + st.kk < 0 ? 'neg' : '') + '">' + eur(st.stress[n] + st.kk) + '</b>'], act: rhk({ t: 'stm', f: 'stress', j: n }) })), quelle: 'Erster Monat, in dem Bestand plus Kontokorrentlinie unter null fällt.' });
+  }
+  function stMonatDrawer(f, j) {
+    const st = stresstest(), i = st.mon[j], names = Object.fromEntries([['ums', 'Umsatz −' + (rs().stress.ums || 0) + ' %']].concat(SCHOCKS));
+    if (f === 'basis') return bestandDrawer(i);
+    if (f === 'delta') return hkDrawer('Wirkung der Schocks', M[i].lang, { zeilen: Object.entries(st.eff).map(([k, a]) => ({ zellen: [names[k], eur(a[j])] })), summe: st.delta[j], leer: 'Kein Schock gewählt.', quelle: 'Kundenzahlungen ' + eur(data().liq.haupt.werte.kunden[i]) + ', Lieferantenzahlungen ' + eur(data().liq.haupt.werte.lieferanten[i]) + ' im Monat laut Planung.' });
+    const kum = sum(st.delta.slice(0, j + 1));
+    hkDrawer(f === 'frei' ? 'Freie Liquidität im Stress' : 'Liquidität im Stress', M[i].lang, { zeilen: [{ zellen: ['Liquidität Basis', eur(st.basis[j])], act: rhk({ t: 'stm', f: 'basis', j }) }, { zellen: ['Wirkung der Schocks bis ' + M[i].kurz + ' (kumuliert)', eur(kum)] }].concat(f === 'frei' ? [{ zellen: ['+ Kontokorrentlinie', eur(st.kk)] }] : []), summe: f === 'frei' ? st.stress[j] + st.kk : st.stress[j], quelle: 'Monatswerte der Schocks: Klick auf „Wirkung der Schocks“ in der Tabelle.' });
+  }
+  function invDrawer(f) {
+    const rr = rs().risiken.filter((r) => r.status !== 'geschlossen'), d = data(), b = d.bilanz[iIst];
+    if (f === 'ew') return hkDrawer('Summe der Erwartungswerte', 'aktive Risiken', { kopf: ['Risiko', 'Schaden', 'Faktor', 'Erwartungswert'], zeilen: rr.slice().sort((a, c) => erwartung(c) - erwartung(a)).map((r) => ({ zellen: [r.nr + ' ' + esc(r.titel), eur(aktBew(r).s), nf1.format(W_KL[aktBew(r).w][2] * 100) + ' %', eur(erwartung(r))], act: rhk({ t: 'risk', nr: r.nr }) })), summe: sum(rr.map(erwartung)), quelle: 'Letzte Bewertung je Risiko.' });
+    const frei = d.liq.haupt.ende[iBank] + md().kkLinie;
+    hkDrawer('Risikotragfähigkeit', 'Erwartungswerte gegen Deckungsmasse', { zeilen: [{ zellen: ['Eigenkapital ' + M[iIst].kurz + ' (nicht negativ)', eur(Math.max(0, b.ek))], act: attr({ act: 'bil', k: 'ek', i: iIst }) }, { zellen: ['+ freie Liquidität inkl. Linie 30.11. (nicht negativ)', eur(Math.max(0, frei))] }], summe: Math.max(0, b.ek) + Math.max(0, frei), summeLabel: '= Deckungsmasse', quelle: 'Vereinfachte Sicht: Summe der Erwartungswerte ' + eur(sum(rr.map(erwartung))) + '. Eine Häufung großer Einzelrisiken zeigt die Matrix.' });
+  }
+  function riskDrawer(nr) {
+    const r = rs().risiken.find((x) => x.nr === nr); if (!r) return;
+    const darf = darfR('risikoinventar'), bw = aktBew(r);
+    hkDrawer(r.nr + ' · ' + esc(r.titel), esc(r.kat) + ' · ' + esc(r.verantw) + ' · Prüftermin ' + dat(r.pruefung), {
+      formel: '<b>Erwartungswert</b> = Schaden × Faktor der Wahrscheinlichkeit = ' + eur(bw.s) + ' × ' + nf1.format(W_KL[bw.w][2] * 100) + ' % = <b>' + eur(erwartung(r)) + '</b>',
+      kopf: ['Bewertung', 'Wahrscheinlichkeit', 'Schaden', 'durch'], links: [1, 3], zeilen: r.bew.slice().reverse().map((x) => ({ zellen: [x.q.replace('-', ' ') + (x.am ? '<div class="small">' + x.am + '</div>' : ''), W_KL[x.w][0], eur(x.s), esc(x.wer) + (x.kommentar ? '<div class="small">' + esc(x.kommentar) + '</div>' : '')] })),
+      nach: '<p class="small" style="margin-top:8px"><b>Gegenmaßnahme:</b> ' + esc(r.massnahme) + '</p>' + (darf ? '<h2 style="font-size:13px;margin:18px 0 8px">Neue Bewertung ' + QUARTAL_AKT.replace('-', ' ') + '</h2><div class="schw"><label class="small">Wahrscheinlichkeit<select class="sel eingabe" id="rb-w">' + [1, 2, 3, 4, 5].map((w) => '<option value="' + w + '"' + (w === bw.w ? ' selected' : '') + '>' + W_KL[w][0] + '</option>').join('') + '</select></label><label class="small">Schaden in €<input class="eingabe zahl" id="rb-s" value="' + nf0.format(bw.s) + '"></label></div><label class="small" style="display:block;margin:8px 0 4px">Kommentar</label><input class="eingabe" id="rb-k" style="width:100%"><div style="margin-top:8px"><button class="btn" data-act="rbew" data-nr="' + r.nr + '">Bewertung speichern</button></div>' : ''),
+      quelle: 'Bewertungen bleiben mit Datum und Person erhalten.'
+    });
+  }
+  function finDrawer(id) {
+    const r = RD(), d = data(), b = d.bilanz[iIst], inA = Math.max(0, -d.liq.haupt.ende[iBank]), kks = r.finanzierungen.filter((f) => f.art === 'kk'), linien = sum(kks.map((f) => f.linie)) || 1;
+    const val = (f) => (f.art === 'kk' ? inA * f.linie / linien : f.art === 'darlehen' ? b.bankv * f.anteil : f.betrag);
+    if (!id) return hkDrawer('Bank- und Gesellschafterfinanzierung', 'in Anspruch', { zeilen: r.finanzierungen.map((f) => ({ zellen: [esc(f.bank) + ' · ' + esc(f.bez), eur(val(f))], act: rhk({ t: 'fin', id: f.id }) })), summe: sum(r.finanzierungen.map(val)), quelle: 'Bankenspiegel.' });
+    const f = r.finanzierungen.find((x) => x.id === id); if (!f) return;
+    if (f.art === 'kk') return hkDrawer(esc(f.bez) + ' ' + esc(f.bank), 'in Anspruch zum 30.11.2026', { formel: 'Kontokorrent in Anspruch gesamt × Anteil dieser Linie an allen Linien', zeilen: [{ zellen: ['Bankbestand 30.11.2026', eur(d.liq.haupt.ende[iBank])], act: 'data-act="bestand" data-i="' + iBank + '"' }, { zellen: ['Kontokorrent in Anspruch gesamt', eur(inA)] }, { zellen: ['× Anteil der Linie', p1(f.linie / linien * 100)] }], summe: val(f), quelle: 'Kontoumsätze, Kreditvertrag.' });
+    if (f.art === 'darlehen') return hkDrawer(esc(f.bez), 'Restschuld ' + M[iIst].kurz, { zeilen: [{ zellen: ['Verbindlichkeiten gegenüber Kreditinstituten', eur(b.bankv)], act: attr({ act: 'bil', k: 'bankv', i: iIst }) }, { zellen: ['× Anteil dieses Darlehens', p1(f.anteil * 100)] }], summe: val(f), quelle: 'Bilanz aus der SuSa, Aufteilung laut Darlehensverträgen.' });
+    hkDrawer(esc(f.bez), esc(f.bank), { zeilen: [{ zellen: ['Darlehensbetrag laut Vertrag', eur(f.betrag)] }], summe: f.betrag, quelle: esc(f.sich) + '. Ohne qualifizierten Rangrücktritt zählt das Darlehen in einem Überschuldungsstatus mit.' });
+  }
+  function covDrawer(id, j) {
+    const c = covenants().find((x) => x.id === id); if (!c) return;
+    const v = covenantWert(c, j), fmt = (x) => (v.e === ' %' ? p1(x) : nf2.format(x) + ' x');
+    hkDrawer(v.name + ' · ' + esc(c.bank), M[j].lang + ' · ' + v.art + ' · Grenze ' + (c.richtung === 'min' ? 'mind. ' : 'höchstens ') + fmt(c.grenze), {
+      formel: '<b>' + v.name + '</b> = ' + v.formel, zeilen: v.teile.map(([n, x]) => ({ zellen: [n, eur(x)], act: /Eigenkapital$/.test(n) ? attr({ act: 'bil', k: 'ek', i: j }) : /Bilanzsumme/.test(n) ? attr({ act: 'bil', k: 'aktiva', i: j }) : '' })).concat([{ zellen: ['= ' + v.name, '<b class="' + (c.verl(v.wert) ? 'neg' : '') + '">' + fmt(v.wert) + '</b>'], cls: 's' }]),
+      quelle: esc(c.quelle) + ' · Prüfung ' + c.takt + '. ' + (j > iIst ? 'Vorschau aus Plan-Bilanz und Liquiditätsplanung.' : 'Ist aus der SuSa bzw. den Kontoumsätzen.')
+    });
+  }
+  function hockeyDrawer() {
+    const h = hockey();
+    hkDrawer('EBITDA je Quartal', 'Ist und Plan', { kopf: ['Quartal', 'EBITDA', 'Gesamtleistung', 'Marge'], zeilen: h.ist.map((x) => ({ zellen: [x.l + ' Ist', eur(x.e), eur(x.g), p1(x.e / x.g * 100)] })).concat(h.plan.map((x) => ({ zellen: [x.l + ' Plan', eur(x.e), eur(x.g), p1(x.e / x.g * 100)], cls: 'fc' }))), quelle: 'Ist aus der BWA, Plan aus „Budget 2026“ bzw. Planung 2027. Plausibilitätscheck: Was dreht die Kurve, und ist es belegt?' });
+  }
+  function rhkDrawer(ds) {
+    const t = ds.t;
+    if (t === 'kz') return kzDrawer(ds.id);
+    if (t === 'fs') return fsDrawer(ds.v, ds.f);
+    if (t === 'ans') return ansatzDrawer(ds.id);
+    if (t === 'v13') return v13Drawer(ds.f);
+    if (t === 'v13w') return v13WocheDrawer(ds.f, +ds.j);
+    if (t === 'mass') return massDrawer(ds.id);
+    if (t === 'pi') return piDrawer(ds.b, +ds.j);
+    if (t === 'st') return stDrawer(ds.f);
+    if (t === 'stm') return stMonatDrawer(ds.f, +ds.j);
+    if (t === 'inv') return invDrawer(ds.f);
+    if (t === 'risk') return riskDrawer(ds.nr);
+    if (t === 'matrix') { const rr = rs().risiken.filter((r) => r.status !== 'geschlossen' && aktBew(r).w === +ds.w && sKlasse(aktBew(r).s) === +ds.s); return hkDrawer('Risiken im Feld', W_KL[+ds.w][0] + ' · Schadensklasse ' + ds.s, { kopf: ['Risiko', 'Schaden', 'Erwartungswert'], zeilen: rr.map((r) => ({ zellen: [r.nr + ' ' + esc(r.titel), eur(aktBew(r).s), eur(erwartung(r))], act: rhk({ t: 'risk', nr: r.nr }) })), summe: sum(rr.map(erwartung)) }); }
+    if (t === 'fin') return finDrawer(ds.id);
+    if (t === 'cov') return covDrawer(ds.id, +ds.j);
+    if (t === 'hockey') return hockeyDrawer();
+    if (t === 'top5') { const tk = topKunden(); return hkDrawer('Top 5 Kunden', 'Umsatz Januar bis ' + M[iIst].lang, { kopf: ['Kunde', 'Anteil', 'Umsatz'], zeilen: tk.liste.slice(0, 5).map((x) => ({ zellen: [esc(x.p), p1(x.a), eur(x.v)], act: 'data-act="partner" data-p="' + esc(x.p) + '"' })), summe: sum(tk.liste.slice(0, 5).map((x) => x.v)), quelle: 'Einzelbuchungen der Erlöskonten.' }); }
+  }
+
+  // ---------- Befund-Akte ----------
+  const heutePlus = (tage) => { const d = new Date(2026, 10, 30); d.setDate(d.getDate() + tage); return d.toISOString().slice(0, 10); };
+  function befundNeuDrawer(kid) {
+    if (!darfR('befunde')) return;
+    const fw = fruehwarnung(), k = kid ? fw.kz.find((x) => x.id === kid) : null, nr = 'B-2026-' + String(1 + Math.max(14, ...Object.values(RS).flatMap((x) => x.befunde || []).map((b) => +b.nr.slice(7) || 0))).padStart(2, '0');
+    const stufe = k ? (k.st === 'rot' ? 3 : 2) : fw.auto || 1;
+    drawer('Neuer Befund', esc(md().name) + ' · ' + nr, '<div class="bform" style="grid-template-columns:1fr 1fr">' +
+      '<label class="small" style="grid-column:1/-1">Titel<input class="eingabe" id="bf-titel" value="' + esc(k ? k.name : '') + '"></label>' +
+      '<label class="small" style="grid-column:1/-1">Befund mit Zahlen<textarea class="eingabe" id="bf-text" rows="4">' + esc(k ? k.name + ': ' + k.txt.replace(/<[^>]+>/g, '') + ' (' + k.vgl.replace(/<[^>]+>/g, '') + '). Regel: ' + k.regel + '.' : '') + '</textarea></label>' +
+      '<label class="small">Datenstand<input class="eingabe" id="bf-stand" value="' + esc(STAND_TXT()) + '"></label><label class="small">Quelle<input class="eingabe" id="bf-quelle" value="' + esc(k ? 'Frühwarnung: ' + k.name : '') + '"></label>' +
+      '<label class="small">Stufe<select class="sel eingabe" id="bf-stufe">' + [1, 2, 3, 4].map((n) => '<option value="' + n + '"' + (n === stufe ? ' selected' : '') + '>' + n + ' · ' + STUFEN[n][0] + '</option>').join('') + '</select></label>' +
+      '<label class="small">Wiedervorlage<input type="date" class="eingabe" id="bf-wv" value="' + heutePlus(stufe >= 3 ? 3 : 14) + '"></label>' +
+      '<label class="small">Verantwortlich<input class="eingabe" id="bf-verantw" value="' + esc(ich().name) + '"></label></div>' +
+      '<p class="small" style="margin:10px 0">Stufe 1 bis 4 legt die Mandatsverantwortung fest. Die Software schlägt höchstens „Prüfanlass“ vor. Einträge lassen sich später nur ergänzen.</p><button class="btn" data-act="rbspeichern" data-nr="' + nr + '">Befund anlegen</button><div id="bf-msg" class="small"></div>');
+  }
+  function hinweisEntwurf(b) {
+    const fs = finanzstatus(), fw = fruehwarnung(), r = RD(), sig = fw.kz.filter((k) => k.st === 'rot' && k.id !== 'liq13').map((k) => k.name + ': ' + k.txt.replace(/<[^>]+>/g, ''));
+    return 'Betreff: Hinweis auf einen möglichen Insolvenzgrund – bitte sofort prüfen lassen\n\nGuten Tag ' + (r.gf || '') + ',\n\nwie besprochen fassen wir unseren Befund zusammen (Stand der Zahlen: ' + STAND_TXT() + '):\n\n' +
+      '• Bis zum 21.12.2026 sind Zahlungen von rund ' + eur(fs.basis.faell) + ' fällig oder werden fällig. Dem stehen verfügbare Mittel von rund ' + eur(fs.basis.verf) + ' gegenüber. ' + (fs.basis.luecke > 0 ? 'Es fehlen rund ' + eur(fs.basis.luecke) + ' (' + p1(fs.basis.quote) + ' der fälligen Beträge).' : 'Nach den angesetzten Posten besteht keine Lücke.') + '\n' +
+      sig.map((x) => '• ' + x + '\n').join('') +
+      '\nDiese Zahlen können bedeuten, dass ein Insolvenzgrund besteht, vor allem Zahlungsunfähigkeit nach § 17 InsO. Wir haben das nicht geprüft und stellen es nicht fest; eine solche Prüfung gehört nicht zu unserem Auftrag.\n\n' +
+      'Die Klärung ist Ihre persönliche Pflicht als Geschäftsführung, und die gesetzlichen Fristen sind kurz (§ 15a InsO). Ab Eintritt eines Insolvenzgrundes gelten Zahlungsverbote; Verstöße können zu Ihrer persönlichen Haftung führen (§ 15b InsO).\n\n' +
+      'Unsere Empfehlung: Beauftragen Sie heute noch einen Rechtsanwalt mit Schwerpunkt Insolvenz- und Restrukturierungsrecht. Wenn Sie uns von der Verschwiegenheit entbinden, geben wir ihm die Zahlen direkt weiter.\n\nBitte melden Sie sich bis zum ' + dat(b.wv || heutePlus(2)) + ' bei uns.\n\nViele Grüße\n' + ich().name;
+  }
+  function befundDrawer(nr, entwurf) {
+    const b = rs().befunde.find((x) => x.nr === nr); if (!b) return;
+    const darf = darfR('befunde') && b.status === 'offen', st = befundStufe(b);
+    const arten = ['rueckfrage', 'gespraech', 'reaktion'].concat(flag('frei') ? ['hinweis'] : [], ['eingestuft', 'wiedervorlage', 'abschluss']);
+    drawer(b.nr + ' · ' + esc(b.titel), stufeChip(st) + ' · ' + esc(b.verantw) + ' · Wiedervorlage ' + (b.wv ? dat(b.wv) : '–') + ' · <span class="badge ' + (b.status === 'offen' ? 'gb' : 'gr') + '">' + b.status + '</span>',
+      '<ol class="akte">' + b.eintraege.map((e) => '<li class="akte-' + e.art + '"><div class="akte-kopf"><b>' + BEF_ART[e.art] + (e.stufe ? ' · ' + stufeChip(e.stufe) : '') + '</b><span class="small">' + e.am + ' · ' + esc(e.von) + '</span></div><div>' + esc(e.text) + '</div>' + (e.stand || e.quelle || e.adressat || e.pruefung ? '<div class="small">' + [e.stand ? 'Datenstand: ' + esc(e.stand) : '', e.quelle ? 'Quelle: ' + esc(e.quelle) : '', e.adressat ? 'An: ' + esc(e.adressat) : '', e.pruefung ? 'Geprüft durch: ' + esc(e.pruefung) : ''].filter(Boolean).join(' · ') + '</div>' : '') + '</li>').join('') + '</ol>' +
+      (darf ? '<h2 style="font-size:13px;margin:18px 0 8px">Eintrag ergänzen</h2><div class="bform" style="grid-template-columns:1fr 1fr"><label class="small">Art<select class="sel eingabe" id="be-art">' + arten.map((a) => '<option value="' + a + '">' + BEF_ART[a] + '</option>').join('') + '</select></label>' +
+        '<label class="small">Stufe (bei Einstufung)<select class="sel eingabe" id="be-stufe">' + [1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (n === (st || 1) ? ' selected' : '') + '>' + n + ' · ' + STUFEN[n][0] + '</option>').join('') + '</select></label>' +
+        '<label class="small" style="grid-column:1/-1">Text (Reaktion möglichst wörtlich)<textarea class="eingabe" id="be-text" rows="3"></textarea></label>' +
+        '<label class="small">Quelle oder Nachweis<input class="eingabe" id="be-quelle" placeholder="z. B. E-Mail mit Lesebestätigung"></label><label class="small">Wiedervorlage<input type="date" class="eingabe" id="be-wv" value="' + (b.wv || '') + '"></label>' +
+        '<label class="small" style="grid-column:1/-1">Geprüft durch (nur Stufe 5: Rechtsanwalt oder Sachverständige)<input class="eingabe" id="be-pruef"></label></div>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-act="rbein" data-nr="' + b.nr + '">Eintrag speichern</button>' + (st >= 3 && flag('frei') ? '<button class="btn gh" data-act="rbentwurf" data-nr="' + b.nr + '">Entwurf für den schriftlichen Hinweis</button>' : '') + '</div><div id="be-msg" class="small"></div>' : '') +
+      (entwurf ? '<h2 style="font-size:13px;margin:18px 0 8px">Entwurf für den schriftlichen Hinweis</h2><textarea class="eingabe entwurf" rows="18" readonly>' + esc(hinweisEntwurf(b)) + '</textarea><p class="small">Entwurf aus den aktuellen Zahlen. Vor dem Versand an den Einzelfall anpassen; die Kanzleivorlage einmalig mit einem Rechtsanwalt abstimmen. Kein Rechtsrat. Versand in Textform an alle Geschäftsführer, Zugang nachweisen, danach als Eintrag „Hinweis erteilt“ festhalten.</p>' : '') +
+      '<p class="small" style="margin-top:14px">Einträge sind unveränderlich. Der Vermerk ist das wichtigste Beweismittel: zeitnah, konkret, mit Zahlen, Datenstand und Reaktion.</p>');
+  }
+
+  // ---------- Aktionen ----------
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const a = el.dataset.act, ds = el.dataset;
+    if (a === 'rhk') { e.preventDefault(); return hkZeigen(() => rhkDrawer(ds), !!el.closest('#drawer')); }
+    if (a === 'rmand') { S.mandant = ds.v; location.hash = '#/' + (ds.z || 'risiko'); render(); return; }
+    if (a === 'rstress') { if (!darfR('vorschau')) return; rs().stress.ums = +ds.v; rsSpeichern(); render(); return; }
+    if (a === 'rbneu') return befundNeuDrawer(ds.k);
+    if (a === 'rbzeig') return befundDrawer(ds.nr);
+    if (a === 'rbentwurf') return befundDrawer(ds.nr, true);
+    if (a === 'rbspeichern') {
+      const g = (i) => (document.getElementById(i) || {}).value || '';
+      if (!g('bf-titel').trim() || !g('bf-text').trim()) { document.getElementById('bf-msg').innerHTML = '<span class="neg">Bitte Titel und Befund angeben.</span>'; return; }
+      const z = jetzt(), b = { nr: ds.nr, titel: g('bf-titel').trim(), status: 'offen', verantw: g('bf-verantw').trim() || ich().name, wv: g('bf-wv'), eintraege: [
+        { art: 'erfasst', am: z, von: ich().name, text: g('bf-text').trim(), stand: g('bf-stand'), quelle: g('bf-quelle') },
+        { art: 'eingestuft', am: z, von: ich().name, stufe: +g('bf-stufe'), text: STUFEN[+g('bf-stufe')][0] + ': ' + STUFEN[+g('bf-stufe')][1] + '.' }].concat(g('bf-wv') ? [{ art: 'wiedervorlage', am: z, von: ich().name, text: 'Wiedervorlage ' + dat(g('bf-wv')) + '.' }] : []) };
+      rs().befunde.push(b); rsSpeichern(); protokoll('Befund ' + b.nr + ' angelegt: ' + b.titel + ' (Stufe ' + g('bf-stufe') + ')'); render(); befundDrawer(b.nr); return;
+    }
+    if (a === 'rbein') {
+      const b = rs().befunde.find((x) => x.nr === ds.nr); if (!b || !darfR('befunde')) return;
+      const g = (i) => (document.getElementById(i) || {}).value || '', art = g('be-art'), stufe = +g('be-stufe'), msg = document.getElementById('be-msg');
+      if (art === 'hinweis' && !flag('frei')) return;
+      if (art === 'eingestuft' && stufe === 5 && !g('be-pruef').trim()) { msg.innerHTML = '<span class="neg">Stufe 5 (Feststellung) nur mit Angabe, wer geprüft hat.</span>'; return; }
+      if (!g('be-text').trim() && art !== 'wiedervorlage') { msg.innerHTML = '<span class="neg">Bitte einen Text angeben.</span>'; return; }
+      const en = { art, am: jetzt(), von: ich().name, text: g('be-text').trim() || 'Wiedervorlage ' + dat(g('be-wv')) + '.', quelle: g('be-quelle') };
+      if (art === 'eingestuft') { en.stufe = stufe; if (stufe === 5) en.pruefung = g('be-pruef').trim(); }
+      if (art === 'hinweis') en.adressat = 'Geschäftsführung (alle Mitglieder)';
+      if (g('be-wv')) b.wv = g('be-wv');
+      if (art === 'abschluss') b.status = 'erledigt';
+      b.eintraege.push(en); rsSpeichern(); protokoll('Befund ' + b.nr + ': ' + BEF_ART[art] + (en.stufe ? ' (Stufe ' + en.stufe + ')' : '')); render(); befundDrawer(b.nr); return;
+    }
+    if (a === 'rschw') {
+      if (!darfR('risiko')) return;
+      const id = ds.id, alt = schwelle(id).slice();
+      if (ds.std) delete rs().schwellen[id];
+      else { const gw = zahlAus(document.getElementById('sw-g').value), rw = zahlAus(document.getElementById('sw-r').value); if (gw == null || rw == null) return; rs().schwellen[id] = [gw, rw]; }
+      rs().schwellenLog.push({ id, am: jetzt(), wer: ich().name, alt, neu: schwelle(id).slice() }); rsSpeichern();
+      protokoll('Frühwarnung ' + md().name + ': Schwellen ' + SCHWELLEN[id].name + ' ' + alt.join('/') + ' → ' + schwelle(id).join('/')); render(); hkZeigen(() => kzDrawer(id)); return;
+    }
+    if (a === 'ransok') {
+      const grund = (document.getElementById('ans-grund').value || '').trim(); if (!grund) { document.getElementById('ans-msg').innerHTML = '<span class="neg">Bitte eine Begründung angeben.</span>'; return; }
+      const v = (rs().ansatz[ds.id] = rs().ansatz[ds.id] || []); v.push({ wert: ds.v, grund, wer: ich().name, am: jetzt() }); rsSpeichern();
+      protokoll('Finanzstatus ' + md().name + ': Ansatz ' + ds.id + ' → ' + ANSATZ[ds.v][0]); closeDrawer(); render(); return;
+    }
+    if (a === 'rbew') {
+      const r = rs().risiken.find((x) => x.nr === ds.nr); if (!r || !darfR('risikoinventar')) return;
+      const s = zahlAus(document.getElementById('rb-s').value); if (s == null) return;
+      r.bew.push({ q: QUARTAL_AKT, w: +document.getElementById('rb-w').value, s, wer: ich().name, am: jetzt(), kommentar: document.getElementById('rb-k').value.trim() || undefined }); rsSpeichern();
+      protokoll('Risiko ' + r.nr + ' neu bewertet'); render(); hkZeigen(() => riskDrawer(r.nr)); return;
+    }
+    if (a === 'rineu') {
+      if (!darfR('risikoinventar')) return;
+      const g = (i) => (document.getElementById(i) || {}).value || '', s = zahlAus(g('ri-s'));
+      if (!g('ri-titel').trim() || s == null) { alertHint('Bitte Risiko und Schaden angeben.'); return; }
+      const nr = 'R-' + String(rs().risiken.length + 1).padStart(2, '0');
+      rs().risiken.push({ nr, kat: g('ri-kat'), titel: g('ri-titel').trim(), verantw: g('ri-verantw').trim(), massnahme: g('ri-mass').trim() || 'noch offen', ind: '', status: 'aktiv', pruefung: heutePlus(90), bew: [{ q: QUARTAL_AKT, w: +g('ri-w'), s, wer: ich().name, am: jetzt() }] });
+      rsSpeichern(); protokoll('Risiko ' + nr + ' aufgenommen: ' + g('ri-titel').trim()); render(); return;
+    }
+    if (a === 'rmneu') {
+      if (!darfR('vorschau')) return;
+      const g = (i) => (document.getElementById(i) || {}).value || '', b = zahlAus(g('rm-betrag'));
+      if (!g('rm-titel').trim() || !b) { alertHint('Bitte Maßnahme und Wirkung angeben.'); return; }
+      const x = { id: 'M' + (rs().massnahmen.length + 1), titel: g('rm-titel').trim(), betrag: b, woche: +g('rm-woche'), status: g('rm-status'), art: g('rm-art'), verantw: g('rm-verantw').trim(), nachweis: g('rm-nachweis').trim(), hist: [{ status: g('rm-status'), wer: ich().name, am: jetzt() }] };
+      rs().massnahmen.push(x); rsSpeichern(); protokoll('Maßnahme erfasst: ' + x.titel + ', ' + eur(b) + ' (' + MASS_ST[x.status][0] + ')'); render(); return;
+    }
+  });
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.dataset.rans) { const v = el.value; render(); return ansatzAendernDrawer(el.dataset.rans, v); }
+    if (el.dataset.rmst) { const x = rs().massnahmen.find((m) => m.id === el.dataset.rmst); if (!x || !darfR('vorschau')) return; x.status = el.value; x.hist.push({ status: el.value, wer: ich().name, am: jetzt() }); rsSpeichern(); protokoll('Maßnahme ' + x.titel + ' → ' + MASS_ST[el.value][0]); render(); return; }
+    if (el.dataset.rst) { if (!darfR('vorschau')) return; rs().stress[el.dataset.rst] = el.checked; rsSpeichern(); render(); }
+  });
+  // ---------- Auswertungspaket: Bericht als PDF (Druckansicht) und Excel ----------
+  const RB_TEILE = [['fw', 'Frühwarnung'], ['fs', 'Finanzstatus (drei Wochen)'], ['v13', '13 Wochen und Maßnahmen'], ['m24', '24 Monate und Stresstest'], ['cov', 'Banken und Covenants'], ['inv', 'Risikoinventar'], ['bef', 'Befunde und Hinweise']];
+  const RB_EMPF = {
+    gf: { name: 'Geschäftsführung', teile: ['fw', 'fs', 'v13', 'm24', 'cov', 'inv', 'bef'], verwendung: 'zur Steuerung durch die Geschäftsführung (§ 1 StaRUG). Weitergabe an Dritte nur mit Angabe dieser Grenzen.' },
+    bank: { name: 'Bank', teile: ['fw', 'v13', 'm24', 'cov'], erlaubt: ['fw', 'fs', 'v13', 'm24', 'cov', 'inv'], verwendung: 'zur Information der finanzierenden Bank mit Zustimmung der Geschäftsführung. Planwerte sind Annahmen der Geschäftsführung, nicht geprüft.' },
+    intern: { name: 'intern (Mandatsverantwortung)', teile: ['fw', 'fs', 'v13', 'm24', 'cov', 'inv', 'bef'], verwendung: 'für die Handakte der Mandatsverantwortung. Nicht zur Weitergabe.' }
+  };
+  const rbErlaubt = (empf) => RB_EMPF[empf].erlaubt || RB_TEILE.map((t) => t[0]);
+  function rbAuswahl() {
+    const e = S.rbEmpf || 'gf';
+    if (!S.rbTeile || S.rbTeile._e !== e) S.rbTeile = Object.assign({ _e: e }, Object.fromEntries(RB_TEILE.map(([k]) => [k, RB_EMPF[e].teile.includes(k)])));
+    return { empf: e, teile: RB_TEILE.map(([k]) => k).filter((k) => S.rbTeile[k] && rbErlaubt(e).includes(k)) };
+  }
+  function rbZusammenfassung(empf) {
+    const fw = fruehwarnung(), rot = fw.kz.filter((k) => k.st === 'rot'), gelb = fw.kz.filter((k) => k.st === 'gelb');
+    const t = [];
+    if (empf !== 'bank') t.push('Segment ' + SEGMENT[fw.seg][0] + (fw.stufeB ? ', Bewertung durch die Mandatsverantwortung: Stufe ' + fw.stufeB + ' (' + STUFEN[fw.stufeB][0] + ')' : '') + '.');
+    t.push(rot.length ? 'Rote Signale: ' + rot.map((k) => k.name + ' ' + k.txt.replace(/<[^>]+>/g, '')).join('; ') + '.' : 'Keine roten Signale.');
+    if (gelb.length) t.push('Gelbe Signale: ' + gelb.map((k) => k.name).join(', ') + '.');
+    if (md().buchungen && empf !== 'bank') t.push('Finanzstatus 30.11.2026: ' + (fw.fs.basis.luecke > 0 ? 'Lücke ' + eur(fw.fs.basis.luecke) + ' (' + p1(fw.fs.basis.quote) + ') bis 21.12.2026, ' + fw.ein.titel + '.' : 'keine Lücke nach den angesetzten Posten.'));
+    const v = fw.v13; t.push('Freie Liquidität in 13 Wochen: tiefster Stand ' + eur(v.min) + (v.erste >= 0 ? ', unter null ab KW ' + v.w.kw(v.w.wochen[v.erste].a) : '') + '.');
+    return t.join(' ');
+  }
+  // Tabellenbausteine: dieselben Zeilen für die Druckansicht und für Excel
+  function rbDaten(empf, teile) {
+    const fw = fruehwarnung(), B = [];
+    const blatt = (name, titel, kopf, zeilen, hinweis, html) => B.push({ name, titel, kopf, zeilen, hinweis, html });
+    if (teile.includes('fw')) {
+      blatt('Frühwarnung', 'Frühwarnung', ['Bereich', 'Kennzahl', 'Wert', 'Vergleich', 'Schwelle', 'Ampel'], fw.kz.map((k) => [k.ebene === 'fin' ? 'durchfinanziert' : k.ebene === 'wett' ? 'wettbewerbsfähig' : 'Datenqualität', k.name, k.txt.replace(/<[^>]+>/g, ''), k.vgl.replace(/<[^>]+>/g, ''), k.regel, AMP[k.st][0]]),
+        'Ampel = Prüfanlass, keine Feststellung. Gelb: Rückfrage, Rot: Hinweisanlass prüfen. Schwellen sind Orientierungswerte.' + (empf !== 'bank' ? ' Segment: ' + SEGMENT[fw.seg][0] + ' (' + fw.gruende.join('; ') + ').' : ''));
+    }
+    if (teile.includes('fs') && md().buchungen) {
+      const fs = fw.fs;
+      blatt('Finanzstatus', 'Finanzstatus zum 30.11.2026 (bis 21.12.2026)', ['Variante', 'Verfügbar', 'Fällig', 'Lücke', 'Lücke in %', 'Einordnung'], fs.varianten.map((v) => [v.name, v.verf, v.faell, v.luecke, v.luecke > 0 ? Math.round(v.quote * 10) / 10 : '–', v.id === 'basis' ? fw.ein.titel : fsEinordnung(v.quote).titel]),
+        fw.ein.text + ' Fälligkeit, Stundung und Bestreiten sind Rechtsfragen; der Ansatz je Posten ist dokumentiert.');
+      if (empf !== 'bank') blatt('Finanzstatus Posten', 'Finanzstatus: Posten', ['Gruppe', 'Posten', 'Fällig', 'Betrag', 'Ansatz', 'angesetzt'], fs.posten.filter((p) => p.gruppe !== 'III').sort((a, b) => (a.seite + a.gruppe).localeCompare(b.seite + b.gruppe) || b.betrag - a.betrag).map((p) => [FS_GRUPPE[p.seite + p.gruppe].split(' · ')[0], p.text + (p.partner && p.typ !== 'kk' ? ' (' + p.partner + ')' : ''), dat(p.faellig), p.betrag, ANSATZ[p.ansatz][0], p.angesetzt]), 'Nach Tag 21 fällige Posten stehen in der Variante „bis Tag 42“.');
+    }
+    if (teile.includes('v13')) {
+      const v = fw.v13, w = v.w, l = w.wochen.map((x) => 'KW ' + w.kw(x.a));
+      blatt('13 Wochen', '13 Wochen: freie Liquidität inklusive Kontokorrentlinie', ['Woche', 'Planung', 'Maßnahmen (Basis)', 'Basis frei', 'mit verhandelten', 'Stress frei'], l.map((x, j) => [x, w.end[j], v.mb[j], v.frei[j], v.mitV[j] + v.kk, v.stress[j] + v.kk]),
+        'Basis: Planung plus erhaltene und zugesagte Maßnahmen. Stress: Kundenzahlungen −10 % und eine Woche später. Mindestliquidität ' + eur(w.mind) + '.', vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: v.frei, punkte: 1 }, { name: 'mit verhandelten Maßnahmen', farbe: '#2F6B4F', strich: '3 4', werte: v.mitV.map((x) => x + v.kk) }, { name: 'Stress', farbe: '#A23B2A', strich: '2 3', werte: v.stress.map((x) => x + v.kk) }], l, [[w.mind, 'Mindestliquidität', '#B07A12']]));
+      const ms = rs().massnahmen; if (ms.length) blatt('Maßnahmen', 'Maßnahmen nach Status', ['Maßnahme', 'Woche', 'Wirkung', 'Status', 'Verantwortlich', 'Nachweis'], ms.map((x) => [x.titel, l[x.woche - 1], x.betrag, MASS_ST[x.status][0], x.verantw, x.nachweis || '–']), 'In der Basis zählen nur erhaltene und zugesagte Maßnahmen.');
+    }
+    if (teile.includes('m24')) {
+      const st = stresstest(), q = st.mon.filter((i, n) => n % 3 === 2), cfg = rs().stress;
+      const gew = [cfg.ums ? 'Umsatz −' + cfg.ums + ' %' : ''].concat(SCHOCKS.filter(([k]) => cfg[k]).map(([, n]) => n)).filter(Boolean);
+      blatt('24 Monate', '24 Monate: Liquidität und Stresstest (Quartalsenden)', ['Monat', 'Liquidität Basis', 'Liquidität Stress', 'frei inkl. Linie (Stress)', 'Ergebnis Quartal', 'EK-Quote %'], q.map((i) => { const n = st.mon.indexOf(i); return [M[i].lang, st.basis[n], st.stress[n], st.stress[n] + st.kk, bwaW('jue', i, 'fc') + bwaW('jue', i - 1, 'fc') + bwaW('jue', i - 2, 'fc'), Math.round(data().bilanz[i].ek / data().bilanz[i].aktiva * 1000) / 10]; }),
+        'Gewählte Schocks: ' + (gew.length ? gew.join(', ') : 'keine') + '. Reichweite Stress: ' + (st.reichS == null ? 'über 24 Monate' : M[st.mon[st.reichS]].lang) + ', Basis: ' + (st.reichB == null ? 'über 24 Monate' : M[st.mon[st.reichB]].lang) + '. Ergebniswirkung 12 Monate ' + eur(st.dErg) + '.',
+        vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: st.basis, punkte: 1 }, { name: 'Stress', farbe: '#A23B2A', strich: '5 4', werte: st.stress }], st.mon.map((i) => M[i].kurz), [[-st.kk, 'Kontokorrentlinie', '#A23B2A']]));
+    }
+    if (teile.includes('cov') && RD().finanzierungen.length) {
+      const cov = covenants();
+      blatt('Covenants', 'Kreditauflagen', ['Bank', 'Auflage', 'Grenze', 'Ist', 'Abstand %'].concat(QUARTALE().map((j) => M[j].kurz)).concat(['Status']), cov.map((c) => [c.bank, c.v.name, (c.richtung === 'min' ? 'mind. ' : 'höchstens ') + (Number.isInteger(c.grenze) ? c.grenze : nf2.format(c.grenze)), Math.round(c.v.wert * 100) / 100, Math.round(c.abstand * 10) / 10].concat(c.vorschau.map((x) => Math.round(x.v.wert * 100) / 100)).concat([c.st === 'rot' ? 'verletzt' : c.st === 'gelb' ? 'knapp' : 'eingehalten'])), 'Vorschau aus Plan-Bilanz und Liquiditätsplanung.');
+      const d = data(), b = d.bilanz[iIst], inA = Math.max(0, -d.liq.haupt.ende[iBank]), r = RD(), kks = r.finanzierungen.filter((f) => f.art === 'kk'), linien = sum(kks.map((f) => f.linie)) || 1;
+      blatt('Bankenspiegel', 'Bankenspiegel', ['Kreditgeber', 'Finanzierung', 'Linie bzw. Betrag', 'in Anspruch', 'Zins %', 'Laufzeit', 'Sicherheiten'], r.finanzierungen.map((f) => [f.bank, f.bez, f.linie || f.betrag || 0, f.art === 'kk' ? inA * f.linie / linien : f.art === 'darlehen' ? b.bankv * f.anteil : f.betrag, f.zins, f.bis, f.sich]), '');
+    }
+    if (teile.includes('inv')) {
+      const rr = rs().risiken.filter((r) => r.status !== 'geschlossen').sort((a, c) => erwartung(c) - erwartung(a));
+      blatt('Risikoinventar', 'Risikoinventar (Bewertung ' + QUARTAL_AKT.replace('-', ' ') + ')', ['Nr.', 'Risiko', 'Kategorie', 'Wahrscheinlichkeit', 'Schaden', 'Erwartungswert', 'Verantwortlich', 'Gegenmaßnahme'], rr.map((r) => [r.nr, r.titel, r.kat, W_KL[aktBew(r).w][0], aktBew(r).s, erwartung(r), r.verantw, r.massnahme]), 'Erwartungswert = Schaden × Faktor der Wahrscheinlichkeit.');
+    }
+    if (teile.includes('bef') && empf !== 'bank') {
+      const bs = rs().befunde;
+      if (empf === 'intern') blatt('Befunde', 'Befund-Akte', ['Befund', 'Eintrag', 'Zeitpunkt', 'durch', 'Text'], bs.flatMap((b) => b.eintraege.map((e) => [b.nr + ' ' + b.titel, BEF_ART[e.art] + (e.stufe ? ' (Stufe ' + e.stufe + ')' : ''), e.am, e.von, e.text])), 'Einträge sind unveränderlich.');
+      else { const h = bs.flatMap((b) => b.eintraege.filter((e) => e.art === 'hinweis').map((e) => [b.nr + ' ' + b.titel, e.am, e.text])); if (h.length) blatt('Hinweise', 'Erteilte Hinweise an die Geschäftsführung', ['Befund', 'Zeitpunkt', 'Hinweis'], h, ''); }
+    }
+    return B;
+  }
+  // Logos mit absoluter Adresse: funktionieren in der Vorschau, beim Drucken und in archivierten Fassungen
+  const LOGO = { sii: new URL('assets/soll-ist-iq-logo.png', location.href).href, delta: new URL('assets/delta-logo.png', location.href).href };
+  const rbZahl = (v) => (typeof v === 'number' ? (Math.abs(v) >= 100 || Number.isInteger(v) ? z0(v) : nf1.format(v)) : esc(v));
+  function berichtHtml(empf, teile, text) {
+    const m = md(), E = RB_EMPF[empf], bl = rbDaten(empf, teile), stand = STAND_TXT();
+    const fussTxt = (m.name + ' · Risiko- und Frühwarnbericht · Stichtag 30.11.2026 · für ' + E.name + ' · Steuerungsinstrument, keine Prüfung').replace(/["\\]/g, '');
+    const css = '@page{size:A4;margin:16mm 14mm 20mm;@bottom-left{content:"' + fussTxt + '";font-family:Inter,Arial,sans-serif;font-size:7.5pt;color:#5A6372}@bottom-right{content:"Seite " counter(page) " von " counter(pages);font-family:Inter,Arial,sans-serif;font-size:7.5pt;color:#5A6372}}*{box-sizing:border-box}body{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:10pt;color:#1F2733;margin:0}h1{font-size:18pt;color:#17253F;margin:0 0 4px}h2{font-size:12pt;color:#17253F;margin:18px 0 6px;break-after:avoid}' +
+      '.logos{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.logos .sii{height:10mm;width:auto}.logos .dl{height:5mm;width:auto}.logos span{font-size:7.5pt;color:#5A6372;display:flex;align-items:center;gap:6px}' +
+      '.kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #17253F;padding-bottom:6px;margin-bottom:12px}.klein{font-size:8.5pt;color:#5A6372}' +
+      'table{width:100%;border-collapse:collapse;margin:4px 0 6px;break-inside:auto}th{background:#17253F;color:#fff;font-weight:600;text-align:left;padding:4px 6px;font-size:8.5pt}td{padding:3px 6px;border-bottom:1px solid #E3E6EB;font-size:8.5pt;vertical-align:top}td.z{text-align:right;white-space:nowrap}tr{break-inside:avoid}' +
+      '.aussage{border:1px solid #D9C7B4;background:#FBF7EF;border-radius:6px;padding:8px 10px;font-size:8.5pt;margin:8px 0 12px}.text{background:#F4F5F7;border-radius:6px;padding:8px 10px;margin:6px 0 10px;line-height:1.5}.hinweis{font-size:8pt;color:#5A6372;margin:2px 0 10px}' +
+      '.legende{display:flex;gap:14px;font-size:8pt;color:#5A6372;margin:2px 0 6px}.legende i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}svg text{font-family:inherit}' +
+      '.fuss{font-size:7.5pt;color:#5A6372;border-top:1px solid #D7DBE2;padding-top:3px;display:flex;justify-content:space-between;gap:12px}@media print{.fuss{display:none}}.rot{color:#A23B2A;font-weight:600}.gelb{color:#8A5A00;font-weight:600}.gruen{color:#2F6B4F}' +
+      '@media screen{body{background:#E9ECF1;padding:20px}.blatt{background:#fff;max-width:210mm;margin:0 auto;padding:16mm 14mm 26mm;box-shadow:0 2px 12px rgba(0,0,0,.12);position:relative}.fuss{position:absolute;bottom:8mm;left:14mm;right:14mm}}';
+    const ampKl = (t) => (t === AMP.rot[0] || t === 'verletzt' || t === 'Prüfanlass' ? 'rot' : t === AMP.gelb[0] || t === 'knapp' || /keine Entwarnung/.test(t) ? 'gelb' : t === AMP.gruen[0] || t === 'eingehalten' ? 'gruen' : '');
+    const tab = (b) => '<table><thead><tr>' + b.kopf.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + b.zeilen.map((z) => '<tr>' + z.map((c) => '<td class="' + (typeof c === 'number' ? 'z' : ampKl(c)) + '">' + rbZahl(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+    return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Risiko- und Frühwarnbericht ' + esc(m.name) + '</title><style>' + css + '</style></head><body><div class="blatt">' +
+      '<div class="logos"><img class="sii" src="' + LOGO.sii + '" alt="Soll-Ist-IQ"><span>erstellt mit <img class="dl" src="' + LOGO.delta + '" alt="Delta"></span></div>' +
+      '<div class="kopf"><div><h1>Risiko- und Frühwarnbericht</h1><div>' + esc(m.name) + ' · Stichtag 30.11.2026 · für ' + E.name + '</div></div><div class="klein" style="text-align:right">Datenstand: ' + stand + '<br>erstellt ' + jetzt() + ' von ' + esc(ich().name) + '</div></div>' +
+      '<div class="aussage"><b>Aussagequalität:</b> ' + AUSSAGE + ' Verwendung: ' + E.verwendung + ' Ob ein Insolvenzgrund vorliegt, beurteilt dieser Bericht nicht; das prüft die Geschäftsführung, gegebenenfalls mit einem spezialisierten Rechtsanwalt.</div>' +
+      '<h2>Zusammenfassung</h2><div class="text">' + esc(text).replace(/\n/g, '<br>') + '</div>' +
+      bl.map((b) => '<h2>' + esc(b.titel) + '</h2>' + (b.html ? '<div>' + b.html + '</div>' : '') + tab(b) + (b.hinweis ? '<p class="hinweis">' + esc(b.hinweis) + '</p>' : '')).join('') +
+      '<div class="fuss"><span>' + esc(m.name) + ' · Risiko- und Frühwarnbericht · Stichtag 30.11.2026 · für ' + E.name + '</span><span>Steuerungsinstrument, keine Prüfung · Musterdaten</span></div></div></body></html>';
+  }
+  function berichtDrucken(html) {
+    const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+    f.onload = () => { setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { alertHint('Drucken ist in diesem Browser nicht möglich.'); } setTimeout(() => f.remove(), 60000); }, 250); };
+    f.srcdoc = html;
+  }
+  function berichtExcel(empf, teile, text) {
+    const bl = rbDaten(empf, teile), m = md();
+    const zelle = (c, st) => (typeof c === 'number' ? { n: Math.round(c * 100) / 100, st: st === 1 ? 4 : 3, dez: !Number.isInteger(c) && Math.abs(c) < 100 } : { t: String(c), st: st || 0 });
+    const blaetter = [{ name: 'Übersicht', zeilen: [[{ t: 'Risiko- und Frühwarnbericht', st: 1 }], [{ t: m.name + ' · Stichtag 30.11.2026 · für ' + RB_EMPF[empf].name }], [{ t: 'Datenstand: ' + STAND_TXT() }], [{ t: 'erstellt ' + jetzt() + ' von ' + ich().name }], [], [{ t: 'Aussagequalität', st: 1 }], [{ t: AUSSAGE }], [{ t: 'Verwendung: ' + RB_EMPF[empf].verwendung }], [], [{ t: 'Zusammenfassung', st: 1 }], [{ t: text }], [], [{ t: 'Musterdaten aus dem Delta-Prototyp' }]] }]
+      .concat(bl.map((b) => ({ name: b.name, zeilen: [[{ t: b.titel, st: 1 }], [{ t: m.name + ' · Stichtag 30.11.2026' }], [], b.kopf.map((h) => ({ t: h, st: 2 }))].concat(b.zeilen.map((z) => z.map((c) => zelle(c)))).concat(b.hinweis ? [[], [{ t: b.hinweis }]] : []) })));
+    const sheet = (zeilen) => { const breite = []; zeilen.forEach((z) => z.forEach((c, i) => { breite[i] = Math.min(70, Math.max(breite[i] || 8, String(c.t != null ? c.t : c.n).length + 2)); }));
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"/></sheetViews>' + (breite.length ? '<cols>' + breite.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (w || 8) + '" customWidth="1"/>').join('') + '</cols>' : '') + '<sheetData>' +
+        zeilen.map((z, ri) => '<row r="' + (ri + 1) + '">' + z.map((c, ci) => { const ref = spaltName(ci) + (ri + 1); if (c.n != null) return '<c r="' + ref + '" s="' + (c.dez ? (c.st === 4 ? 6 : 5) : c.st) + '"><v>' + c.n + '</v></c>'; return c.t ? '<c r="' + ref + '" t="inlineStr" s="' + (c.st || 0) + '"><is><t xml:space="preserve">' + xesc(c.t) + '</t></is></c>' : ''; }).join('') + '</row>').join('') + '</sheetData></worksheet>'; };
+    const namen = blaetter.map((b) => xesc(b.name.replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31)));
+    const dateien = [
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + blaetter.map((b, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + namen.map((n, i) => '<sheet name="' + n + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + blaetter.map((b, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (blaetter.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', XLSX_STIL]].concat(blaetter.map((b, i) => ['xl/worksheets/sheet' + (i + 1) + '.xml', sheet(b.zeilen)]));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(zip(dateien));
+    a.download = ('Delta Risikobericht ' + m.kurz + ' ' + RB_EMPF[empf].name.split(' ')[0] + ' 2026-11-30').replace(/\s+/g, '_') + '.xlsx';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    protokoll('Auswertungspaket Excel: ' + m.name + ' für ' + RB_EMPF[empf].name);
+  }
+  V.risikobericht = () => {
+    const darf = darfR('risikobericht'), arch = rs().berichte, rolle = ich().rolle;
+    const sichtbar = arch.filter((r) => darf || (rolle === 'bank' ? r.empf === 'bank' : r.empf !== 'intern'));
+    const archiv = '<div class="card"><div class="hd"><h2>Freigegebene Berichte</h2><span class="small">unveränderte Fassung zum Zeitpunkt der Freigabe</span></div>' + (sichtbar.length ? '<div class="tbox"><table class="t"><thead><tr><th class="l">Freigegeben</th><th class="l">Empfänger</th><th class="l">Abschnitte</th><th class="l">Datenstand</th><th class="l"></th></tr></thead><tbody>' +
+      sichtbar.slice().reverse().map((r) => '<tr><td class="l">' + r.am + '<div class="small">' + esc(r.von) + '</div></td><td class="l">' + RB_EMPF[r.empf].name + '</td><td class="l small">' + r.teile.map((k) => RB_TEILE.find((t) => t[0] === k)[1]).join(', ') + '</td><td class="l small">' + esc(r.stand) + '</td><td class="l"><button class="btn gh" data-act="rbarch" data-id="' + r.id + '">Öffnen</button>' + (flag('export') ? ' <button class="btn gh" data-act="rbarchdruck" data-id="' + r.id + '">PDF</button>' : '') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="small">Noch kein Bericht freigegeben.</p>') + '</div>';
+    if (!darf) return { title: 'Auswertungspaket', crumb: 'Freigegebene Berichte für ' + esc(md().name), html: archiv };
+    const { empf, teile } = rbAuswahl(), text = S.rbText != null && S.rbText._e === empf + S.mandant ? S.rbText.t : rbZusammenfassung(empf);
+    const html = berichtHtml(empf, teile, text);
+    const konf = '<div class="card" style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px"><h2>Bericht zusammenstellen</h2>' +
+      '<div><span class="small">Empfänger</span>' + pills('rbEmpf', Object.entries(RB_EMPF).map(([k, v]) => [k, v.name.split(' (')[0]]), empf) + '</div>' +
+      '<div class="rbteile">' + RB_TEILE.map(([k, n]) => { const ok = rbErlaubt(empf).includes(k); return '<label class="small' + (ok ? '' : ' aus') + '"><input type="checkbox" data-rbteil="' + k + '"' + (ok && S.rbTeile[k] ? ' checked' : '') + (ok ? '' : ' disabled') + '> ' + n + (ok ? '' : ' (nicht für die Bank)') + '</label>'; }).join('') + '</div>' +
+      '<label class="small">Zusammenfassung<textarea class="eingabe" id="rb-text" rows="7" data-rbtext="1">' + esc(text) + '</textarea></label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (flag('export') ? '<button class="btn" data-act="rbdruck">PDF (Druckansicht)</button><button class="btn gh" data-act="rbxlsx">Excel</button>' : '<span class="small">Export nicht freigeschaltet</span>') + (flag('frei') ? '<button class="btn br" data-act="rbfrei">Freigeben und archivieren</button>' : '') + '</div>' +
+      '<p class="small">' + RB_EMPF[empf].verwendung + ' Jede Seite trägt Datenstand und Aussagequalität. ' + (empf === 'bank' ? 'Für die Bank ohne Segment, Befunde und Einzelposten.' : '') + '</p></div>';
+    const vorschau = '<div class="card" style="flex:2 1 560px;min-width:0;padding:0;overflow:hidden"><iframe class="rb-vorschau" title="Vorschau des Berichts" srcdoc="' + esc(html) + '"></iframe></div>';
+    return { title: 'Auswertungspaket', crumb: 'Risiko- und Frühwarnbericht für Geschäftsführung, Bank oder Handakte · PDF und Excel', html: '<div class="row">' + konf + vorschau + '</div>' + archiv };
+  };
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const a = el.dataset.act;
+    if (!['rbdruck', 'rbxlsx', 'rbfrei', 'rbarch', 'rbarchdruck'].includes(a)) return;
+    const { empf, teile } = rbAuswahl(), text = (document.getElementById('rb-text') || {}).value || rbZusammenfassung(empf);
+    if (a === 'rbdruck' && flag('export')) { berichtDrucken(berichtHtml(empf, teile, text)); protokoll('Auswertungspaket PDF: ' + md().name + ' für ' + RB_EMPF[empf].name); return; }
+    if (a === 'rbxlsx' && flag('export')) return berichtExcel(empf, teile, text);
+    if (a === 'rbfrei' && flag('frei') && darfR('risikobericht')) {
+      const r = { id: 'RB-' + Date.now().toString(36), empf, teile, am: jetzt(), von: ich().name, stand: STAND_TXT(), html: berichtHtml(empf, teile, text) };
+      const arch = rs().berichte; arch.push(r); while (arch.length > 10) arch.shift(); rsSpeichern();
+      protokoll('Auswertungspaket freigegeben: ' + md().name + ' für ' + RB_EMPF[empf].name); render(); alertHint('Bericht freigegeben und archiviert.'); return;
+    }
+    const r = rs().berichte.find((x) => x.id === el.dataset.id); if (!r) return;
+    if (a === 'rbarch') return drawer('Bericht vom ' + r.am, RB_EMPF[r.empf].name + ' · freigegeben von ' + esc(r.von), '<iframe class="rb-vorschau" style="height:78vh" title="Freigegebener Bericht" srcdoc="' + esc(r.html) + '"></iframe>');
+    if (a === 'rbarchdruck' && flag('export')) berichtDrucken(r.html);
+  });
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.dataset.rbteil) { rbAuswahl(); S.rbTeile[el.dataset.rbteil] = el.checked; render(); }
+  });
+  document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.rbtext) { S.rbText = { _e: (S.rbEmpf || 'gf') + S.mandant, t: e.target.value }; clearTimeout(window.__rbt); window.__rbt = setTimeout(() => { const f = document.querySelector('.rb-vorschau'); const { empf, teile } = rbAuswahl(); if (f) f.srcdoc = berichtHtml(empf, teile, S.rbText.t); }, 600); } });
 
   function render() {
     const route = (location.hash.replace('#/', '') || 'mandanten').split('?')[0];
