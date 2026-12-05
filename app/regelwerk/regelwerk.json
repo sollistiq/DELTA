@@ -1,10 +1,22 @@
 {
  "stand": "05.12.2026",
- "fassung": "b805e819",
+ "fassung": "529caf4c",
  "aenderungen": [
   [
    "05.12.2026",
    "Regelwerk angelegt: Grundsätze, Beurteilungsregeln, Formeln, Annahmen, Branchenpakete, Kreditauflagen und BWA-Struktur."
+  ],
+  [
+   "05.12.2026",
+   "Umsatzsteuer je Konto statt Mischsatz (Forderungs- und Kreditorenlaufzeit, Regel KZ-UST); Annahmen A-01 und A-02 entfallen."
+  ],
+  [
+   "05.12.2026",
+   "Mindestliquidität je Mandant festzulegen, mit Verlauf und Vorschlag aus der Planung (LQ-MIND, F-LQ-VORSCHLAG); ohne Festlegung ist Gelb nicht bewertbar. Vergleich überall mit der freien Liquidität inklusive Linie, Grenzen einschließlich. Annahme A-04 entfällt."
+  ],
+  [
+   "05.12.2026",
+   "Rückstände Finanzamt, SV, Löhne nach Verzugsdauer: gelb ab 1 Tag, rot ab 14 Tagen Verzug, bei zwei und mehr Fällen oder Ratenantrag, Teilzahlung, Vollstreckung; gleitend sechs Monate plus alle offenen Rückstände, in Oberfläche und Datenbank gleich. Je Mandant einstellbar. Annahme A-10 entfällt."
   ]
  ],
  "regeln": [
@@ -112,7 +124,7 @@
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete",
    "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
-   "datenbank": "gelb 85 · rot 100 (ab Schwelle schlechter)",
+   "datenbank": "gelb 85 · rot 100 % (ab Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
@@ -125,11 +137,11 @@
    "id": "FW-RUECK",
    "bereich": "Frühwarnung · durchfinanziert",
    "titel": "Rückstände Finanzamt, SV, Löhne",
-   "bedingung": "gelb ab 1 Auffälligkeit, rot ab 2 oder bei Ratenantrag, Teilzahlung, Vollstreckung",
+   "bedingung": "gelb ab 1 Tag Verzug, rot ab 14 Tagen Verzug (auch noch offen), bei zwei und mehr Verzugsfällen in sechs Monaten oder bei Ratenantrag, Teilzahlung, Vollstreckung",
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete",
-   "einstellbar": "nein",
-   "datenbank": "gelb 1 · rot 2 (ab Schwelle schlechter)",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb 1 · rot 14 Tage Verzug (ab Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
@@ -140,13 +152,13 @@
   },
   {
    "id": "FW-DSO",
-   "bereich": "Frühwarnung · durchfinanziert",
+   "bereich": "Frühwarnung · Frühwarnung",
    "titel": "Forderungslaufzeit gegenüber Vorjahr",
    "bedingung": "gelb ab +15 Tagen, rot ab +30 Tagen",
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete",
    "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
-   "datenbank": "gelb 15 · rot 30 (ab Schwelle schlechter)",
+   "datenbank": "gelb 15 · rot 30 Tage (ab Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
@@ -157,13 +169,13 @@
   },
   {
    "id": "FW-DPO",
-   "bereich": "Frühwarnung · durchfinanziert",
+   "bereich": "Frühwarnung · Frühwarnung",
    "titel": "Kreditorenlaufzeit gegenüber Vorjahr",
    "bedingung": "gelb ab +15 Tagen, rot ab +30 Tagen",
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete",
    "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
-   "datenbank": "gelb 15 · rot 30 (ab Schwelle schlechter)",
+   "datenbank": "gelb 15 · rot 30 Tage (ab Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
@@ -180,7 +192,7 @@
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete",
    "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
-   "datenbank": "gelb -3 · rot -5 (bis Schwelle schlechter)",
+   "datenbank": "gelb -3 · rot -5 Pp (bis Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
@@ -213,7 +225,7 @@
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete",
    "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
-   "datenbank": "gelb 10 · rot 0 (bis Schwelle schlechter)",
+   "datenbank": "gelb 10 · rot 0 % (bis Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
@@ -230,7 +242,7 @@
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete",
    "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
-   "datenbank": "gelb 2 · rot 3 (ab Schwelle schlechter)",
+   "datenbank": "gelb 2 · rot 3 Monate (ab Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
@@ -247,7 +259,7 @@
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete außer Handel stationär, Handel E-Commerce (dort nicht anwendbar)",
    "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
-   "datenbank": "gelb 15 · rot 25 (ab Schwelle schlechter)",
+   "datenbank": "gelb 15 · rot 25 % (ab Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
@@ -264,7 +276,7 @@
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete außer Handel stationär, Handel E-Commerce (dort nicht anwendbar)",
    "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
-   "datenbank": "gelb 8 · rot 6 (bis Schwelle schlechter)",
+   "datenbank": "gelb 8 · rot 6 Wochen (bis Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
@@ -281,7 +293,7 @@
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete",
    "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
-   "datenbank": "gelb 2 · rot 4 (ab Schwelle schlechter)",
+   "datenbank": "gelb 2 · rot 4 Pp (ab Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
@@ -294,15 +306,16 @@
    "id": "FW-LIQ13",
    "bereich": "Frühwarnung · durchfinanziert",
    "titel": "Freie Liquidität in 13 Wochen",
-   "bedingung": "gelb unter Mindestliquidität, rot unter null (inklusive Kontokorrentlinie)",
+   "bedingung": "gelb bis zur Mindestliquidität des Mandanten, rot bei null oder darunter (inklusive Kontokorrentlinie); ohne Festlegung ist Gelb nicht bewertbar (nicht verfügbar)",
    "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
    "gilt": "alle Pakete",
-   "einstellbar": "nein",
-   "datenbank": "–",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb ohne Vorgabe (je Mandant) · rot 0 (bis Schwelle schlechter)",
    "hinweis": "",
    "quellen": [
     "app:SCHWELLEN",
-    "app:fruehwarnung"
+    "app:fruehwarnung",
+    "db:risiko_ampel"
    ],
    "auto": true
   },
@@ -689,15 +702,19 @@
    "id": "LQ-MIND",
    "bereich": "Liquidität",
    "titel": "Mindestliquidität (13 Wochen)",
-   "bedingung": "Freie Liquidität inklusive Kontokorrentlinie je Woche.",
-   "ergebnis": "Erste Unterdeckung = erste Woche unter der Mindestliquidität. In der Frühwarnung: gelb unter Mindestliquidität, rot unter null.",
+   "bedingung": "Freie Liquidität inklusive Kontokorrentlinie je Woche gegen die Mindestliquidität des Mandanten (13-Wochen-Prognose, Liquiditätsvorschau, Frühwarnung).",
+   "ergebnis": "Bis zur Mindestliquidität (einschließlich): gelb; bei null oder darunter: rot. Ohne festgelegte Mindestliquidität nennt Delta die Lücke und bewertet Gelb nicht („nicht verfügbar“), Rot weiterhin.",
    "gilt": "alle Pakete",
-   "einstellbar": "noch nicht (Musterwert, siehe Annahmen)",
-   "datenbank": "",
-   "hinweis": "",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf; Vorschlag aus der Planung (F-LQ-VORSCHLAG) wird nur auf Klick übernommen",
+   "datenbank": "Kennzahl liq13: gelb ohne Orientierungswert, rot 0; Verlauf in risiko_schwellen_verlauf",
+   "hinweis": "Die nötige Reserve hängt von Größe und Zahlungsrhythmus ab: Zum Monatsende fallen Löhne, Sozialversicherung und Lohnsteuer an, Anfang des Monats Umsatzsteuer und Miete. Ein fester Betrag für alle Mandanten wäre für kleine Unternehmen zu hoch und für größere zu niedrig.",
    "quellen": [
+    "app:mindLiq",
     "app:w13Calc",
-    "app:vorschau13"
+    "app:vorschau13",
+    "app:V.wochen",
+    "db:risiko_ampel",
+    "db:schwelle_verlauf"
    ],
    "auto": false
   },
@@ -743,6 +760,27 @@
    "hinweis": "Grenzen im Code: beobachten ab 2 %, handeln ab 8 %.",
    "quellen": [
     "app:bewerte"
+   ],
+   "auto": false
+  },
+  {
+   "id": "KZ-UST",
+   "bereich": "Kennzahlen",
+   "titel": "Umsatzsteuer je Konto (Forderungs- und Kreditorenlaufzeit)",
+   "bedingung": "Forderungen und Verbindlichkeiten enthalten Umsatzsteuer, Umsatz und Material in der BWA nicht. Satz je Erlös- bzw. Materialkonto: Festlegung beim Mandanten (jüngster Eintrag), sonst fester Satz des Kontenrahmens (Automatikkonto), sonst fehlt er.",
+   "ergebnis": "Umsatz bzw. Material brutto = Summe je Konto: netto × (1 + Satz). Fehlt ein Satz für ein Konto mit Umsatz im Zeitraum, rechnet Delta keine Laufzeit (nicht verfügbar) und nennt das Konto. Kein Mischsatz.",
+   "gilt": "alle Pakete",
+   "einstellbar": "ja, je Konto in den Stammdaten (Recht „Daten und Import“ bearbeiten), nur fortschreibbar mit Verlauf und Grund",
+   "datenbank": "konten_steuersatz (nur fortschreibbar), steuersatz(), steuersatz_kontenrahmen()",
+   "hinweis": "Typisch: Inland 19 %, innergemeinschaftliche Lieferung und Ausfuhr 0 %, § 13b 0 %, Fernverkauf (OSS) mit dem Satz des Bestimmungslands, innergemeinschaftlicher Erwerb ohne Umsatzsteuer in der Lieferantenrechnung.",
+   "quellen": [
+    "app:UST_KR",
+    "app:ustSatz",
+    "app:brutto",
+    "app:ustKarte",
+    "db:steuersatz",
+    "db:steuersatz_kontenrahmen",
+    "db:konten_steuersatz"
    ],
    "auto": false
   },
@@ -909,7 +947,7 @@
    "id": "dso",
    "name": "Debitorenlaufzeit",
    "bereich": "Bilanz und Working Capital",
-   "formel": "Forderungen aus LuL / (Umsatz brutto) × Tage",
+   "formel": "Forderungen aus LuL / Umsatz brutto × Tage; brutto je Erlöskonto mit dessen Umsatzsteuersatz",
    "text": "Wie lange Kunden im Schnitt bis zur Zahlung brauchen.",
    "einheit": "Tage",
    "richtung": "niedriger ist besser",
@@ -941,7 +979,7 @@
    "id": "dpo",
    "name": "Kreditorenlaufzeit",
    "bereich": "Bilanz und Working Capital",
-   "formel": "Verbindlichkeiten aus LuL / Materialaufwand brutto × Tage",
+   "formel": "Verbindlichkeiten aus LuL / Materialaufwand brutto × Tage; brutto je Materialkonto mit dessen Umsatzsteuersatz",
    "text": "Wie lange das Unternehmen Lieferanten im Schnitt bezahlt.",
    "einheit": "Tage",
    "richtung": "höher ist besser",
@@ -1063,15 +1101,19 @@
    ]
   },
   {
-   "hinweis": "Datenbank: gleitend die letzten 6 Monate.",
+   "hinweis": "Finanzamt und Sozialversicherung können ohne Gericht vollstrecken und richten sich nicht nach einer Geschäftsbeziehung; deshalb zählen sie hier, Lieferanten nur als weiteres Signal.",
    "id": "F-FW-RUECK",
    "bereich": "Frühwarnung",
    "name": "Rückstände Finanzamt, SV, Löhne",
-   "formel": "Anzahl der Auffälligkeiten (verspätet, Säumniszuschlag, Teilzahlung, Ratenantrag, Mahnung, Vollstreckung, Rücklastschrift) gegenüber Finanzamt, Sozialversicherung und bei Löhnen seit dem 01.06.2026",
-   "einheit": "Anzahl",
+   "formel": "Verzug je Fall = Zahltag − Fälligkeit; noch offen oder erst nach dem Stichtag bezahlt: Stichtag − Fälligkeit. Betrachtet: Fälle der letzten sechs Monate (gleitend) und alle bis zum Stichtag offenen Rückstände, gleich wie alt. Angezeigt: längster Verzug und Zahl der Fälle; es zählen Fälle ab der gelben Schwelle und Fälle ohne Fälligkeit.",
+   "einheit": "Tage",
    "quellen": [
-    "app:fruehwarnung",
-    "db:rueckstand_ampel"
+    "app:rueckstaende",
+    "app:verzugTage",
+    "app:auffaellig",
+    "db:rueckstand_ampel",
+    "db:verzugstage",
+    "db:rueckstand_verzug"
    ]
   },
   {
@@ -1079,11 +1121,11 @@
    "id": "F-FW-DSO",
    "bereich": "Frühwarnung",
    "name": "Forderungslaufzeit (Frühwarnung)",
-   "formel": "Forderungen aus Lieferungen und Leistungen / (Umsatz der letzten 3 Monate × 1,13) × 91,25 Tage; Vergleich: Ist minus Vorjahresmonat",
+   "formel": "Forderungen aus Lieferungen und Leistungen / Umsatz brutto der letzten 3 Monate × 91,25 Tage; brutto je Erlöskonto mit dessen Umsatzsteuersatz (KZ-UST); Vergleich: Ist minus Vorjahresmonat",
    "einheit": "Tage",
    "quellen": [
     "app:dsoW",
-    "app:W3"
+    "app:brutto"
    ]
   },
   {
@@ -1091,11 +1133,11 @@
    "id": "F-FW-DPO",
    "bereich": "Frühwarnung",
    "name": "Kreditorenlaufzeit (Frühwarnung)",
-   "formel": "Verbindlichkeiten aus Lieferungen und Leistungen / (Materialaufwand der letzten 3 Monate × 1,19) × 91,25 Tage; Vergleich: Ist minus Vorjahresmonat",
+   "formel": "Verbindlichkeiten aus Lieferungen und Leistungen / Materialaufwand brutto der letzten 3 Monate × 91,25 Tage; brutto je Materialkonto mit dessen Umsatzsteuersatz (KZ-UST); Vergleich: Ist minus Vorjahresmonat",
    "einheit": "Tage",
    "quellen": [
     "app:dpoW",
-    "app:W3"
+    "app:brutto"
    ]
   },
   {
@@ -1147,10 +1189,23 @@
    "id": "F-FW-LIQ13",
    "bereich": "Frühwarnung",
    "name": "Freie Liquidität in 13 Wochen",
-   "formel": "tiefster Wochenstand von (Bestand laut Planung + erhaltene und zugesagte Maßnahmen + Kontokorrentlinie)",
+   "formel": "tiefster Wochenstand von (Bestand laut Planung + erhaltene und zugesagte Maßnahmen + Kontokorrentlinie); Vergleich mit der Mindestliquidität des Mandanten (LQ-MIND)",
    "einheit": "Währung",
    "quellen": [
-    "app:vorschau13"
+    "app:vorschau13",
+    "app:mindLiq"
+   ]
+  },
+  {
+   "hinweis": "Nur Vorschlag; festgelegt wird mit dem Mandanten.",
+   "id": "F-LQ-VORSCHLAG",
+   "bereich": "Liquidität",
+   "name": "Vorschlag Mindestliquidität",
+   "formel": "höchster der nächsten drei Monatswechsel laut Planung (Hauptszenario): Löhne und Gehälter + Sozialversicherung und Lohnsteuer + Tilgung + Zinsen des Monats + Miete + Umsatzsteuer-Zahllast + Ertragsteuer-Vorauszahlungen des Folgemonats, aufgerundet auf volle Tausend; Kundenzahlungen in diesen Tagen nicht eingerechnet",
+   "einheit": "Währung",
+   "quellen": [
+    "app:mindVorschlag",
+    "app:MIND_TEILE"
    ]
   },
   {
@@ -1638,28 +1693,6 @@
  ],
  "annahmen": [
   {
-   "hinweis": "Nicht je Branchenpaket; die Pakete führen eigene Sätze für die Zahlungsströme.",
-   "id": "A-01",
-   "wert": "× 1,13",
-   "bedeutung": "Umsatz brutto für die Forderungslaufzeit: pauschaler Mischsatz Umsatzsteuer (Inland 19 %, Ausland 0 %).",
-   "wirkt": "Debitorenlaufzeit, Forderungslaufzeit in der Frühwarnung",
-   "quellen": [
-    "app:dsoW",
-    "app:kennzahlen"
-   ]
-  },
-  {
-   "hinweis": "",
-   "id": "A-02",
-   "wert": "× 1,19",
-   "bedeutung": "Materialaufwand brutto für die Kreditorenlaufzeit.",
-   "wirkt": "Kreditorenlaufzeit",
-   "quellen": [
-    "app:dpoW",
-    "app:kennzahlen"
-   ]
-  },
-  {
    "hinweis": "",
    "id": "A-03",
    "wert": "91,25 Tage · 30,4 Tage · 4,33 Wochen",
@@ -1669,16 +1702,6 @@
     "app:dsoW",
     "app:kennzahlen",
     "app:fruehwarnung"
-   ]
-  },
-  {
-   "hinweis": "Noch nicht je Mandant einstellbar.",
-   "id": "A-04",
-   "wert": "250.000 × Größenfaktor",
-   "bedeutung": "Mindestliquidität in der 13-Wochen-Sicht (Musterwert).",
-   "wirkt": "Erste Unterdeckung, freie Liquidität 13 Wochen (gelb)",
-   "quellen": [
-    "app:w13Calc"
    ]
   },
   {
@@ -1734,17 +1757,6 @@
   },
   {
    "hinweis": "",
-   "id": "A-10",
-   "wert": "seit 01.06.2026",
-   "bedeutung": "Betrachtungszeitraum für Rückstände bei Finanzamt, SV und Löhnen in der Oberfläche (Datenbank: gleitend 6 Monate).",
-   "wirkt": "Frühwarnung Rückstände",
-   "quellen": [
-    "app:fruehwarnung",
-    "db:rueckstand_ampel"
-   ]
-  },
-  {
-   "hinweis": "",
    "id": "A-11",
    "wert": "10 % Abstand · 4 Quartale",
    "bedeutung": "Kreditauflage gilt als knapp bei weniger als 10 % Abstand zur Grenze oder Verletzung in den nächsten vier Quartalsenden.",
@@ -1772,6 +1784,28 @@
    "wirkt": "Hockey-Stick-Prüfung",
    "quellen": [
     "app:hockey"
+   ]
+  },
+  {
+   "hinweis": "Konten ohne festen Satz im Kontenrahmen legt der Mandant fest.",
+   "id": "A-14",
+   "wert": "19 % · 7 % · 0 %",
+   "bedeutung": "Feste Sätze der DATEV-Automatikkonten (SKR04 und SKR03) für Erlöse 19 % und 7 %, Erlösschmälerungen, steuerfreie Ausfuhr und innergemeinschaftliche Lieferung, § 13b sowie Wareneingang 19 %, 7 % und innergemeinschaftlichen Erwerb.",
+   "wirkt": "Umsatz und Material brutto (KZ-UST), solange beim Mandanten nichts festgelegt ist",
+   "quellen": [
+    "app:UST_KR",
+    "db:steuersatz_kontenrahmen"
+   ]
+  },
+  {
+   "hinweis": "Offene Rückstände zählen unabhängig vom Alter.",
+   "id": "A-15",
+   "wert": "6 Monate · ab 2 Fällen",
+   "bedeutung": "Betrachtungszeitraum (gleitend) und Wiederholung bei Rückständen gegenüber Finanzamt, SV und Löhnen.",
+   "wirkt": "Frühwarnung Rückstände, Segment",
+   "quellen": [
+    "app:rueckstaende",
+    "db:rueckstand_ampel"
    ]
   }
  ],
@@ -3437,6 +3471,11 @@
    "summe": "10ba64e1dfb5"
   },
   {
+   "ref": "app:auffaellig",
+   "ort": "app/assets/app.js · auffaellig",
+   "summe": "f6ecb724604b"
+  },
+  {
    "ref": "app:auftragsbestand",
    "ort": "app/assets/app.js · auftragsbestand",
    "summe": "ae10d70999f1"
@@ -3450,6 +3489,11 @@
    "ref": "app:bewerte",
    "ort": "app/assets/app.js · bewerte",
    "summe": "f8fe22315aa8"
+  },
+  {
+   "ref": "app:brutto",
+   "ort": "app/assets/app.js · brutto",
+   "summe": "79ca85b747b2"
   },
   {
    "ref": "app:bStatus",
@@ -3469,12 +3513,12 @@
   {
    "ref": "app:dpoW",
    "ort": "app/assets/app.js · dpoW",
-   "summe": "e13a393e1f0f"
+   "summe": "c8a22ad5a88e"
   },
   {
    "ref": "app:dsoW",
    "ort": "app/assets/app.js · dsoW",
-   "summe": "057532799fc1"
+   "summe": "74900a60040f"
   },
   {
    "ref": "app:erwartung",
@@ -3489,7 +3533,7 @@
   {
    "ref": "app:fruehwarnung",
    "ort": "app/assets/app.js · fruehwarnung",
-   "summe": "0a0423a77e15"
+   "summe": "909db6610f2a"
   },
   {
    "ref": "app:fsEinordnung",
@@ -3514,7 +3558,7 @@
   {
    "ref": "app:kennzahlen",
    "ort": "app/assets/app.js · kennzahlen",
-   "summe": "abe242d29fd9"
+   "summe": "bd5ea6dbba7d"
   },
   {
    "ref": "app:kkMonat",
@@ -3532,6 +3576,21 @@
    "summe": "da2e17acb4bf"
   },
   {
+   "ref": "app:MIND_TEILE",
+   "ort": "app/assets/app.js · MIND_TEILE",
+   "summe": "919824fdbed4"
+  },
+  {
+   "ref": "app:mindLiq",
+   "ort": "app/assets/app.js · mindLiq",
+   "summe": "406caa0dd7b3"
+  },
+  {
+   "ref": "app:mindVorschlag",
+   "ort": "app/assets/app.js · mindVorschlag",
+   "summe": "82f35a52fed6"
+  },
+  {
    "ref": "app:oblPosten",
    "ort": "app/assets/app.js · oblPosten",
    "summe": "b3bdb8245738"
@@ -3547,6 +3606,11 @@
    "summe": "a8eff68d8ec7"
   },
   {
+   "ref": "app:rueckstaende",
+   "ort": "app/assets/app.js · rueckstaende",
+   "summe": "38cacd98710d"
+  },
+  {
    "ref": "app:SCHOCKS",
    "ort": "app/assets/app.js · SCHOCKS",
    "summe": "1ec1d61b03a0"
@@ -3554,7 +3618,7 @@
   {
    "ref": "app:SCHWELLEN",
    "ort": "app/assets/app.js · SCHWELLEN",
-   "summe": "fdb48e8f21a3"
+   "summe": "586d4d2094a9"
   },
   {
    "ref": "app:SEGMENT",
@@ -3582,6 +3646,21 @@
    "summe": "2fa68d167ee6"
   },
   {
+   "ref": "app:UST_KR",
+   "ort": "app/assets/app.js · UST_KR",
+   "summe": "1828e688ae61"
+  },
+  {
+   "ref": "app:ustKarte",
+   "ort": "app/assets/app.js · ustKarte",
+   "summe": "2bc20131e23a"
+  },
+  {
+   "ref": "app:ustSatz",
+   "ort": "app/assets/app.js · ustSatz",
+   "summe": "c0439469d18a"
+  },
+  {
    "ref": "app:V.liquiditaet",
    "ort": "app/assets/app.js · V.liquiditaet",
    "summe": "0a5e738e7698"
@@ -3592,9 +3671,19 @@
    "summe": "acd38c3d4209"
   },
   {
+   "ref": "app:V.wochen",
+   "ort": "app/assets/app.js · V.wochen",
+   "summe": "0c4916e4bc22"
+  },
+  {
+   "ref": "app:verzugTage",
+   "ort": "app/assets/app.js · verzugTage",
+   "summe": "c4d993ee4613"
+  },
+  {
    "ref": "app:vorschau13",
    "ort": "app/assets/app.js · vorschau13",
-   "summe": "f8aa5255654f"
+   "summe": "96c83f8a7fa1"
   },
   {
    "ref": "app:W_KL",
@@ -3609,12 +3698,7 @@
   {
    "ref": "app:w13Calc",
    "ort": "app/assets/app.js · w13Calc",
-   "summe": "977d191e9524"
-  },
-  {
-   "ref": "app:W3",
-   "ort": "app/assets/app.js · W3",
-   "summe": "79672a9d1893"
+   "summe": "0e91340eebee"
   },
   {
    "ref": "app:wirkung",
@@ -3634,7 +3718,7 @@
   {
    "ref": "claude:Grundsatz Risikomodul",
    "ort": "CLAUDE.md · Grundsatz Risikomodul",
-   "summe": "4a20189d4c75"
+   "summe": "d9b1ad3e31f2"
   },
   {
    "ref": "db:ansatz_faktor",
@@ -3677,6 +3761,11 @@
    "summe": "23597eaeb93a"
   },
   {
+   "ref": "db:konten_steuersatz",
+   "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.konten_steuersatz",
+   "summe": "882926178b6e"
+  },
+  {
    "ref": "db:massnahme_in_basis",
    "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.massnahme_in_basis",
    "summe": "efef5df321dc"
@@ -3693,8 +3782,8 @@
   },
   {
    "ref": "db:risiko_ampel",
-   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.risiko_ampel",
-   "summe": "64a4cd7b6eac"
+   "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.risiko_ampel",
+   "summe": "556936529b5c"
   },
   {
    "ref": "db:risiko_segment",
@@ -3703,8 +3792,33 @@
   },
   {
    "ref": "db:rueckstand_ampel",
-   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.rueckstand_ampel",
-   "summe": "2144772a40b0"
+   "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.rueckstand_ampel",
+   "summe": "16a39a4f644c"
+  },
+  {
+   "ref": "db:rueckstand_verzug",
+   "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.rueckstand_verzug",
+   "summe": "ad912f3cfd2d"
+  },
+  {
+   "ref": "db:schwelle_verlauf",
+   "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.schwelle_verlauf",
+   "summe": "6d4ab6480ebe"
+  },
+  {
+   "ref": "db:steuersatz",
+   "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.steuersatz",
+   "summe": "f3c9790d1588"
+  },
+  {
+   "ref": "db:steuersatz_kontenrahmen",
+   "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.steuersatz_kontenrahmen",
+   "summe": "5e5313a982ef"
+  },
+  {
+   "ref": "db:verzugstage",
+   "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.verzugstage",
+   "summe": "60aa59a6fe14"
   },
   {
    "ref": "db:w_faktor",

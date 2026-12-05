@@ -31,6 +31,7 @@
 - Ansatz je Posten, Risikobewertungen, Befund-Einträge und freigegebene Berichte sind nur fortschreibbar. Stufe 5 nur mit Angabe, wer geprüft hat.
 - Befund-Akte und Segment sieht nur, wer das Recht „Befunde“ hat. Berichte an die Bank enthalten keine Befunde.
 - Hinweistexte in eigenen Worten; keine Seminarunterlagen oder Fachliteratur wörtlich übernehmen.
+- Mandantenspezifische Größen (z. B. Mindestliquidität, Umsatzsteuersatz je Konto) werden je Mandant festgelegt, mit Verlauf. Kein fester Musterwert und kein Mischsatz. Fehlt die Festlegung, benennt Delta die Lücke; ein Vorschlag aus den Daten wird nur auf Klick übernommen.
 
 ## Regelwerk pflegen (05.12.2026)
 

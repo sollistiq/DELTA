@@ -16,7 +16,10 @@
 
 module.exports = {
   aenderungen: [
-    ['05.12.2026', 'Regelwerk angelegt: Grundsätze, Beurteilungsregeln, Formeln, Annahmen, Branchenpakete, Kreditauflagen und BWA-Struktur.']
+    ['05.12.2026', 'Regelwerk angelegt: Grundsätze, Beurteilungsregeln, Formeln, Annahmen, Branchenpakete, Kreditauflagen und BWA-Struktur.'],
+    ['05.12.2026', 'Umsatzsteuer je Konto statt Mischsatz (Forderungs- und Kreditorenlaufzeit, Regel KZ-UST); Annahmen A-01 und A-02 entfallen.'],
+    ['05.12.2026', 'Mindestliquidität je Mandant festzulegen, mit Verlauf und Vorschlag aus der Planung (LQ-MIND, F-LQ-VORSCHLAG); ohne Festlegung ist Gelb nicht bewertbar. Vergleich überall mit der freien Liquidität inklusive Linie, Grenzen einschließlich. Annahme A-04 entfällt.'],
+    ['05.12.2026', 'Rückstände Finanzamt, SV, Löhne nach Verzugsdauer: gelb ab 1 Tag, rot ab 14 Tagen Verzug, bei zwei und mehr Fällen oder Ratenantrag, Teilzahlung, Vollstreckung; gleitend sechs Monate plus alle offenen Rückstände, in Oberfläche und Datenbank gleich. Je Mandant einstellbar. Annahme A-10 entfällt.']
   ],
 
   // -------------------------------------------------------------------------------------------------------------
@@ -92,9 +95,12 @@ module.exports = {
 
     // Liquidität
     { id: 'LQ-MIND', bereich: 'Liquidität', titel: 'Mindestliquidität (13 Wochen)',
-      bedingung: 'Freie Liquidität inklusive Kontokorrentlinie je Woche.',
-      ergebnis: 'Erste Unterdeckung = erste Woche unter der Mindestliquidität. In der Frühwarnung: gelb unter Mindestliquidität, rot unter null.',
-      gilt: 'alle Pakete', einstellbar: 'noch nicht (Musterwert, siehe Annahmen)', quellen: ['app:w13Calc', 'app:vorschau13'] },
+      bedingung: 'Freie Liquidität inklusive Kontokorrentlinie je Woche gegen die Mindestliquidität des Mandanten (13-Wochen-Prognose, Liquiditätsvorschau, Frühwarnung).',
+      ergebnis: 'Bis zur Mindestliquidität (einschließlich): gelb; bei null oder darunter: rot. Ohne festgelegte Mindestliquidität nennt Delta die Lücke und bewertet Gelb nicht („nicht verfügbar“), Rot weiterhin.',
+      gilt: 'alle Pakete', einstellbar: 'ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf; Vorschlag aus der Planung (F-LQ-VORSCHLAG) wird nur auf Klick übernommen',
+      datenbank: 'Kennzahl liq13: gelb ohne Orientierungswert, rot 0; Verlauf in risiko_schwellen_verlauf',
+      hinweis: 'Die nötige Reserve hängt von Größe und Zahlungsrhythmus ab: Zum Monatsende fallen Löhne, Sozialversicherung und Lohnsteuer an, Anfang des Monats Umsatzsteuer und Miete. Ein fester Betrag für alle Mandanten wäre für kleine Unternehmen zu hoch und für größere zu niedrig.',
+      quellen: ['app:mindLiq', 'app:w13Calc', 'app:vorschau13', 'app:V.wochen', 'db:risiko_ampel', 'db:schwelle_verlauf'] },
     { id: 'LQ-KK', bereich: 'Liquidität', titel: 'Kontokorrent nötig ab',
       bedingung: 'Liquiditätsbestand am Monatsende im gewählten Zeitraum.',
       ergebnis: 'Erster Monat, in dem der Bestand unter null fällt; sonst „nicht nötig“.',
@@ -113,6 +119,13 @@ module.exports = {
       gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:bewerte'] },
 
     // Risikoinventar
+    { id: 'KZ-UST', bereich: 'Kennzahlen', titel: 'Umsatzsteuer je Konto (Forderungs- und Kreditorenlaufzeit)',
+      bedingung: 'Forderungen und Verbindlichkeiten enthalten Umsatzsteuer, Umsatz und Material in der BWA nicht. Satz je Erlös- bzw. Materialkonto: Festlegung beim Mandanten (jüngster Eintrag), sonst fester Satz des Kontenrahmens (Automatikkonto), sonst fehlt er.',
+      ergebnis: 'Umsatz bzw. Material brutto = Summe je Konto: netto × (1 + Satz). Fehlt ein Satz für ein Konto mit Umsatz im Zeitraum, rechnet Delta keine Laufzeit (nicht verfügbar) und nennt das Konto. Kein Mischsatz.',
+      gilt: 'alle Pakete', einstellbar: 'ja, je Konto in den Stammdaten (Recht „Daten und Import“ bearbeiten), nur fortschreibbar mit Verlauf und Grund',
+      datenbank: 'konten_steuersatz (nur fortschreibbar), steuersatz(), steuersatz_kontenrahmen()',
+      hinweis: 'Typisch: Inland 19 %, innergemeinschaftliche Lieferung und Ausfuhr 0 %, § 13b 0 %, Fernverkauf (OSS) mit dem Satz des Bestimmungslands, innergemeinschaftlicher Erwerb ohne Umsatzsteuer in der Lieferantenrechnung.',
+      quellen: ['app:UST_KR', 'app:ustSatz', 'app:brutto', 'app:ustKarte', 'db:steuersatz', 'db:steuersatz_kontenrahmen', 'db:konten_steuersatz'] },
     { id: 'RI-W', bereich: 'Risikoinventar', titel: 'Wahrscheinlichkeitsklassen',
       bedingung: 'Bewertung je Risiko und Quartal.',
       ergebnis: '1 sehr gering (unter 5 %, gerechnet 3 %) · 2 gering (5–20 %, 12,5 %) · 3 mittel (20–50 %, 35 %) · 4 hoch (50–80 %, 65 %) · 5 sehr hoch (über 80 %, 90 %).',
@@ -144,14 +157,15 @@ module.exports = {
   formeln: [
     // Frühwarnung
     { id: 'F-FW-KKA', bereich: 'Frühwarnung', name: 'Auslastung Kontokorrent', formel: 'durchschnittlich in Anspruch genommener Kontokorrent je Tag / Kontokorrentlinie × 100; ohne Kontoumsätze: Inanspruchnahme am Monatsende / Linie × 100', einheit: '%', quellen: ['app:kkMonat'] },
-    { id: 'F-FW-RUECK', bereich: 'Frühwarnung', name: 'Rückstände Finanzamt, SV, Löhne', formel: 'Anzahl der Auffälligkeiten (verspätet, Säumniszuschlag, Teilzahlung, Ratenantrag, Mahnung, Vollstreckung, Rücklastschrift) gegenüber Finanzamt, Sozialversicherung und bei Löhnen seit dem 01.06.2026', einheit: 'Anzahl', hinweis: 'Datenbank: gleitend die letzten 6 Monate.', quellen: ['app:fruehwarnung', 'db:rueckstand_ampel'] },
-    { id: 'F-FW-DSO', bereich: 'Frühwarnung', name: 'Forderungslaufzeit (Frühwarnung)', formel: 'Forderungen aus Lieferungen und Leistungen / (Umsatz der letzten 3 Monate × 1,13) × 91,25 Tage; Vergleich: Ist minus Vorjahresmonat', einheit: 'Tage', quellen: ['app:dsoW', 'app:W3'] },
-    { id: 'F-FW-DPO', bereich: 'Frühwarnung', name: 'Kreditorenlaufzeit (Frühwarnung)', formel: 'Verbindlichkeiten aus Lieferungen und Leistungen / (Materialaufwand der letzten 3 Monate × 1,19) × 91,25 Tage; Vergleich: Ist minus Vorjahresmonat', einheit: 'Tage', quellen: ['app:dpoW', 'app:W3'] },
+    { id: 'F-FW-RUECK', bereich: 'Frühwarnung', name: 'Rückstände Finanzamt, SV, Löhne', formel: 'Verzug je Fall = Zahltag − Fälligkeit; noch offen oder erst nach dem Stichtag bezahlt: Stichtag − Fälligkeit. Betrachtet: Fälle der letzten sechs Monate (gleitend) und alle bis zum Stichtag offenen Rückstände, gleich wie alt. Angezeigt: längster Verzug und Zahl der Fälle; es zählen Fälle ab der gelben Schwelle und Fälle ohne Fälligkeit.', einheit: 'Tage', hinweis: 'Finanzamt und Sozialversicherung können ohne Gericht vollstrecken und richten sich nicht nach einer Geschäftsbeziehung; deshalb zählen sie hier, Lieferanten nur als weiteres Signal.', quellen: ['app:rueckstaende', 'app:verzugTage', 'app:auffaellig', 'db:rueckstand_ampel', 'db:verzugstage', 'db:rueckstand_verzug'] },
+    { id: 'F-FW-DSO', bereich: 'Frühwarnung', name: 'Forderungslaufzeit (Frühwarnung)', formel: 'Forderungen aus Lieferungen und Leistungen / Umsatz brutto der letzten 3 Monate × 91,25 Tage; brutto je Erlöskonto mit dessen Umsatzsteuersatz (KZ-UST); Vergleich: Ist minus Vorjahresmonat', einheit: 'Tage', quellen: ['app:dsoW', 'app:brutto'] },
+    { id: 'F-FW-DPO', bereich: 'Frühwarnung', name: 'Kreditorenlaufzeit (Frühwarnung)', formel: 'Verbindlichkeiten aus Lieferungen und Leistungen / Materialaufwand brutto der letzten 3 Monate × 91,25 Tage; brutto je Materialkonto mit dessen Umsatzsteuersatz (KZ-UST); Vergleich: Ist minus Vorjahresmonat', einheit: 'Tage', quellen: ['app:dpoW', 'app:brutto'] },
     { id: 'F-FW-ROH', bereich: 'Frühwarnung', name: 'Rohertragsmarge gegenüber Vorjahr', formel: 'Rohertrag der letzten 3 Monate / Gesamtleistung der letzten 3 Monate × 100; Vergleich: Ist minus Vorjahreszeitraum in Prozentpunkten', einheit: 'Pp', quellen: ['app:rohW'] },
     { id: 'F-FW-MAT', bereich: 'Frühwarnung', name: 'Material- bzw. Wareneinsatzquote gegenüber Plan', formel: 'Materialaufwand der letzten 3 Monate / Gesamtleistung der letzten 3 Monate × 100; Vergleich: Ist minus Plan in Prozentpunkten', einheit: 'Pp', quellen: ['app:matW'] },
     { id: 'F-FW-ERG', bereich: 'Frühwarnung', name: 'Ergebnis der letzten 12 Monate', formel: 'Summe Jahresüberschuss der letzten 12 Monate (Ist, für Monate nach dem letzten Ist die Prognose); Vergleich: derselbe Wert vor drei Monaten', einheit: 'Währung', quellen: ['app:W12'] },
     { id: 'F-FW-EKQ', bereich: 'Frühwarnung', name: 'Eigenkapitalquote', formel: 'Eigenkapital / Bilanzsumme × 100 (Monatsbilanz des letzten Ist-Monats)', einheit: '%', quellen: ['app:fruehwarnung'] },
-    { id: 'F-FW-LIQ13', bereich: 'Frühwarnung', name: 'Freie Liquidität in 13 Wochen', formel: 'tiefster Wochenstand von (Bestand laut Planung + erhaltene und zugesagte Maßnahmen + Kontokorrentlinie)', einheit: 'Währung', quellen: ['app:vorschau13'] },
+    { id: 'F-FW-LIQ13', bereich: 'Frühwarnung', name: 'Freie Liquidität in 13 Wochen', formel: 'tiefster Wochenstand von (Bestand laut Planung + erhaltene und zugesagte Maßnahmen + Kontokorrentlinie); Vergleich mit der Mindestliquidität des Mandanten (LQ-MIND)', einheit: 'Währung', quellen: ['app:vorschau13', 'app:mindLiq'] },
+    { id: 'F-LQ-VORSCHLAG', bereich: 'Liquidität', name: 'Vorschlag Mindestliquidität', formel: 'höchster der nächsten drei Monatswechsel laut Planung (Hauptszenario): Löhne und Gehälter + Sozialversicherung und Lohnsteuer + Tilgung + Zinsen des Monats + Miete + Umsatzsteuer-Zahllast + Ertragsteuer-Vorauszahlungen des Folgemonats, aufgerundet auf volle Tausend; Kundenzahlungen in diesen Tagen nicht eingerechnet', einheit: 'Währung', hinweis: 'Nur Vorschlag; festgelegt wird mit dem Mandanten.', quellen: ['app:mindVorschlag', 'app:MIND_TEILE'] },
     { id: 'F-FW-TOP1', bereich: 'Frühwarnung', name: 'Anteil größter Kunde', formel: 'Umsatz des größten Kunden / Umsatz gesamt × 100, Januar bis letzter Ist-Monat; Sammelkonten (Kasse, Karten, Zahlungsdienste, „Sammel“) zählen zum Umsatz gesamt, aber nicht als Kunde', einheit: '%', quellen: ['app:topKunden', 'app:istSammel'] },
     { id: 'F-FW-REICH', bereich: 'Frühwarnung', name: 'Auftragsreichweite', formel: 'offener Auftragsbestand / (durchschnittlicher Monatsumsatz der letzten 3 Monate / 4,33)', einheit: 'Wochen', quellen: ['app:auftragsbestand', 'app:fruehwarnung'] },
     { id: 'F-FW-BUCH', bereich: 'Frühwarnung', name: 'Buchungsrückstand', formel: 'volle Monate zwischen dem letzten abgestimmten Buchungsmonat und dem laufenden Monat (normal: 1)', einheit: 'Monate', quellen: ['app:fruehwarnung'] },
@@ -213,18 +227,16 @@ module.exports = {
   // Annahmen: feste Werte im Code, die Ergebnisse beeinflussen
   // -------------------------------------------------------------------------------------------------------------
   annahmen: [
-    { id: 'A-01', wert: '× 1,13', bedeutung: 'Umsatz brutto für die Forderungslaufzeit: pauschaler Mischsatz Umsatzsteuer (Inland 19 %, Ausland 0 %).', wirkt: 'Debitorenlaufzeit, Forderungslaufzeit in der Frühwarnung', hinweis: 'Nicht je Branchenpaket; die Pakete führen eigene Sätze für die Zahlungsströme.', quellen: ['app:dsoW', 'app:kennzahlen'] },
-    { id: 'A-02', wert: '× 1,19', bedeutung: 'Materialaufwand brutto für die Kreditorenlaufzeit.', wirkt: 'Kreditorenlaufzeit', quellen: ['app:dpoW', 'app:kennzahlen'] },
     { id: 'A-03', wert: '91,25 Tage · 30,4 Tage · 4,33 Wochen', bedeutung: 'Tage je Quartal, Tage je Monat, Wochen je Monat.', wirkt: 'Laufzeiten, Reichweiten', quellen: ['app:dsoW', 'app:kennzahlen', 'app:fruehwarnung'] },
-    { id: 'A-04', wert: '250.000 × Größenfaktor', bedeutung: 'Mindestliquidität in der 13-Wochen-Sicht (Musterwert).', wirkt: 'Erste Unterdeckung, freie Liquidität 13 Wochen (gelb)', hinweis: 'Noch nicht je Mandant einstellbar.', quellen: ['app:w13Calc'] },
     { id: 'A-05', wert: '50 / 150 / 400 / 1.000 T × Größenfaktor', bedeutung: 'Grenzen der Schadensklassen im Risikoinventar.', wirkt: 'Risikomatrix', quellen: ['app:sKlassen'] },
     { id: 'A-06', wert: '3 % · 12,5 % · 35 % · 65 % · 90 %', bedeutung: 'Rechenwerte der Wahrscheinlichkeitsklassen 1 bis 5.', wirkt: 'Erwartungswert eines Risikos', quellen: ['app:W_KL', 'db:w_faktor'] },
     { id: 'A-07', wert: '−10 %, eine Woche später', bedeutung: 'Stressfall der 13-Wochen-Sicht für Kundenzahlungen.', wirkt: 'Stress 13 Wochen', quellen: ['app:vorschau13'] },
     { id: 'A-08', wert: '0,9 · 0,6', bedeutung: 'Anteil, zu dem Lieferantenzahlungen einem Umsatzrückgang (0,9) bzw. dem Ausfall des größten Kunden (0,6) folgen.', wirkt: 'Stresstest 24 Monate', quellen: ['app:stresstest'] },
     { id: 'A-09', wert: '30 Tage · 19 %', bedeutung: 'Zahlungsziel und Umsatzsteuersatz, wenn ein Obligo-Beleg keine Angabe enthält.', wirkt: 'Fälligkeit und Bruttobetrag im Obligo, Liquiditätsplanung', quellen: ['app:oblPosten'] },
-    { id: 'A-10', wert: 'seit 01.06.2026', bedeutung: 'Betrachtungszeitraum für Rückstände bei Finanzamt, SV und Löhnen in der Oberfläche (Datenbank: gleitend 6 Monate).', wirkt: 'Frühwarnung Rückstände', quellen: ['app:fruehwarnung', 'db:rueckstand_ampel'] },
     { id: 'A-11', wert: '10 % Abstand · 4 Quartale', bedeutung: 'Kreditauflage gilt als knapp bei weniger als 10 % Abstand zur Grenze oder Verletzung in den nächsten vier Quartalsenden.', wirkt: 'Kreditauflagen', quellen: ['app:covenants', 'db:covenant_status'] },
     { id: 'A-12', wert: '2 % · 8 %', bedeutung: 'Grenzen der Kennzahlen-Ampel gegen Plan (beobachten, handeln).', wirkt: 'Kennzahlen, Cockpit, Auswertung je Dimension', quellen: ['app:bewerte'] },
-    { id: 'A-13', wert: '15 % · 5 % · 0,5 Pp', bedeutung: 'Grenzen der Plausibilitätsprüfung der Planung.', wirkt: 'Hockey-Stick-Prüfung', quellen: ['app:hockey'] }
+    { id: 'A-13', wert: '15 % · 5 % · 0,5 Pp', bedeutung: 'Grenzen der Plausibilitätsprüfung der Planung.', wirkt: 'Hockey-Stick-Prüfung', quellen: ['app:hockey'] },
+    { id: 'A-14', wert: '19 % · 7 % · 0 %', bedeutung: 'Feste Sätze der DATEV-Automatikkonten (SKR04 und SKR03) für Erlöse 19 % und 7 %, Erlösschmälerungen, steuerfreie Ausfuhr und innergemeinschaftliche Lieferung, § 13b sowie Wareneingang 19 %, 7 % und innergemeinschaftlichen Erwerb.', wirkt: 'Umsatz und Material brutto (KZ-UST), solange beim Mandanten nichts festgelegt ist', hinweis: 'Konten ohne festen Satz im Kontenrahmen legt der Mandant fest.', quellen: ['app:UST_KR', 'db:steuersatz_kontenrahmen'] },
+    { id: 'A-15', wert: '6 Monate · ab 2 Fällen', bedeutung: 'Betrachtungszeitraum (gleitend) und Wiederholung bei Rückständen gegenüber Finanzamt, SV und Löhnen.', wirkt: 'Frühwarnung Rückstände, Segment', hinweis: 'Offene Rückstände zählen unabhängig vom Alter.', quellen: ['app:rueckstaende', 'db:rueckstand_ampel'] }
   ]
 };
