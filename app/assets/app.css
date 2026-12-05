@@ -379,3 +379,8 @@ table.fs td:nth-child(4){white-space:normal;min-width:250px;max-width:330px}
 table.fs td:nth-child(4) .small{margin-top:3px;line-height:1.35}
 /* Währung des Mandanten in der Kopfzeile */
 .badge.wkz{background:#E8ECF4;color:var(--navy)}
+.mbalken .mb.click{cursor:pointer}
+.mbalken .mb.click:hover span{color:var(--navy);font-weight:600}
+/* Breites Detailfenster für Buchungslisten mit vielen Spalten */
+.drawer.breit{width:min(900px,100%)}
+.nw{white-space:nowrap}
