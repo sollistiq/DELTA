@@ -32,6 +32,14 @@
 - Befund-Akte und Segment sieht nur, wer das Recht „Befunde“ hat. Berichte an die Bank enthalten keine Befunde.
 - Hinweistexte in eigenen Worten; keine Seminarunterlagen oder Fachliteratur wörtlich übernehmen.
 
+## Regelwerk pflegen (05.12.2026)
+
+- Das Regelwerk sammelt alle Regeln, nach denen Delta die Lage eines Mandanten beurteilt, und alle Formeln. Es wird aus dem Code erzeugt (`app/regelwerk/regelwerk.json` und `app/regelwerk/Delta-Regelwerk.xlsx`), nie von Hand bearbeitet.
+- Gültig ist nur die Fassung in Delta unter Verwaltung → Regelwerk. Die Seite sehen nur Administrator und Berater (fest an die Rolle gebunden, nicht freigebbar). Jede Datei trägt Stand und Fassung, damit gesicherte Abzüge als veraltet erkennbar sind.
+- Automatisch gelesen werden Schwellen der Frühwarnung, Stufen, Ansatz je Posten, Finanzkennzahlen, Branchenpakete (Kennzahlen, nicht anwendbar, Bezeichnungen, Sammelkonten), BWA-Summen und Kreditauflagen. Alles andere steht in Worten in `dokumentation/regelwerk/regeln.js`, jeweils mit Fundstelle (`app:`, `db:`, `claude:`).
+- Jede neue oder geänderte Regel, Formel oder Annahme: `regeln.js` ergänzen (Eintrag in `aenderungen`), dann `node dokumentation/regelwerk/auslesen.js --aktualisieren` und `python3 dokumentation/regelwerk/excel.py`; `pruefsummen.json` und beide Dateien in `app/regelwerk/` mit übernehmen. Nach der Übernahme nach `main` ist die neue Fassung in Delta.
+- Die GitHub-Prüfung „Regelwerk“ schlägt an, wenn sich der Code einer Fundstelle geändert hat oder `regelwerk.json` nicht aktuell ist. Erst die Beschreibung prüfen, dann die Prüfsummen neu setzen.
+
 ## Sonstiges
 
 - Sprache der Oberfläche und Dokumentation: Deutsch. Corporate Design: Navy #17253F, Bronze #795B42, Schrift Inter (opsz 18, also „Inter 18pt“). Zahlen immer tabellarisch (`tabular-nums`). Das gilt auch für Berichte und PDFs: Sie binden Inter selbst ein und drucken erst, wenn die Schrift geladen ist. Bearbeitbare Felder einheitlich, geänderte Werte mit bronzener Ecke.
