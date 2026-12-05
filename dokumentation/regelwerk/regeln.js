@@ -1,0 +1,230 @@
+/* Delta · Regelwerk: Beurteilungsregeln, Formeln und Annahmen
+ *
+ * Diese Datei beschreibt in Worten, was der Code rechnet und wie Delta die Lage eines Mandanten einordnet.
+ * Zahlen, die der Code als Daten führt (Schwellen der Frühwarnung, Kennzahlen, Branchenpakete, BWA-Summen,
+ * Kreditauflagen), liest auslesen.js direkt aus dem Code und ergänzt sie hier automatisch.
+ *
+ * Pflege: Jede Beschreibung nennt ihre Quellen. auslesen.js bildet für jede Quelle eine Prüfsumme. Ändert sich der Code
+ * einer Quelle, schlägt die GitHub-Prüfung an, bis die Beschreibung geprüft und `node dokumentation/regelwerk/auslesen.js
+ * --aktualisieren` ausgeführt ist. Neue Regeln und Formeln werden hier ergänzt (siehe CLAUDE.md).
+ *
+ * Quellen: 'app:<Name>'   = Funktion oder Konstante in app/assets/app.js (auch 'app:V.<ansicht>')
+ *          'db:<Name>'    = Funktion, Sicht oder Tabelle im Schema delta (letzte Migration, die sie anlegt)
+ *          'claude:<Titel>' = Abschnitt in CLAUDE.md
+ */
+'use strict';
+
+module.exports = {
+  aenderungen: [
+    ['05.12.2026', 'Regelwerk angelegt: Grundsätze, Beurteilungsregeln, Formeln, Annahmen, Branchenpakete, Kreditauflagen und BWA-Struktur.']
+  ],
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Grundsätze und Beurteilungsregeln
+  // Felder: id, bereich, titel, bedingung, ergebnis, gilt, einstellbar, hinweis, quellen
+  // -------------------------------------------------------------------------------------------------------------
+  regeln: [
+    // Grundsätze
+    { id: 'G-01', bereich: 'Grundsatz', titel: 'Prüfanlass statt Feststellung',
+      bedingung: 'Gilt für jede Ampel, jedes Segment und jeden Bericht.',
+      ergebnis: 'Delta zeigt Warnsignale und Prüfanlässe. Ob ein Insolvenzgrund vorliegt, beurteilen Geschäftsführung und Rechtsanwalt. Ergebnisse einer Berechnung lauten nie „zahlungsunfähig“ oder „überschuldet“.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['claude:Grundsatz Risikomodul'] },
+    { id: 'G-02', bereich: 'Grundsatz', titel: 'Keine Entwarnung unter 10 %, kein Countdown',
+      bedingung: 'Lücke im Finanzstatus unter 10 %.',
+      ergebnis: 'Eine Lücke unter 10 % ist kein sicherer Bereich und wird nie als Entwarnung dargestellt. Delta zeigt keinen Countdown („noch x Tage“).',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['claude:Grundsatz Risikomodul', 'app:fsEinordnung'] },
+    { id: 'G-03', bereich: 'Grundsatz', titel: 'Fehlende Daten benennen, nicht schätzen',
+      bedingung: 'Für eine Kennzahl fehlen Daten (z. B. keine Einzelbuchungen) oder sie passt nicht zur Branche.',
+      ergebnis: '„nicht verfügbar“ (Daten fehlen) bzw. „nicht anwendbar“ (Branchenpaket). Beides zählt nicht für das Segment. Jeder Bericht nennt Datenstand und Lücken im Kasten „Aussagequalität“.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['claude:Grundsatz Risikomodul', 'app:AMP', 'app:AUSSAGE'] },
+    { id: 'G-04', bereich: 'Grundsatz', titel: 'Nur fortschreibbar',
+      bedingung: 'Ansatz je Posten im Finanzstatus, Risikobewertungen, Einträge der Befund-Akte, freigegebene Berichte.',
+      ergebnis: 'Änderungen erzeugen einen neuen Eintrag mit Person und Zeitpunkt; der alte bleibt im Verlauf. Stufe 5 („Feststellung“) nur mit Angabe, wer geprüft hat.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['claude:Grundsatz Risikomodul', 'db:nur_fortschreiben', 'db:befund_eintrag_folgen'] },
+    { id: 'G-05', bereich: 'Grundsatz', titel: 'Jede Summe ist nachvollziehbar',
+      bedingung: 'Jeder berechnete Wert in Tabellen, Kacheln und Detailfenstern.',
+      ergebnis: 'Ein Klick zeigt Formel in Worten, Bestandteile mit Beträgen, Quelle und Stand, bis zur Buchung bzw. zum Beleg. Die Aufschlüsselung ergibt exakt den angeklickten Wert (Rundungsrest auf der letzten Zeile).',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['claude:Grundsatz Nachvollziehbarkeit'] },
+
+    // Frühwarnung: Kreditauflagen, Segment, Vorschlag, Stufen, Krisenstreifen (Schwellen der Kennzahlen kommen automatisch)
+    { id: 'FW-COV', bereich: 'Frühwarnung', titel: 'Kreditauflagen (Covenants)',
+      bedingung: 'Je Kreditauflage: aktueller Wert gegen Grenze (Mindest- oder Höchstwert) und Vorschau auf die nächsten vier Quartalsenden.',
+      ergebnis: 'rot (Hinweis prüfen): Grenze verletzt · gelb (Rückfrage): weniger als 10 % Abstand zur Grenze oder Verletzung in der Vorschau · sonst grün. Die Kennzahl der Frühwarnung zeigt die Zahl verletzter bzw. knapper Auflagen.',
+      gilt: 'Mandanten mit erfassten Kreditauflagen', einstellbar: 'Grenzen je Kreditvertrag', quellen: ['app:covenants', 'db:covenant_status'] },
+    { id: 'FW-SEG-AKUT', bereich: 'Frühwarnung · Segment', titel: 'Segment Akut',
+      bedingung: 'Finanzstatus mit Prüfanlass (Lücke ab 10 % oder Lücke wächst bis Tag 42 auf 10 % oder mehr) oder eine Vollstreckung.',
+      ergebnis: 'Segment Akut: Bewertung am selben Tag, Gespräch mit der Geschäftsführung, Hinweis in Textform.',
+      gilt: 'alle Pakete', einstellbar: 'nein', hinweis: 'Rangfolge: Akut vor Rot vor Gelb vor Grün.', quellen: ['app:fruehwarnung', 'db:risiko_segment'] },
+    { id: 'FW-SEG-ROT', bereich: 'Frühwarnung · Segment', titel: 'Segment Rot',
+      bedingung: 'Mindestens zwei rote Signale, oder Rückstände bei Finanzamt, Sozialversicherung oder Löhnen auf Rot, oder negatives Eigenkapital zusammen mit Verlust in den letzten 12 Monaten.',
+      ergebnis: 'Segment Rot: sofortige Bewertung durch die Mandatsverantwortung, Wiedervorlage in 14 Tagen.',
+      gilt: 'alle Pakete', einstellbar: 'nein', hinweis: '„nicht verfügbar“ und „nicht anwendbar“ zählen nicht als Signal.', quellen: ['app:fruehwarnung', 'db:risiko_segment'] },
+    { id: 'FW-SEG-GELB', bereich: 'Frühwarnung · Segment', titel: 'Segment Gelb',
+      bedingung: 'Mindestens zwei gelbe Signale, oder genau ein rotes Signal, oder Verlust in den letzten 12 Monaten, oder Buchhaltung nicht aktuell (Buchungsrückstand nicht grün).',
+      ergebnis: 'Segment Gelb: Frühwarnung monatlich, Rückfrage dokumentieren.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:fruehwarnung', 'db:risiko_segment'] },
+    { id: 'FW-SEG-GRUEN', bereich: 'Frühwarnung · Segment', titel: 'Segment Grün',
+      bedingung: 'Kein rotes und höchstens ein gelbes Signal, Buchhaltung aktuell.',
+      ergebnis: 'Segment Grün: jährlich beim Jahresabschluss, Frühwarnung quartalsweise.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:fruehwarnung', 'app:SEGMENT', 'db:risiko_segment'] },
+    { id: 'FW-VORSCHLAG', bereich: 'Frühwarnung', titel: 'Automatischer Vorschlag der Stufe',
+      bedingung: 'Ergebnis der Frühwarnung und des Finanzstatus.',
+      ergebnis: 'Stufe 4 (Prüfanlass), wenn der Finanzstatus einen Prüfanlass zeigt · Stufe 3 (Hinweisanlass) bei mindestens einem roten Signal · Stufe 2 (Rückfrageanlass) bei mindestens einem gelben Signal · sonst keine Stufe. Die Bewertung durch die Mandatsverantwortung kann abweichen und steht in der Befund-Akte.',
+      gilt: 'alle Pakete', einstellbar: 'nein', hinweis: 'Höchste automatische Stufe ist 4. Stufe 5 gibt es nur nach Prüfung durch Rechtsanwalt oder Sachverständige.', quellen: ['app:fruehwarnung', 'app:STUFEN'] },
+    { id: 'FW-KRISE', bereich: 'Frühwarnung', titel: 'Wo zeigt sich die Krise? (Krisenstadien)',
+      bedingung: 'Zuordnung der Kennzahlen zu Krisenstadien.',
+      ergebnis: 'Stakeholder und Strategie: nur im Gespräch erkennbar · Produkt und Absatz: Anteil größter Kunde, Auftragsreichweite · Erfolg: Ergebnis 12 Monate, Rohertragsmarge, Material- bzw. Wareneinsatzquote, Eigenkapitalquote · Liquidität: Kontokorrent, Rückstände, freie Liquidität 13 Wochen, Kreditauflagen, Forderungs- und Kreditorenlaufzeit, Finanzstatus. Je Stadium gilt die schlechteste Ampel; sind alle Kennzahlen nicht anwendbar, steht „nicht anwendbar“.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:krisenStreifen'] },
+
+    // Finanzstatus
+    { id: 'FS-EIN', bereich: 'Finanzstatus', titel: 'Einordnung der Lücke (Linie des BGH)',
+      bedingung: 'Quote = Lücke bis Tag 21 / fällige Verbindlichkeiten bis Tag 21 × 100; Quote 42 = dieselbe Rechnung bis Tag 42.',
+      ergebnis: 'Quote ab 10 %: Prüfanlass (rot) · Quote über 0 und unter 10 %, Quote 42 ab 10 %: Prüfanlass, Lücke wächst (rot) · Quote über 0 und unter 10 %: keine Entwarnung (gelb) · Quote bis 0, Quote 42 über 0: Lücke nach Tag 21, keine Entwarnung (gelb) · sonst: keine Lücke nach den angesetzten Posten (grün, ausdrücklich keine Beurteilung der Zahlungsfähigkeit).',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:fsEinordnung', 'db:finanzstatus_einordnung'] },
+    { id: 'FS-AUTO', bereich: 'Finanzstatus', titel: 'Vorbelegung des Ansatzes je Posten',
+      bedingung: 'Posten aus Kasse, Bankkonten, Kontokorrentlinien, offenen Posten, Obligo, wiederkehrenden Zahlungen, Ratenanträgen und Maßnahmen.',
+      ergebnis: 'Kasse und frei verfügbare Guthaben: angesetzt · verpfändete Guthaben: nicht angesetzt · freie Linie: nur wenn zugesagt und abrufbar · Forderungen über 90 Tage überfällig oder als unsicher markiert: nicht angesetzt · Verbindlichkeiten mit Fälligkeit: angesetzt · Steuern, Sozialversicherung und Löhne: gesetzlich fällig · Ratenantrag bei Finanzamt oder SV: bleibt fällig, solange er nicht bewilligt ist · Maßnahmen: nur erhalten oder zugesagt.',
+      gilt: 'alle Pakete', einstellbar: 'je Posten änderbar, Begründung Pflicht, mit Verlauf', quellen: ['app:fsPostenRoh', 'db:finanzstatus_posten'] },
+    { id: 'FS-VAR', bereich: 'Finanzstatus', titel: 'Varianten: wo das Ergebnis kippt',
+      bedingung: 'Automatisch aus dem Ansatz je Posten.',
+      ergebnis: 'Basis (Ansatz wie erfasst) · bestrittene Rechnungen außer Ansatz (nur wenn Einwendungen berechtigt sind) · Entwicklung bis Tag 42 · zusätzlich verhandelte Maßnahmen (nur wenn belastbar gesichert). Ergebnis, Annahmen und offene Punkte werden immer zusammen genannt.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:finanzstatus'] },
+
+    // Liquidität
+    { id: 'LQ-MIND', bereich: 'Liquidität', titel: 'Mindestliquidität (13 Wochen)',
+      bedingung: 'Freie Liquidität inklusive Kontokorrentlinie je Woche.',
+      ergebnis: 'Erste Unterdeckung = erste Woche unter der Mindestliquidität. In der Frühwarnung: gelb unter Mindestliquidität, rot unter null.',
+      gilt: 'alle Pakete', einstellbar: 'noch nicht (Musterwert, siehe Annahmen)', quellen: ['app:w13Calc', 'app:vorschau13'] },
+    { id: 'LQ-KK', bereich: 'Liquidität', titel: 'Kontokorrent nötig ab',
+      bedingung: 'Liquiditätsbestand am Monatsende im gewählten Zeitraum.',
+      ergebnis: 'Erster Monat, in dem der Bestand unter null fällt; sonst „nicht nötig“.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:V.liquiditaet'] },
+
+    // Planung
+    { id: 'PL-HOCKEY', bereich: 'Planung', titel: 'Plausibilität der Planung („Hockey-Stick“)',
+      bedingung: 'Vier Prüfungen auf EBITDA je Quartal: (1) Ist fällt seit drei Quartalen · (2) Plan der nächsten vier Quartale mehr als 15 % über dem Ist der letzten vier · (3) Plan des laufenden Jahres bis September um mehr als 5 % verfehlt · (4) geplante EBITDA-Marge mehr als 0,5 Prozentpunkte besser als je erreicht.',
+      ergebnis: 'rot ab drei erfüllten Prüfungen („Hockey-Stick: Annahmen prüfen“) · gelb bei zwei · sonst grün.',
+      gilt: 'alle Pakete', einstellbar: 'nein', hinweis: 'Wer eine solche Planung ungeprüft in Bankunterlagen oder eine Fortbestehensprognose übernimmt, trägt ein Aussagerisiko.', quellen: ['app:hockey'] },
+
+    // Kennzahlen
+    { id: 'KZ-AMPEL', bereich: 'Kennzahlen', titel: 'Ampel einer Kennzahl gegen Plan',
+      bedingung: 'Abweichung = (Ist − Plan) / |Plan| × 100 × Richtung (Richtung +1: höher ist besser, −1: niedriger ist besser).',
+      ergebnis: 'handeln (rot): mehr als 8 % ungünstiger · beobachten (gelb): mehr als 2 % ungünstiger · sonst im Plan. Gilt auch für die Auswertung je Dimension (rot ab 8 %).',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:bewerte'] },
+
+    // Risikoinventar
+    { id: 'RI-W', bereich: 'Risikoinventar', titel: 'Wahrscheinlichkeitsklassen',
+      bedingung: 'Bewertung je Risiko und Quartal.',
+      ergebnis: '1 sehr gering (unter 5 %, gerechnet 3 %) · 2 gering (5–20 %, 12,5 %) · 3 mittel (20–50 %, 35 %) · 4 hoch (50–80 %, 65 %) · 5 sehr hoch (über 80 %, 90 %).',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:W_KL', 'db:w_faktor'] },
+    { id: 'RI-S', bereich: 'Risikoinventar', titel: 'Schadensklassen',
+      bedingung: 'Schaden in der Währung des Mandanten, skaliert mit der Unternehmensgröße (Größenfaktor des Mandanten).',
+      ergebnis: 'Klasse 1 unter 50.000 · 2 ab 50.000 · 3 ab 150.000 · 4 ab 400.000 · 5 ab 1.000.000 (jeweils × Größenfaktor).',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:sKlassen'] },
+    { id: 'RI-MATRIX', bereich: 'Risikoinventar', titel: 'Risikomatrix',
+      bedingung: 'Produkt aus Wahrscheinlichkeitsklasse und Schadensklasse.',
+      ergebnis: 'ab 15: hoch · ab 8: mittel · sonst niedrig.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:V.risikoinventar'] },
+
+    // Budgets und Obligo
+    { id: 'BU-STATUS', bereich: 'Budgets', titel: 'Status eines Budgets',
+      bedingung: 'Hochrechnung / Jahresbudget × 100.',
+      ergebnis: 'über der Grenze (Vorgabe 100 %): überschreitet · ab der Warnschwelle (Vorgabe 90 %): knapp, Warnung und Benachrichtigung der Verantwortlichen · sonst im Rahmen.',
+      gilt: 'alle Pakete', einstellbar: 'ja, je Mandant unter „Regeln“ (Warnung ab, Grenze)', quellen: ['app:bStatus', 'db:budget_regeln'] },
+    { id: 'OB-PRUEF', bereich: 'Obligo', titel: 'Beleg prüfen (mögliche Doppelzählung)',
+      bedingung: 'Belegdatum liegt im bereits gebuchten Zeitraum (bis zum letzten SuSa-Monat), der Beleg ist aber nicht als gebucht gemeldet und nicht geklärt.',
+      ergebnis: 'Hinweis „Belege prüfen“. Bis zur Klärung zählt der Beleg im Obligo mit. Klärung: „ist schon gebucht“ (zählt im Ist) oder „noch nicht gebucht“.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:oblPosten'] }
+  ],
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Formeln, die nicht als Daten im Code stehen (Kennzahlen, BWA und Branchenkennzahlen kommen automatisch)
+  // Felder: id, bereich, name, formel, einheit, hinweis, quellen
+  // -------------------------------------------------------------------------------------------------------------
+  formeln: [
+    // Frühwarnung
+    { id: 'F-FW-KKA', bereich: 'Frühwarnung', name: 'Auslastung Kontokorrent', formel: 'durchschnittlich in Anspruch genommener Kontokorrent je Tag / Kontokorrentlinie × 100; ohne Kontoumsätze: Inanspruchnahme am Monatsende / Linie × 100', einheit: '%', quellen: ['app:kkMonat'] },
+    { id: 'F-FW-RUECK', bereich: 'Frühwarnung', name: 'Rückstände Finanzamt, SV, Löhne', formel: 'Anzahl der Auffälligkeiten (verspätet, Säumniszuschlag, Teilzahlung, Ratenantrag, Mahnung, Vollstreckung, Rücklastschrift) gegenüber Finanzamt, Sozialversicherung und bei Löhnen seit dem 01.06.2026', einheit: 'Anzahl', hinweis: 'Datenbank: gleitend die letzten 6 Monate.', quellen: ['app:fruehwarnung', 'db:rueckstand_ampel'] },
+    { id: 'F-FW-DSO', bereich: 'Frühwarnung', name: 'Forderungslaufzeit (Frühwarnung)', formel: 'Forderungen aus Lieferungen und Leistungen / (Umsatz der letzten 3 Monate × 1,13) × 91,25 Tage; Vergleich: Ist minus Vorjahresmonat', einheit: 'Tage', quellen: ['app:dsoW', 'app:W3'] },
+    { id: 'F-FW-DPO', bereich: 'Frühwarnung', name: 'Kreditorenlaufzeit (Frühwarnung)', formel: 'Verbindlichkeiten aus Lieferungen und Leistungen / (Materialaufwand der letzten 3 Monate × 1,19) × 91,25 Tage; Vergleich: Ist minus Vorjahresmonat', einheit: 'Tage', quellen: ['app:dpoW', 'app:W3'] },
+    { id: 'F-FW-ROH', bereich: 'Frühwarnung', name: 'Rohertragsmarge gegenüber Vorjahr', formel: 'Rohertrag der letzten 3 Monate / Gesamtleistung der letzten 3 Monate × 100; Vergleich: Ist minus Vorjahreszeitraum in Prozentpunkten', einheit: 'Pp', quellen: ['app:rohW'] },
+    { id: 'F-FW-MAT', bereich: 'Frühwarnung', name: 'Material- bzw. Wareneinsatzquote gegenüber Plan', formel: 'Materialaufwand der letzten 3 Monate / Gesamtleistung der letzten 3 Monate × 100; Vergleich: Ist minus Plan in Prozentpunkten', einheit: 'Pp', quellen: ['app:matW'] },
+    { id: 'F-FW-ERG', bereich: 'Frühwarnung', name: 'Ergebnis der letzten 12 Monate', formel: 'Summe Jahresüberschuss der letzten 12 Monate (Ist, für Monate nach dem letzten Ist die Prognose); Vergleich: derselbe Wert vor drei Monaten', einheit: 'Währung', quellen: ['app:W12'] },
+    { id: 'F-FW-EKQ', bereich: 'Frühwarnung', name: 'Eigenkapitalquote', formel: 'Eigenkapital / Bilanzsumme × 100 (Monatsbilanz des letzten Ist-Monats)', einheit: '%', quellen: ['app:fruehwarnung'] },
+    { id: 'F-FW-LIQ13', bereich: 'Frühwarnung', name: 'Freie Liquidität in 13 Wochen', formel: 'tiefster Wochenstand von (Bestand laut Planung + erhaltene und zugesagte Maßnahmen + Kontokorrentlinie)', einheit: 'Währung', quellen: ['app:vorschau13'] },
+    { id: 'F-FW-TOP1', bereich: 'Frühwarnung', name: 'Anteil größter Kunde', formel: 'Umsatz des größten Kunden / Umsatz gesamt × 100, Januar bis letzter Ist-Monat; Sammelkonten (Kasse, Karten, Zahlungsdienste, „Sammel“) zählen zum Umsatz gesamt, aber nicht als Kunde', einheit: '%', quellen: ['app:topKunden', 'app:istSammel'] },
+    { id: 'F-FW-REICH', bereich: 'Frühwarnung', name: 'Auftragsreichweite', formel: 'offener Auftragsbestand / (durchschnittlicher Monatsumsatz der letzten 3 Monate / 4,33)', einheit: 'Wochen', quellen: ['app:auftragsbestand', 'app:fruehwarnung'] },
+    { id: 'F-FW-BUCH', bereich: 'Frühwarnung', name: 'Buchungsrückstand', formel: 'volle Monate zwischen dem letzten abgestimmten Buchungsmonat und dem laufenden Monat (normal: 1)', einheit: 'Monate', quellen: ['app:fruehwarnung'] },
+
+    // Finanzstatus
+    { id: 'F-FS-VERF', bereich: 'Finanzstatus', name: 'Verfügbar bis Tag 21', formel: 'Aktiva I (am Stichtag verfügbar) + Aktiva II (bis Tag 21 sicher zufließend), jeweils nur angesetzte Posten', einheit: 'Währung', quellen: ['app:finanzstatus', 'db:finanzstatus_summe'] },
+    { id: 'F-FS-FAELL', bereich: 'Finanzstatus', name: 'Fällig bis Tag 21', formel: 'Passiva I (am Stichtag fällig) + Passiva II (bis Tag 21 fällig werdend), jeweils nur angesetzte Posten', einheit: 'Währung', quellen: ['app:finanzstatus', 'db:finanzstatus_summe'] },
+    { id: 'F-FS-LUECKE', bereich: 'Finanzstatus', name: 'Lücke und Quote', formel: 'Lücke = fällig − verfügbar; Quote = Lücke / fällig × 100', einheit: 'Währung, %', quellen: ['app:finanzstatus', 'db:finanzstatus_summe'] },
+    { id: 'F-FS-T42', bereich: 'Finanzstatus', name: 'Entwicklung bis Tag 42', formel: 'wie bis Tag 21, zusätzlich Aktiva III und Passiva III (bis Tag 42 zufließend bzw. fällig werdend)', einheit: 'Währung, %', quellen: ['app:finanzstatus', 'db:finanzstatus_summe'] },
+    { id: 'F-FS-LINIE', bereich: 'Finanzstatus', name: 'Freie Kontokorrentlinie', formel: 'zugesagte Linie − Inanspruchnahme; die Inanspruchnahme verteilt sich anteilig nach der Höhe der Linien', einheit: 'Währung', quellen: ['app:fsPostenRoh', 'db:finanzstatus_posten'] },
+    { id: 'F-FS-ANSATZ', bereich: 'Finanzstatus', name: 'Angesetzter Betrag', formel: 'Betrag × Faktor des Ansatzes (1 = angesetzt, 0 = nicht angesetzt); es gilt der jüngste Eintrag im Verlauf', einheit: 'Währung', quellen: ['app:ANSATZ', 'db:ansatz_faktor'] },
+
+    // 13 Wochen
+    { id: 'F-13-WOCHE', bereich: 'Liquiditätsvorschau 13 Wochen', name: 'Wochenwerte', formel: 'Monatswerte der Liquiditätsplanung je Kategorie, verteilt auf Tage (fester Zahlungstag oder gleichmäßig auf Werktage), dann je Kalenderwoche summiert', einheit: 'Währung', quellen: ['app:w13Calc'] },
+    { id: 'F-13-BASIS', bereich: 'Liquiditätsvorschau 13 Wochen', name: 'Basis', formel: 'Endbestand laut Planung + erhaltene und zugesagte Maßnahmen (kumuliert)', einheit: 'Währung', quellen: ['app:vorschau13', 'db:massnahme_in_basis'] },
+    { id: 'F-13-SZEN', bereich: 'Liquiditätsvorschau 13 Wochen', name: 'Szenario', formel: 'Basis + verhandelte Maßnahmen', einheit: 'Währung', quellen: ['app:vorschau13'] },
+    { id: 'F-13-STRESS', bereich: 'Liquiditätsvorschau 13 Wochen', name: 'Stress', formel: 'Kundenzahlungen −10 % und eine Woche später, übrige Zahlungen wie geplant', einheit: 'Währung', quellen: ['app:vorschau13'] },
+    { id: 'F-13-FREI', bereich: 'Liquiditätsvorschau 13 Wochen', name: 'Freie Liquidität inklusive Linie', formel: 'Bestand + Kontokorrentlinie', einheit: 'Währung', quellen: ['app:vorschau13'] },
+
+    // Stresstest 24 Monate
+    { id: 'F-ST-UMS', bereich: 'Stresstest 24 Monate', name: 'Umsatz −x %', formel: 'Liquidität je Monat ab dem 2. Monat: −x % × (Kundenzahlungen − 0,9 × Lieferantenzahlungen); Ergebnis: −x % × Rohertrag der nächsten 12 Monate', einheit: 'Währung', quellen: ['app:stresstest'] },
+    { id: 'F-ST-KUNDE', bereich: 'Stresstest 24 Monate', name: 'Ausfall des größten Kunden', formel: 'Liquidität ab dem 3. Monat: −Anteil größter Kunde × (Kundenzahlungen − 0,6 × Lieferantenzahlungen); offene Posten des Kunden fallen aus. Ergebnis: −Anteil × Rohertrag 12 Monate − offene Posten netto', einheit: 'Währung', hinweis: 'Nur, wenn „Anteil größter Kunde“ für das Paket anwendbar ist.', quellen: ['app:stresstest', 'app:SCHOCKS'] },
+    { id: 'F-ST-MAT', bereich: 'Stresstest 24 Monate', name: 'Materialpreise +15 %', formel: 'Liquidität ab dem 2. Monat: −15 % × Lieferantenzahlungen; Ergebnis: −15 % × Materialaufwand 12 Monate', einheit: 'Währung', quellen: ['app:stresstest'] },
+    { id: 'F-ST-ZIEL', bereich: 'Stresstest 24 Monate', name: 'Kunden zahlen 15 Tage später', formel: 'Liquidität je Monat: −50 % der Kundenzahlungen dieses Monats + 50 % des Vormonats; keine Ergebniswirkung', einheit: 'Währung', quellen: ['app:stresstest'] },
+    { id: 'F-ST-ZINS', bereich: 'Stresstest 24 Monate', name: 'Zinsen +2 Prozentpunkte', formel: 'je Monat: −2 % / 12 × (Bankdarlehen + Kontokorrent); Ergebnis: Summe der ersten 12 Monate', einheit: 'Währung', quellen: ['app:stresstest'] },
+    { id: 'F-ST-REICHT', bereich: 'Stresstest 24 Monate', name: 'Wie lange reicht das Geld?', formel: 'erster Monat, in dem Bestand + Kontokorrentlinie unter null fällt (Basis und Stress); sonst „über 24 Monate“', einheit: 'Monat', quellen: ['app:stresstest'] },
+    { id: 'F-ST-EKQ', bereich: 'Stresstest 24 Monate', name: 'Eigenkapitalquote in 12 Monaten unter Stress', formel: '(Eigenkapital in 12 Monaten + Ergebniswirkung aller Schocks) / Bilanzsumme in 12 Monaten × 100', einheit: '%', quellen: ['app:stresstest'] },
+
+    // Kreditauflagen
+    { id: 'F-COV-EKQ', bereich: 'Kreditauflagen', name: 'Eigenkapitalquote', formel: 'Eigenkapital / Bilanzsumme × 100', einheit: '%', quellen: ['app:covenantWert'] },
+    { id: 'F-COV-NFV', bereich: 'Kreditauflagen', name: 'Nettofinanzverbindlichkeiten / EBITDA', formel: '(Bankdarlehen + Kontokorrent in Anspruch − liquide Mittel) / EBITDA der letzten 12 Monate', einheit: 'x', quellen: ['app:covenantWert'] },
+    { id: 'F-COV-DSCR', bereich: 'Kreditauflagen', name: 'Schuldendienstdeckung (DSCR)', formel: '(EBITDA − Ertragsteuern) / (Zinsen + Tilgung), jeweils 12 Monate', einheit: 'x', quellen: ['app:covenantWert'] },
+    { id: 'F-COV-KKA', bereich: 'Kreditauflagen', name: 'Ausnutzung Kontokorrent', formel: 'durchschnittlich in Anspruch genommener Kontokorrent / Linie × 100 (Ist aus Kontoumsätzen, Prognose aus dem Monatsende der Planung)', einheit: '%', quellen: ['app:covenantWert'] },
+
+    // Risikoinventar
+    { id: 'F-RI-EW', bereich: 'Risikoinventar', name: 'Erwartungswert eines Risikos', formel: 'Schaden × Faktor der Wahrscheinlichkeitsklasse (letzte Bewertung)', einheit: 'Währung', quellen: ['app:erwartung', 'db:w_faktor'] },
+
+    // Kennzahlen: Potenziale und Basis
+    { id: 'F-KZ-BASIS', bereich: 'Kennzahlen', name: 'Betrachtungszeitraum', formel: 'Summen über 1, 3 oder 12 Monate bis zum gewählten Monat; Tage = 30,4 × Monate; Jahreswerte = Wert × 12 / Monate', einheit: '', quellen: ['app:kennzahlen'] },
+    { id: 'F-KZ-POT-ERG', bereich: 'Kennzahlen', name: 'Ergebnispotenzial', formel: '(Branchenwert − Ist) × Richtung / 100 × Gesamtleistung als Jahreswert; nur wenn der Mandant ungünstiger liegt', einheit: 'Währung', quellen: ['app:kennzahlen'] },
+    { id: 'F-KZ-POT-DSO', bereich: 'Kennzahlen', name: 'Liquiditätspotenzial Forderungen', formel: 'max(0, Debitorenlaufzeit − Branchenwert) / Tage × Umsatz brutto', einheit: 'Währung', quellen: ['app:kennzahlen'] },
+    { id: 'F-KZ-POT-DIO', bereich: 'Kennzahlen', name: 'Liquiditätspotenzial Vorräte', formel: 'max(0, Lagerdauer − Branchenwert) / Tage × Materialaufwand', einheit: 'Währung', quellen: ['app:kennzahlen'] },
+
+    // Budgets
+    { id: 'F-BU-PLAN', bereich: 'Budgets', name: 'Plan je Monat', formel: 'Jahresbudget je Kostenart × Monatsgewicht (gleichmäßig oder je Budget festgelegt)', einheit: 'Währung', quellen: ['app:zelle'] },
+    { id: 'F-BU-AUS', bereich: 'Budgets', name: 'Ausgegeben', formel: 'Summe der Buchungen auf Konten mit Kostenart; mit KOST2 beim Projekt, sonst mit KOST1 bei der Kostenstelle (nur Ziffern verglichen)', einheit: 'Währung', quellen: ['app:zelle', 'db:budget_stand', 'db:obligo_budget'] },
+    { id: 'F-BU-ZU', bereich: 'Budgets', name: 'Zugesagt (Obligo)', formel: 'offene Bestellungen (Rest nach Rechnung) + freigegebene Anfragen (Anteil des Jahres, Rest nach Rechnung) + importierte Rechnungen und Bestellungen, die noch nicht in der SuSa stehen', einheit: 'Währung', quellen: ['app:zelle', 'db:budget_stand'] },
+    { id: 'F-BU-FREI', bereich: 'Budgets', name: 'Verfügbar', formel: 'Jahresbudget − ausgegeben − zugesagt', einheit: 'Währung', quellen: ['app:zelle'] },
+    { id: 'F-BU-HR', bereich: 'Budgets', name: 'Hochrechnung', formel: 'ausgegeben + Obligo der vergangenen Monate + für jeden künftigen Monat der größere Wert aus Plan und Obligo', einheit: 'Währung', quellen: ['app:zelle'] },
+    { id: 'F-BU-WIRK', bereich: 'Budgets', name: 'Wirkung einer Anfrage', formel: 'verfügbar nachher = verfügbar − Betrag × Anteil des Jahres; Hochrechnung nachher = Hochrechnung + Betrag, soweit er den Plan des Dezembers abzüglich Obligo übersteigt', einheit: 'Währung, %', quellen: ['app:wirkung'] },
+
+    // Obligo
+    { id: 'F-OB-FAELL', bereich: 'Obligo', name: 'Fälligkeit', formel: 'Fälligkeitsdatum laut Beleg; sonst Liefer- bzw. Belegdatum + Zahlungsziel (Vorgabe 30 Tage)', einheit: 'Datum', quellen: ['app:oblPosten'] },
+    { id: 'F-OB-BRUTTO', bereich: 'Obligo', name: 'Brutto', formel: 'netto × (1 + Umsatzsteuersatz; Vorgabe 19 %)', einheit: 'Währung', quellen: ['app:oblPosten'] },
+    { id: 'F-OB-ZAEHLT', bereich: 'Obligo', name: 'Zählt im Obligo', formel: 'nicht im Ist (gebucht und Periode bis zum letzten SuSa-Monat, oder als gebucht geklärt), nicht doppelt aus ERP und Candis, einem Budget zugeordnet; Bestellungen zählen nur mit dem Rest, den keine Rechnung belegt', einheit: '', quellen: ['app:oblPosten', 'app:zelle', 'db:budget_stand'] }
+  ],
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Annahmen: feste Werte im Code, die Ergebnisse beeinflussen
+  // -------------------------------------------------------------------------------------------------------------
+  annahmen: [
+    { id: 'A-01', wert: '× 1,13', bedeutung: 'Umsatz brutto für die Forderungslaufzeit: pauschaler Mischsatz Umsatzsteuer (Inland 19 %, Ausland 0 %).', wirkt: 'Debitorenlaufzeit, Forderungslaufzeit in der Frühwarnung', hinweis: 'Nicht je Branchenpaket; die Pakete führen eigene Sätze für die Zahlungsströme.', quellen: ['app:dsoW', 'app:kennzahlen'] },
+    { id: 'A-02', wert: '× 1,19', bedeutung: 'Materialaufwand brutto für die Kreditorenlaufzeit.', wirkt: 'Kreditorenlaufzeit', quellen: ['app:dpoW', 'app:kennzahlen'] },
+    { id: 'A-03', wert: '91,25 Tage · 30,4 Tage · 4,33 Wochen', bedeutung: 'Tage je Quartal, Tage je Monat, Wochen je Monat.', wirkt: 'Laufzeiten, Reichweiten', quellen: ['app:dsoW', 'app:kennzahlen', 'app:fruehwarnung'] },
+    { id: 'A-04', wert: '250.000 × Größenfaktor', bedeutung: 'Mindestliquidität in der 13-Wochen-Sicht (Musterwert).', wirkt: 'Erste Unterdeckung, freie Liquidität 13 Wochen (gelb)', hinweis: 'Noch nicht je Mandant einstellbar.', quellen: ['app:w13Calc'] },
+    { id: 'A-05', wert: '50 / 150 / 400 / 1.000 T × Größenfaktor', bedeutung: 'Grenzen der Schadensklassen im Risikoinventar.', wirkt: 'Risikomatrix', quellen: ['app:sKlassen'] },
+    { id: 'A-06', wert: '3 % · 12,5 % · 35 % · 65 % · 90 %', bedeutung: 'Rechenwerte der Wahrscheinlichkeitsklassen 1 bis 5.', wirkt: 'Erwartungswert eines Risikos', quellen: ['app:W_KL', 'db:w_faktor'] },
+    { id: 'A-07', wert: '−10 %, eine Woche später', bedeutung: 'Stressfall der 13-Wochen-Sicht für Kundenzahlungen.', wirkt: 'Stress 13 Wochen', quellen: ['app:vorschau13'] },
+    { id: 'A-08', wert: '0,9 · 0,6', bedeutung: 'Anteil, zu dem Lieferantenzahlungen einem Umsatzrückgang (0,9) bzw. dem Ausfall des größten Kunden (0,6) folgen.', wirkt: 'Stresstest 24 Monate', quellen: ['app:stresstest'] },
+    { id: 'A-09', wert: '30 Tage · 19 %', bedeutung: 'Zahlungsziel und Umsatzsteuersatz, wenn ein Obligo-Beleg keine Angabe enthält.', wirkt: 'Fälligkeit und Bruttobetrag im Obligo, Liquiditätsplanung', quellen: ['app:oblPosten'] },
+    { id: 'A-10', wert: 'seit 01.06.2026', bedeutung: 'Betrachtungszeitraum für Rückstände bei Finanzamt, SV und Löhnen in der Oberfläche (Datenbank: gleitend 6 Monate).', wirkt: 'Frühwarnung Rückstände', quellen: ['app:fruehwarnung', 'db:rueckstand_ampel'] },
+    { id: 'A-11', wert: '10 % Abstand · 4 Quartale', bedeutung: 'Kreditauflage gilt als knapp bei weniger als 10 % Abstand zur Grenze oder Verletzung in den nächsten vier Quartalsenden.', wirkt: 'Kreditauflagen', quellen: ['app:covenants', 'db:covenant_status'] },
+    { id: 'A-12', wert: '2 % · 8 %', bedeutung: 'Grenzen der Kennzahlen-Ampel gegen Plan (beobachten, handeln).', wirkt: 'Kennzahlen, Cockpit, Auswertung je Dimension', quellen: ['app:bewerte'] },
+    { id: 'A-13', wert: '15 % · 5 % · 0,5 Pp', bedeutung: 'Grenzen der Plausibilitätsprüfung der Planung.', wirkt: 'Hockey-Stick-Prüfung', quellen: ['app:hockey'] }
+  ]
+};

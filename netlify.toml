@@ -14,3 +14,9 @@
   for = "/*.mjs"
   [headers.values]
     Content-Type = "text/javascript; charset=utf-8"
+
+# Regelwerk: immer die aktuelle Fassung laden (Seite Verwaltung → Regelwerk)
+[[headers]]
+  for = "/regelwerk/*"
+  [headers.values]
+    Cache-Control = "no-cache"
