@@ -23,6 +23,15 @@
 - Summen der Aufschlüsselung stimmen exakt mit dem angeklickten Wert überein (Rundungsrest auf die letzte Zeile).
 - Neue Ansichten werden erst übernommen, wenn diese Regel erfüllt ist. Werkzeug: `hkDrawer()` in `app/assets/app.js`.
 
+## Grundsatz Risikomodul: Prüfanlass statt Feststellung (05.12.2026)
+
+- Delta zeigt Warnsignale und Prüfanlässe. Ob ein Insolvenzgrund vorliegt, beurteilen Geschäftsführung und Rechtsanwalt, nicht Delta. Keine Wörter wie „zahlungsunfähig“ oder „überschuldet“ als Ergebnis einer Berechnung.
+- Finanzstatus: ab 10 % Lücke Prüfanlass, darunter ebenfalls, wenn die Lücke bis Tag 42 auf 10 % oder mehr wächst. Unter 10 % nie Entwarnung. Kein Countdown („noch x Tage“).
+- Fehlende Daten werden benannt, nicht geschätzt. Jeder Bericht trägt einen Kasten „Aussagequalität“ mit Datenstand und Lücken.
+- Ansatz je Posten, Risikobewertungen, Befund-Einträge und freigegebene Berichte sind nur fortschreibbar. Stufe 5 nur mit Angabe, wer geprüft hat.
+- Befund-Akte und Segment sieht nur, wer das Recht „Befunde“ hat. Berichte an die Bank enthalten keine Befunde.
+- Hinweistexte in eigenen Worten; keine Seminarunterlagen oder Fachliteratur wörtlich übernehmen.
+
 ## Sonstiges
 
 - Sprache der Oberfläche und Dokumentation: Deutsch. Corporate Design: Navy #17253F, Bronze #795B42, Schrift Inter (opsz 18). Bearbeitbare Felder einheitlich, geänderte Werte mit bronzener Ecke.
