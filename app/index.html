@@ -11,6 +11,8 @@
 // Einladungs- und Rücksetz-Links von Supabase landen auf der Startseite: weiter zur Anmeldeseite
 if (/(^#|&)(access_token|error_description)=/.test(location.hash)) location.replace('anmeldung.html' + location.hash);
 document.documentElement.classList.add('pruefe');
+// Darstellung vor dem ersten Zeichnen setzen, damit die Seite nicht hell aufblitzt
+(function () { var w = 'hell'; try { w = localStorage.getItem('delta-thema') || 'hell'; } catch (e) {} document.documentElement.dataset.thema = w === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dunkel' : 'hell') : w; })();
 </script>
 <style>html.pruefe body>*{visibility:hidden}</style>
 </head>
