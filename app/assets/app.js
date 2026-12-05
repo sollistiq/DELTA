@@ -135,7 +135,8 @@
   }
 
   // ---------- Schublade ----------
-  function drawer(title, sub, body) {
+  function drawer(title, sub, body, breit) {
+    document.getElementById('drawer').classList.toggle('breit', !!breit);
     document.getElementById('drawer').innerHTML = '<div class="dh"><div><h2 style="margin:0;font-size:15px;color:var(--navy)">' + title + '</h2><div class="sub" style="margin-top:3px">' + (sub || '') + '</div></div><button class="x" data-act="close" aria-label="Schließen">×</button></div><div class="db">' + body + '</div>';
     document.getElementById('drawer').classList.add('on'); document.getElementById('drawer-bg').classList.add('on');
     const dr = document.getElementById('drawer'); tipsAus(dr); ohneWaehrung(dr.querySelector('.db')); tabellenAusbauen(dr.querySelector('.db'), 'drawer:' + title);
@@ -1242,6 +1243,36 @@
   }
   const summe = (zs) => { const z = { jahr: 0, aus: 0, zu: 0, frei: 0, hr: 0, plan: Array(12).fill(0), ist: Array(12).fill(0), obligo: Array(12).fill(0), posten: [] }; zs.forEach((x) => { ['jahr', 'aus', 'zu', 'frei', 'hr'].forEach((k) => { z[k] += x[k]; }); ['plan', 'ist', 'obligo'].forEach((k) => x[k].forEach((v, m) => { z[k][m] += v; })); z.posten = z.posten.concat(x.posten); }); return z; };
   const budZ = (b, ohne) => summe(Object.keys(b.sub).map((ka) => zelle(b, ka, ohne)));
+  // Musterbuchungen mit Kostenstelle (KOST1) und Kostenträger (KOST2), wie im DATEV-Buchungsjournal: je Budget, Kostenart und Monat,
+  // Summe auf den Cent gleich dem Ist des Monats. Kostenstellen enthalten Buchungen ohne Projekt, Projekte die Buchungen mit KOST2.
+  const KA_KONTO = { mat: '5100', fremd: '5900', inst: '6450', energie: '5190', it: '6300', reise: '6300', mark: '6600', sonst: '6300', invest: '0440' };
+  const KA_LIEF = {
+    mat: [['Stahlhandel Westfalen GmbH', 'Rundstahl und Profile'], ['Blechcenter Ruhr GmbH', 'Bleche S355'], ['Schrauben Lange KG', 'Normteile'], ['Schweißtechnik Bode GmbH', 'Schweißdraht und Mischgas']],
+    fremd: [['Verzinkerei Lennetal GmbH', 'Feuerverzinken'], ['Pulverbeschichtung Sauer KG', 'Pulverbeschichtung'], ['Laserzuschnitt Hoppe GmbH', 'Laserzuschnitt']],
+    inst: [['Hydraulik Service Peters', 'Wartung Hydraulik'], ['Elektro Schmelzer GmbH', 'Elektroinstandsetzung'], ['Werkzeugbau Kessler', 'Werkzeuge und Wendeplatten'], ['Kran-Service Arndt', 'Prüfung Krananlage']],
+    energie: [['Stadtwerke Lennestadt', 'Strom, Abschlag'], ['Gasversorgung Südwestfalen', 'Erdgas, Abschlag']],
+    it: [['IT-Service Olpe', 'IT-Betreuung'], ['Softwarehaus Sieger GmbH', 'Softwarepflege'], ['Telekom Deutschland', 'Telefon und Internet']],
+    reise: [['Reisekostenabrechnung', 'Reisekosten Mitarbeiter'], ['DB Fernverkehr AG', 'Bahnfahrten'], ['Hotel Lindenhof Hannover', 'Übernachtungen']],
+    mark: [['Druckerei Linnepe', 'Drucksachen'], ['Deutsche Messe AG', 'Standmiete und Nebenkosten'], ['Agentur Brinkmann', 'Anzeigen und Gestaltung']],
+    sonst: [['Bürobedarf Thiele', 'Büromaterial'], ['Arbeitsschutz Becker GmbH', 'Arbeitsschutzkleidung'], ['Versicherungskammer', 'Versicherungsbeiträge']],
+    invest: [['Lasertechnik Bergmann GmbH', 'Laserschneidanlage, Abschlagsrechnung']]
+  };
+  const PROJ_KST = { p2602: '100', p2604: '500', p2608: '600', p2611: '200' };
+  const kreditor = (n) => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 9000; return String(70000 + h); };
+  function budBuchungen(b, ka, m) {
+    const cent = Math.round((zelle(b, ka).ist[m] || 0) * 100); if (cent <= 0) return [];
+    const r = rnd(b.id + ka + 'buch' + m), lief = KA_LIEF[ka] || [['Diverse Lieferanten', KA[ka]]], mo = M[BJ0 + m];
+    const n = ka === 'invest' ? 1 : ka === 'energie' ? lief.length : Math.max(1, Math.min(8, Math.round(cent / 1100000)));
+    const w = Array.from({ length: n }, () => 0.4 + r()), sw = sum(w), tage = new Date(mo.y, mo.m + 1, 0).getDate();
+    let rest = cent;
+    return w.map((x, j) => {
+      const c = j === n - 1 ? rest : Math.round(cent * x / sw); rest -= c;
+      let t = 2 + Math.floor(r() * (tage - 2)); const wd = new Date(mo.y, mo.m, t).getDay(); if (wd === 0) t -= 2; else if (wd === 6) t -= 1; t = Math.max(1, t);
+      const [l, txt] = lief[(j + Math.floor(r() * lief.length)) % lief.length];
+      return { b: b.id, ka, tag: t, datum: String(t).padStart(2, '0') + '.' + String(mo.m + 1).padStart(2, '0') + '.' + mo.y, beleg: 'ER-' + String(mo.y).slice(2) + '-' + String(1000 + Math.floor(r() * 8999)),
+        text: l + ', ' + txt, konto: KA_KONTO[ka] || '6300', gegen: kreditor(l), kost1: b.art === 'kst' ? b.code.replace(/\D/g, '') : PROJ_KST[b.id] || '', kost2: b.art === 'proj' ? b.code.replace(/\D/g, '') : '', betrag: c / 100 };
+    }).sort((x, y) => x.tag - y.tag);
+  }
   function wirkung(a) {
     const b = budget(a.budget), vor = budZ(b, a), v = a.betrag * anteil2026(a.vert);
     return { vorFrei: vor.frei, nachFrei: vor.frei - v, hrVor: vor.hr / vor.jahr * 100, hrNach: (vor.hr + Math.max(0, v - Math.max(0, vor.plan[11] - vor.obligo[11]))) / vor.jahr * 100, v };
@@ -1282,7 +1313,7 @@
       }
       const gref = { b: vis.filter((b) => dim === 'proj' ? b.art === 'proj' : b.art === 'kst').map((b) => b.id).join(',') };
       html += '<tr class="s"><td class="l">Summe</td><td></td>' + bz('jahr', gref, eur(gesamt.jahr)) + bz('aus', gref, eur(gesamt.aus)) + bz('zu', gref, eur(gesamt.zu)) + bz('frei', gref, eur(gesamt.frei)) + '<td>' + balken(gesamt) + '</td>' + bz('hr', gref, p1(gesamt.hr / gesamt.jahr * 100)) + '<td></td></tr></tbody></table></div>' +
-        (dim === 'art' ? '<p class="small" style="margin-top:8px">Kostenarten summieren die Kostenstellen. Projekte (KOST2) laufen zusätzlich über die Kostenstellen und sind hier nicht doppelt gezählt.</p>' : '') + '</div>';
+        (dim === 'art' ? '<p class="small" style="margin-top:8px">Kostenarten summieren die Kostenstellen. Projekte (KOST2) sind eigene Budgets: Eine Buchung mit KOST2 zählt beim Projekt und nicht zusätzlich bei ihrer Kostenstelle.</p>' : '') + '</div>';
     }
     return { title: 'Budgets und Freigaben', crumb, right: tabs, html };
   };
@@ -1345,12 +1376,12 @@
   function budgetDrawer(id) {
     const b = budget(id), z = budZ(b), s = bStatus(z), darfEdit = permR('budgets') === 2 && flag('allebud');
     const mx = Math.max(...z.plan.map((p, m) => Math.max(p, z.ist[m] + z.obligo[m])), 1);
-    const bars = '<div class="mbalken bud">' + z.plan.map((p, m) => '<div class="mb" title="' + M[BJ0 + m].lang + ': Plan ' + eur(p) + (m <= bIst() ? ' · Ist ' + eur(z.ist[m]) : '') + (z.obligo[m] ? ' · zugesagt ' + eur(z.obligo[m]) : '') + '"><em style="bottom:' + (p / mx * 70 + 15) + 'px"></em><i style="height:' + Math.max(m <= bIst() ? 2 : 0, z.ist[m] / mx * 70) + 'px"></i>' + (z.obligo[m] ? '<i class="ob" style="height:' + (z.obligo[m] / mx * 70) + 'px"></i>' : '') + '<span>' + M[BJ0 + m].kurz.slice(0, 3) + '</span></div>').join('') + '</div>';
+    const bars = '<div class="mbalken bud">' + z.plan.map((p, m) => '<div class="mb' + (m <= bIst() ? ' click" ' + attr({ act: 'bhk', f: 'buch', b: b.id, ka: '', m }) + ' ' : '" ') + 'title="' + M[BJ0 + m].lang + ': Plan ' + eur(p) + (m <= bIst() ? ' · Ist ' + eur(z.ist[m]) + ' · Klick zeigt die Buchungen' : '') + (z.obligo[m] ? ' · zugesagt ' + eur(z.obligo[m]) : '') + '"><em style="bottom:' + (p / mx * 70 + 15) + 'px"></em><i style="height:' + Math.max(m <= bIst() ? 2 : 0, z.ist[m] / mx * 70) + 'px"></i>' + (z.obligo[m] ? '<i class="ob" style="height:' + (z.obligo[m] / mx * 70) + 'px"></i>' : '') + '<span>' + M[BJ0 + m].kurz.slice(0, 3) + '</span></div>').join('') + '</div>';
     const ownerSel = darfEdit ? '<select class="sel eingabe" data-bown="' + b.id + '" aria-label="Verantwortlich" style="min-width:200px">' + U.benutzer.filter((u) => u.status === 'aktiv' && (u.mandanten.includes('*') || u.mandanten.includes(S.mandant))).map((u) => '<option value="' + u.id + '"' + (u.id === b.owner ? ' selected' : '') + '>' + esc(u.name) + '</option>').join('') + '</select>' : esc(uName(b.owner));
     const geaendert = (ka) => BUDS.edits[b.id] && BUDS.edits[b.id].sub && BUDS.edits[b.id].sub[ka] != null;
     drawer(b.code + ' · ' + esc(b.name), (b.art === 'proj' ? 'Projekt (KOST2)' : 'Kostenstelle (KOST1)') + ' · Budget 2026 ' + eur(z.jahr) + ' · <span class="badge ' + s[0] + '">' + s[1] + '</span>',
       '<table class="t"><tr><td class="l">Verantwortlich</td><td class="l">' + ownerSel + '</td></tr><tr><td class="l">Ausgegeben Jan–' + M[iIst].kurz + '</td>' + bz('aus', { b: b.id }, eur(z.aus)) + '</tr><tr><td class="l">Zugesagt (Bestellungen, Freigaben, Rechnungen)</td>' + bz('zu', { b: b.id }, eur(z.zu)) + '</tr><tr><td class="l">Verfügbar</td>' + bz('frei', { b: b.id }, '<b>' + eur(z.frei) + '</b>', z.frei < 0 ? 'neg' : '') + '</tr><tr><td class="l">Hochrechnung Jahresende</td>' + bz('hr', { b: b.id }, eur(z.hr) + ' · ' + p1(z.hr / z.jahr * 100)) + '</tr></table>' +
-      '<h2 style="font-size:13px;margin:18px 0 8px">Monate 2026 <span class="small" style="font-weight:400">· Säule Ist, bronze zugesagt, Strich Plan</span></h2>' + bars +
+      '<h2 style="font-size:13px;margin:18px 0 8px">Monate 2026 <span class="small" style="font-weight:400">· Säule Ist, bronze zugesagt, Strich Plan · Klick auf einen Monat zeigt die Buchungen</span></h2>' + bars +
       '<h2 style="font-size:13px;margin:18px 0 8px">Unterbudgets je Kostenart</h2><table class="t"><thead><tr><th class="l">Kostenart</th><th>Budget 2026</th><th>Ausgegeben</th><th>Zugesagt</th><th>Verfügbar</th><th>Hochrechnung</th></tr></thead><tbody>' +
       Object.keys(b.sub).map((ka) => { const c = zelle(b, ka); return '<tr><td class="l">' + KA[ka] + '</td><td>' + (darfEdit ? '<input class="eingabe zahl' + (geaendert(ka) ? ' man' : '') + '" data-bsub="' + b.id + '" data-ka="' + ka + '" value="' + nf0.format(c.jahr) + '" aria-label="Budget ' + KA[ka] + '" style="width:110px;text-align:right">' : eur(c.jahr)) + '</td>' + bz('aus', { b: b.id, ka }, eur(c.aus)) + bz('zu', { b: b.id, ka }, c.zu ? eur(c.zu) : '–') + bz('frei', { b: b.id, ka }, eur(c.frei), c.frei < 0 ? 'neg' : '') + bz('hr', { b: b.id, ka }, p1(c.jahr ? c.hr / c.jahr * 100 : 0)) + '</tr>'; }).join('') + '</tbody></table>' +
       '<h2 style="font-size:13px;margin:18px 0 8px">Zugesagt, noch nicht gebucht</h2>' + (z.posten.length ? '<table class="t"><thead><tr><th class="l">Nr.</th><th class="l">Bezeichnung</th><th class="l">Quelle</th><th>Betrag</th></tr></thead><tbody>' + z.posten.map((p) => '<tr><td class="l">' + p.nr + '</td><td class="l">' + esc(p.text) + '<div class="small">' + esc(p.lieferant) + '</div></td><td class="l small">' + p.quelle + '</td><td>' + eur(p.betrag) + '</td></tr>').join('') + '</tbody></table>' : '<p class="small">Keine offenen Bestellungen, Freigaben oder Rechnungen.</p>') +
@@ -1683,7 +1714,7 @@
         return '<td class="' + (links ? 'l' : '') + (n === 0 ? klick0 : klick) + '">' + c + '</td>';
       }).join('') + '</tr>').join('') +
       (o.summe != null ? '<tr class="s"><td class="l">' + (o.summeLabel || 'Summe') + '</td>' + '<td></td>'.repeat(Math.max(0, (o.kopf || ['', '']).length - 2)) + '<td>' + fmt(o.summe) + '</td></tr>' : '') + '</tbody></table>' : (o.leer ? '<p class="small">' + o.leer + '</p>' : '');
-    drawer(titel, sub, zurueck + (o.formel ? '<div class="hk-formel">' + o.formel + '</div>' : '') + (o.vor || '') + tab + (o.nach || '') + (o.quelle ? '<p class="hk-quelle"><b>Quelle:</b> ' + o.quelle + '</p>' : ''));
+    drawer(titel, sub, zurueck + (o.formel ? '<div class="hk-formel">' + o.formel + '</div>' : '') + (o.vor || '') + tab + (o.nach || '') + (o.quelle ? '<p class="hk-quelle"><b>Quelle:</b> ' + o.quelle + '</p>' : ''), o.breit);
   }
   const attr = (o) => Object.entries(o).map(([k, v]) => 'data-' + k + '="' + esc(String(v)) + '"').join(' ');
 
@@ -1692,7 +1723,7 @@
     BUDS.hist = BUDS.hist || [];
     BUDS.hist.push({ zeit: jetzt(), wer: (LIVE() || ich()).name, id, ka, alt, neu });
   }
-  function bhkDrawer(ids, ka, f) {
+  function bhkDrawer(ids, ka, f, mm) {
     const bs = ids.split(',').filter(Boolean).map(budget), zs = bs.map((b) => (ka ? zelle(b, ka) : budZ(b))), z = summe(zs);
     const name = bs.length === 1 ? bs[0].code + ' · ' + esc(bs[0].name) : bs.length + ' Budgets';
     const sub = name + (ka ? ' · ' + KA[ka] : '') + ' · Jahr 2026';
@@ -1716,13 +1747,22 @@
       return hkDrawer('Budget 2026', sub, { formel: '<b>Budget 2026</b> = ' + (z1 ? 'Summe der ' + (bs.length > 1 ? 'Budgets' : 'Unterbudgets je Kostenart') : 'Wert aus dem freigegebenen Plan, ggf. geändert'), zeilen: z1, summe: z.jahr, summeLabel: 'Budget 2026', nach,
         quelle: 'Plan „Budget 2026“ je Kostenstelle bzw. Projekt und Kostenart; Änderungen im Budget-Detail werden mit Zeitpunkt und Person festgehalten.' });
     }
+    if (f === 'buch') {
+      const m = +mm, ist = z.ist[m], titel = 'Buchungen ' + mon(m);
+      if (!buchOk()) return hkDrawer(titel, sub, { vor: sperre() });
+      const bu = bs.flatMap((b) => (ka ? [ka] : Object.keys(b.sub)).flatMap((k) => budBuchungen(b, k, m))).sort((x, y) => x.tag - y.tag || x.beleg.localeCompare(y.beleg));
+      return hkDrawer(titel, sub + ' · ' + bu.length + ' Buchungen', { formel: '<b>Ist ' + mon(m) + '</b> = Summe der Buchungen mit ' + (bs.length === 1 ? (bs[0].art === 'proj' ? 'Kostenträger (KOST2) ' + bs[0].code.replace(/\D/g, '') : 'Kostenstelle (KOST1) ' + bs[0].code.replace(/\D/g, '') + ' ohne Projekt') : 'den Kostenstellen bzw. Kostenträgern der gewählten Budgets') + (ka ? ', Kostenart ' + KA[ka] : ''),
+        kopf: ['Datum', 'Beleg', 'Buchungstext', 'Konto', 'Gegenkonto', 'KOST1', 'KOST2', 'Betrag'], links: [1, 2, 3, 4, 5, 6], fmt: eur2, breit: true,
+        zeilen: bu.map((x) => ({ zellen: [x.datum, '<span class="nw">' + x.beleg + '</span>', esc(x.text) + (ka ? '' : '<div class="small">' + KA[x.ka] + '</div>'), x.konto, x.gegen, x.kost1 || '–', x.kost2 || '–', eur2(x.betrag)] })), summe: ist, summeLabel: '= Ist ' + M[BJ0 + m].kurz,
+        leer: 'In diesem Monat gibt es keine Buchungen.', quelle: 'Buchungsjournal aus DATEV mit KOST1/KOST2 (Musterbuchungen), Stand ' + M[iIst].lang + '. Kostenstellen zählen Buchungen ohne Projekt, Projekte die Buchungen mit KOST2.' });
+    }
     if (f === 'aus') {
       const z1 = teil('aus');
-      const monate = z.ist.slice(0, bIst() + 1).map((v, m) => ({ zellen: [mon(m), eur(z.plan[m]), eur(v), sg(v - z.plan[m])] }));
+      const monate = z.ist.slice(0, bIst() + 1).map((v, m) => ({ m, zellen: [mon(m), eur(z.plan[m]), eur(v), sg(v - z.plan[m])] }));
       return hkDrawer('Ausgegeben', sub, { formel: '<b>Ausgegeben</b> = gebuchte Kosten Januar bis ' + M[iIst].lang + (bs.length === 1 ? ' mit ' + (bs[0].art === 'proj' ? 'Kostenträger ' : 'Kostenstelle ') + bs[0].code : '') + (ka ? ', Kostenart ' + KA[ka] : ''),
         zeilen: z1, summe: z1 ? z.aus : null,
-        nach: '<h2 style="font-size:13px;margin:18px 0 8px">Je Monat</h2><table class="t"><thead><tr><th class="l">Monat</th><th>Plan</th><th>Ist</th><th>Δ</th></tr></thead><tbody>' + monate.map((r) => '<tr><td class="l">' + r.zellen.join('</td><td>') + '</td></tr>').join('') + '<tr class="s"><td class="l">Summe</td><td>' + eur(sum(z.plan.slice(0, bIst() + 1))) + '</td><td>' + eur(z.aus) + '</td><td>' + sg(z.aus - sum(z.plan.slice(0, bIst() + 1))) + '</td></tr></tbody></table>',
-        quelle: 'Summen- und Saldenliste bzw. Buchungsjournal mit KOST1/KOST2 aus DATEV, Stand ' + M[iIst].lang + '. Die einzelnen Buchungen je Monat erscheinen, sobald das Buchungsjournal mit Kostenstellen importiert ist.' });
+        nach: '<h2 style="font-size:13px;margin:18px 0 8px">Je Monat <span class="small" style="font-weight:400">· Klick auf Ist zeigt die Buchungen</span></h2><table class="t"><thead><tr><th class="l">Monat</th><th>Plan</th><th>Ist</th><th>Δ</th></tr></thead><tbody>' + monate.map((r) => '<tr><td class="l">' + r.zellen[0] + '</td><td>' + r.zellen[1] + '</td><td class="click" ' + attr({ act: 'bhk', f: 'buch', b: ids, ka: ka || '', m: r.m }) + ' title="Buchungen anzeigen">' + r.zellen[2] + '</td><td>' + r.zellen[3] + '</td></tr>').join('') + '<tr class="s"><td class="l">Summe</td><td>' + eur(sum(z.plan.slice(0, bIst() + 1))) + '</td><td>' + eur(z.aus) + '</td><td>' + sg(z.aus - sum(z.plan.slice(0, bIst() + 1))) + '</td></tr></tbody></table>',
+        quelle: 'Buchungsjournal mit KOST1/KOST2 aus DATEV (Musterbuchungen), Stand ' + M[iIst].lang + '. Klick auf den Ist-Wert eines Monats zeigt die einzelnen Buchungen.' });
     }
     if (f === 'zu') {
       const ps = bs.flatMap((b) => (ka ? [[b, ka]] : Object.keys(b.sub).map((k) => [b, k]))).flatMap(([b, k]) => zelle(b, k).posten.map((p) => Object.assign({ b, k }, p)));
@@ -1874,7 +1914,7 @@
     const ds = el.dataset, von = !!el.closest('#drawer');
     if (a === 'hkback') { const f = HK.stapel.pop(); HK.aktuell = f || null; if (f) f(); return; }
     const fn = {
-      bhk: () => bhkDrawer(ds.b, ds.ka || '', ds.f),
+      bhk: () => bhkDrawer(ds.b, ds.ka || '', ds.f, ds.m),
       w13: () => w13Drawer(ds.b, +ds.j), w13s: () => w13Summe(ds.t, +ds.j), w13b: () => w13Belegt(ds.b, +ds.j),
       bil: () => bilDrawer(ds.k, +ds.i), bilkto: () => bilKontoDrawer(ds.k, +ds.n, +ds.i),
       ohk: () => ohkDrawer(ds.q, ds.b || '')
@@ -3083,7 +3123,7 @@
     if (a === 'kback') { if (KB && KB.zurueck) { const z = KB.zurueck; kontoBuchungen(z.nr, z.von, z.bis, z.art, z.sicht); } return; }
     if (a === 'partner') return partnerDrawer(el.dataset.p);
     if (a === 'budtog') { S.budOpen[el.dataset.k] = !S.budOpen[el.dataset.k]; render(); return; }
-    if (a === 'budget') return budgetDrawer(el.dataset.id);
+    if (a === 'budget') { const id = el.dataset.id; return hkZeigen(() => budgetDrawer(id), !!el.closest('#drawer')); }
     if (a === 'oblent') { if (permR('obligo') !== 2) return; const st = oblStand(); st.entscheid[el.dataset.k] = el.dataset.v; oblSpeichern(); protokoll('Obligo: ' + el.dataset.k.replace('|', ' · ') + (el.dataset.v === 'gebucht' ? ' als schon gebucht markiert' : ' als noch nicht gebucht bestätigt')); render(); return; }
     if (a === 'oblok') { if (!OBLV || permR('obligo') !== 2) return; const st = oblStand(); st.posten = OBLV.posten; st.quelle = { datei: OBLV.datei, am: jetzt(), zeilen: OBLV.posten.length }; const keys = st.posten.map(oblKey); Object.keys(st.entscheid).forEach((k) => { if (!keys.includes(k)) delete st.entscheid[k]; }); oblSpeichern(); protokoll('Obligo importiert: ' + OBLV.datei + ', ' + OBLV.posten.length + ' Belege'); const n = OBLV.posten.length; OBLV = null; S.oblTab = 'uebersicht'; render(); alertHint(n + ' Belege übernommen. Budgets, erwartete Zahlungen und die 13-Wochen-Prognose rechnen jetzt mit dem neuen Stand.'); return; }
     if (a === 'oblweg') { OBLV = null; render(); return; }
