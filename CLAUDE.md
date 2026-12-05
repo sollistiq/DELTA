@@ -31,6 +31,15 @@
 - Ansatz je Posten, Risikobewertungen, Befund-Einträge und freigegebene Berichte sind nur fortschreibbar. Stufe 5 nur mit Angabe, wer geprüft hat.
 - Befund-Akte und Segment sieht nur, wer das Recht „Befunde“ hat. Berichte an die Bank enthalten keine Befunde.
 - Hinweistexte in eigenen Worten; keine Seminarunterlagen oder Fachliteratur wörtlich übernehmen.
+- Mandantenspezifische Größen (z. B. Mindestliquidität, Umsatzsteuersatz je Konto) werden je Mandant festgelegt, mit Verlauf. Kein fester Musterwert und kein Mischsatz. Fehlt die Festlegung, benennt Delta die Lücke; ein Vorschlag aus den Daten wird nur auf Klick übernommen.
+
+## Regelwerk pflegen (05.12.2026)
+
+- Das Regelwerk sammelt alle Regeln, nach denen Delta die Lage eines Mandanten beurteilt, und alle Formeln. Es wird aus dem Code erzeugt (`app/regelwerk/regelwerk.json` und `app/regelwerk/Delta-Regelwerk.xlsx`), nie von Hand bearbeitet.
+- Gültig ist nur die Fassung in Delta unter Verwaltung → Regelwerk. Die Seite sehen nur Administrator und Berater (fest an die Rolle gebunden, nicht freigebbar). Jede Datei trägt Stand und Fassung, damit gesicherte Abzüge als veraltet erkennbar sind.
+- Automatisch gelesen werden Schwellen der Frühwarnung, Stufen, Ansatz je Posten, Finanzkennzahlen, Branchenpakete (Kennzahlen, nicht anwendbar, Bezeichnungen, Sammelkonten), BWA-Summen und Kreditauflagen. Alles andere steht in Worten in `dokumentation/regelwerk/regeln.js`, jeweils mit Fundstelle (`app:`, `db:`, `claude:`).
+- Jede neue oder geänderte Regel, Formel oder Annahme: `regeln.js` ergänzen (Eintrag in `aenderungen`), dann `node dokumentation/regelwerk/auslesen.js --aktualisieren` und `python3 dokumentation/regelwerk/excel.py`; `pruefsummen.json` und beide Dateien in `app/regelwerk/` mit übernehmen. Nach der Übernahme nach `main` ist die neue Fassung in Delta.
+- Die GitHub-Prüfung „Regelwerk“ schlägt an, wenn sich der Code einer Fundstelle geändert hat oder `regelwerk.json` nicht aktuell ist. Erst die Beschreibung prüfen, dann die Prüfsummen neu setzen.
 
 ## Sonstiges
 

@@ -448,3 +448,17 @@ html[data-thema="dunkel"] .papier{color-scheme:light;color:var(--ink);--navy:#17
 /* Umschalter in der Kopfzeile */
 .thema-knopf{width:32px;height:32px;border-radius:50%;border:1px solid var(--bd-DADDE2);background:var(--bg-FFFFFF);color:var(--ink2);display:inline-flex;align-items:center;justify-content:center}
 .thema-knopf:hover{background:var(--bg-F1F3F7)}
+/* Regelwerk (Verwaltung): Texttabellen umbrechen, oben ausgerichtet */
+a.btn{text-decoration:none}
+table.t.rw{table-layout:fixed;width:100%}
+table.t.rw th,table.t.rw td{white-space:normal;text-align:left;vertical-align:top;overflow-wrap:break-word;hyphens:auto}
+table.t.rw td{line-height:1.45}
+table.t.rw td.id{font-weight:600}
+table.t.rw .fund{display:block;margin-top:4px;font-size:11px;color:var(--mut)}
+.rw-kopf .hd{flex-wrap:wrap;gap:10px}
+/* Stammdaten: Umsatzsteuer je Konto */
+.ust-h{font-size:13px;margin:14px 0 6px}
+.ust-edit{display:flex;gap:6px;align-items:center}
+.ust-edit input[data-ust]{width:64px}
+.ust-edit input[data-ustg]{width:200px}
+.ust-hk{white-space:normal;min-width:260px}

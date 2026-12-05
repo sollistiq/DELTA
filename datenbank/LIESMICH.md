@@ -14,6 +14,7 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `migrations/20261205_06_waehrung.sql` | Währung je Mandant (`mandanten.wkz`, ISO 4217, Vorgabe EUR) |
 | `migrations/20261205_07_kost_zuordnung.sql` | Buchungen zu Budgets über KOST1/KOST2 wie beim Obligo: mit KOST2 zum Projekt, sonst zur Kostenstelle |
 | `migrations/20261205_08_budget_buchungen.sql` | Budgetverantwortliche sehen die Buchungen ihrer eigenen Budgets |
+| `migrations/20261205_09_ust_liquiditaet_rueckstaende.sql` | Umsatzsteuersatz je Konto (Festlegung, sonst Kontenrahmen, kein Mischsatz), Mindestliquidität je Mandant, Rückstände mit Verzugsdauer, Verlauf der Schwellen |
 | `supabase/01_einrichtung.sql` | alle Migrationen in einer Datei für den SQL Editor, erzeugt mit `supabase/erzeugen.sh` |
 | `supabase/03_speicher_anlagen.sql` | Dateispeicher (Supabase Storage) für die Anlagen, dünne Regeln |
 | `tests/10_musterdaten.sql` | zwei Mandanten, sieben Benutzer, Buchungen, Budgets (nur für Tests) |
@@ -24,6 +25,7 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `tests/60_waehrung_tests.sql` | 7 Prüfungen zur Währung: Vorgabe, Format, nur Administrator, Protokoll |
 | `tests/70_kost_tests.sql` | 7 Prüfungen zur Zuordnung von Buchungen: KOST1 ohne Präfix, Projekt statt Kostenstelle, Vorjahr, Rechte |
 | `tests/80_budget_buchungen_tests.sql` | 12 Prüfungen: eigene Budgets sichtbar, Löhne, fremde Budgets und Vorjahre nicht, Summe = ausgegeben |
+| `tests/90_ust_liquiditaet_rueckstaende_tests.sql` | 37 Prüfungen: Satz je Konto und Rechte, Mindestliquidität mit Verlauf, Verzugstage, Sechsmonatsfenster und offene Rückstände |
 | `tests/ausfuehren.sh` | spielt alles in eine leere Testdatenbank und führt die Prüfungen aus |
 
 ## So funktioniert die Trennung
