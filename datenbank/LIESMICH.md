@@ -11,6 +11,7 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `migrations/20261203_03_obligo.sql` | Obligo: importierte Rechnungen und Bestellungen, Bewertung, Import-Funktion, Budgetstand ohne Doppelzählung |
 | `migrations/20261205_04_anlagen.sql` | Anlagen zu Budgetanfragen (Angebote, Kostenvoranschläge), Regel „Angebot erforderlich ab“ |
 | `migrations/20261205_05_risiko.sql` | Risiko und Frühwarnung: Schwellen, Finanzstatus, Finanzierungen und Covenants, Risikoinventar, Befund-Akte, Auswertungspaket |
+| `migrations/20261205_06_waehrung.sql` | Währung je Mandant (`mandanten.wkz`, ISO 4217, Vorgabe EUR) |
 | `supabase/01_einrichtung.sql` | alle Migrationen in einer Datei für den SQL Editor, erzeugt mit `supabase/erzeugen.sh` |
 | `supabase/03_speicher_anlagen.sql` | Dateispeicher (Supabase Storage) für die Anlagen, dünne Regeln |
 | `tests/10_musterdaten.sql` | zwei Mandanten, sieben Benutzer, Buchungen, Budgets (nur für Tests) |
@@ -18,6 +19,7 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `tests/30_obligo_tests.sql` | 28 Prüfungen zum Obligo: Import, Bewertung, keine Doppelzählung, Rechte |
 | `tests/40_anlagen_tests.sql` | 25 Prüfungen zu Anlagen: Dateityp und Größe, Sichtbarkeit, Löschen nur vor der ersten Entscheidung, Regel „Angebot ab“ |
 | `tests/50_risiko_tests.sql` | 61 Prüfungen zum Risikomodul: Finanzstatus mit Rechenbeispiel, Ampel und Schwellen, Covenants, Segment, Befund-Akte, Berichte, Rechte von Bank und Geschäftsführung |
+| `tests/60_waehrung_tests.sql` | 7 Prüfungen zur Währung: Vorgabe, Format, nur Administrator, Protokoll |
 | `tests/ausfuehren.sh` | spielt alles in eine leere Testdatenbank und führt die Prüfungen aus |
 
 ## So funktioniert die Trennung
@@ -59,12 +61,14 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
    - **Befund-Akte:** sichtbar nur mit dem Recht „Befunde“, also nicht für Bank und Geschäftsführung. Einträge sind unveränderlich. Stufe 5 („Feststellung“) nur mit Angabe, wer geprüft hat. Hinweise an die Geschäftsführung nur mit dem Sonderrecht „frei“. Ein Abschluss schließt den Befund.
    - **Auswertungspaket:** freigegebene Berichte sind unveränderlich. Berichte an die Bank enthalten nie die Befund-Akte. Die Bank sieht nur Bankberichte, die Geschäftsführung keine internen.
 
+12. **Währung je Mandant** (Migration 06): `mandanten.wkz` (ISO 4217, Vorgabe EUR). Alle Beträge des Mandanten sind in dieser Währung geführt; die Oberfläche zeigt Tabellen ohne Währungszeichen und nennt die Währung einmal zentral. Ändern darf nur ein Administrator, das Protokoll hält alt und neu fest. Ein Wechsel rechnet nichts um.
+
 Den angemeldeten Benutzer liefert `delta.ich()`. Das ist der einzige plattformabhängige Punkt.
 
 ## Einrichten auf Supabase
 
 1. Projekt in der Region **Frankfurt (eu-central-1)** anlegen und den Auftragsverarbeitungsvertrag (DPA) abschließen.
-2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Ist die Datenbank schon eingerichtet, genügen die neuen Dateien (zuletzt `20261205_05_risiko.sql`). Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
+2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Ist die Datenbank schon eingerichtet, genügen die neuen Dateien (zuletzt `20261205_06_waehrung.sql`). Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
 3. Unter *Project Settings → Data API → Exposed schemas* das Schema `delta` ergänzen.
 4. Benutzer melden sich über Supabase Auth an. Die `id` in `delta.benutzer` muss der ID in `auth.users` entsprechen. `delta.ich()` liest sie aus dem Anmelde-Token.
 5. Die Oberfläche nutzt nur den öffentlichen Schlüssel („anon/publishable“). Der Service-Schlüssel umgeht alle Zeilenrechte und gehört nie in den Browser.
