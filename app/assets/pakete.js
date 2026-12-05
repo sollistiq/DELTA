@@ -2,7 +2,10 @@
    Ein Paket beschreibt, was eine Branche vom gemeinsamen Finanzkern unterscheidet:
    Kontenplan, Partner, Saison, Bilanz- und Zahlungsstruktur, Vergleichswerte, Datenreihen (Treiber) und
    Branchenkennzahlen. Die Kennzahlen sind Formeln über Datenreihen, BWA-Zeilen und Konten – als Text, nicht als Code.
-   Mandanten wählen ein Paket (MANDANTEN[].pk in data.js). Alle Zahlen fiktiv. */
+   Mandanten wählen ein Paket (MANDANTEN[].pk in data.js). Alle Zahlen fiktiv.
+   risiko (optional): nichtAnwendbar = Frühwarn-Kennzahlen, die für die Branche nicht passen (mit Begründung; zählen nicht
+   für das Segment), namen = andere Bezeichnungen (z. B. Wareneinsatzquote), sammel = Teile von Partnernamen für
+   Sammelkonten (Kasse, Karten, Zahlungsdienste), die beim größten Kunden nicht als Kunde zählen. */
 (function () {
   'use strict';
 
@@ -235,6 +238,15 @@
   const WG = ['Laufen und Fitness', 'Outdoor und Wandern', 'Teamsport', 'Rad', 'Bademode und Sonstiges'];
   PAKETE.handel = {
     name: 'Handel stationär', kurz: 'Handel',
+    // Frühwarnung: welche Kennzahlen für die Branche gelten (Daten, kein Code je Mandant)
+    risiko: {
+      nichtAnwendbar: {
+        top1: 'Im stationären Handel kaufen viele einzelne Kunden an der Kasse. Ein Klumpenrisiko bei Kunden entsteht so nicht; die Tageskasse einer Filiale oder die Kartenabrechnung ist kein Großkunde.',
+        reich: 'Der stationäre Handel arbeitet ohne Auftragsbestand. Die Nachfrage zeigt sich in Frequenz, Bon-Umsatz und Flächenleistung (Betriebskennzahlen des Pakets).'
+      },
+      namen: { mat: 'Wareneinsatzquote gegenüber Plan' },
+      sammel: ['Tageskasse', 'Kartenabrechnung']
+    },
     gruppe: ['Handel', 'Tragen Spanne, Umschlag und Fläche das Ergebnis?'],
     quelle: 'Warenwirtschaft und Kassensystem', vorlage: 'Delta-Importvorlage-Betriebsdaten.xlsx',
     dimensionen: { wg: { name: 'Warengruppe', werte: WG }, fil: { name: 'Filiale', werte: ['Olpe', 'Siegen', 'Lüdenscheid'] } },
@@ -335,6 +347,14 @@
   const KAN = ['Eigener Shop', 'Amazon', 'OTTO Market', 'eBay'];
   PAKETE.ecom = {
     name: 'Handel E-Commerce', kurz: 'E-Commerce',
+    risiko: {
+      nichtAnwendbar: {
+        top1: 'Im Onlinehandel bestellen viele einzelne Kunden. Zahlungsdienste (PayPal, Klarna, Kreditkarte) und Marktplatzauszahlungen sind keine Kunden; die Abhängigkeit von Marktplätzen steht im Risikoinventar.',
+        reich: 'Ein Onlineshop arbeitet ohne Auftragsbestand; Bestellungen werden in wenigen Tagen ausgeliefert. Die Nachfrage zeigt sich in Sitzungen, Konversion und Warenkorb (Betriebskennzahlen des Pakets).'
+      },
+      namen: { mat: 'Wareneinsatzquote gegenüber Plan' },
+      sammel: ['Shop-Bestellungen', 'Auszahlung']
+    },
     gruppe: ['E-Commerce', 'Bleibt nach Versand, Gebühren und Werbung je Kanal genug übrig?'],
     quelle: 'Shop-Export, Marktplatzabrechnungen und Werbekonten', vorlage: 'Delta-Importvorlage-Betriebsdaten.xlsx',
     dimensionen: { kan: { name: 'Vertriebskanal', werte: KAN } },
@@ -446,6 +466,7 @@
   const LA = ['Heizung und Sanierung', 'Neubau und Bauträger', 'Bad', 'Kundendienst'];
   PAKETE.handwerk = {
     name: 'Handwerk', kurz: 'Handwerk',
+    risiko: { sammel: ['(Sammel)'] },
     gruppe: ['Handwerk', 'Deckt die produktive Stunde ihre Kosten, und bleibt je Auftrag etwas übrig?'],
     quelle: 'Zeiterfassung und Auftragsdaten der Handwerkersoftware', vorlage: 'Delta-Importvorlage-Betriebsdaten.xlsx',
     dimensionen: { la: { name: 'Leistungsart', werte: LA } },

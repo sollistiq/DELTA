@@ -21,6 +21,10 @@ Neu am 05.12.2026 · Branchenpakete als Daten und vier weitere Mustermandanten
   Warengruppe, Filiale, Vertriebskanal, Leistungsart), Datenreihen und Formeln des Pakets.
 - Herkunft: Kennzahl → Bestandteile der Formel → Datenreihe je Monat und Dimension bzw. BWA-Zeile → Konto → Buchungen,
   überall mit „← zurück“. Summen der Aufschlüsselung stimmen exakt.
+- Frühwarnung je Paket (pakete.js → risiko): Kennzahlen, die nicht zur Branche passen, stehen als „nicht anwendbar“
+  mit Begründung da und zählen nicht für das Segment (Handel und E-Commerce: größter Kunde, Auftragsreichweite).
+  Im Handel heißt die Materialquote Wareneinsatzquote. Sammelkonten (Kasse, Karten, Zahlungsdienste, „Sammel“) zählen
+  beim größten Kunden zum Umsatz, aber nicht als Kunde.
 - Noch nicht je Paket: Budgets und Freigaben sowie das Obligo zeigen bei allen Mandanten die Musterdaten des Metallbetriebs.
   Die BWA-Zeilen sind für alle Pakete gleich; paketeigene Zeilen und ein Formel-Editor in der Oberfläche sind der nächste Schritt.
 
