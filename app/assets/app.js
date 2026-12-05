@@ -226,8 +226,8 @@
     const w = Math.floor(box.clientWidth);
     if (w > 0 && Math.abs(w - (S.chartW || 0)) > 4) { S.chartW = w; box.innerHTML = liqChart(S.lastChart[0], S.lastChart[1]); }
   }
-  document.addEventListener('mouseover', (e) => { const g = e.target.closest && e.target.closest('.liqchart [data-hv]'); document.querySelectorAll('.liqchart [data-lab].on').forEach((n) => n.classList.remove('on')); if (g) { const l = document.querySelector('.liqchart [data-lab="' + g.dataset.hv + '"]'); if (l) l.classList.add('on'); } });
-  window.addEventListener('resize', () => { clearTimeout(window.__fc); window.__fc = setTimeout(fitChart, 120); });
+  document.addEventListener('mouseover', (e) => { const g = e.target.closest && e.target.closest('.liqchart [data-hv], .vchart [data-hv]'); document.querySelectorAll('.liqchart [data-lab].on, .vchart [data-lab].on').forEach((n) => n.classList.remove('on')); if (g) { const l = g.closest('.liqchart, .vchart').querySelector('[data-lab="' + g.dataset.hv + '"]'); if (l) l.classList.add('on'); } });
+  window.addEventListener('resize', () => { clearTimeout(window.__fc); window.__fc = setTimeout(() => { fitChart(); fitVcharts(); }, 120); });
 
   // ---------- Ansichten ----------
   const V = {};
@@ -2363,14 +2363,11 @@
       stufen.map(([n, t, st], j) => '<div class="kst ' + (st === 'gespraech' ? 'gs' : st) + '"><span class="kst-nr">' + (j + 1) + '</span><b>' + n + '</b><span class="small">' + t + '</span><span class="kst-st">' + (st === 'gespraech' ? 'nur im Gespräch erkennbar' + (permR('befunde') >= 1 ? ' · <a href="#/befunde">Gesprächsnotiz</a>' : '') : AMP[st][0]) + '</span></div>').join('') + '</div></div>';
   }
   function hockeyKarte(h) {
-    const alle = h.ist.concat(h.plan), mx = Math.max(...alle.map((x) => x.e), 1), mn = Math.min(0, ...alle.map((x) => x.e)), H = 120, W = 420, sx = W / alle.length;
-    const y = (v) => 8 + (mx - v) / (mx - mn) * (H - 24);
-    const pts = (arr, o) => arr.map((x, n) => (sx * (n + o) + sx / 2) + ',' + y(x.e)).join(' ');
-    const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="EBITDA je Quartal, Ist und Plan">' + (mn < 0 ? '<line x1="0" x2="' + W + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#B9C0CC"/>' : '') +
-      '<polyline fill="none" stroke="#17253F" stroke-width="2" points="' + pts(h.ist, 0) + '"/><polyline fill="none" stroke="#795B42" stroke-width="2" stroke-dasharray="5 4" points="' + (sx * (h.ist.length - 1) + sx / 2) + ',' + y(h.ist[h.ist.length - 1].e) + ' ' + pts(h.plan, h.ist.length) + '"/>' +
-      alle.map((x, n) => '<circle cx="' + (sx * n + sx / 2) + '" cy="' + y(x.e) + '" r="3" fill="' + (n < h.ist.length ? '#17253F' : '#795B42') + '"><title>' + x.l + ': ' + eur(x.e) + '</title></circle><text x="' + (sx * n + sx / 2) + '" y="' + (H - 2) + '" font-size="9" text-anchor="middle" fill="#6B7383">' + x.l + '</text>').join('') + '</svg>';
+    const alle = h.ist.concat(h.plan), ni = h.ist.length, nur = (von, bis) => alle.map((x, n) => (n >= von && n < bis ? x.e : null));
+    const svg = vorschauChart([{ name: 'EBITDA Ist', farbe: '#17253F', werte: nur(0, ni), punkte: 1, hk: () => ({ t: 'hockey' }) }, { name: 'EBITDA Plan', farbe: '#795B42', strich: '5 4', werte: nur(ni, alle.length), punkte: 1, anschluss: [ni - 1, h.ist[ni - 1].e], hk: () => ({ t: 'hockey' }) }],
+      alle.map((x) => x.l), [], { id: 'hockey', h: 230, ab: ni, titel: 'EBITDA je Quartal, Ist und Plan', fmt: (v) => te(v) + ' T€', mehr: (j) => [['Gesamtleistung', te(alle[j].g) + ' T€'], ['EBITDA-Marge', p1(alle[j].e / alle[j].g * 100)]] });
     return '<div class="card"><div class="hd"><h2>Plausibilität der Planung</h2><span class="badge ' + AMP[h.st][2] + '">' + (h.st === 'rot' ? 'Hockey-Stick: Annahmen prüfen' : h.st === 'gelb' ? 'beobachten' : 'unauffällig') + '</span></div>' +
-      '<div class="small" style="display:flex;gap:14px;margin-bottom:4px"><span><span class="dot" style="background:#17253F"></span> EBITDA Ist je Quartal</span><span><span class="dot" style="background:#795B42"></span> Plan</span></div>' + svg +
+      svg +
       '<ul class="krit">' + h.krit.map(([t, ok]) => '<li class="' + (ok ? 'ja' : '') + '">' + (ok ? '✕' : '✓') + ' ' + t + '</li>').join('') + '</ul>' +
       '<p class="small">Wer eine solche Planung ungeprüft in Bankunterlagen oder eine Fortbestehensprognose übernimmt, trägt ein Aussagerisiko. Plausibilisieren heißt nicht prüfen. <a href="#" ' + rhk({ t: 'hockey' }) + '>Quartalswerte anzeigen</a></p></div>';
   }
@@ -2403,8 +2400,8 @@
     const fsZeile = '<button class="fw" ' + rhk({ t: 'fs', v: 'basis' }) + '>' + ampDot(fw.ein.st) + '<span class="fw-n">Finanzstatus · drei Wochen</span><b>' + (fw.fs.basis.luecke > 0 ? 'Lücke ' + p1(fw.fs.basis.quote) : 'keine Lücke') + '</b><em>' + (fw.fs.basis.luecke > 0 ? eur(fw.fs.basis.luecke) + ' bis 21.12.' : 'Überdeckung ' + eur(-fw.fs.basis.luecke)) + '</em><span class="badge ' + AMP[fw.ein.st][2] + '">' + fw.ein.titel + '</span></button>';
     const html = kopf +
       '<div class="hint" style="margin-bottom:16px"><b>Ampel = Prüfanlass, kein Urteil.</b> Gelb heißt Rückfrage, Rot heißt: Hinweisanlass prüfen. Ob ein Insolvenzgrund vorliegt, stellt Delta nicht fest. Schwellen sind Orientierungswerte und je Mandant einstellbar. ' + AUSSAGE + '</div>' +
-      '<div class="row"><div class="card" style="flex:1 1 480px;min-width:0"><div class="hd"><h2>Durchfinanziert?</h2><span class="small">Liquidität, Linien, Fälligkeiten, Kreditauflagen</span></div>' + fsZeile + fin.map(fwZeile).join('') + '</div>' +
-      '<div class="card" style="flex:1 1 480px;min-width:0"><div class="hd"><h2>Wettbewerbsfähig?</h2><span class="small">Marge, Ergebnis, Kunden, Auftragsbestand</span></div>' + wett.map(fwZeile).join('') + '<p class="small" style="margin-top:10px">Ein Unternehmen kann wettbewerbsfähig, aber nicht durchfinanziert sein oder umgekehrt. Beides verlangt unterschiedliche Antworten.</p></div></div>' +
+      '<div class="row"><div class="card fwk" style="flex:1 1 480px;min-width:0"><div class="hd"><h2>Durchfinanziert?</h2><span class="small">Liquidität, Linien, Fälligkeiten, Kreditauflagen</span></div>' + fsZeile + fin.map(fwZeile).join('') + '</div>' +
+      '<div class="card fwk" style="flex:1 1 480px;min-width:0"><div class="hd"><h2>Wettbewerbsfähig?</h2><span class="small">Marge, Ergebnis, Kunden, Auftragsbestand</span></div>' + wett.map(fwZeile).join('') + '<p class="small" style="margin-top:10px">Ein Unternehmen kann wettbewerbsfähig, aber nicht durchfinanziert sein oder umgekehrt. Beides verlangt unterschiedliche Antworten.</p></div></div>' +
       krisenStreifen(fw) +
       '<div class="row"><div style="flex:1 1 460px;min-width:0">' + hockeyKarte(h) + '</div><div style="flex:1 1 380px;min-width:0">' + datenKarte(fw) + '</div></div>' + klumpenKarte();
     return { title: 'Frühwarnung', crumb: 'Krisenfrüherkennung nach § 1 StaRUG · ' + STAND_TXT(), html };
@@ -2430,19 +2427,53 @@
   };
 
   // ---------- Liquiditätsvorschau: 13 Wochen mit Maßnahmen, Plan-Ist, 24 Monate und Stresstest ----------
-  function vorschauChart(reihen, labels, nullLinie, extra) {
-    const W = 1000, H = 260, pl = 64, pr = 14, pt = 16, pb = 28, alle = reihen.flatMap((r) => r.werte).concat(extra || [], [0]);
-    const mx = Math.max(...alle) * 1.08 + 1, mn = Math.min(...alle) * 1.08 - 1, n = labels.length, cw = (W - pl - pr) / n;
-    const y = (v) => pt + (mx - v) / (mx - mn) * (H - pt - pb), x = (j) => pl + j * cw + cw / 2;
-    const roh = (mx - mn) / 5, p10 = Math.pow(10, Math.floor(Math.log10(roh))), step = [1, 2, 2.5, 5, 10].map((f) => f * p10).find((s) => s >= roh);
-    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Liquiditätsverlauf" style="display:block">';
-    for (let v = Math.ceil(mn / step) * step; v <= mx; v += step) s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#EEF0F3"/><text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" font-size="11" text-anchor="end" fill="#6B7383">' + te(Math.abs(v) < 1 ? 0 : v) + '</text>';
-    s += '<text x="' + (pl - 6) + '" y="10" font-size="11" text-anchor="end" fill="#6B7383">T€</text><line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#8A93A3"/>';
-    (nullLinie || []).forEach(([v, t, c]) => { s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + c + '" stroke-dasharray="5 4"/><text x="' + (W - pr) + '" y="' + (y(v) - 5) + '" font-size="11" text-anchor="end" fill="' + c + '">' + t + '</text>'; });
-    reihen.filter((r) => r.band).forEach((r) => { s += '<polygon fill="' + r.farbe + '" opacity=".18" points="' + r.werte.map((v, j) => x(j) + ',' + y(v)).join(' ') + ' ' + r.band.map((v, j) => x(j) + ',' + y(v)).reverse().join(' ') + '"/>'; });
-    reihen.forEach((r) => { s += '<polyline fill="none" stroke="' + r.farbe + '" stroke-width="2"' + (r.strich ? ' stroke-dasharray="' + r.strich + '"' : '') + ' points="' + r.werte.map((v, j) => x(j) + ',' + y(v)).join(' ') + '"/>' + r.werte.map((v, j) => '<circle cx="' + x(j) + '" cy="' + y(v) + '" r="' + (r.punkte ? 3 : 0) + '" fill="' + r.farbe + '"><title>' + labels[j] + ' · ' + r.name + ': ' + eur(v) + '</title></circle>').join(''); });
-    labels.forEach((l, j) => { if (n <= 13 || j % 2 === 0) s += '<text x="' + x(j) + '" y="' + (H - 9) + '" font-size="11" text-anchor="middle" fill="#6B7383">' + l + '</text>'; });
-    return s + '</svg><div class="legende">' + reihen.map((r) => '<span><i style="background:' + r.farbe + '"></i>' + r.name + '</span>').join('') + '</div>';
+  // Linienchart der Liquiditätsvorschau: echte Pixelbreite (Schrift 12 px wie im Liquiditätschart), Hover-Werte je Woche bzw. Monat, Klick auf einen Punkt zeigt die Herkunft
+  const VC = {};
+  function vorschauChart(reihen, labels, linien, opt) {
+    const o = opt || {}, id = o.id || 'vc', leg = reihen.map((r) => '<span><i style="background:' + r.farbe + '"></i>' + r.name + '</span>').join('');
+    if (o.druck) return vcSvg(reihen, labels, linien, o) + '<div class="legende">' + leg + '</div>';   // Bericht: skaliert auf die Seitenbreite, ohne Hover
+    VC[id] = [reihen, labels, linien, o];
+    return '<div class="vchart" data-vc="' + id + '">' + vcSvg(reihen, labels, linien, o) + '</div><div class="legende">' + leg + '<span>Mit der Maus auf die Linien zeigt die Werte · Klick auf einen Punkt zeigt die Herkunft</span></div>';
+  }
+  function vcSvg(reihen, labels, linien, opt) {
+    // Werte dürfen null sein (z. B. Ist bis Q3, Plan ab Q4); anschluss = [j, wert] verbindet eine Linie optisch mit dem Vorgänger
+    const dr = !!opt.druck, W = dr ? 700 : Math.max(480, (S.vcB || {})[opt.id || 'vc'] || 1000), H = opt.h || (dr ? 250 : 300), pl = 70, pr = 12, pt = 30, pb = 30, FS = dr ? 11 : 12, fmt = opt.fmt || eur;
+    const da = (v) => v != null && isFinite(v);
+    const alle = reihen.flatMap((r) => r.werte.concat(r.band || [])).filter(da).concat((linien || []).map((l) => l[0]), [0]);
+    const mx = Math.max(...alle), mn = Math.min(...alle), rand = (mx - mn) * 0.08 || 1, top = mx + rand, bot = mn - rand, n = labels.length, cw = (W - pl - pr) / n;
+    const y = (v) => pt + (top - v) / (top - bot) * (H - pt - pb), x = (j) => pl + j * cw + cw / 2;
+    const T = (xx, yy, txt, o) => '<text x="' + xx + '" y="' + yy + '" font-size="' + FS + '" text-anchor="' + ((o && o.a) || 'middle') + '" fill="' + ((o && o.c) || '#6B7383') + '"' + (o && o.b ? ' font-weight="600"' : '') + ' style="pointer-events:none">' + txt + '</text>';
+    const roh = (top - bot) / 5, p10 = Math.pow(10, Math.floor(Math.log10(roh))), step = [1, 2, 2.5, 5, 10].map((f) => f * p10).find((st) => st >= roh);
+    const pts = (r) => (r.anschluss ? [r.anschluss] : []).concat(r.werte.map((v, j) => [j, v])).filter(([, v]) => da(v));
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" ' + (dr ? 'width="100%"' : 'width="' + W + '" height="' + H + '"') + ' role="img" aria-label="' + (opt.titel || 'Liquiditätsverlauf') + '" style="display:block;font-family:inherit">';
+    for (let v = Math.ceil(bot / step) * step; v <= top; v += step) s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#EEF0F3"/>' + T(pl - 8, y(v) + 4, te(Math.abs(v) < 1 ? 0 : v), { a: 'end' });
+    s += T(pl - 8, pt - 14, 'T€', { a: 'end' }) + '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#B9C0CC"/>';
+    (linien || []).forEach(([v, t, c]) => { s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + c + '" stroke-dasharray="5 4"/>' + T(W - pr, y(v) - 6, t, { a: 'end', c }); });
+    if (opt.ab != null) s += '<rect x="' + (pl + opt.ab * cw) + '" y="' + pt + '" width="' + (W - pr - pl - opt.ab * cw) + '" height="' + (H - pt - pb) + '" fill="#F6F3EF"/>';
+    // Spalten für Hover und Klick liegen unter den Linien
+    const ersteMitWert = (j) => reihen.find((r) => da(r.werte[j]));
+    if (!dr) labels.forEach((l, j) => { const r0 = ersteMitWert(j); s += '<g class="hvg" data-hv="c' + j + '"><rect x="' + (pl + j * cw) + '" y="' + pt + '" width="' + cw + '" height="' + (H - pt - pb) + '" fill="transparent"' + (r0 && r0.hk ? ' ' + rhk(r0.hk(j)) + ' style="cursor:pointer"' : '') + '/></g>'; });
+    reihen.filter((r) => r.band).forEach((r) => { s += '<polygon fill="' + r.farbe + '" opacity=".14" style="pointer-events:none" points="' + r.werte.map((v, j) => x(j) + ',' + y(v)).join(' ') + ' ' + r.band.map((v, j) => x(j) + ',' + y(v)).reverse().join(' ') + '"/>'; });
+    reihen.forEach((r) => { s += '<polyline fill="none" stroke="' + r.farbe + '" stroke-width="2"' + (r.strich ? ' stroke-dasharray="' + r.strich + '"' : '') + ' style="pointer-events:none" points="' + pts(r).map(([j, v]) => x(j) + ',' + y(v)).join(' ') + '"/>' + (r.punkte ? r.werte.map((v, j) => (da(v) ? '<circle cx="' + x(j) + '" cy="' + y(v) + '" r="3" fill="' + r.farbe + '" style="pointer-events:none"/>' : '')).join('') : ''); });
+    labels.forEach((l, j) => { if (cw >= 44 || j % 2 === 0) s += T(x(j), H - 9, l); });
+    if (dr) return s + '</svg>';
+    // Klickflächen je Punkt und Hover-Werte
+    let labs = '';
+    labels.forEach((l, j) => {
+      const mit = reihen.filter((r) => da(r.werte[j]));
+      s += '<g class="hvg" data-hv="c' + j + '">' + mit.map((r) => '<circle cx="' + x(j) + '" cy="' + y(r.werte[j]) + '" r="9" fill="transparent"' + (r.hk ? ' ' + rhk(r.hk(j)) + ' style="cursor:pointer"' : '') + ' aria-label="' + l + ' · ' + r.name + ': ' + fmt(r.werte[j]) + '"/>').join('') + '</g>';
+      const zeilen = mit.map((r) => [r.name, fmt(r.werte[j]), r.farbe]).concat(opt.mehr ? opt.mehr(j) : []), lw = Math.max(...zeilen.map((z) => z[0].length)) * 6.6, vw = Math.max(...zeilen.map((z) => z[1].length)) * 7.4;
+      const kopf = l + (opt.zusatz ? ' · ' + opt.zusatz(j) : ''), bw = Math.round(Math.max(lw + vw + 46, kopf.length * 7.6 + 24)), bh = 26 + zeilen.length * 18, bx = x(j) + 14 + bw > W - pr ? x(j) - 14 - bw : x(j) + 14, by = pt + 2;
+      labs += '<g class="hv" data-lab="c' + j + '" style="pointer-events:none"><line x1="' + x(j) + '" x2="' + x(j) + '" y1="' + pt + '" y2="' + (H - pb) + '" stroke="#8A93A3" stroke-dasharray="3 3"/>' +
+        mit.map((r) => '<circle cx="' + x(j) + '" cy="' + y(r.werte[j]) + '" r="5" fill="' + r.farbe + '" stroke="#fff" stroke-width="2"/>').join('') +
+        '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="6" fill="#fff" stroke="#D5DAE3" filter="drop-shadow(0 2px 6px rgba(23,37,63,.14))"/>' + T(bx + 12, by + 18, kopf, { a: 'start', c: '#17253F', b: 1 }) +
+        zeilen.map(([nm, v, c], k) => (c ? '<rect x="' + (bx + 12) + '" y="' + (by + 30 + k * 18) + '" width="10" height="4" rx="1" fill="' + c + '"/>' : '') + T(bx + 28, by + 36 + k * 18, nm, { a: 'start' }) + T(bx + bw - 12, by + 36 + k * 18, v, { a: 'end', c: '#17253F', b: 1 })).join('') + '</g>';
+    });
+    return s + labs + '</svg>';
+  }
+  function fitVcharts() {
+    S.vcB = S.vcB || {};
+    document.querySelectorAll('.vchart').forEach((b) => { const id = b.dataset.vc, w = Math.floor(b.clientWidth), a = VC[id]; if (a && w > 0 && Math.abs(w - (S.vcB[id] || 0)) > 4) { S.vcB[id] = w; b.innerHTML = vcSvg(a[0], a[1], a[2], a[3]); } });
   }
   V.vorschau = () => {
     const tab = String(S.vorTab || '13'), tabs = pills('vorTab', [['13', '13 Wochen mit Maßnahmen'], ['pi', 'Plan-Ist-Brücke'], ['24', '24 Monate und Stresstest']], tab);
@@ -2455,7 +2486,7 @@
         kopfStat('Tiefster Punkt (Stress)', eur(v.minStress), 'Kunden −10 %, eine Woche später', { t: 'v13', f: 'stress' }, v.minStress < 0 ? 'neg' : '') +
         kopfStat('Maßnahmen in der Basis', eur(v.mb[12]), 'erhalten und zugesagt · verhandelt ' + te(v.mv[12] - v.mb[12]) + ' T€', { t: 'v13', f: 'mass' }) + '</div>';
       html += '<div class="card"><div class="hd"><h2>Freie Liquidität inklusive Kontokorrentlinie</h2><span class="small">Basis = Planung + erhaltene und zugesagte Maßnahmen · Szenario zusätzlich verhandelte · Band = Stress</span></div>' +
-        vorschauChart([{ name: 'Basis mit zugesagten Maßnahmen', farbe: '#17253F', werte: v.basis.map((x) => x + v.kk), punkte: 1, band: v.stress.map((x) => x + v.kk) }, { name: 'Szenario mit verhandelten Maßnahmen', farbe: '#2F6B4F', strich: '3 4', werte: v.mitV.map((x) => x + v.kk) }, { name: 'Stress: Kunden −10 %, eine Woche später', farbe: '#A23B2A', strich: '2 3', werte: v.stress.map((x) => x + v.kk) }], labels, [[w.mind, 'Mindestliquidität ' + te(w.mind) + ' T€', '#B07A12']]) +
+        vorschauChart([{ name: 'Basis mit zugesagten Maßnahmen', farbe: '#17253F', werte: v.frei, punkte: 1, band: v.stress.map((x) => x + v.kk), hk: (j) => ({ t: 'v13w', f: 'frei', j }) }, { name: 'Szenario mit verhandelten Maßnahmen', farbe: '#2F6B4F', strich: '3 4', werte: v.mitV.map((x) => x + v.kk), hk: (j) => ({ t: 'v13w', f: 'szen', j }) }, { name: 'Stress: Kunden −10 %, eine Woche später', farbe: '#A23B2A', strich: '2 3', werte: v.stress.map((x) => x + v.kk), hk: (j) => ({ t: 'v13w', f: 'stress', j }) }], labels, [[w.mind, 'Mindestliquidität ' + te(w.mind) + ' T€', '#B07A12']], { id: 'v13', titel: 'Freie Liquidität inklusive Kontokorrentlinie, 13 Wochen', zusatz: (j) => w.wochen[j].a.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + '–' + w.wochen[j].e.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) }) +
         (v.erste >= 0 ? '<div class="fs-einordnung fs-rot" style="margin-top:10px"><b>Unterdeckung in der Basisprognose ab ' + labels[v.erste] + '.</b> Das ist ein Prüfanlass: Die Geschäftsführung muss die Zahlungsfähigkeit sofort prüfen (lassen). Maßnahmen schaffen Zeit, beseitigen aber keine Insolvenzreife.</div>' : '') + '</div>';
       const rows = (name, arr, o, cls) => '<tr class="' + (cls || '') + '"><td class="l">' + name + '</td>' + arr.map((x, j) => rLink(Object.assign({ j }, o), z0(x), x < 0 ? 'neg' : '')).join('') + '</tr>';
       html += '<div class="card"><div class="hd"><h2>Wochenwerte in €</h2><span class="small">Klick zeigt die Zusammensetzung</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Woche</th>' + labels.map((l) => '<th>' + l + '</th>').join('') + '</tr></thead><tbody>' +
@@ -2488,7 +2519,7 @@
         kopfStat('Tiefster Stand inkl. Linie', eur(st.minS), 'Basis ' + eur(st.minB), { t: 'st', f: 'min' }, st.minS < 0 ? 'neg' : '') + kopfStat('Ergebniswirkung 12 Monate', sg(st.dErg) + ' €', 'aus den gewählten Schocks', { t: 'st', f: 'erg' }, st.dErg < 0 ? 'neg' : '') +
         kopfStat('Eigenkapitalquote in 12 Monaten', p1(st.ekqS), 'Basis ' + p1(st.ekqB), { t: 'st', f: 'ekq' }, st.ekqS < st.ekqB - 0.05 ? 'wn' : '') + '</div>';
       html += '<div class="card"><div class="hd"><h2>Liquidität Monatsende, 24 Monate</h2><span class="small">Dezember 2026 bis November 2028 · Prognose aus der Liquiditätsplanung (Hauptszenario)</span></div>' +
-        vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: st.basis, punkte: 1 }, { name: 'Stress', farbe: '#A23B2A', strich: '5 4', werte: st.stress, band: st.basis }], labels, [[-kk, 'Kontokorrentlinie −' + te(kk) + ' T€', '#A23B2A']]) + '</div>';
+        vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: st.basis, punkte: 1, hk: (j) => ({ t: 'stm', f: 'basis', j }) }, { name: 'Stress', farbe: '#A23B2A', strich: '5 4', werte: st.stress, band: st.basis, hk: (j) => ({ t: 'stm', f: 'stress', j }) }], labels, [[-kk, 'Kontokorrentlinie −' + te(kk) + ' T€', '#A23B2A']], { id: 'm24', titel: 'Liquidität Monatsende, 24 Monate', fmt: (v) => te(v) + ' T€' }) + '</div>';
       const zeileM = (n, arr, o, cls, fmt) => '<tr class="' + (cls || '') + '"><td class="l">' + n + '</td>' + arr.map((x, j) => (o ? rLink(Object.assign({ j }, o), (fmt || te)(x), x < 0 ? 'neg' : '') : '<td class="' + (x < 0 ? 'neg' : '') + '">' + (fmt || te)(x) + '</td>')).join('') + '</tr>';
       html += '<div class="card"><div class="hd"><h2>Monatswerte in T€</h2><span class="small">Ergebnis und Eigenkapital aus demselben Modell wie Liquidität (Plan-GuV, Plan-Bilanz, Liquidität)</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Monat</th>' + labels.map((l) => '<th>' + l + '</th>').join('') + '</tr></thead><tbody>' +
         zeileM('Ergebnis nach Steuern (Prognose)', st.mon.map((i) => bwaW('jue', i, 'fc'))) + zeileM('Eigenkapitalquote', st.mon.map((i) => data().bilanz[i].ek / data().bilanz[i].aktiva * 100), null, '', p1) +
@@ -2889,16 +2920,16 @@
     }
     if (teile.includes('v13')) {
       const v = fw.v13, w = v.w, l = w.wochen.map((x) => 'KW ' + w.kw(x.a));
-      blatt('13 Wochen', '13 Wochen: freie Liquidität inklusive Kontokorrentlinie', ['Woche', 'Planung', 'Maßnahmen (Basis)', 'Basis frei', 'mit verhandelten', 'Stress frei'], l.map((x, j) => [x, w.end[j], v.mb[j], v.frei[j], v.mitV[j] + v.kk, v.stress[j] + v.kk]),
-        'Basis: Planung plus erhaltene und zugesagte Maßnahmen. Stress: Kundenzahlungen −10 % und eine Woche später. Mindestliquidität ' + eur(w.mind) + '.', vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: v.frei, punkte: 1 }, { name: 'mit verhandelten Maßnahmen', farbe: '#2F6B4F', strich: '3 4', werte: v.mitV.map((x) => x + v.kk) }, { name: 'Stress', farbe: '#A23B2A', strich: '2 3', werte: v.stress.map((x) => x + v.kk) }], l, [[w.mind, 'Mindestliquidität', '#B07A12']]));
+      blatt('13 Wochen', '13 Wochen: freie Liquidität inklusive Kontokorrentlinie', ['Woche', 'Planung', 'Maßnahmen (Basis)', 'Basis frei', 'mit verhandelten', 'Stress frei'], l.map((x, j) => [x].concat([w.end[j], v.mb[j], v.frei[j], v.mitV[j] + v.kk, v.stress[j] + v.kk].map(Math.round))),
+        'Basis: Planung plus erhaltene und zugesagte Maßnahmen. Stress: Kundenzahlungen −10 % und eine Woche später. Mindestliquidität ' + eur(w.mind) + '.', vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: v.frei, punkte: 1 }, { name: 'mit verhandelten Maßnahmen', farbe: '#2F6B4F', strich: '3 4', werte: v.mitV.map((x) => x + v.kk) }, { name: 'Stress', farbe: '#A23B2A', strich: '2 3', werte: v.stress.map((x) => x + v.kk) }], l, [[w.mind, 'Mindestliquidität', '#B07A12']], { druck: 1 }));
       const ms = rs().massnahmen; if (ms.length) blatt('Maßnahmen', 'Maßnahmen nach Status', ['Maßnahme', 'Woche', 'Wirkung', 'Status', 'Verantwortlich', 'Nachweis'], ms.map((x) => [x.titel, l[x.woche - 1], x.betrag, MASS_ST[x.status][0], x.verantw, x.nachweis || '–']), 'In der Basis zählen nur erhaltene und zugesagte Maßnahmen.');
     }
     if (teile.includes('m24')) {
       const st = stresstest(), q = st.mon.filter((i, n) => n % 3 === 2), cfg = rs().stress;
       const gew = [cfg.ums ? 'Umsatz −' + cfg.ums + ' %' : ''].concat(SCHOCKS.filter(([k]) => cfg[k]).map(([, n]) => n)).filter(Boolean);
-      blatt('24 Monate', '24 Monate: Liquidität und Stresstest (Quartalsenden)', ['Monat', 'Liquidität Basis', 'Liquidität Stress', 'frei inkl. Linie (Stress)', 'Ergebnis Quartal', 'EK-Quote %'], q.map((i) => { const n = st.mon.indexOf(i); return [M[i].lang, st.basis[n], st.stress[n], st.stress[n] + st.kk, bwaW('jue', i, 'fc') + bwaW('jue', i - 1, 'fc') + bwaW('jue', i - 2, 'fc'), Math.round(data().bilanz[i].ek / data().bilanz[i].aktiva * 1000) / 10]; }),
+      blatt('24 Monate', '24 Monate: Liquidität und Stresstest (Quartalsenden)', ['Monat', 'Liquidität Basis', 'Liquidität Stress', 'frei inkl. Linie (Stress)', 'Ergebnis Quartal', 'EK-Quote %'], q.map((i) => { const n = st.mon.indexOf(i); return [M[i].lang].concat([st.basis[n], st.stress[n], st.stress[n] + st.kk, bwaW('jue', i, 'fc') + bwaW('jue', i - 1, 'fc') + bwaW('jue', i - 2, 'fc')].map(Math.round), [Math.round(data().bilanz[i].ek / data().bilanz[i].aktiva * 1000) / 10]); }),
         'Gewählte Schocks: ' + (gew.length ? gew.join(', ') : 'keine') + '. Reichweite Stress: ' + (st.reichS == null ? 'über 24 Monate' : M[st.mon[st.reichS]].lang) + ', Basis: ' + (st.reichB == null ? 'über 24 Monate' : M[st.mon[st.reichB]].lang) + '. Ergebniswirkung 12 Monate ' + eur(st.dErg) + '.',
-        vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: st.basis, punkte: 1 }, { name: 'Stress', farbe: '#A23B2A', strich: '5 4', werte: st.stress }], st.mon.map((i) => M[i].kurz), [[-st.kk, 'Kontokorrentlinie', '#A23B2A']]));
+        vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: st.basis, punkte: 1 }, { name: 'Stress', farbe: '#A23B2A', strich: '5 4', werte: st.stress }], st.mon.map((i) => M[i].kurz), [[-st.kk, 'Kontokorrentlinie', '#A23B2A']], { druck: 1 }));
     }
     if (teile.includes('cov') && RD().finanzierungen.length) {
       const cov = covenants();
@@ -3016,7 +3047,7 @@
     document.title = 'Delta – ' + v.title;
     document.getElementById('app').classList.toggle('eng', !!S.eng);
     const pg = document.querySelector('main.page'); if (pg) { tipsAus(document.getElementById('app')); tabellenAusbauen(pg, route); wirkungVorschau(); }
-    fitChart();
+    fitChart(); fitVcharts();
   }
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
