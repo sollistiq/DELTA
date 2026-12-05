@@ -1,6 +1,6 @@
 # Delta · Datenbank mit Mandantentrennung
 
-Stand 03.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert auf Supabase und auf einer reinen PostgreSQL-Datenbank, etwa STACKIT PostgreSQL Flex.
+Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert auf Supabase und auf einer reinen PostgreSQL-Datenbank, etwa STACKIT PostgreSQL Flex.
 
 ## Inhalt
 
@@ -9,9 +9,13 @@ Stand 03.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `migrations/20261203_01_mandanten_und_rechte.sql` | Tabellen, Rechteprüfung, Zeilenrechte (RLS), Protokoll, Budgets und Freigaben |
 | `migrations/20261203_02_grunddaten.sql` | Funktionen, Sonderrechte und die sechs Standardrollen wie im Prototyp |
 | `migrations/20261203_03_obligo.sql` | Obligo: importierte Rechnungen und Bestellungen, Bewertung, Import-Funktion, Budgetstand ohne Doppelzählung |
+| `migrations/20261205_04_anlagen.sql` | Anlagen zu Budgetanfragen (Angebote, Kostenvoranschläge), Regel „Angebot erforderlich ab“ |
+| `supabase/01_einrichtung.sql` | alle Migrationen in einer Datei für den SQL Editor, erzeugt mit `supabase/erzeugen.sh` |
+| `supabase/03_speicher_anlagen.sql` | Dateispeicher (Supabase Storage) für die Anlagen, dünne Regeln |
 | `tests/10_musterdaten.sql` | zwei Mandanten, sieben Benutzer, Buchungen, Budgets (nur für Tests) |
 | `tests/20_rechte_tests.sql` | 47 Prüfungen: wer sieht was, wer darf was |
 | `tests/30_obligo_tests.sql` | 28 Prüfungen zum Obligo: Import, Bewertung, keine Doppelzählung, Rechte |
+| `tests/40_anlagen_tests.sql` | 25 Prüfungen zu Anlagen: Dateityp und Größe, Sichtbarkeit, Löschen nur vor der ersten Entscheidung, Regel „Angebot ab“ |
 | `tests/ausfuehren.sh` | spielt alles in eine leere Testdatenbank und führt die Prüfungen aus |
 
 ## So funktioniert die Trennung
@@ -36,6 +40,13 @@ Stand 03.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
    - Rechnungen mit Bezug auf eine ERP-Bestellung oder eine Budgetanfrage (A-0101 …) mindern diese. `budget_stand` zählt dadurch nichts doppelt.
    - Entscheidungen bei Prüfhinweisen hängen an Lieferant und Belegnummer. Sie überstehen neue Importe, solange der Beleg in der Liste bleibt.
    - Sichtbar ist ein Beleg nur mit dem Recht „Obligo“: mit Budget, wenn das Budget sichtbar ist, ohne Budget nur mit „Alle Budgets sehen“.
+
+10. **Anlagen zu Budgetanfragen** (Migration 04):
+   - Erlaubt sind PDF, JPG und PNG bis 10 MB. Die Tabelle `anfrage_anlagen` hält Dateiname, Art, Größe, SHA-256-Prüfsumme und den Speicherort; die Datei selbst liegt in einem S3-kompatiblen Speicher.
+   - Wer die Anfrage sieht, sieht ihre Anlagen. Hochladen darf, wer Budgets bearbeiten darf und die Anfrage sieht.
+   - Entfernen darf nur, wer hochgeladen hat, oder ein Administrator, und nur bis zur ersten Entscheidung. Danach hochgeladene Anlagen sind als „nachgereicht“ markiert. Ändern ist nie möglich.
+   - Regel `budget_regeln.angebot_ab` (leer = keine Pflicht, 0 = bei jeder Anfrage): `anfrage_entscheiden` gibt erst frei, wenn ein Angebot oder Kostenvoranschlag angehängt ist. Ablehnen geht immer.
+   - Auf Supabase regelt `supabase/03_speicher_anlagen.sql` den Speicher. Er prüft nur, ob zur Datei eine sichtbare Anlage existiert.
 
 Den angemeldeten Benutzer liefert `delta.ich()`. Das ist der einzige plattformabhängige Punkt.
 

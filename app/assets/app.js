@@ -1019,6 +1019,146 @@
     ['B-26-1190', 'p2608', 'it', 'Softwarehaus Sieger GmbH', 'ERP-Lizenzen Jahresgebühr', 19000],
     ['B-26-1185', 'p2611', 'mat', 'Stahlhandel Westfalen GmbH', 'Profile HEB 300 für Kranbahn', 52000]
   ];
+  // ---------- Anlagen zu Anfragen (Angebote, Kostenvoranschläge) ----------
+  // Dateien über die Datenschicht (DeltaDaten.anlagen), Beschreibung bei der Anfrage. Löschen nur bis zur ersten Entscheidung.
+  const ANL_ART = { angebot: 'Angebot', kostenvoranschlag: 'Kostenvoranschlag', sonstiges: 'Sonstiges' };
+  const ANL_ACCEPT = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
+  const kb = (n) => (n >= 1048576 ? nf1.format(n / 1048576) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+  const angebotNoetig = (a) => BUDS.regeln.angebot >= 0 && a.betrag >= BUDS.regeln.angebot;
+  const hatAngebot = (a) => (a.anlagen || []).some((x) => x.art !== 'sonstiges');
+  const darfAnlage = () => permR('budgets') === 2;
+  const darfAnlageLoeschen = (a, x) => darfAnlage() && !a.schritte.length && (x.vonId === ich().id || istAdmin());
+  const anlTyp = (t) => (t === 'application/pdf' ? 'PDF' : t === 'image/png' ? 'PNG' : 'JPG');
+  let ANL_NEU = [], ANL_URL = null;
+
+  // Kleine PDF-Datei für die Musteranlagen (Helvetica, WinAnsi), damit die Vorschau ohne Upload funktioniert
+  function musterPdf(z) {
+    const BR = { '.': 278, ',': 278, ' ': 278, '€': 556, '%': 889, '(': 333, ')': 333 };
+    const breite = (t, gr) => [...t].reduce((a, c) => a + (BR[c] || 556), 0) * gr / 1000;
+    const kod = (t) => [...t].map((c) => { const n = c === '€' ? 128 : c === '–' ? 150 : c.charCodeAt(0); return c === '(' || c === ')' || c === '\\' ? '\\' + c : n > 126 ? '\\' + n.toString(8) : c; }).join('');
+    const inhalt = '0.09 0.15 0.25 RG 1.2 w 56 770 m 539 770 l S\n' + z.map((l) => 'BT /F' + (l.f || 1) + ' ' + (l.gr || 10) + ' Tf ' + (l.r ? (l.x - breite(l.t, l.gr || 10)).toFixed(1) : l.x || 56) + ' ' + l.y + ' Td (' + kod(l.t) + ') Tj ET').join('\n');
+    const obj = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+      '<< /Length ' + inhalt.length + ' >>\nstream\n' + inhalt + '\nendstream'];
+    let pdf = '%PDF-1.4\n'; const off = [];
+    obj.forEach((o, i) => { off.push(pdf.length); pdf += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    const x = pdf.length;
+    return pdf + 'xref\n0 ' + (obj.length + 1) + '\n0000000000 65535 f \n' + off.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size ' + (obj.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF\n';
+  }
+  const angebotZeilen = (firma, nr, datum, an, pos, lieferung) => {
+    const z = [{ t: firma, f: 2, gr: 15, y: 785 }, { t: 'Angebot ' + nr, f: 2, gr: 12, y: 735 }, { t: datum, y: 735, x: 539, r: 1 },
+      { t: 'An: ' + an, y: 712 }, { t: 'Pos.', f: 2, y: 672 }, { t: 'Bezeichnung', f: 2, y: 672, x: 90 }, { t: 'Betrag netto', f: 2, y: 672, x: 539, r: 1 }];
+    const e2 = (v) => nf2.format(v) + ' €';
+    let y = 652, s = 0;
+    pos.forEach(([txt, v], i) => { z.push({ t: String(i + 1), y }, { t: txt, y, x: 90 }, { t: e2(v), y, x: 539, r: 1 }); s += v; y -= 18; });
+    y -= 8;
+    [['Summe netto', s, 2], ['zzgl. 19 % USt', s * 0.19, 1], ['Gesamt brutto', s * 1.19, 2]].forEach(([t, v, f]) => { z.push({ t, y, x: 330, f }, { t: e2(v), y, x: 539, r: 1, f }); y -= 18; });
+    z.push({ t: lieferung, y: y - 20 }, { t: 'Gültig 30 Tage. Es gelten unsere Liefer- und Zahlungsbedingungen.', y: y - 38 },
+      { t: 'Musterdatei für den Delta-Prototyp. Firma und Angaben sind fiktiv.', gr: 8, y: 60 });
+    return z;
+  };
+  const ANL_MUSTER = [
+    { anfrage: 'A-0103', id: 'M-A0103-1', name: 'Angebot AN-26-0418 Werkzeugbau Kessler.pdf', typ: 'application/pdf', art: 'angebot', von: 'Dirk Hanses (Instandhaltung)', vonId: '', am: '27.11.2026 07:44', muster: true,
+      zeilen: angebotZeilen('Werkzeugbau Kessler', 'AN-26-0418', 'Kirchhundem, 26.11.2026', 'Musterfirma Metallbau GmbH, Instandhaltung', [['Motorspindel komplett, Austauschteil', 18900], ['Ein- und Ausbau, Inbetriebnahme', 2600], ['Spindelvermessung mit Protokoll', 900]], 'Lieferzeit: 3 Wochen nach Auftrag · Zahlungsziel 30 Tage netto') },
+    { anfrage: 'A-0104', id: 'M-A0104-1', name: 'Angebot 2026-1187 Schweißtechnik Bode.pdf', typ: 'application/pdf', art: 'angebot', von: 'Jan Becker (Schichtleitung Schweißerei)', vonId: '', am: '01.12.2026 10:28', muster: true,
+      zeilen: angebotZeilen('Schweißtechnik Bode GmbH', '2026-1187', 'Arnsberg, 30.11.2026', 'Musterfirma Metallbau GmbH, Schweißerei', [['MIG/MAG-Schweißgerät 500 A, wassergekühlt', 12950], ['Drahtvorschubkoffer mit 10 m Schlauchpaket', 1450], ['Einweisung vor Ort, 4 Stunden', 400]], 'Lieferzeit: ab Lager, 5 Werktage · Zahlungsziel 14 Tage netto') }
+  ];
+  ANL_MUSTER.forEach((x) => { x.groesse = musterPdf(x.zeilen).length; });
+
+  function anlagenListe(a) {
+    const xs = a.anlagen || [], fehlt = angebotNoetig(a) && !hatAngebot(a);
+    return '<div class="anl-liste">' + xs.map((x) => '<button class="anl" data-act="anlzeig" data-a="' + a.id + '" data-id="' + esc(x.id) + '" title="' + ANL_ART[x.art] + ' · ' + anlTyp(x.typ) + ', ' + kb(x.groesse) + ' · ' + esc(x.von) + ', ' + x.am + '"><b>' + anlTyp(x.typ) + '</b><span>' + esc(x.name) + '</span></button>').join('') +
+      (fehlt ? '<span class="badge gb" title="Regel: Angebot oder Kostenvoranschlag ab ' + eur(BUDS.regeln.angebot) + '">Angebot fehlt</span>' : '') +
+      (darfAnlage() ? '<button class="anl neu" data-act="anlneu" data-a="' + a.id + '">+ Anlage</button>' : '') + '</div>';
+  }
+  function anlNeuZeigen() {
+    const box = document.getElementById('nb-anl-liste'); if (!box) return;
+    box.innerHTML = ANL_NEU.map((x, i) => '<span class="anl wahl"><b>' + anlTyp(x.info.typ) + '</b><span>' + esc(x.name) + ', ' + kb(x.info.groesse) + '</span><select data-anlart="' + i + '" aria-label="Art für ' + esc(x.name) + '">' + Object.entries(ANL_ART).map(([k, l]) => '<option value="' + k + '"' + (k === x.art ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><button class="x" data-act="anlnab" data-i="' + i + '" aria-label="' + esc(x.name) + ' entfernen">×</button></span>').join('');
+  }
+  async function anlagenAblegen(liste, nachgereicht) {
+    const out = [];
+    for (const x of liste) {
+      const id = 'AN-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      await window.DeltaDaten.anlagen.speichern(id, x.info.blob);
+      out.push({ id, name: x.name, typ: x.info.typ, groesse: x.info.groesse, sha: x.info.sha256, art: x.art, von: ich().name, vonId: ich().id, am: jetzt(), nachgereicht: nachgereicht || undefined });
+    }
+    return out;
+  }
+  async function anfrageMitAnlagen(an) {
+    try { an.anlagen = await anlagenAblegen(ANL_NEU); } catch (e) { alertHint(esc(e.message)); return; }
+    ANL_NEU = [];
+    BUDS.anfragen.push(an); budSpeichern();
+    protokoll('Anfrage ' + an.id + ' angelegt: ' + an.text + ', ' + eur(an.betrag) + (an.anlagen.length ? ', ' + an.anlagen.length + (an.anlagen.length === 1 ? ' Anlage' : ' Anlagen') : ''));
+    S.anfF = 'offen'; render(); alertHint('Anfrage ' + an.id + ' abgesendet an ' + uName(naechster(an).wer) + '.');
+  }
+  async function dateienPruefen(files, art) {
+    const ok = [], fehler = [];
+    for (const f of files) { try { ok.push({ name: f.name.replace(/[\u0000-\u001F]/g, '').slice(0, 200), art, info: await window.DeltaDaten.anlagen.pruefen(f) }); } catch (e) { fehler.push(esc(f.name) + ': ' + esc(e.message)); } }
+    return { ok, fehler };
+  }
+  const anfrage = (id) => BUDS.anfragen.find((x) => x.id === id);
+
+  function anlageNeuDrawer(aid) {
+    const a = anfrage(aid); if (!a || !darfAnlage()) return;
+    drawer('Anlage zu ' + a.id, esc(a.text) + ' · ' + eur(a.betrag),
+      '<div class="bform" style="grid-template-columns:1fr 1fr"><label class="small">Art<select class="sel eingabe" id="anl-art">' + Object.entries(ANL_ART).map(([k, l]) => '<option value="' + k + '">' + l + '</option>').join('') + '</select></label>' +
+      '<label class="small">Datei<input type="file" class="eingabe" id="anl-datei" multiple accept="' + ANL_ACCEPT + '"></label></div>' +
+      '<p class="small" style="margin:10px 0">PDF, JPG oder PNG, bis 10 MB je Datei. ' + (a.schritte.length ? 'Zu dieser Anfrage gibt es schon eine Entscheidung. Die Anlage wird als nachgereicht protokolliert und lässt sich danach nicht mehr entfernen.' : 'Bis zur ersten Entscheidung kann die hochladende Person die Anlage wieder entfernen.') + '</p>' +
+      '<button class="btn" data-act="anlhoch" data-a="' + a.id + '">Hochladen</button><div id="anl-msg" class="small" style="margin-top:8px"></div>');
+  }
+  async function anlageDrawer(aid, id) {
+    const a = anfrage(aid), x = a && (a.anlagen || []).find((y) => y.id === id); if (!x) return;
+    let blob = null; try { blob = await window.DeltaDaten.anlagen.laden(id); } catch (e) { blob = null; }
+    if (!blob && x.muster) { const m = ANL_MUSTER.find((y) => y.id === id); if (m) blob = new Blob([musterPdf(m.zeilen)], { type: 'application/pdf' }); }
+    if (blob && !x.sha) { const h = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()); x.sha = Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, '0')).join(''); }
+    if (ANL_URL) URL.revokeObjectURL(ANL_URL);
+    ANL_URL = blob ? URL.createObjectURL(blob) : null;
+    const vorschau = !blob ? '<div class="hint">Die Datei liegt nicht in diesem Browser. Im Prototyp bleiben Anlagen in dem Browser, in dem sie hochgeladen wurden. Mit der Datenbank-Anbindung liegen sie zentral.</div>'
+      : x.typ === 'application/pdf' ? '<iframe class="anl-vorschau" src="' + ANL_URL + '#view=FitH" title="Vorschau ' + esc(x.name) + '"></iframe>' : '<img class="anl-bild" src="' + ANL_URL + '" alt="' + esc(x.name) + '">';
+    drawer(esc(x.name), ANL_ART[x.art] + ' · ' + anlTyp(x.typ) + ', ' + kb(x.groesse) + ' · Anfrage ' + a.id + ' ' + esc(a.text),
+      (blob ? '<div class="anl-knoepfe"><a class="btn gh" href="' + ANL_URL + '" target="_blank" rel="noopener">In neuem Tab öffnen</a><a class="btn gh" href="' + ANL_URL + '" download="' + esc(x.name) + '">Herunterladen</a>' +
+        (darfAnlageLoeschen(a, x) ? '<button class="btn gh" data-act="anlweg" data-a="' + a.id + '" data-id="' + esc(x.id) + '">Entfernen</button>' : '') + '</div>' : '') + vorschau +
+      '<table class="t" style="margin-top:12px"><tbody><tr><td class="l">Art</td><td class="l">' + ANL_ART[x.art] + '</td></tr><tr><td class="l">Hochgeladen</td><td class="l">' + esc(x.von) + ', ' + x.am + (x.nachgereicht ? ' · nachgereicht' : '') + '</td></tr>' +
+      '<tr><td class="l">Prüfsumme (SHA-256)</td><td class="l small" style="white-space:normal;word-break:break-all">' + (x.sha || '–') + '</td></tr></tbody></table>' +
+      '<p class="small" style="margin-top:10px">' + (a.schritte.length ? 'Nach der ersten Entscheidung lassen sich Anlagen nicht mehr entfernen.' : 'Bis zur ersten Entscheidung kann die hochladende Person die Anlage entfernen.') + ' Die Prüfsumme belegt, dass die Datei seit dem Hochladen unverändert ist.</p>');
+  }
+  document.addEventListener('click', async (e) => {
+    const el = e.target.closest('[data-act]'); if (!el || !el.dataset.act.startsWith('anl')) return;
+    const act = el.dataset.act;
+    if (act === 'anlzeig') return anlageDrawer(el.dataset.a, el.dataset.id);
+    if (act === 'anlneu') return anlageNeuDrawer(el.dataset.a);
+    if (act === 'anlnab') { ANL_NEU.splice(+el.dataset.i, 1); wirkungVorschau(); return; }
+    if (act === 'anlhoch') {
+      const a = anfrage(el.dataset.a), inp = document.getElementById('anl-datei'), msg = document.getElementById('anl-msg');
+      if (!a || !darfAnlage()) return;
+      if (!inp.files.length) { msg.innerHTML = '<span class="neg">Bitte eine Datei wählen.</span>'; return; }
+      el.disabled = true;
+      const { ok, fehler } = await dateienPruefen([...inp.files], document.getElementById('anl-art').value);
+      if (fehler.length) { msg.innerHTML = '<span class="neg">' + fehler.join('<br>') + '</span>'; el.disabled = false; return; }
+      let neu; try { neu = await anlagenAblegen(ok, a.schritte.length > 0); } catch (x) { msg.innerHTML = '<span class="neg">' + esc(x.message) + '</span>'; el.disabled = false; return; }
+      a.anlagen = (a.anlagen || []).concat(neu); budSpeichern();
+      neu.forEach((x) => protokoll('Anlage zu ' + a.id + (x.nachgereicht ? ' nachgereicht: ' : ' hinzugefügt: ') + x.name + ' (' + ANL_ART[x.art] + ')'));
+      closeDrawer(); render(); alertHint(neu.length === 1 ? 'Anlage zu ' + a.id + ' gespeichert.' : neu.length + ' Anlagen zu ' + a.id + ' gespeichert.'); return;
+    }
+    if (act === 'anlweg') {
+      const a = anfrage(el.dataset.a), x = a && (a.anlagen || []).find((y) => y.id === el.dataset.id);
+      if (!x || !darfAnlageLoeschen(a, x)) return;
+      a.anlagen = a.anlagen.filter((y) => y !== x); budSpeichern();
+      try { await window.DeltaDaten.anlagen.entfernen(x.id); } catch (z) { /* Datei war nicht im Browser */ }
+      protokoll('Anlage zu ' + a.id + ' entfernt: ' + x.name);
+      closeDrawer(); render(); alertHint('Anlage entfernt.');
+    }
+  });
+  document.addEventListener('change', async (e) => {
+    if (e.target.dataset && e.target.dataset.anlart != null) { const x = ANL_NEU[+e.target.dataset.anlart]; if (x) { x.art = e.target.value; wirkungVorschau(); } return; }
+    if (e.target.id !== 'nb-anl' || !e.target.files.length) return;
+    const { ok, fehler } = await dateienPruefen([...e.target.files], (document.getElementById('nb-anl-art') || {}).value || 'angebot');
+    ANL_NEU = ANL_NEU.concat(ok); e.target.value = '';
+    wirkungVorschau();
+    if (fehler.length) alertHint(fehler.join('<br>'));
+  });
+
   const VERTEILUNG = [['1', 'einmalig im Dezember 2026'], ['3', 'gleichmäßig Dez 2026 – Feb 2027'], ['12', 'gleichmäßig über 12 Monate ab Dez 2026']];
   let BUDS; try { BUDS = JSON.parse(localStorage.getItem('delta-budgets-1')) || null; } catch (e) { BUDS = null; }
   if (!BUDS) BUDS = {
@@ -1034,6 +1174,9 @@
     ]
   };
   const budSpeichern = () => { try { localStorage.setItem('delta-budgets-1', JSON.stringify(BUDS)); } catch (e) {} };
+  // Anlagen zu Anfragen (05.12.2026): Regel „Angebot erforderlich ab“ und Musteranlagen auch für gespeicherte Stände
+  if (BUDS.regeln.angebot == null) BUDS.regeln.angebot = 10000;
+  if (!BUDS.anlagenMuster) { BUDS.anlagenMuster = true; ANL_MUSTER.forEach((x) => { const a = BUDS.anfragen.find((y) => y.id === x.anfrage); if (a && !(a.anlagen || []).length) a.anlagen = [Object.assign({}, x)]; }); }
   const rnd = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const BJ0 = D.idx('2026-01');
   const bIst = () => Math.min(11, iIst - BJ0);              // letzter Ist-Monat im Budgetjahr (0 = Januar)
@@ -1121,16 +1264,16 @@
     const b = budget(a.budget), st = status(a), w = wirkung(a), stufen = weg(a), n = naechster(a);
     const wegTxt = stufen.map((s, i) => { const x = a.schritte[i]; return '<div class="fstufe ' + (x ? (x.ok ? 'ok' : 'nein') : i === a.schritte.length && st === 'offen' ? 'jetzt' : '') + '"><span>' + (x ? (x.ok ? '✓' : '✕') : i + 1) + '</span>' + esc(uName(s.wer)) + ' <span class="small">· ' + s.typ + (x ? ', ' + x.am.slice(0, 10) : '') + '</span>' + (x && x.grund ? '<div class="small">„' + esc(x.grund) + '“</div>' : '') + '</div>'; }).join('');
     const sb = { offen: 'gb', freigegeben: 'gr', abgelehnt: 'rt' }[st];
-    return '<tr><td class="l"><b>' + a.id + '</b><div class="small">' + a.am.slice(0, 10) + '</div></td><td class="l" style="white-space:normal;min-width:220px"><b>' + esc(a.text) + '</b><div class="small">' + esc(a.lieferant) + ' · ' + esc(a.von) + '</div><div class="small">' + b.code + ' ' + esc(b.name) + ' · ' + KA[a.ka] + (a.vert !== '1' ? ' · ' + VERTEILUNG.find((v) => v[0] === a.vert)[1] : '') + '</div></td><td>' + eur(a.betrag) + '</td>' +
+    return '<tr><td class="l"><b>' + a.id + '</b><div class="small">' + a.am.slice(0, 10) + '</div></td><td class="l" style="white-space:normal;min-width:220px"><b>' + esc(a.text) + '</b><div class="small">' + esc(a.lieferant) + ' · ' + esc(a.von) + '</div><div class="small">' + b.code + ' ' + esc(b.name) + ' · ' + KA[a.ka] + (a.vert !== '1' ? ' · ' + VERTEILUNG.find((v) => v[0] === a.vert)[1] : '') + '</div>' + anlagenListe(a) + '</td><td>' + eur(a.betrag) + '</td>' +
       '<td class="l" style="white-space:nowrap;min-width:200px"><div class="small">verfügbar ' + eur(w.vorFrei) + ' → <b class="' + (w.nachFrei < 0 ? 'neg' : '') + '">' + eur(w.nachFrei) + '</b></div><div class="small">Hochrechnung ' + p1(w.hrVor) + ' → <b class="' + (w.hrNach > BUDS.regeln.grenze ? 'neg' : '') + '">' + p1(w.hrNach) + '</b></div></td>' +
       '<td class="l" style="min-width:200px">' + wegTxt + '</td><td class="l"><span class="badge ' + sb + '">' + st + '</span>' + (st === 'offen' && n ? '<div class="small" style="margin-top:3px">wartet auf ' + esc(uName(n.wer)) + '</div>' : '') + '</td>' +
-      '<td class="l">' + (darfEntscheiden(a) ? '<div class="fknoepfe"><button class="btn" data-act="bfrei" data-id="' + a.id + '">' + (n.wer === ich().id ? 'Freigeben' : 'In Vertretung freigeben') + '</button><input class="eingabe" id="grund-' + a.id + '" placeholder="Begründung bei Ablehnung" aria-label="Begründung bei Ablehnung ' + a.id + '"><button class="btn gh" data-act="bab" data-id="' + a.id + '">Ablehnen</button></div>' : '') + '</td></tr>';
+      '<td class="l">' + (darfEntscheiden(a) ? '<div class="fknoepfe"><button class="btn" data-act="bfrei" data-id="' + a.id + '"' + (angebotNoetig(a) && !hatAngebot(a) ? ' disabled title="Erst Angebot oder Kostenvoranschlag anhängen"' : '') + '>' + (n.wer === ich().id ? 'Freigeben' : 'In Vertretung freigeben') + '</button><input class="eingabe" id="grund-' + a.id + '" placeholder="Begründung bei Ablehnung" aria-label="Begründung bei Ablehnung ' + a.id + '"><button class="btn gh" data-act="bab" data-id="' + a.id + '">Ablehnen</button></div>' : '') + '</td></tr>';
   }
   function budAnfragen(vis) {
     const ids = vis.map((b) => b.id), alle = BUDS.anfragen.filter((a) => ids.includes(a.budget)).slice().reverse();
     const f = S.anfF, list = alle.filter((a) => f === 'alle' || (f === 'mir' ? darfEntscheiden(a) : status(a) === 'offen'));
     const darf = permR('budgets') === 2;
-    return '<div class="card"><div class="hd">' + pills('anfF', [['mir', 'Von mir freizugeben'], ['offen', 'Alle offenen'], ['alle', 'Alle Anfragen']], f) + '<span class="small">Bis ' + eur(BUDS.regeln.stufe2) + ' entscheidet die Budgetverantwortung, darüber zusätzlich die Geschäftsführung' + (BUDS.regeln.ueber === 'gf' ? ', ebenso wenn die Hochrechnung das Budget überschreitet' : '') + '</span></div>' +
+    return '<div class="card"><div class="hd">' + pills('anfF', [['mir', 'Von mir freizugeben'], ['offen', 'Alle offenen'], ['alle', 'Alle Anfragen']], f) + '<span class="small">Bis ' + eur(BUDS.regeln.stufe2) + ' entscheidet die Budgetverantwortung, darüber zusätzlich die Geschäftsführung' + (BUDS.regeln.ueber === 'gf' ? ', ebenso wenn die Hochrechnung das Budget überschreitet' : '') + (BUDS.regeln.angebot >= 0 ? ' · Angebot als Anlage ' + (BUDS.regeln.angebot ? 'ab ' + eur(BUDS.regeln.angebot) : 'bei jeder Anfrage') : '') + '</span></div>' +
       (list.length ? '<div class="tbox"><table class="t anft"><thead><tr><th class="l">Nr.</th><th class="l">Anfrage</th><th>Betrag</th><th class="l">Budgetwirkung</th><th class="l">Freigabeweg</th><th class="l">Status</th><th class="l"></th></tr></thead><tbody>' + list.map(anfrageZeile).join('') + '</tbody></table></div>' : '<p class="small">Keine Anfragen in dieser Auswahl.</p>') + '</div>' +
       (darf ? '<div class="card" id="b-form"><h2>Neue Anfrage</h2><p class="small" style="margin:4px 0 12px">Die Budgetwirkung erscheint sofort. Nach dem Absenden geht die Anfrage an die zuständige Person.</p><div class="bform">' +
         '<label class="small">Budget<select class="sel eingabe" id="nb-budget" data-bfeld="1">' + vis.map((b) => '<option value="' + b.id + '">' + b.code + ' ' + esc(b.name) + '</option>').join('') + '</select></label>' +
@@ -1139,7 +1282,9 @@
         '<label class="small">Lieferant<input class="eingabe" id="nb-lief" placeholder="Name des Lieferanten"></label>' +
         '<label class="small">Betrag netto in €<input class="eingabe" id="nb-betrag" data-bfeld="1" inputmode="decimal" placeholder="0"></label>' +
         '<label class="small">Verteilung<select class="sel eingabe" id="nb-vert" data-bfeld="1">' + VERTEILUNG.map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('') + '</select></label>' +
-        '<label class="small">Antragsteller<input class="eingabe" id="nb-von" value="' + esc(ich().name) + '"></label></div>' +
+        '<label class="small">Antragsteller<input class="eingabe" id="nb-von" value="' + esc(ich().name) + '"></label>' +
+        '<div class="anl-neu"><span class="small">Anlagen: Angebot, Kostenvoranschlag</span><div class="anl-zeile"><select class="sel eingabe" id="nb-anl-art" aria-label="Art der Anlage">' + Object.entries(ANL_ART).map(([k, l]) => '<option value="' + k + '">' + l + '</option>').join('') + '</select>' +
+        '<label class="btn gh anl-waehlen">Datei wählen<input type="file" class="vh" id="nb-anl" multiple accept="' + ANL_ACCEPT + '"></label><span class="small">PDF, JPG oder PNG, bis 10 MB je Datei</span></div><div id="nb-anl-liste" class="anl-liste"></div></div></div>' +
         '<div id="b-wirkung" class="bwirk small"></div><div style="margin-top:10px"><button class="btn" data-act="banfrage">Anfrage absenden</button></div></div>' : '');
   }
   function wirkungVorschau() {
@@ -1151,7 +1296,9 @@
     const a = { budget: bid, ka: kaSel.value, betrag, vert: document.getElementById('nb-vert').value, schritte: [] };
     const w = wirkung(a), stufen = weg(a), sperre2 = BUDS.regeln.ueber === 'block' && w.hrNach > BUDS.regeln.grenze;
     document.getElementById('b-wirkung').innerHTML = '<b>Budgetwirkung ' + b.code + ' ' + esc(b.name) + ':</b> verfügbar ' + eur(w.vorFrei) + ' → <b class="' + (w.nachFrei < 0 ? 'neg' : '') + '">' + eur(w.nachFrei) + '</b> · Hochrechnung ' + p1(w.hrVor) + ' → <b class="' + (w.hrNach > BUDS.regeln.grenze ? 'neg' : '') + '">' + p1(w.hrNach) + '</b>' + (a.vert !== '1' ? ' · im Jahr 2026 wirksam: ' + eur(w.v) : '') +
-      '<br>Freigabeweg: ' + stufen.map((s) => esc(uName(s.wer)) + ' (' + s.typ + ')').join(' → ') + (sperre2 ? '<br><b class="neg">Die Anfrage würde das Budget überschreiten und ist nach den Regeln gesperrt.</b>' : '');
+      '<br>Freigabeweg: ' + stufen.map((s) => esc(uName(s.wer)) + ' (' + s.typ + ')').join(' → ') + (sperre2 ? '<br><b class="neg">Die Anfrage würde das Budget überschreiten und ist nach den Regeln gesperrt.</b>' : '') +
+      (angebotNoetig(a) ? '<br>' + (ANL_NEU.some((x) => x.art !== 'sonstiges') ? '✓ Angebot oder Kostenvoranschlag angehängt.' : '<b class="wn">Ab ' + eur(BUDS.regeln.angebot) + ' ist ein Angebot oder Kostenvoranschlag als Anlage erforderlich.</b>') : '');
+    anlNeuZeigen();
   }
   document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.bfeld) wirkungVorschau(); });
 
@@ -1163,6 +1310,7 @@
       '<tr><td class="l">Budgetgrenze</td><td class="l">' + sel('grenze', [[100, '100 % des Budgets'], [105, '105 % des Budgets'], [110, '110 % des Budgets']]) + '</td></tr>' +
       '<tr><td class="l">Zweite Freigabe durch die Geschäftsführung ab</td><td class="l">' + sel('stufe2', [[5000, '5.000 €'], [10000, '10.000 €'], [25000, '25.000 €'], [50000, '50.000 €']]) + '</td></tr>' +
       '<tr><td class="l">Wenn eine Anfrage die Budgetgrenze überschreitet</td><td class="l">' + sel('ueber', [['warn', 'nur warnen'], ['gf', 'Geschäftsführung muss zusätzlich freigeben'], ['block', 'Anfrage sperren']]) + '</td></tr>' +
+      '<tr><td class="l">Angebot oder Kostenvoranschlag als Anlage erforderlich</td><td class="l">' + sel('angebot', [[-1, 'keine Pflicht'], [0, 'bei jeder Anfrage'], [5000, 'ab 5.000 €'], [10000, 'ab 10.000 €'], [25000, 'ab 25.000 €']]) + '</td></tr>' +
       '<tr><td class="l">Erinnerung und Eskalation an die nächste Stufe nach</td><td class="l">' + sel('eskal', [[2, '2 Werktagen'], [3, '3 Werktagen'], [5, '5 Werktagen']]) + '</td></tr>' +
       '</tbody></table><p class="small" style="margin-top:10px">Budgetverantwortliche sehen nur ihre eigenen Budgets. Wer alle Budgets sieht, steuert das Recht „Alle Budgets sehen“ je Rolle oder je Benutzer unter <a href="#/zugriffe">Zugriffe im Mandanten</a>. Benachrichtigungen per E-Mail folgen mit der Datenbank-Anbindung.</p></div>';
   }
@@ -1910,6 +2058,7 @@
     if (a === 'oblmuster') { e.preventDefault(); if (permR('obligo') !== 2) return; delete OBL[S.mandant]; oblStand(); oblSpeichern(); OBLV = null; protokoll('Obligo: Musterdaten wiederhergestellt'); render(); return; }
     if (a === 'bfrei' || a === 'bab') {
       const an = BUDS.anfragen.find((x) => x.id === el.dataset.id); if (!an || !darfEntscheiden(an)) return;
+      if (a === 'bfrei' && angebotNoetig(an) && !hatAngebot(an)) { alertHint('Freigabe erst mit Angebot oder Kostenvoranschlag als Anlage (Regel ab ' + eur(BUDS.regeln.angebot) + ').'); return; }
       const n = naechster(an), ok = a === 'bfrei', grund = ok ? '' : (document.getElementById('grund-' + an.id) || {}).value || '';
       const stufen = weg(an);
       an.schritte.push({ wer: n.wer, am: jetzt(), ok, grund: grund || undefined, vertretung: n.wer !== ich().id ? ich().name : undefined });
@@ -1923,8 +2072,8 @@
       if (!g('nb-text').trim() || betrag <= 0) { alertHint('Bitte Bezeichnung und Betrag angeben.'); return; }
       const an = { id: 'A-' + String(101 + BUDS.anfragen.length).padStart(4, '0'), status: 'offen', budget: g('nb-budget'), ka: g('nb-ka'), text: g('nb-text').trim(), lieferant: g('nb-lief').trim() || '–', betrag, vert: g('nb-vert'), von: g('nb-von').trim() || ich().name, am: jetzt(), schritte: [] };
       if (BUDS.regeln.ueber === 'block' && wirkung(an).hrNach > BUDS.regeln.grenze) { alertHint('Die Anfrage würde das Budget überschreiten und ist nach den Regeln gesperrt.'); return; }
-      BUDS.anfragen.push(an); budSpeichern(); protokoll('Anfrage ' + an.id + ' angelegt: ' + an.text + ', ' + eur(betrag));
-      S.anfF = 'offen'; render(); alertHint('Anfrage ' + an.id + ' abgesendet an ' + uName(naechster(an).wer) + '.'); return;
+      if (angebotNoetig(an) && !ANL_NEU.some((x) => x.art !== 'sonstiges')) { alertHint('Für Anfragen ab ' + eur(BUDS.regeln.angebot) + ' ist ein Angebot oder Kostenvoranschlag als Anlage erforderlich.'); return; }
+      anfrageMitAnlagen(an); return;
     }
     if (a === 'zreset') { const m = S.mandant; if (U.zugriff[m]) delete U.zugriff[m][el.dataset.u]; if (U.zflags[m]) delete U.zflags[m][el.dataset.u]; protokoll(md().name + ': ' + U.benutzer.find((b) => b.id === el.dataset.u).name + ' auf Rolle zurückgesetzt'); render(); return; }
     if (a === 'mandant') { S.mandant = el.dataset.v; return; }

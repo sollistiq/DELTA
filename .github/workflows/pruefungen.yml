@@ -17,7 +17,7 @@ jobs:
       - run: node --check app/assets/app.js && node --check app/assets/data.js && node --check app/assets/daten.js && node --check app/assets/konfig.js
 
   datenbank:
-    name: Datenbank (Zeilenrechte und Obligo)
+    name: Datenbank (Zeilenrechte, Obligo, Anlagen)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -35,4 +35,5 @@ jobs:
           datenbank/tests/ausfuehren.sh "postgresql://postgres:postgres@localhost:5432/postgres" | tee ergebnis.txt
           grep -q "Alle Tests bestanden" ergebnis.txt
           grep -q "Obligo: alle Tests bestanden" ergebnis.txt
+          grep -q "Anlagen: alle Tests bestanden" ergebnis.txt
           ! grep -q "FEHLER" ergebnis.txt
