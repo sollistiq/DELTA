@@ -22,6 +22,6 @@ select test.ok('… und nicht zusätzlich bei der Kostenstelle', (select ausgege
 select test.ok('Buchungen des Vorjahres zählen nicht', (select ausgegeben from budget_stand where code = 'KST 100') < 57000);
 select test.ok('KST 200 unverändert (51.200 + 9.400)', (select ausgegeben from budget_stand where code = 'KST 200') = 60600);
 select test.als('00000000-0000-0000-0000-000000000005');
-select test.ok('Fertigung sieht „ausgegeben“ ihres Projekts ohne Einzelbuchungen', (select ausgegeben from budget_stand where code = 'P-2602') = 12000 and (select count(*) from buchungen) = 0);
+select test.ok('Fertigung sieht „ausgegeben“ ihres Projekts', (select ausgegeben from budget_stand where code = 'P-2602') = 12000);
 reset role;
 \echo 'KOST-Zuordnung: alle Tests bestanden.'

@@ -1749,12 +1749,14 @@
     }
     if (f === 'buch') {
       const m = +mm, ist = z.ist[m], titel = 'Buchungen ' + mon(m);
-      if (!buchOk()) return hkDrawer(titel, sub, { vor: sperre() });
+      // Einzelbuchungen: mit Sonderrecht „buch“ oder als Budgetverantwortung für die eigenen Budgets (wie Zeilenrecht eigenes_budget)
+      const darfB = (b) => flag('buch') || b.owner === ich().id;
+      if (!md().buchungen || !bs.every(darfB)) return hkDrawer(titel, sub, { vor: md().buchungen ? sperre() : SPERRE });
       const bu = bs.flatMap((b) => (ka ? [ka] : Object.keys(b.sub)).flatMap((k) => budBuchungen(b, k, m))).sort((x, y) => x.tag - y.tag || x.beleg.localeCompare(y.beleg));
       return hkDrawer(titel, sub + ' · ' + bu.length + ' Buchungen', { formel: '<b>Ist ' + mon(m) + '</b> = Summe der Buchungen mit ' + (bs.length === 1 ? (bs[0].art === 'proj' ? 'Kostenträger (KOST2) ' + bs[0].code.replace(/\D/g, '') : 'Kostenstelle (KOST1) ' + bs[0].code.replace(/\D/g, '') + ' ohne Projekt') : 'den Kostenstellen bzw. Kostenträgern der gewählten Budgets') + (ka ? ', Kostenart ' + KA[ka] : ''),
         kopf: ['Datum', 'Beleg', 'Buchungstext', 'Konto', 'Gegenkonto', 'KOST1', 'KOST2', 'Betrag'], links: [1, 2, 3, 4, 5, 6], fmt: eur2, breit: true,
         zeilen: bu.map((x) => ({ zellen: [x.datum, '<span class="nw">' + x.beleg + '</span>', esc(x.text) + (ka ? '' : '<div class="small">' + KA[x.ka] + '</div>'), x.konto, x.gegen, x.kost1 || '–', x.kost2 || '–', eur2(x.betrag)] })), summe: ist, summeLabel: '= Ist ' + M[BJ0 + m].kurz,
-        leer: 'In diesem Monat gibt es keine Buchungen.', quelle: 'Buchungsjournal aus DATEV mit KOST1/KOST2 (Musterbuchungen), Stand ' + M[iIst].lang + '. Kostenstellen zählen Buchungen ohne Projekt, Projekte die Buchungen mit KOST2.' });
+        leer: 'In diesem Monat gibt es keine Buchungen.', quelle: 'Buchungsjournal aus DATEV mit KOST1/KOST2 (Musterbuchungen), Stand ' + M[iIst].lang + '. Kostenstellen zählen Buchungen ohne Projekt, Projekte die Buchungen mit KOST2.' + (flag('buch') ? '' : ' Sie sehen diese Buchungen als Budgetverantwortung; übrige Einzelbuchungen bleiben geschützt.') });
     }
     if (f === 'aus') {
       const z1 = teil('aus');

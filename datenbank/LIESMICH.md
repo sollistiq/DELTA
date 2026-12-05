@@ -13,6 +13,7 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `migrations/20261205_05_risiko.sql` | Risiko und Frühwarnung: Schwellen, Finanzstatus, Finanzierungen und Covenants, Risikoinventar, Befund-Akte, Auswertungspaket |
 | `migrations/20261205_06_waehrung.sql` | Währung je Mandant (`mandanten.wkz`, ISO 4217, Vorgabe EUR) |
 | `migrations/20261205_07_kost_zuordnung.sql` | Buchungen zu Budgets über KOST1/KOST2 wie beim Obligo: mit KOST2 zum Projekt, sonst zur Kostenstelle |
+| `migrations/20261205_08_budget_buchungen.sql` | Budgetverantwortliche sehen die Buchungen ihrer eigenen Budgets |
 | `supabase/01_einrichtung.sql` | alle Migrationen in einer Datei für den SQL Editor, erzeugt mit `supabase/erzeugen.sh` |
 | `supabase/03_speicher_anlagen.sql` | Dateispeicher (Supabase Storage) für die Anlagen, dünne Regeln |
 | `tests/10_musterdaten.sql` | zwei Mandanten, sieben Benutzer, Buchungen, Budgets (nur für Tests) |
@@ -22,6 +23,7 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `tests/50_risiko_tests.sql` | 61 Prüfungen zum Risikomodul: Finanzstatus mit Rechenbeispiel, Ampel und Schwellen, Covenants, Segment, Befund-Akte, Berichte, Rechte von Bank und Geschäftsführung |
 | `tests/60_waehrung_tests.sql` | 7 Prüfungen zur Währung: Vorgabe, Format, nur Administrator, Protokoll |
 | `tests/70_kost_tests.sql` | 7 Prüfungen zur Zuordnung von Buchungen: KOST1 ohne Präfix, Projekt statt Kostenstelle, Vorjahr, Rechte |
+| `tests/80_budget_buchungen_tests.sql` | 12 Prüfungen: eigene Budgets sichtbar, Löhne, fremde Budgets und Vorjahre nicht, Summe = ausgegeben |
 | `tests/ausfuehren.sh` | spielt alles in eine leere Testdatenbank und führt die Prüfungen aus |
 
 ## So funktioniert die Trennung
@@ -31,7 +33,7 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
    - der **Rolle des Benutzers im Mandanten** (`benutzer_mandanten`), mit einer Stufe je Funktion: 0 kein Zugriff, 1 Lesen, 2 Bearbeiten
    - den **Abweichungen je Benutzer und Mandant** (`zugriffe`, `zugriffe_sonderrechte`), also genau der Ansicht „Zugriffe im Mandanten“
 3. Sonderrechte schützen sensible Daten zusätzlich:
-   - Einzelbuchungen und Bankumsätze nur mit `buch`
+   - Einzelbuchungen und Bankumsätze nur mit `buch`. Ausnahme (Migration 08): Budgetverantwortliche sehen die Buchungen, die in „ausgegeben“ ihrer eigenen Budgets zählen. Lohn- und Gehaltskonten haben keine Kostenart und bleiben geschützt.
    - Gehälter nur mit `gehalt`
    - fremde Budgets nur mit `allebud`
 4. Die Sicht `budget_stand` zeigt Budgetverantwortlichen ausgegeben, zugesagt und verfügbar, ohne die Einzelbuchungen freizugeben.
@@ -72,7 +74,7 @@ Den angemeldeten Benutzer liefert `delta.ich()`. Das ist der einzige plattformab
 ## Einrichten auf Supabase
 
 1. Projekt in der Region **Frankfurt (eu-central-1)** anlegen und den Auftragsverarbeitungsvertrag (DPA) abschließen.
-2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Ist die Datenbank schon eingerichtet, genügen die neuen Dateien (zuletzt `20261205_07_kost_zuordnung.sql`). Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
+2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Ist die Datenbank schon eingerichtet, genügen die neuen Dateien (zuletzt `20261205_08_budget_buchungen.sql`). Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
 3. Unter *Project Settings → Data API → Exposed schemas* das Schema `delta` ergänzen.
 4. Benutzer melden sich über Supabase Auth an. Die `id` in `delta.benutzer` muss der ID in `auth.users` entsprechen. `delta.ich()` liest sie aus dem Anmelde-Token.
 5. Die Oberfläche nutzt nur den öffentlichen Schlüssel („anon/publishable“). Der Service-Schlüssel umgeht alle Zeilenrechte und gehört nie in den Browser.
