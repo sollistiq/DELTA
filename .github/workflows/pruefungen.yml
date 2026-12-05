@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check app/assets/app.js && node --check app/assets/data.js && node --check app/assets/daten.js && node --check app/assets/konfig.js
+      - run: node --check app/assets/app.js && node --check app/assets/pakete.js && node --check app/assets/data.js && node --check app/assets/daten.js && node --check app/assets/konfig.js
 
   datenbank:
     name: Datenbank (Zeilenrechte, Obligo, Anlagen, Risiko, Währung, KOST)
