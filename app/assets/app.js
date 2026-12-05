@@ -123,10 +123,20 @@
   const buchOk = () => md().buchungen && flag('buch');
 
   function side(route) {
-    return '<nav class="side" aria-label="Hauptnavigation"><div class="side-kopf"><a class="logo" href="#/mandanten"><img src="assets/delta-logo-negativ.png" alt="Delta"><span class="logo-k" aria-hidden="true">Λ</span></a><button class="eng-tog" data-act="menue" aria-label="' + (S.eng ? 'Menü ausklappen' : 'Menü einklappen') + '" title="' + (S.eng ? 'Menü ausklappen' : 'Menü einklappen') + '" aria-expanded="' + !S.eng + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="' + (S.eng ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6') + '"/></svg></button></div>' +
-      NAV.map(([g, it]) => { const items = it.filter(([r]) => permR(r) >= 1); return items.length ? (g ? '<div class="grp">' + g + '</div>' : '') + items.map(([r, l, i, neu]) => '<a class="nav' + (route === r ? ' on' : '') + '" href="#/' + r + '"' + (S.eng ? ' title="' + l + '"' : '') + '>' + ico(i) + '<span class="lbl">' + l + '</span>' + (neu ? '<span class="neu">DELTA</span>' : '') + '</a>').join('') : ''; }).join('') +
+    return '<nav class="side" aria-label="Hauptnavigation"><div class="side-kopf"><a class="logo" href="#/mandanten"><img src="assets/delta-logo-negativ.png" alt="Delta"><span class="logo-k" aria-hidden="true">Λ</span></a><button class="eng-tog" data-act="menue" aria-label="' + (S.eng ? 'Menü dauerhaft ausklappen' : 'Menü einklappen') + '" title="' + (S.eng ? 'Menü dauerhaft ausklappen' : 'Menü einklappen') + '" aria-expanded="' + !S.eng + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="' + (S.eng ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6') + '"/></svg></button></div>' +
+      NAV.map(([g, it]) => { const items = it.filter(([r]) => permR(r) >= 1); return items.length ? (g ? '<div class="grp">' + g + '</div>' : '') + items.map(([r, l, i, neu]) => '<a class="nav' + (route === r ? ' on' : '') + '" href="#/' + r + '">' + ico(i) + '<span class="lbl">' + l + '</span>' + (neu ? '<span class="neu">DELTA</span>' : '') + '</a>').join('') : ''; }).join('') +
       '<div class="foot">Soll-Ist-IQ · Delta Prototyp<br>Alle Werte sind Musterdaten.</div></nav>';
   }
+  // Eingeklapptes Menü: beim Darüberfahren kurz verzögert aufklappen und über dem Inhalt liegen; der Inhalt bleibt stehen
+  let sideTimer = null;
+  document.addEventListener('pointerover', (e) => {
+    if (!S.eng || e.pointerType === 'touch' || sideTimer) return; const s = e.target.closest && e.target.closest('.side'); if (!s || s.classList.contains('auf')) return;
+    sideTimer = setTimeout(() => { sideTimer = null; const n = document.querySelector('.app.eng .side'); if (n && n.matches(':hover')) n.classList.add('auf'); }, 120);
+  });
+  document.addEventListener('pointerout', (e) => {
+    const s = e.target.closest && e.target.closest('.side'); if (!s || (e.relatedTarget && s.contains(e.relatedTarget))) return;
+    clearTimeout(sideTimer); sideTimer = null; s.classList.remove('auf');
+  });
   function top(title, crumb, right) {
     const m = md();
     return '<header class="top"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h1>' + title + '</h1><span class="crumb">' + (crumb || '') + '</span></div><div class="right">' + (right || '') +
