@@ -2260,7 +2260,12 @@
   const dat = (iso) => (iso ? iso.split('-').reverse().join('.') : '–');
   const RD = (m) => D.RISIKO[m || S.mandant] || { gf: 'Geschäftsführung', finanzierungen: [], covenants: [], auffaellig: [], risiken: [], massnahmen: [], befunde: [] };
   const mitMandant = (m, fn) => { const alt = S.mandant; S.mandant = m; try { return fn(); } finally { S.mandant = alt; } };
-  const AMP = { gruen: ['unauffällig', '#2F6B4F', 'gr'], gelb: ['Rückfrage', '#B07A12', 'gb'], rot: ['Hinweis prüfen', '#A23B2A', 'rt'], na: ['nicht verfügbar', '#8A93A3', 'gy'] };
+  const AMP = { gruen: ['unauffällig', '#2F6B4F', 'gr'], gelb: ['Rückfrage', '#B07A12', 'gb'], rot: ['Hinweis prüfen', '#A23B2A', 'rt'], na: ['nicht verfügbar', '#8A93A3', 'gy'], nicht: ['nicht anwendbar', '#8A93A3', 'gy'] };
+  // Frühwarnung je Branchenpaket (pakete.js → risiko): nicht anwendbare Kennzahlen, eigene Bezeichnungen, Sammelkonten.
+  // „nicht verfügbar“ = Daten fehlen; „nicht anwendbar“ = die Kennzahl passt nicht zur Branche. Beides zählt nicht für das Segment.
+  const RK = () => PK().risiko || {};
+  const kzNichtAnwendbar = (id) => (RK().nichtAnwendbar || {})[id];
+  const istSammel = (p) => ['(Sammel)'].concat(RK().sammel || []).some((x) => String(p).includes(x));
   const ampDot = (st) => '<i class="rdot" style="background:' + AMP[st][1] + '"></i>';
   const STUFEN = [null, ['Warnsignal', 'beobachten, Wiedervorlage'], ['Rückfrageanlass', 'gezielt nachfragen, Antwort festhalten'], ['Hinweisanlass', 'Geschäftsführung auf möglichen Insolvenzgrund und Prüfpflicht hinweisen'], ['Prüfanlass', 'Prüfung durch die Geschäftsführung bzw. beauftragte Spezialisten'], ['Feststellung', 'nur nach Prüfung durch Rechtsanwalt oder Sachverständige']];
   const stufeChip = (n) => (n ? '<span class="stufe s' + n + '">' + n + ' · ' + STUFEN[n][0] + '</span>' : '<span class="small">–</span>');
@@ -2351,8 +2356,10 @@
   function topKunden() {
     if (!buchOk()) return null;
     const j = partnerJahr(kontenNr('ums'), D.idx('2026-01'), iIst), ges = sum(Object.values(j));
-    const liste = Object.entries(j).sort((a, b) => b[1] - a[1]).map(([p, v]) => ({ p, v, a: v / ges * 100 }));
-    return { liste, ges };
+    const alle = Object.entries(j).sort((a, b) => b[1] - a[1]).map(([p, v]) => ({ p, v, a: v / ges * 100, sammel: istSammel(p) }));
+    // gerundete Beträge mit Rundungsrest auf der letzten Zeile, damit die Aufschlüsselung exakt den Gesamtumsatz ergibt
+    const gerundet = alle.map((x) => Math.round(x.v)); if (gerundet.length) gerundet[gerundet.length - 1] += Math.round(ges) - sum(gerundet);
+    return { liste: alle.filter((x) => !x.sammel), alle, ges, gerundet };
   }
   function topLieferant() {
     if (!buchOk()) return null;
@@ -2489,14 +2496,15 @@
     const mat = matW(i) - matW(i, 'plan');
     add({ id: 'mat', ebene: 'wett', wert: mat, txt: sg(mat, nf1.format) + ' Pp', vgl: p1(matW(i)) + ', Plan ' + p1(matW(i, 'plan')) + ' (je 3 Monate)', st: st2(mat, schwelle('mat'), true), daten: 'vorhanden' });
     const tk = topKunden();
-    add(tk ? { id: 'top1', ebene: 'wett', wert: tk.liste[0].a, txt: p1(tk.liste[0].a), vgl: esc(tk.liste[0].p) + ' · Top 5: ' + p1(sum(tk.liste.slice(0, 5).map((x) => x.a))), st: st2(tk.liste[0].a, schwelle('top1'), true), daten: 'vorhanden' }
+    add(tk && !tk.liste.length ? { id: 'top1', ebene: 'wett', wert: NaN, txt: '–', vgl: 'nur Sammelkonten in den Erlösen', st: 'na', daten: 'fehlt' } : tk ? { id: 'top1', ebene: 'wett', wert: tk.liste[0].a, txt: p1(tk.liste[0].a), vgl: esc(tk.liste[0].p) + ' · Top 5: ' + p1(sum(tk.liste.slice(0, 5).map((x) => x.a))), st: st2(tk.liste[0].a, schwelle('top1'), true), daten: 'vorhanden' }
       : { id: 'top1', ebene: 'wett', wert: NaN, txt: '–', vgl: 'Einzelbuchungen fehlen', st: 'na', daten: 'fehlt' });
     const ab = auftragsbestand(), mu = W3('ums', i) / 3, reich = ab.summe / (mu / 4.33), [hg, hr] = schwelle('reich');
     add({ id: 'reich', ebene: 'wett', wert: reich, txt: nf1.format(reich) + ' Wochen', vgl: 'Auftragsbestand ' + te(ab.summe) + ' ' + TW(), st: reich <= hr ? 'rot' : reich <= hg ? 'gelb' : 'gruen', daten: 'teilweise' });
     // Datenqualität
     const gb = m.gebuchtBis || D.IST_ENDE, rueckM = D.idx('2026-11') - D.idx(gb), [bg, br] = schwelle('buch');
     add({ id: 'buch', ebene: 'daten', wert: rueckM, txt: rueckM + (rueckM === 1 ? ' Monat' : ' Monate'), vgl: 'abgestimmt bis ' + M[D.idx(gb)].lang + (gb !== D.IST_ENDE ? ', ' + M[iIst].lang + ' vorläufig' : ''), st: rueckM >= br ? 'rot' : rueckM >= bg ? 'gelb' : 'gruen', daten: 'vorhanden' });
-    out.forEach((k) => { k.name = (SCHWELLEN[k.id] || { name: k.id === 'cov' ? 'Kreditauflagen (Covenants)' : k.id }).name; k.regel = SCHWELLEN[k.id] ? SCHWELLEN[k.id].text(...schwelle(k.id)) : 'rot bei Verletzung, gelb bei weniger als 10 % Abstand oder Verletzung in der Vorschau'; });
+    out.forEach((k, n) => { const g = kzNichtAnwendbar(k.id); if (g) out[n] = { id: k.id, ebene: k.ebene, wert: NaN, txt: '–', vgl: 'für ' + (PK().name || 'dieses Paket') + ' nicht anwendbar', st: 'nicht', daten: 'entfällt', grund: g }; });
+    out.forEach((k) => { k.name = (RK().namen || {})[k.id] || (SCHWELLEN[k.id] || { name: k.id === 'cov' ? 'Kreditauflagen (Covenants)' : k.id }).name; k.regel = k.st === 'nicht' ? 'entfällt für ' + (PK().name || 'dieses Paket') : SCHWELLEN[k.id] ? SCHWELLEN[k.id].text(...schwelle(k.id)) : 'rot bei Verletzung, gelb bei weniger als 10 % Abstand oder Verletzung in der Vorschau'; });
     const fs = finanzstatus(), t42 = fs.varianten.find((x) => x.id === 't42'), ein = fsEinordnung(fs.basis.quote, t42 && t42.quote);
     // Segment nach Kanzleiregel (Seminar): Grün, Gelb, Rot, Akut
     const rot = out.filter((k) => k.st === 'rot'), gelb = out.filter((k) => k.st === 'gelb'), by = (id) => out.find((k) => k.id === id);
@@ -2519,7 +2527,7 @@
   function stresstest() {
     const d = data(), L = d.liq.haupt, st = rs().stress, von = iBank + 1, mon = []; for (let i = von; i < von + 24; i++) mon.push(i);
     const kun = (i) => L.werte.kunden[i] || 0, lie = (i) => L.werte.lieferanten[i] || 0;
-    const tk = topKunden(), anteil = tk ? tk.liste[0].a / 100 : 0;
+    const tk0 = kzNichtAnwendbar('top1') ? null : topKunden(), tk = tk0 && tk0.liste.length ? tk0 : null, anteil = tk ? tk.liste[0].a / 100 : 0;
     const opTop = tk ? zahlungen().filter((e) => e.partner === tk.liste[0].p && e.richtung === 'ein' && e.quelle.startsWith('Offener')) : [];
     const roh12 = sum(mon.slice(0, 12).map((i) => bwaW('gl', i, 'fc') - bwaW('mat', i, 'fc'))), mat12 = sum(mon.slice(0, 12).map((i) => bwaW('mat', i, 'fc')));
     const eff = {}, erg = {};
@@ -2567,7 +2575,7 @@
   const STAND_TXT = () => 'SuSa ' + M[iIst].kurz + (md().gebuchtBis && md().gebuchtBis !== D.IST_ENDE ? ' (vorläufig)' : '') + ' · Bank und OP-Liste 30.11.2026';
   const fwZeile = (k) => '<button class="fw" ' + rhk({ t: 'kz', id: k.id }) + '>' + ampDot(k.st) + '<span class="fw-n">' + k.name + '</span><b>' + k.txt + '</b><em>' + k.vgl + '</em><span class="badge ' + AMP[k.st][2] + '">' + AMP[k.st][0] + '</span></button>';
   function krisenStreifen(fw) {
-    const worst = (ids) => { const st = fw.kz.filter((k) => ids.includes(k.id)).map((k) => k.st); return st.includes('rot') ? 'rot' : st.includes('gelb') ? 'gelb' : 'gruen'; };
+    const worst = (ids) => { const st = fw.kz.filter((k) => ids.includes(k.id)).map((k) => k.st); return st.includes('rot') ? 'rot' : st.includes('gelb') ? 'gelb' : st.length && st.every((x) => x === 'nicht') ? 'nicht' : 'gruen'; };
     const fsSt = fw.ein.st;
     const stufen = [['Stakeholder', 'Konflikte, Nachfolge, Schlüsselpersonen', 'gespraech'], ['Strategie', 'Geschäftsmodell, Markt, Technologie', 'gespraech'], ['Produkt und Absatz', 'Nachfrage, Preise, Kunden', worst(['top1', 'reich'])], ['Erfolg', 'Verluste, Eigenkapitalverzehr', worst(['erg', 'roh', 'mat', 'ekq'])], ['Liquidität', 'Zahlungsprobleme', [worst(['kka', 'rueck', 'liq13', 'cov', 'dso', 'dpo']), fsSt].includes('rot') ? 'rot' : [worst(['kka', 'rueck', 'liq13', 'cov', 'dso', 'dpo']), fsSt].includes('gelb') ? 'gelb' : 'gruen']];
     return '<div class="card"><div class="hd"><h2>Wo zeigt sich die Krise?</h2><span class="small">Krisen beginnen selten in der Liquidität, sie enden dort. Frühe Stadien zeigen sich eher im Gespräch als in den Zahlen.</span></div><div class="kstreifen">' +
@@ -2723,7 +2731,7 @@
       const st = stresstest(), cfg = rs().stress, darf = darfR('vorschau'), labels = st.mon.map((i) => M[i].kurz), kk = st.kk;
       const schalter = '<div class="card"><div class="hd"><h2>Stresstest</h2><span class="small">Schocks lassen sich kombinieren · Wirkung auf Liquidität, Kontokorrent, Ergebnis und Eigenkapitalquote</span></div><div class="schocks">' +
         '<span class="small">Umsatz</span>' + pills('rstums', [[0, 'unverändert'], [10, '−10 %'], [20, '−20 %']], cfg.ums || 0).replace(/data-act="set"/g, 'data-act="rstress"') +
-        SCHOCKS.map(([k, n]) => '<label class="schock' + (k === 'kunde' && !st.tk ? ' aus' : '') + '"><input type="checkbox" data-rst="' + k + '"' + (cfg[k] ? ' checked' : '') + (k === 'kunde' && !st.tk ? ' disabled' : '') + (darf ? '' : ' disabled') + '> ' + n + (k === 'kunde' && st.tk ? ' <span class="small">(' + esc(st.tk.liste[0].p) + ', ' + p1(st.anteil * 100) + ')</span>' : k === 'kunde' ? ' <span class="small">braucht Einzelbuchungen</span>' : '') + '</label>').join('') + '</div></div>';
+        SCHOCKS.map(([k, n]) => '<label class="schock' + (k === 'kunde' && !st.tk ? ' aus' : '') + '"><input type="checkbox" data-rst="' + k + '"' + (cfg[k] ? ' checked' : '') + (k === 'kunde' && !st.tk ? ' disabled' : '') + (darf ? '' : ' disabled') + '> ' + n + (k === 'kunde' && st.tk ? ' <span class="small">(' + esc(st.tk.liste[0].p) + ', ' + p1(st.anteil * 100) + ')</span>' : k === 'kunde' ? ' <span class="small">' + (kzNichtAnwendbar('top1') ? 'für ' + esc(PK().name || 'dieses Paket') + ' nicht anwendbar' : 'braucht Einzelbuchungen') + '</span>' : '') + '</label>').join('') + '</div></div>';
       const reichTxt = (r) => (r == null ? 'über 24 Monate' : M[st.mon[r]].lang);
       const kopfStat = (n, val, sub, o, cls) => '<div class="card stat click" ' + rhk(o) + '><span class="small">' + n + '</span><span class="v ' + (cls || '') + '">' + val + '</span><span class="small">' + sub + '</span></div>';
       html += schalter + '<div class="stats">' + kopfStat('Wie lange reicht das Geld?', reichTxt(st.reichS), 'Stress · Basis: ' + reichTxt(st.reichB), { t: 'st', f: 'reich' }, st.reichS != null ? 'neg' : 'pos') +
@@ -2821,6 +2829,7 @@
   const tz = (v) => nf0.format(v) + ' Tage';
   function kzDrawer(id) {
     const fw = fruehwarnung(), k = fw.kz.find((x) => x.id === id); if (!k) return;
+    if (k.st === 'nicht') return hkDrawer(k.name, '<span class="badge gy">nicht anwendbar</span> Branchenpaket ' + esc(PK().name || ''), { formel: '<b>Für dieses Paket nicht anwendbar.</b> ' + esc(k.grund), quelle: 'Branchenpaket „' + esc(PK().name || '') + '“: Festlegung, welche Frühwarn-Kennzahlen für die Branche gelten. Die Kennzahl zählt nicht für das Segment.' });
     const i = iIst, d = data(), mo = (j) => M[j].kurz, b = d.bilanz;
     let o = { formel: '', zeilen: [], quelle: '' }, link = '';
     if (id === 'kka') { const ms = []; for (let j = iBank - 5; j <= iBank; j++) ms.push(j); const k0 = kkMonat(iBank);
@@ -2838,7 +2847,7 @@
       zeilen.push({ zellen: ['Veränderung', sg(k.wert, nf1.format) + ' Prozentpunkte'], cls: 'k' });
       o = { formel: r ? '<b>Rohertragsmarge</b> = Rohertrag / Gesamtleistung × 100, letzte drei Monate gegen denselben Zeitraum im Vorjahr' : '<b>Materialquote</b> = Materialaufwand / Gesamtleistung × 100, letzte drei Monate gegen Plan', zeilen, quelle: 'BWA aus der Summen- und Saldenliste' + (r ? '' : ', Plan aus „Budget 2026“') + '.' }; link = '#/bwa'; }
     else if (id === 'erg') { const ms = []; for (let j = i - 11; j <= i; j++) ms.push(j); o = { formel: '<b>Ergebnis der letzten 12 Monate</b> = Summe der Monatsergebnisse nach Steuern (rollierend, glättet die Saison). Rot, wenn negativ und schlechter als vor drei Monaten (' + eur(W12('jue', i - 3)) + ').', zeilen: ms.map((j) => ({ zellen: [M[j].lang, eur(bwaW('jue', j, 'ist'))] })), summe: W12('jue', i), summeLabel: '= Ergebnis 12 Monate', quelle: 'BWA aus der Summen- und Saldenliste.' }; link = '#/bwa'; }
-    else if (id === 'top1') { const tk = topKunden(); o = tk ? { formel: '<b>Anteil größter Kunde</b> = Umsatz des größten Kunden / Umsatz gesamt, Januar bis ' + M[i].lang, kopf: ['Kunde', 'Anteil', 'Umsatz'], zeilen: tk.liste.map((x) => ({ zellen: [esc(x.p), p1(x.a), eur(x.v)], act: 'data-act="partner" data-p="' + esc(x.p) + '"' })), summe: tk.ges, summeLabel: 'Umsatz gesamt', fmt: eur, quelle: 'Einzelbuchungen der Erlöskonten.' } : { formel: 'Nicht verfügbar: Für diesen Mandanten sind keine Einzelbuchungen importiert. Delta schätzt den Wert nicht.', zeilen: [] }; }
+    else if (id === 'top1') { const tk = topKunden(); o = tk ? { formel: '<b>Anteil größter Kunde</b> = Umsatz des größten Kunden / Umsatz gesamt, Januar bis ' + M[i].lang + (tk.alle.some((x) => x.sammel) ? '. Sammelkonten (Kasse, Karten, Zahlungsdienste, „Sammel“) zählen zum Umsatz, aber nicht als einzelner Kunde.' : ''), kopf: ['Kunde', 'Anteil', 'Umsatz'], zeilen: tk.alle.map((x, n) => ({ zellen: [esc(x.p) + (x.sammel ? '<div class="small">Sammelkonto, kein einzelner Kunde</div>' : ''), p1(x.a), eur(tk.gerundet[n])], act: 'data-act="partner" data-p="' + esc(x.p) + '"' })), summe: Math.round(tk.ges), summeLabel: 'Umsatz gesamt', fmt: eur, quelle: 'Einzelbuchungen der Erlöskonten.' } : { formel: 'Nicht verfügbar: Für diesen Mandanten sind keine Einzelbuchungen importiert. Delta schätzt den Wert nicht.', zeilen: [] }; }
     else if (id === 'reich') { const ab = auftragsbestand(), mu = W3('ums', i) / 3; o = { formel: '<b>Auftragsreichweite</b> = offener Auftragsbestand / Umsatz je Woche (Durchschnitt der letzten drei Monate: ' + eur(mu / 4.33) + ')', kopf: ['Kunde', 'Auftragsbestand'], zeilen: ab.liste.map(([p, v]) => ({ zellen: [esc(p), eur(v)] })), summe: ab.summe, summeLabel: '= Auftragsbestand (' + nf1.format(k.wert) + ' Wochen)', quelle: 'Auftragsbestand aus der ERP-Vorlage (Musterdaten), Umsatz aus der BWA.' }; }
     else if (id === 'buch') { const gb = md().gebuchtBis || D.IST_ENDE; o = { formel: '<b>Buchungsrückstand</b> = volle Monate zwischen dem letzten abgestimmten Buchungsmonat und heute. Normal ist ein Monat (der laufende).', zeilen: [{ zellen: ['Abgestimmt bis', M[D.idx(gb)].lang] }, { zellen: ['Heute', '30.11.2026'] }, { zellen: ['= Rückstand', k.txt], cls: 's' }], quelle: 'Importstand der Summen- und Saldenliste. Bei Rückständen die Aussagekraft ausdrücklich einschränken.' }; link = '#/daten'; }
     const sw = SCHWELLEN[id], [g, r] = sw ? schwelle(id) : [], log = rs().schwellenLog.filter((x) => x.id === id);
@@ -2846,7 +2855,7 @@
       (darfR('risiko') && !['erg', 'liq13', 'rueck'].includes(id) ? '<div class="schw"><label class="small">Gelb<input class="eingabe zahl" id="sw-g" value="' + g + '" inputmode="decimal"></label><label class="small">Rot<input class="eingabe zahl" id="sw-r" value="' + r + '" inputmode="decimal"></label><button class="btn gh" data-act="rschw" data-id="' + id + '">Schwellen speichern</button>' + (rs().schwellen[id] ? '<button class="mini" data-act="rschw" data-id="' + id + '" data-std="1">Orientierungswert</button>' : '') + '</div>' : '') +
       (log.length ? '<table class="t" style="margin-top:8px"><tbody>' + log.slice().reverse().map((x) => '<tr><td class="l small">' + x.am + ' · ' + esc(x.wer) + '</td><td class="l small">' + x.alt.join(' / ') + ' → ' + x.neu.join(' / ') + '</td></tr>').join('') + '</tbody></table>' : '') : '';
     hkDrawer(k.name, '<span class="badge ' + AMP[k.st][2] + '">' + AMP[k.st][0] + '</span> ' + k.txt + ' · ' + k.vgl, Object.assign(o, {
-      nach: (o.nach || '') + swBox + '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">' + (darfR('befunde') && k.st !== 'gruen' && k.st !== 'na' ? '<button class="btn" data-act="rbneu" data-k="' + id + '">Befund anlegen</button>' : '') + (link ? '<a class="btn gh" href="' + link + '">Zur Ansicht</a>' : '') + '</div>'
+      nach: (o.nach || '') + swBox + '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">' + (darfR('befunde') && !['gruen', 'na', 'nicht'].includes(k.st) ? '<button class="btn" data-act="rbneu" data-k="' + id + '">Befund anlegen</button>' : '') + (link ? '<a class="btn gh" href="' + link + '">Zur Ansicht</a>' : '') + '</div>'
     }));
   }
   function fsDrawer(vid, f) {

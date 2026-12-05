@@ -573,7 +573,7 @@
       auffaellig: [],
       risiken: [
         ['R-01', 'Markt', 'Steigende Werbekosten je Neukunde im eigenen Shop', 'Dennis Rinke', 'Budget nach Deckungsbeitrag III je Kanal, Bestandskunden über Newsletter', 'roh', [['2026-Q1', 3, 120000], ['2026-Q2', 4, 150000], ['2026-Q3', 4, 150000], ['2026-Q4', 4, 150000]]],
-        ['R-02', 'Kunden', 'Abhängigkeit von Marktplätzen (Gebühren, Kontosperrung)', 'Dennis Rinke', 'Anteil eigener Shop halten, Sortiment je Marktplatz steuern', 'top1', [['2026-Q1', 2, 300000], ['2026-Q2', 3, 300000], ['2026-Q3', 3, 300000], ['2026-Q4', 3, 300000]]],
+        ['R-02', 'Kunden', 'Abhängigkeit von Marktplätzen (Gebühren, Kontosperrung)', 'Dennis Rinke', 'Anteil eigener Shop halten, Sortiment je Marktplatz steuern', 'roh', [['2026-Q1', 2, 300000], ['2026-Q2', 3, 300000], ['2026-Q3', 3, 300000], ['2026-Q4', 3, 300000]]],
         ['R-03', 'Produktion', 'Retourenquote über Kalkulation', 'Kundenservice', 'Größentabellen und Produktbilder überarbeiten, Retourengründe auswerten', '', [['2026-Q2', 3, 80000], ['2026-Q3', 4, 95000], ['2026-Q4', 4, 95000]]],
         ['R-04', 'Lieferanten', 'Lieferzeiten und Frachtkosten aus der Türkei und Portugal', 'Einkauf', 'Vororder für das vierte Quartal früher platzieren', 'liq', [['2026-Q2', 3, 110000], ['2026-Q3', 3, 110000], ['2026-Q4', 2, 110000]]],
         ['R-05', 'IT', 'Ausfall des Shops im vierten Quartal', 'Dennis Rinke', 'Lasttest vor dem Aktionszeitraum, Notfallplan mit der Agentur', '', [['2026-Q3', 2, 140000], ['2026-Q4', 2, 140000]]]],
