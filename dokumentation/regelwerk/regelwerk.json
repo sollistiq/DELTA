@@ -1,0 +1,3714 @@
+{
+ "stand": "05.12.2026",
+ "aenderungen": [
+  [
+   "05.12.2026",
+   "Regelwerk angelegt: Grundsätze, Beurteilungsregeln, Formeln, Annahmen, Branchenpakete, Kreditauflagen und BWA-Struktur."
+  ]
+ ],
+ "regeln": [
+  {
+   "id": "G-01",
+   "bereich": "Grundsatz",
+   "titel": "Prüfanlass statt Feststellung",
+   "bedingung": "Gilt für jede Ampel, jedes Segment und jeden Bericht.",
+   "ergebnis": "Delta zeigt Warnsignale und Prüfanlässe. Ob ein Insolvenzgrund vorliegt, beurteilen Geschäftsführung und Rechtsanwalt. Ergebnisse einer Berechnung lauten nie „zahlungsunfähig“ oder „überschuldet“.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Risikomodul"
+   ],
+   "auto": false
+  },
+  {
+   "id": "G-02",
+   "bereich": "Grundsatz",
+   "titel": "Keine Entwarnung unter 10 %, kein Countdown",
+   "bedingung": "Lücke im Finanzstatus unter 10 %.",
+   "ergebnis": "Eine Lücke unter 10 % ist kein sicherer Bereich und wird nie als Entwarnung dargestellt. Delta zeigt keinen Countdown („noch x Tage“).",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Risikomodul",
+    "app:fsEinordnung"
+   ],
+   "auto": false
+  },
+  {
+   "id": "G-03",
+   "bereich": "Grundsatz",
+   "titel": "Fehlende Daten benennen, nicht schätzen",
+   "bedingung": "Für eine Kennzahl fehlen Daten (z. B. keine Einzelbuchungen) oder sie passt nicht zur Branche.",
+   "ergebnis": "„nicht verfügbar“ (Daten fehlen) bzw. „nicht anwendbar“ (Branchenpaket). Beides zählt nicht für das Segment. Jeder Bericht nennt Datenstand und Lücken im Kasten „Aussagequalität“.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "Kasten „Aussagequalität“: Betriebswirtschaftliches Steuerungsinstrument auf Basis der Buchhaltung und der Angaben der Geschäftsführung. Keine Prüfung und keine insolvenzrechtliche Beurteilung.",
+   "quellen": [
+    "claude:Grundsatz Risikomodul",
+    "app:AMP",
+    "app:AUSSAGE"
+   ],
+   "auto": false
+  },
+  {
+   "id": "G-04",
+   "bereich": "Grundsatz",
+   "titel": "Nur fortschreibbar",
+   "bedingung": "Ansatz je Posten im Finanzstatus, Risikobewertungen, Einträge der Befund-Akte, freigegebene Berichte.",
+   "ergebnis": "Änderungen erzeugen einen neuen Eintrag mit Person und Zeitpunkt; der alte bleibt im Verlauf. Stufe 5 („Feststellung“) nur mit Angabe, wer geprüft hat.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Risikomodul",
+    "db:nur_fortschreiben",
+    "db:befund_eintrag_folgen"
+   ],
+   "auto": false
+  },
+  {
+   "id": "G-05",
+   "bereich": "Grundsatz",
+   "titel": "Jede Summe ist nachvollziehbar",
+   "bedingung": "Jeder berechnete Wert in Tabellen, Kacheln und Detailfenstern.",
+   "ergebnis": "Ein Klick zeigt Formel in Worten, Bestandteile mit Beträgen, Quelle und Stand, bis zur Buchung bzw. zum Beleg. Die Aufschlüsselung ergibt exakt den angeklickten Wert (Rundungsrest auf der letzten Zeile).",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Nachvollziehbarkeit"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FW-COV",
+   "bereich": "Frühwarnung",
+   "titel": "Kreditauflagen (Covenants)",
+   "bedingung": "Je Kreditauflage: aktueller Wert gegen Grenze (Mindest- oder Höchstwert) und Vorschau auf die nächsten vier Quartalsenden.",
+   "ergebnis": "rot (Hinweis prüfen): Grenze verletzt · gelb (Rückfrage): weniger als 10 % Abstand zur Grenze oder Verletzung in der Vorschau · sonst grün. Die Kennzahl der Frühwarnung zeigt die Zahl verletzter bzw. knapper Auflagen.",
+   "gilt": "Mandanten mit erfassten Kreditauflagen",
+   "einstellbar": "Grenzen je Kreditvertrag",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:covenants",
+    "db:covenant_status"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FW-KKA",
+   "bereich": "Frühwarnung · durchfinanziert",
+   "titel": "Auslastung Kontokorrent",
+   "bedingung": "gelb ab 85 % in zwei Monaten, rot ab 100 % oder Überziehung",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb 85 · rot 100 (ab Schwelle schlechter)",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung",
+    "db:risiko_ampel"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-RUECK",
+   "bereich": "Frühwarnung · durchfinanziert",
+   "titel": "Rückstände Finanzamt, SV, Löhne",
+   "bedingung": "gelb ab 1 Auffälligkeit, rot ab 2 oder bei Ratenantrag, Teilzahlung, Vollstreckung",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "gelb 1 · rot 2 (ab Schwelle schlechter)",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung",
+    "db:risiko_ampel"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-DSO",
+   "bereich": "Frühwarnung · durchfinanziert",
+   "titel": "Forderungslaufzeit gegenüber Vorjahr",
+   "bedingung": "gelb ab +15 Tagen, rot ab +30 Tagen",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb 15 · rot 30 (ab Schwelle schlechter)",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung",
+    "db:risiko_ampel"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-DPO",
+   "bereich": "Frühwarnung · durchfinanziert",
+   "titel": "Kreditorenlaufzeit gegenüber Vorjahr",
+   "bedingung": "gelb ab +15 Tagen, rot ab +30 Tagen",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb 15 · rot 30 (ab Schwelle schlechter)",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung",
+    "db:risiko_ampel"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-ROH",
+   "bereich": "Frühwarnung · wettbewerbsfähig",
+   "titel": "Rohertragsmarge gegenüber Vorjahr",
+   "bedingung": "gelb ab −3 Prozentpunkten, rot ab −5",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb -3 · rot -5 (bis Schwelle schlechter)",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung",
+    "db:risiko_ampel"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-ERG",
+   "bereich": "Frühwarnung · wettbewerbsfähig",
+   "titel": "Ergebnis der letzten 12 Monate",
+   "bedingung": "gelb negativ, rot negativ und schlechter als vor drei Monaten",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "–",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-EKQ",
+   "bereich": "Frühwarnung · durchfinanziert",
+   "titel": "Eigenkapitalquote",
+   "bedingung": "gelb bis 10 %, rot ab null oder negativ (Fehlbetrag)",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb 10 · rot 0 (bis Schwelle schlechter)",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung",
+    "db:risiko_ampel"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-BUCH",
+   "bereich": "Frühwarnung · Datenqualität",
+   "titel": "Buchungsrückstand",
+   "bedingung": "gelb ab 2 Monaten, rot ab 3 Monaten",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb 2 · rot 3 (ab Schwelle schlechter)",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung",
+    "db:risiko_ampel"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-TOP1",
+   "bereich": "Frühwarnung · wettbewerbsfähig",
+   "titel": "Anteil größter Kunde",
+   "bedingung": "gelb über 15 %, rot über 25 %",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete außer Handel stationär, Handel E-Commerce (dort nicht anwendbar)",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb 15 · rot 25 (ab Schwelle schlechter)",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung",
+    "db:risiko_ampel"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-REICH",
+   "bereich": "Frühwarnung · wettbewerbsfähig",
+   "titel": "Auftragsreichweite",
+   "bedingung": "gelb bis 8 Wochen, rot bis 6 Wochen",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete außer Handel stationär, Handel E-Commerce (dort nicht anwendbar)",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb 8 · rot 6 (bis Schwelle schlechter)",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung",
+    "db:risiko_ampel"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-MAT",
+   "bereich": "Frühwarnung · wettbewerbsfähig",
+   "titel": "Materialquote gegenüber Plan (Handel stationär: „Wareneinsatzquote gegenüber Plan“; Handel E-Commerce: „Wareneinsatzquote gegenüber Plan“)",
+   "bedingung": "gelb ab +2 Prozentpunkten, rot ab +4",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete",
+   "einstellbar": "ja, je Mandant (Recht „Frühwarnung“ bearbeiten), mit Verlauf",
+   "datenbank": "gelb 2 · rot 4 (ab Schwelle schlechter)",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung",
+    "db:risiko_ampel"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-LIQ13",
+   "bereich": "Frühwarnung · durchfinanziert",
+   "titel": "Freie Liquidität in 13 Wochen",
+   "bedingung": "gelb unter Mindestliquidität, rot unter null (inklusive Kontokorrentlinie)",
+   "ergebnis": "gelb: Rückfrage · rot: Hinweis prüfen · ohne Daten: nicht verfügbar",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "–",
+   "hinweis": "",
+   "quellen": [
+    "app:SCHWELLEN",
+    "app:fruehwarnung"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-SEG-AKUT",
+   "bereich": "Frühwarnung · Segment",
+   "titel": "Segment Akut",
+   "bedingung": "Finanzstatus mit Prüfanlass (Lücke ab 10 % oder Lücke wächst bis Tag 42 auf 10 % oder mehr) oder eine Vollstreckung.",
+   "ergebnis": "Segment Akut: Bewertung am selben Tag, Gespräch mit der Geschäftsführung, Hinweis in Textform.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "Rangfolge: Akut vor Rot vor Gelb vor Grün. Überwachung: Bewertung am selben Tag, Gespräch mit der Geschäftsführung, Hinweis in Textform · Verantwortung: Mandatsverantwortung und Leitung",
+   "quellen": [
+    "app:fruehwarnung",
+    "db:risiko_segment"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FW-SEG-ROT",
+   "bereich": "Frühwarnung · Segment",
+   "titel": "Segment Rot",
+   "bedingung": "Mindestens zwei rote Signale, oder Rückstände bei Finanzamt, Sozialversicherung oder Löhnen auf Rot, oder negatives Eigenkapital zusammen mit Verlust in den letzten 12 Monaten.",
+   "ergebnis": "Segment Rot: sofortige Bewertung durch die Mandatsverantwortung, Wiedervorlage in 14 Tagen.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "„nicht verfügbar“ und „nicht anwendbar“ zählen nicht als Signal. Überwachung: sofortige Bewertung durch die Mandatsverantwortung, Wiedervorlage 14 Tage · Verantwortung: Mandatsverantwortung",
+   "quellen": [
+    "app:fruehwarnung",
+    "db:risiko_segment"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FW-SEG-GELB",
+   "bereich": "Frühwarnung · Segment",
+   "titel": "Segment Gelb",
+   "bedingung": "Mindestens zwei gelbe Signale, oder genau ein rotes Signal, oder Verlust in den letzten 12 Monaten, oder Buchhaltung nicht aktuell (Buchungsrückstand nicht grün).",
+   "ergebnis": "Segment Gelb: Frühwarnung monatlich, Rückfrage dokumentieren.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "Überwachung: Frühwarnung monatlich, Rückfrage dokumentieren · Verantwortung: Sachbearbeitung und Mandatsverantwortung",
+   "quellen": [
+    "app:fruehwarnung",
+    "db:risiko_segment"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FW-SEG-GRUEN",
+   "bereich": "Frühwarnung · Segment",
+   "titel": "Segment Grün",
+   "bedingung": "Kein rotes und höchstens ein gelbes Signal, Buchhaltung aktuell.",
+   "ergebnis": "Segment Grün: jährlich beim Jahresabschluss, Frühwarnung quartalsweise.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "Überwachung: jährlich beim Jahresabschluss, Frühwarnung quartalsweise · Verantwortung: Sachbearbeitung",
+   "quellen": [
+    "app:fruehwarnung",
+    "app:SEGMENT",
+    "db:risiko_segment"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FW-VORSCHLAG",
+   "bereich": "Frühwarnung",
+   "titel": "Automatischer Vorschlag der Stufe",
+   "bedingung": "Ergebnis der Frühwarnung und des Finanzstatus.",
+   "ergebnis": "Stufe 4 (Prüfanlass), wenn der Finanzstatus einen Prüfanlass zeigt · Stufe 3 (Hinweisanlass) bei mindestens einem roten Signal · Stufe 2 (Rückfrageanlass) bei mindestens einem gelben Signal · sonst keine Stufe. Die Bewertung durch die Mandatsverantwortung kann abweichen und steht in der Befund-Akte.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "Höchste automatische Stufe ist 4. Stufe 5 gibt es nur nach Prüfung durch Rechtsanwalt oder Sachverständige.",
+   "quellen": [
+    "app:fruehwarnung",
+    "app:STUFEN"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FW-KRISE",
+   "bereich": "Frühwarnung",
+   "titel": "Wo zeigt sich die Krise? (Krisenstadien)",
+   "bedingung": "Zuordnung der Kennzahlen zu Krisenstadien.",
+   "ergebnis": "Stakeholder und Strategie: nur im Gespräch erkennbar · Produkt und Absatz: Anteil größter Kunde, Auftragsreichweite · Erfolg: Ergebnis 12 Monate, Rohertragsmarge, Material- bzw. Wareneinsatzquote, Eigenkapitalquote · Liquidität: Kontokorrent, Rückstände, freie Liquidität 13 Wochen, Kreditauflagen, Forderungs- und Kreditorenlaufzeit, Finanzstatus. Je Stadium gilt die schlechteste Ampel; sind alle Kennzahlen nicht anwendbar, steht „nicht anwendbar“.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:krisenStreifen"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FW-STUFE-1",
+   "bereich": "Frühwarnung · Stufen",
+   "titel": "Stufe 1: Warnsignal",
+   "bedingung": "Einstufung in der Befund-Akte durch die Mandatsverantwortung",
+   "ergebnis": "beobachten, Wiedervorlage",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:STUFEN"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-STUFE-2",
+   "bereich": "Frühwarnung · Stufen",
+   "titel": "Stufe 2: Rückfrageanlass",
+   "bedingung": "Einstufung in der Befund-Akte durch die Mandatsverantwortung",
+   "ergebnis": "gezielt nachfragen, Antwort festhalten",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:STUFEN"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-STUFE-3",
+   "bereich": "Frühwarnung · Stufen",
+   "titel": "Stufe 3: Hinweisanlass",
+   "bedingung": "Einstufung in der Befund-Akte durch die Mandatsverantwortung",
+   "ergebnis": "Geschäftsführung auf möglichen Insolvenzgrund und Prüfpflicht hinweisen",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:STUFEN"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-STUFE-4",
+   "bereich": "Frühwarnung · Stufen",
+   "titel": "Stufe 4: Prüfanlass",
+   "bedingung": "Einstufung in der Befund-Akte durch die Mandatsverantwortung",
+   "ergebnis": "Prüfung durch die Geschäftsführung bzw. beauftragte Spezialisten",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:STUFEN"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FW-STUFE-5",
+   "bereich": "Frühwarnung · Stufen",
+   "titel": "Stufe 5: Feststellung",
+   "bedingung": "nur nach Prüfung durch Rechtsanwalt oder Sachverständige, mit Angabe, wer geprüft hat",
+   "ergebnis": "nur nach Prüfung durch Rechtsanwalt oder Sachverständige",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "Stufe 5 nur mit geprueft_durch",
+   "hinweis": "",
+   "quellen": [
+    "app:STUFEN",
+    "db:befund_eintrag_folgen"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FS-EIN",
+   "bereich": "Finanzstatus",
+   "titel": "Einordnung der Lücke (Linie des BGH)",
+   "bedingung": "Quote = Lücke bis Tag 21 / fällige Verbindlichkeiten bis Tag 21 × 100; Quote 42 = dieselbe Rechnung bis Tag 42.",
+   "ergebnis": "Quote ab 10 %: Prüfanlass (rot) · Quote über 0 und unter 10 %, Quote 42 ab 10 %: Prüfanlass, Lücke wächst (rot) · Quote über 0 und unter 10 %: keine Entwarnung (gelb) · Quote bis 0, Quote 42 über 0: Lücke nach Tag 21, keine Entwarnung (gelb) · sonst: keine Lücke nach den angesetzten Posten (grün, ausdrücklich keine Beurteilung der Zahlungsfähigkeit).",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:fsEinordnung",
+    "db:finanzstatus_einordnung"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FS-AUTO",
+   "bereich": "Finanzstatus",
+   "titel": "Vorbelegung des Ansatzes je Posten",
+   "bedingung": "Posten aus Kasse, Bankkonten, Kontokorrentlinien, offenen Posten, Obligo, wiederkehrenden Zahlungen, Ratenanträgen und Maßnahmen.",
+   "ergebnis": "Kasse und frei verfügbare Guthaben: angesetzt · verpfändete Guthaben: nicht angesetzt · freie Linie: nur wenn zugesagt und abrufbar · Forderungen über 90 Tage überfällig oder als unsicher markiert: nicht angesetzt · Verbindlichkeiten mit Fälligkeit: angesetzt · Steuern, Sozialversicherung und Löhne: gesetzlich fällig · Ratenantrag bei Finanzamt oder SV: bleibt fällig, solange er nicht bewilligt ist · Maßnahmen: nur erhalten oder zugesagt.",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten änderbar, Begründung Pflicht, mit Verlauf",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:fsPostenRoh",
+    "db:finanzstatus_posten"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FS-VAR",
+   "bereich": "Finanzstatus",
+   "titel": "Varianten: wo das Ergebnis kippt",
+   "bedingung": "Automatisch aus dem Ansatz je Posten.",
+   "ergebnis": "Basis (Ansatz wie erfasst) · bestrittene Rechnungen außer Ansatz (nur wenn Einwendungen berechtigt sind) · Entwicklung bis Tag 42 · zusätzlich verhandelte Maßnahmen (nur wenn belastbar gesichert). Ergebnis, Annahmen und offene Punkte werden immer zusammen genannt.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:finanzstatus"
+   ],
+   "auto": false
+  },
+  {
+   "id": "FS-ANS-JA",
+   "bereich": "Finanzstatus · Ansatz je Posten",
+   "titel": "angesetzt",
+   "bedingung": "Wahl für verfügbare Mittel und fällige Verbindlichkeiten",
+   "ergebnis": "zählt mit (Faktor 1)",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten, Begründung Pflicht, mit Verlauf",
+   "datenbank": "ansatz_faktor = 1",
+   "hinweis": "",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FS-ANS-JA-GESETZLICH",
+   "bereich": "Finanzstatus · Ansatz je Posten",
+   "titel": "angesetzt: gesetzlich fällig",
+   "bedingung": "Wahl für fällige Verbindlichkeiten",
+   "ergebnis": "zählt mit (Faktor 1)",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten, Begründung Pflicht, mit Verlauf",
+   "datenbank": "ansatz_faktor = 1",
+   "hinweis": "",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FS-ANS-BESTRITTEN",
+   "bereich": "Finanzstatus · Ansatz je Posten",
+   "titel": "Einzelfall: bestritten (angesetzt)",
+   "bedingung": "Wahl für fällige Verbindlichkeiten",
+   "ergebnis": "zählt mit (Faktor 1)",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten, Begründung Pflicht, mit Verlauf",
+   "datenbank": "ansatz_faktor = 1",
+   "hinweis": "",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FS-ANS-NEIN-GESPERRT",
+   "bereich": "Finanzstatus · Ansatz je Posten",
+   "titel": "nicht angesetzt: verpfändet oder gesperrt",
+   "bedingung": "Wahl für verfügbare Mittel",
+   "ergebnis": "zählt nicht (Faktor 0)",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten, Begründung Pflicht, mit Verlauf",
+   "datenbank": "ansatz_faktor = 0",
+   "hinweis": "",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FS-ANS-NEIN-UNSICHER",
+   "bereich": "Finanzstatus · Ansatz je Posten",
+   "titel": "nicht angesetzt: Eingang nicht sicher",
+   "bedingung": "Wahl für verfügbare Mittel",
+   "ergebnis": "zählt nicht (Faktor 0)",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten, Begründung Pflicht, mit Verlauf",
+   "datenbank": "ansatz_faktor = 0",
+   "hinweis": "",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FS-ANS-NEIN-90",
+   "bereich": "Finanzstatus · Ansatz je Posten",
+   "titel": "nicht angesetzt: über 90 Tage überfällig",
+   "bedingung": "Wahl für verfügbare Mittel",
+   "ergebnis": "zählt nicht (Faktor 0)",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten, Begründung Pflicht, mit Verlauf",
+   "datenbank": "ansatz_faktor = 0",
+   "hinweis": "",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FS-ANS-NEIN-AUSSICHT",
+   "bereich": "Finanzstatus · Ansatz je Posten",
+   "titel": "nicht angesetzt: nur in Aussicht gestellt",
+   "bedingung": "Wahl für verfügbare Mittel",
+   "ergebnis": "zählt nicht (Faktor 0)",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten, Begründung Pflicht, mit Verlauf",
+   "datenbank": "ansatz_faktor = 0",
+   "hinweis": "",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FS-ANS-NEIN-GEKUENDIGT",
+   "bereich": "Finanzstatus · Ansatz je Posten",
+   "titel": "nicht angesetzt: Linie gekündigt oder nicht abrufbar",
+   "bedingung": "Wahl für verfügbare Mittel",
+   "ergebnis": "zählt nicht (Faktor 0)",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten, Begründung Pflicht, mit Verlauf",
+   "datenbank": "ansatz_faktor = 0",
+   "hinweis": "",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FS-ANS-NEIN-GESTUNDET",
+   "bereich": "Finanzstatus · Ansatz je Posten",
+   "titel": "nicht angesetzt: schriftlich gestundet",
+   "bedingung": "Wahl für fällige Verbindlichkeiten",
+   "ergebnis": "zählt nicht (Faktor 0)",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten, Begründung Pflicht, mit Verlauf",
+   "datenbank": "ansatz_faktor = 0",
+   "hinweis": "",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ],
+   "auto": true
+  },
+  {
+   "id": "FS-ANS-NEIN-FAKTISCH",
+   "bereich": "Finanzstatus · Ansatz je Posten",
+   "titel": "nicht angesetzt: faktisch gestundet (Vorsicht)",
+   "bedingung": "Wahl für fällige Verbindlichkeiten",
+   "ergebnis": "zählt nicht (Faktor 0)",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Posten, Begründung Pflicht, mit Verlauf",
+   "datenbank": "ansatz_faktor = 0",
+   "hinweis": "",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ],
+   "auto": true
+  },
+  {
+   "id": "LQ-MIND",
+   "bereich": "Liquidität",
+   "titel": "Mindestliquidität (13 Wochen)",
+   "bedingung": "Freie Liquidität inklusive Kontokorrentlinie je Woche.",
+   "ergebnis": "Erste Unterdeckung = erste Woche unter der Mindestliquidität. In der Frühwarnung: gelb unter Mindestliquidität, rot unter null.",
+   "gilt": "alle Pakete",
+   "einstellbar": "noch nicht (Musterwert, siehe Annahmen)",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:w13Calc",
+    "app:vorschau13"
+   ],
+   "auto": false
+  },
+  {
+   "id": "LQ-KK",
+   "bereich": "Liquidität",
+   "titel": "Kontokorrent nötig ab",
+   "bedingung": "Liquiditätsbestand am Monatsende im gewählten Zeitraum.",
+   "ergebnis": "Erster Monat, in dem der Bestand unter null fällt; sonst „nicht nötig“.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:V.liquiditaet"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-HOCKEY",
+   "bereich": "Planung",
+   "titel": "Plausibilität der Planung („Hockey-Stick“)",
+   "bedingung": "Vier Prüfungen auf EBITDA je Quartal: (1) Ist fällt seit drei Quartalen · (2) Plan der nächsten vier Quartale mehr als 15 % über dem Ist der letzten vier · (3) Plan des laufenden Jahres bis September um mehr als 5 % verfehlt · (4) geplante EBITDA-Marge mehr als 0,5 Prozentpunkte besser als je erreicht.",
+   "ergebnis": "rot ab drei erfüllten Prüfungen („Hockey-Stick: Annahmen prüfen“) · gelb bei zwei · sonst grün.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "Wer eine solche Planung ungeprüft in Bankunterlagen oder eine Fortbestehensprognose übernimmt, trägt ein Aussagerisiko.",
+   "quellen": [
+    "app:hockey"
+   ],
+   "auto": false
+  },
+  {
+   "id": "KZ-AMPEL",
+   "bereich": "Kennzahlen",
+   "titel": "Ampel einer Kennzahl gegen Plan",
+   "bedingung": "Abweichung = (Ist − Plan) / |Plan| × 100 × Richtung (Richtung +1: höher ist besser, −1: niedriger ist besser).",
+   "ergebnis": "handeln (rot): mehr als 8 % ungünstiger · beobachten (gelb): mehr als 2 % ungünstiger · sonst im Plan. Gilt auch für die Auswertung je Dimension (rot ab 8 %).",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "Grenzen im Code: beobachten ab 2 %, handeln ab 8 %.",
+   "quellen": [
+    "app:bewerte"
+   ],
+   "auto": false
+  },
+  {
+   "id": "RI-W",
+   "bereich": "Risikoinventar",
+   "titel": "Wahrscheinlichkeitsklassen",
+   "bedingung": "Bewertung je Risiko und Quartal.",
+   "ergebnis": "1 sehr gering (unter 5 %, gerechnet 3 %) · 2 gering (5–20 %, 12,5 %) · 3 mittel (20–50 %, 35 %) · 4 hoch (50–80 %, 65 %) · 5 sehr hoch (über 80 %, 90 %).",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:W_KL",
+    "db:w_faktor"
+   ],
+   "auto": false
+  },
+  {
+   "id": "RI-S",
+   "bereich": "Risikoinventar",
+   "titel": "Schadensklassen",
+   "bedingung": "Schaden in der Währung des Mandanten, skaliert mit der Unternehmensgröße (Größenfaktor des Mandanten).",
+   "ergebnis": "Klasse 1 unter 50.000 · 2 ab 50.000 · 3 ab 150.000 · 4 ab 400.000 · 5 ab 1.000.000 (jeweils × Größenfaktor).",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:sKlassen"
+   ],
+   "auto": false
+  },
+  {
+   "id": "RI-MATRIX",
+   "bereich": "Risikoinventar",
+   "titel": "Risikomatrix",
+   "bedingung": "Produkt aus Wahrscheinlichkeitsklasse und Schadensklasse.",
+   "ergebnis": "ab 15: hoch · ab 8: mittel · sonst niedrig.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:V.risikoinventar"
+   ],
+   "auto": false
+  },
+  {
+   "id": "BU-STATUS",
+   "bereich": "Budgets",
+   "titel": "Status eines Budgets",
+   "bedingung": "Hochrechnung / Jahresbudget × 100.",
+   "ergebnis": "über der Grenze (Vorgabe 100 %): überschreitet · ab der Warnschwelle (Vorgabe 90 %): knapp, Warnung und Benachrichtigung der Verantwortlichen · sonst im Rahmen.",
+   "gilt": "alle Pakete",
+   "einstellbar": "ja, je Mandant unter „Regeln“ (Warnung ab, Grenze)",
+   "datenbank": "",
+   "hinweis": "Vorgaben im Code: Warnung ab 90 %, Grenze 100 %.",
+   "quellen": [
+    "app:bStatus",
+    "db:budget_regeln"
+   ],
+   "auto": false
+  },
+  {
+   "id": "OB-PRUEF",
+   "bereich": "Obligo",
+   "titel": "Beleg prüfen (mögliche Doppelzählung)",
+   "bedingung": "Belegdatum liegt im bereits gebuchten Zeitraum (bis zum letzten SuSa-Monat), der Beleg ist aber nicht als gebucht gemeldet und nicht geklärt.",
+   "ergebnis": "Hinweis „Belege prüfen“. Bis zur Klärung zählt der Beleg im Obligo mit. Klärung: „ist schon gebucht“ (zählt im Ist) oder „noch nicht gebucht“.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:oblPosten"
+   ],
+   "auto": false
+  }
+ ],
+ "kennzahlen": [
+  {
+   "id": "roh",
+   "name": "Rohertragsmarge",
+   "bereich": "Ergebnis",
+   "formel": "Rohertrag / Gesamtleistung × 100",
+   "text": "Anteil der Gesamtleistung, der nach Materialaufwand bleibt.",
+   "einheit": "%",
+   "richtung": "höher ist besser",
+   "ziel": [
+    44,
+    52
+   ],
+   "branche": 45.2,
+   "plan": "aus der Planung",
+   "reaktion": "Materialpreise, Ausschuss und Produktmix gegen Plan prüfen."
+  },
+  {
+   "id": "ebitda",
+   "name": "EBITDA-Marge",
+   "bereich": "Ergebnis",
+   "formel": "EBITDA / Gesamtleistung × 100",
+   "text": "Operatives Ergebnis vor Abschreibungen, Zinsen und Steuern.",
+   "einheit": "%",
+   "richtung": "höher ist besser",
+   "ziel": [
+    10,
+    16
+   ],
+   "branche": 11.8,
+   "plan": "aus der Planung",
+   "reaktion": "Rohertrag, Personal- und Sachkosten einzeln gegen Plan zerlegen."
+  },
+  {
+   "id": "ebit",
+   "name": "EBIT-Marge",
+   "bereich": "Ergebnis",
+   "formel": "EBIT / Gesamtleistung × 100",
+   "text": "Betriebsergebnis im Verhältnis zur Leistung.",
+   "einheit": "%",
+   "richtung": "höher ist besser",
+   "ziel": [
+    6,
+    12
+   ],
+   "branche": 8.1,
+   "plan": "aus der Planung",
+   "reaktion": "Rohertrag, Personal-, Sach- und Abschreibungsaufwand einzeln gegen Plan zerlegen."
+  },
+  {
+   "id": "mat",
+   "name": "Materialquote",
+   "bereich": "Ergebnis",
+   "formel": "Materialaufwand / Gesamtleistung × 100",
+   "text": "Material und Fremdleistungen im Verhältnis zur Leistung.",
+   "einheit": "%",
+   "richtung": "niedriger ist besser",
+   "ziel": [
+    45,
+    52
+   ],
+   "branche": 50.3,
+   "plan": "aus der Planung",
+   "reaktion": "Stahlpreise und Ausschuss als Treiber trennen."
+  },
+  {
+   "id": "pkq",
+   "name": "Personalkostenquote",
+   "bereich": "Ergebnis",
+   "formel": "Personalkosten / Gesamtleistung × 100",
+   "text": "Personalkosten im Verhältnis zur Leistung.",
+   "einheit": "%",
+   "richtung": "niedriger ist besser",
+   "ziel": [
+    25,
+    33
+   ],
+   "branche": 31.5,
+   "plan": "aus der Planung",
+   "reaktion": "Umsatzeffekt, Mehrstunden und Tarifeffekte trennen."
+  },
+  {
+   "id": "dso",
+   "name": "Debitorenlaufzeit",
+   "bereich": "Bilanz und Working Capital",
+   "formel": "Forderungen aus LuL / (Umsatz brutto) × Tage",
+   "text": "Wie lange Kunden im Schnitt bis zur Zahlung brauchen.",
+   "einheit": "Tage",
+   "richtung": "niedriger ist besser",
+   "ziel": [
+    30,
+    55
+   ],
+   "branche": 52,
+   "plan": 55,
+   "reaktion": "Überfällige Forderungen mit dem Vertrieb durchgehen und aktiv einfordern."
+  },
+  {
+   "id": "dio",
+   "name": "Lagerdauer",
+   "bereich": "Bilanz und Working Capital",
+   "formel": "Vorräte / Materialaufwand × Tage",
+   "text": "Reichweite der Vorräte.",
+   "einheit": "Tage",
+   "richtung": "niedriger ist besser",
+   "ziel": [
+    40,
+    70
+   ],
+   "branche": 68,
+   "plan": 70,
+   "reaktion": "Langsamdreher und Sicherheitsbestände prüfen."
+  },
+  {
+   "id": "dpo",
+   "name": "Kreditorenlaufzeit",
+   "bereich": "Bilanz und Working Capital",
+   "formel": "Verbindlichkeiten aus LuL / Materialaufwand brutto × Tage",
+   "text": "Wie lange das Unternehmen Lieferanten im Schnitt bezahlt.",
+   "einheit": "Tage",
+   "richtung": "höher ist besser",
+   "ziel": [
+    25,
+    45
+   ],
+   "branche": 38,
+   "plan": 35,
+   "reaktion": "Zahlungsziele bei Lieferanten nutzen, Skonto gegenrechnen."
+  },
+  {
+   "id": "ccc",
+   "name": "Cash Conversion Cycle",
+   "bereich": "Bilanz und Working Capital",
+   "formel": "Debitorenlaufzeit + Lagerdauer − Kreditorenlaufzeit",
+   "text": "Tage zwischen Zahlung an Lieferanten und Geldeingang vom Kunden.",
+   "einheit": "Tage",
+   "richtung": "niedriger ist besser",
+   "ziel": [
+    40,
+    90
+   ],
+   "branche": 82,
+   "plan": 90,
+   "reaktion": "Forderungen, Bestand und Zahlungsziele einzeln prüfen."
+  },
+  {
+   "id": "ekq",
+   "name": "Eigenkapitalquote",
+   "bereich": "Bilanz und Working Capital",
+   "formel": "Eigenkapital / Bilanzsumme × 100",
+   "text": "Anteil des Eigenkapitals am Gesamtkapital.",
+   "einheit": "%",
+   "richtung": "höher ist besser",
+   "ziel": [
+    30,
+    50
+   ],
+   "branche": 36.2,
+   "plan": 39,
+   "reaktion": "Ausschüttungen und Finanzierung der Investitionen abstimmen."
+  },
+  {
+   "id": "liq2",
+   "name": "Liquidität 2. Grades",
+   "bereich": "Liquidität",
+   "formel": "(Liquide Mittel + kurzfristige Forderungen) / kurzfristige Verbindlichkeiten × 100",
+   "text": "Deckung der kurzfristigen Verbindlichkeiten.",
+   "einheit": "%",
+   "richtung": "höher ist besser",
+   "ziel": [
+    100,
+    150
+   ],
+   "branche": 125,
+   "plan": 120,
+   "reaktion": "Forderungseinzug und kurzfristige Finanzierung prüfen."
+  },
+  {
+   "id": "dvg",
+   "name": "Dynamischer Verschuldungsgrad",
+   "bereich": "Liquidität",
+   "formel": "(Bankverbindlichkeiten − liquide Mittel) / Cashflow (Jahreswert)",
+   "text": "In wie vielen Jahren die Nettoschulden aus dem Cashflow getilgt wären.",
+   "einheit": "Jahre",
+   "richtung": "niedriger ist besser",
+   "ziel": [
+    0,
+    3.5
+   ],
+   "branche": 3.4,
+   "plan": 2.5,
+   "reaktion": "Tilgungsplan und Investitionen mit der Bank abstimmen."
+  },
+  {
+   "id": "zdg",
+   "name": "Zinsdeckungsgrad",
+   "bereich": "Liquidität",
+   "formel": "EBIT / Zinsaufwand",
+   "text": "Wie oft das Betriebsergebnis die Zinsen deckt.",
+   "einheit": "x",
+   "richtung": "höher ist besser",
+   "ziel": [
+    5,
+    50
+   ],
+   "branche": 7.1,
+   "plan": "aus der Planung",
+   "reaktion": "Zinsbindung und Umschuldung prüfen."
+  },
+  {
+   "id": "kdf",
+   "name": "Auslastung Kapitaldienstfähigkeit",
+   "bereich": "Bank und Rating",
+   "formel": "(Tilgung + Zinsen) / EBITDA × 100, Jahreswerte",
+   "text": "Wie viel des operativen Ergebnisses der Schuldendienst bindet.",
+   "einheit": "%",
+   "richtung": "niedriger ist besser",
+   "ziel": [
+    0,
+    60
+   ],
+   "branche": 55,
+   "plan": 60,
+   "reaktion": "Vor der nächsten Investition den Finanzierungsplan abstimmen."
+  }
+ ],
+ "formeln": [
+  {
+   "hinweis": "",
+   "id": "F-FW-KKA",
+   "bereich": "Frühwarnung",
+   "name": "Auslastung Kontokorrent",
+   "formel": "durchschnittlich in Anspruch genommener Kontokorrent je Tag / Kontokorrentlinie × 100; ohne Kontoumsätze: Inanspruchnahme am Monatsende / Linie × 100",
+   "einheit": "%",
+   "quellen": [
+    "app:kkMonat"
+   ]
+  },
+  {
+   "hinweis": "Datenbank: gleitend die letzten 6 Monate.",
+   "id": "F-FW-RUECK",
+   "bereich": "Frühwarnung",
+   "name": "Rückstände Finanzamt, SV, Löhne",
+   "formel": "Anzahl der Auffälligkeiten (verspätet, Säumniszuschlag, Teilzahlung, Ratenantrag, Mahnung, Vollstreckung, Rücklastschrift) gegenüber Finanzamt, Sozialversicherung und bei Löhnen seit dem 01.06.2026",
+   "einheit": "Anzahl",
+   "quellen": [
+    "app:fruehwarnung",
+    "db:rueckstand_ampel"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FW-DSO",
+   "bereich": "Frühwarnung",
+   "name": "Forderungslaufzeit (Frühwarnung)",
+   "formel": "Forderungen aus Lieferungen und Leistungen / (Umsatz der letzten 3 Monate × 1,13) × 91,25 Tage; Vergleich: Ist minus Vorjahresmonat",
+   "einheit": "Tage",
+   "quellen": [
+    "app:dsoW",
+    "app:W3"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FW-DPO",
+   "bereich": "Frühwarnung",
+   "name": "Kreditorenlaufzeit (Frühwarnung)",
+   "formel": "Verbindlichkeiten aus Lieferungen und Leistungen / (Materialaufwand der letzten 3 Monate × 1,19) × 91,25 Tage; Vergleich: Ist minus Vorjahresmonat",
+   "einheit": "Tage",
+   "quellen": [
+    "app:dpoW",
+    "app:W3"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FW-ROH",
+   "bereich": "Frühwarnung",
+   "name": "Rohertragsmarge gegenüber Vorjahr",
+   "formel": "Rohertrag der letzten 3 Monate / Gesamtleistung der letzten 3 Monate × 100; Vergleich: Ist minus Vorjahreszeitraum in Prozentpunkten",
+   "einheit": "Pp",
+   "quellen": [
+    "app:rohW"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FW-MAT",
+   "bereich": "Frühwarnung",
+   "name": "Material- bzw. Wareneinsatzquote gegenüber Plan",
+   "formel": "Materialaufwand der letzten 3 Monate / Gesamtleistung der letzten 3 Monate × 100; Vergleich: Ist minus Plan in Prozentpunkten",
+   "einheit": "Pp",
+   "quellen": [
+    "app:matW"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FW-ERG",
+   "bereich": "Frühwarnung",
+   "name": "Ergebnis der letzten 12 Monate",
+   "formel": "Summe Jahresüberschuss der letzten 12 Monate (Ist, für Monate nach dem letzten Ist die Prognose); Vergleich: derselbe Wert vor drei Monaten",
+   "einheit": "Währung",
+   "quellen": [
+    "app:W12"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FW-EKQ",
+   "bereich": "Frühwarnung",
+   "name": "Eigenkapitalquote",
+   "formel": "Eigenkapital / Bilanzsumme × 100 (Monatsbilanz des letzten Ist-Monats)",
+   "einheit": "%",
+   "quellen": [
+    "app:fruehwarnung"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FW-LIQ13",
+   "bereich": "Frühwarnung",
+   "name": "Freie Liquidität in 13 Wochen",
+   "formel": "tiefster Wochenstand von (Bestand laut Planung + erhaltene und zugesagte Maßnahmen + Kontokorrentlinie)",
+   "einheit": "Währung",
+   "quellen": [
+    "app:vorschau13"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FW-TOP1",
+   "bereich": "Frühwarnung",
+   "name": "Anteil größter Kunde",
+   "formel": "Umsatz des größten Kunden / Umsatz gesamt × 100, Januar bis letzter Ist-Monat; Sammelkonten (Kasse, Karten, Zahlungsdienste, „Sammel“) zählen zum Umsatz gesamt, aber nicht als Kunde",
+   "einheit": "%",
+   "quellen": [
+    "app:topKunden",
+    "app:istSammel"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FW-REICH",
+   "bereich": "Frühwarnung",
+   "name": "Auftragsreichweite",
+   "formel": "offener Auftragsbestand / (durchschnittlicher Monatsumsatz der letzten 3 Monate / 4,33)",
+   "einheit": "Wochen",
+   "quellen": [
+    "app:auftragsbestand",
+    "app:fruehwarnung"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FW-BUCH",
+   "bereich": "Frühwarnung",
+   "name": "Buchungsrückstand",
+   "formel": "volle Monate zwischen dem letzten abgestimmten Buchungsmonat und dem laufenden Monat (normal: 1)",
+   "einheit": "Monate",
+   "quellen": [
+    "app:fruehwarnung"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FS-VERF",
+   "bereich": "Finanzstatus",
+   "name": "Verfügbar bis Tag 21",
+   "formel": "Aktiva I (am Stichtag verfügbar) + Aktiva II (bis Tag 21 sicher zufließend), jeweils nur angesetzte Posten",
+   "einheit": "Währung",
+   "quellen": [
+    "app:finanzstatus",
+    "db:finanzstatus_summe"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FS-FAELL",
+   "bereich": "Finanzstatus",
+   "name": "Fällig bis Tag 21",
+   "formel": "Passiva I (am Stichtag fällig) + Passiva II (bis Tag 21 fällig werdend), jeweils nur angesetzte Posten",
+   "einheit": "Währung",
+   "quellen": [
+    "app:finanzstatus",
+    "db:finanzstatus_summe"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FS-LUECKE",
+   "bereich": "Finanzstatus",
+   "name": "Lücke und Quote",
+   "formel": "Lücke = fällig − verfügbar; Quote = Lücke / fällig × 100",
+   "einheit": "Währung, %",
+   "quellen": [
+    "app:finanzstatus",
+    "db:finanzstatus_summe"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FS-T42",
+   "bereich": "Finanzstatus",
+   "name": "Entwicklung bis Tag 42",
+   "formel": "wie bis Tag 21, zusätzlich Aktiva III und Passiva III (bis Tag 42 zufließend bzw. fällig werdend)",
+   "einheit": "Währung, %",
+   "quellen": [
+    "app:finanzstatus",
+    "db:finanzstatus_summe"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FS-LINIE",
+   "bereich": "Finanzstatus",
+   "name": "Freie Kontokorrentlinie",
+   "formel": "zugesagte Linie − Inanspruchnahme; die Inanspruchnahme verteilt sich anteilig nach der Höhe der Linien",
+   "einheit": "Währung",
+   "quellen": [
+    "app:fsPostenRoh",
+    "db:finanzstatus_posten"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-FS-ANSATZ",
+   "bereich": "Finanzstatus",
+   "name": "Angesetzter Betrag",
+   "formel": "Betrag × Faktor des Ansatzes (1 = angesetzt, 0 = nicht angesetzt); es gilt der jüngste Eintrag im Verlauf",
+   "einheit": "Währung",
+   "quellen": [
+    "app:ANSATZ",
+    "db:ansatz_faktor"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-13-WOCHE",
+   "bereich": "Liquiditätsvorschau 13 Wochen",
+   "name": "Wochenwerte",
+   "formel": "Monatswerte der Liquiditätsplanung je Kategorie, verteilt auf Tage (fester Zahlungstag oder gleichmäßig auf Werktage), dann je Kalenderwoche summiert",
+   "einheit": "Währung",
+   "quellen": [
+    "app:w13Calc"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-13-BASIS",
+   "bereich": "Liquiditätsvorschau 13 Wochen",
+   "name": "Basis",
+   "formel": "Endbestand laut Planung + erhaltene und zugesagte Maßnahmen (kumuliert)",
+   "einheit": "Währung",
+   "quellen": [
+    "app:vorschau13",
+    "db:massnahme_in_basis"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-13-SZEN",
+   "bereich": "Liquiditätsvorschau 13 Wochen",
+   "name": "Szenario",
+   "formel": "Basis + verhandelte Maßnahmen",
+   "einheit": "Währung",
+   "quellen": [
+    "app:vorschau13"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-13-STRESS",
+   "bereich": "Liquiditätsvorschau 13 Wochen",
+   "name": "Stress",
+   "formel": "Kundenzahlungen −10 % und eine Woche später, übrige Zahlungen wie geplant",
+   "einheit": "Währung",
+   "quellen": [
+    "app:vorschau13"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-13-FREI",
+   "bereich": "Liquiditätsvorschau 13 Wochen",
+   "name": "Freie Liquidität inklusive Linie",
+   "formel": "Bestand + Kontokorrentlinie",
+   "einheit": "Währung",
+   "quellen": [
+    "app:vorschau13"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-ST-UMS",
+   "bereich": "Stresstest 24 Monate",
+   "name": "Umsatz −x %",
+   "formel": "Liquidität je Monat ab dem 2. Monat: −x % × (Kundenzahlungen − 0,9 × Lieferantenzahlungen); Ergebnis: −x % × Rohertrag der nächsten 12 Monate",
+   "einheit": "Währung",
+   "quellen": [
+    "app:stresstest"
+   ]
+  },
+  {
+   "hinweis": "Nur, wenn „Anteil größter Kunde“ für das Paket anwendbar ist.",
+   "id": "F-ST-KUNDE",
+   "bereich": "Stresstest 24 Monate",
+   "name": "Ausfall des größten Kunden",
+   "formel": "Liquidität ab dem 3. Monat: −Anteil größter Kunde × (Kundenzahlungen − 0,6 × Lieferantenzahlungen); offene Posten des Kunden fallen aus. Ergebnis: −Anteil × Rohertrag 12 Monate − offene Posten netto",
+   "einheit": "Währung",
+   "quellen": [
+    "app:stresstest",
+    "app:SCHOCKS"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-ST-MAT",
+   "bereich": "Stresstest 24 Monate",
+   "name": "Materialpreise +15 %",
+   "formel": "Liquidität ab dem 2. Monat: −15 % × Lieferantenzahlungen; Ergebnis: −15 % × Materialaufwand 12 Monate",
+   "einheit": "Währung",
+   "quellen": [
+    "app:stresstest"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-ST-ZIEL",
+   "bereich": "Stresstest 24 Monate",
+   "name": "Kunden zahlen 15 Tage später",
+   "formel": "Liquidität je Monat: −50 % der Kundenzahlungen dieses Monats + 50 % des Vormonats; keine Ergebniswirkung",
+   "einheit": "Währung",
+   "quellen": [
+    "app:stresstest"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-ST-ZINS",
+   "bereich": "Stresstest 24 Monate",
+   "name": "Zinsen +2 Prozentpunkte",
+   "formel": "je Monat: −2 % / 12 × (Bankdarlehen + Kontokorrent); Ergebnis: Summe der ersten 12 Monate",
+   "einheit": "Währung",
+   "quellen": [
+    "app:stresstest"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-ST-REICHT",
+   "bereich": "Stresstest 24 Monate",
+   "name": "Wie lange reicht das Geld?",
+   "formel": "erster Monat, in dem Bestand + Kontokorrentlinie unter null fällt (Basis und Stress); sonst „über 24 Monate“",
+   "einheit": "Monat",
+   "quellen": [
+    "app:stresstest"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-ST-EKQ",
+   "bereich": "Stresstest 24 Monate",
+   "name": "Eigenkapitalquote in 12 Monaten unter Stress",
+   "formel": "(Eigenkapital in 12 Monaten + Ergebniswirkung aller Schocks) / Bilanzsumme in 12 Monaten × 100",
+   "einheit": "%",
+   "quellen": [
+    "app:stresstest"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-COV-EKQ",
+   "bereich": "Kreditauflagen",
+   "name": "Eigenkapitalquote",
+   "formel": "Eigenkapital / Bilanzsumme × 100",
+   "einheit": "%",
+   "quellen": [
+    "app:covenantWert"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-COV-NFV",
+   "bereich": "Kreditauflagen",
+   "name": "Nettofinanzverbindlichkeiten / EBITDA",
+   "formel": "(Bankdarlehen + Kontokorrent in Anspruch − liquide Mittel) / EBITDA der letzten 12 Monate",
+   "einheit": "x",
+   "quellen": [
+    "app:covenantWert"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-COV-DSCR",
+   "bereich": "Kreditauflagen",
+   "name": "Schuldendienstdeckung (DSCR)",
+   "formel": "(EBITDA − Ertragsteuern) / (Zinsen + Tilgung), jeweils 12 Monate",
+   "einheit": "x",
+   "quellen": [
+    "app:covenantWert"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-COV-KKA",
+   "bereich": "Kreditauflagen",
+   "name": "Ausnutzung Kontokorrent",
+   "formel": "durchschnittlich in Anspruch genommener Kontokorrent / Linie × 100 (Ist aus Kontoumsätzen, Prognose aus dem Monatsende der Planung)",
+   "einheit": "%",
+   "quellen": [
+    "app:covenantWert"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-RI-EW",
+   "bereich": "Risikoinventar",
+   "name": "Erwartungswert eines Risikos",
+   "formel": "Schaden × Faktor der Wahrscheinlichkeitsklasse (letzte Bewertung)",
+   "einheit": "Währung",
+   "quellen": [
+    "app:erwartung",
+    "db:w_faktor"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-KZ-BASIS",
+   "bereich": "Kennzahlen",
+   "name": "Betrachtungszeitraum",
+   "formel": "Summen über 1, 3 oder 12 Monate bis zum gewählten Monat; Tage = 30,4 × Monate; Jahreswerte = Wert × 12 / Monate",
+   "einheit": "",
+   "quellen": [
+    "app:kennzahlen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-KZ-POT-ERG",
+   "bereich": "Kennzahlen",
+   "name": "Ergebnispotenzial",
+   "formel": "(Branchenwert − Ist) × Richtung / 100 × Gesamtleistung als Jahreswert; nur wenn der Mandant ungünstiger liegt",
+   "einheit": "Währung",
+   "quellen": [
+    "app:kennzahlen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-KZ-POT-DSO",
+   "bereich": "Kennzahlen",
+   "name": "Liquiditätspotenzial Forderungen",
+   "formel": "max(0, Debitorenlaufzeit − Branchenwert) / Tage × Umsatz brutto",
+   "einheit": "Währung",
+   "quellen": [
+    "app:kennzahlen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-KZ-POT-DIO",
+   "bereich": "Kennzahlen",
+   "name": "Liquiditätspotenzial Vorräte",
+   "formel": "max(0, Lagerdauer − Branchenwert) / Tage × Materialaufwand",
+   "einheit": "Währung",
+   "quellen": [
+    "app:kennzahlen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-BU-PLAN",
+   "bereich": "Budgets",
+   "name": "Plan je Monat",
+   "formel": "Jahresbudget je Kostenart × Monatsgewicht (gleichmäßig oder je Budget festgelegt)",
+   "einheit": "Währung",
+   "quellen": [
+    "app:zelle"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-BU-AUS",
+   "bereich": "Budgets",
+   "name": "Ausgegeben",
+   "formel": "Summe der Buchungen auf Konten mit Kostenart; mit KOST2 beim Projekt, sonst mit KOST1 bei der Kostenstelle (nur Ziffern verglichen)",
+   "einheit": "Währung",
+   "quellen": [
+    "app:zelle",
+    "db:budget_stand",
+    "db:obligo_budget"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-BU-ZU",
+   "bereich": "Budgets",
+   "name": "Zugesagt (Obligo)",
+   "formel": "offene Bestellungen (Rest nach Rechnung) + freigegebene Anfragen (Anteil des Jahres, Rest nach Rechnung) + importierte Rechnungen und Bestellungen, die noch nicht in der SuSa stehen",
+   "einheit": "Währung",
+   "quellen": [
+    "app:zelle",
+    "db:budget_stand"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-BU-FREI",
+   "bereich": "Budgets",
+   "name": "Verfügbar",
+   "formel": "Jahresbudget − ausgegeben − zugesagt",
+   "einheit": "Währung",
+   "quellen": [
+    "app:zelle"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-BU-HR",
+   "bereich": "Budgets",
+   "name": "Hochrechnung",
+   "formel": "ausgegeben + Obligo der vergangenen Monate + für jeden künftigen Monat der größere Wert aus Plan und Obligo",
+   "einheit": "Währung",
+   "quellen": [
+    "app:zelle"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-BU-WIRK",
+   "bereich": "Budgets",
+   "name": "Wirkung einer Anfrage",
+   "formel": "verfügbar nachher = verfügbar − Betrag × Anteil des Jahres; Hochrechnung nachher = Hochrechnung + Betrag, soweit er den Plan des Dezembers abzüglich Obligo übersteigt",
+   "einheit": "Währung, %",
+   "quellen": [
+    "app:wirkung"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-OB-FAELL",
+   "bereich": "Obligo",
+   "name": "Fälligkeit",
+   "formel": "Fälligkeitsdatum laut Beleg; sonst Liefer- bzw. Belegdatum + Zahlungsziel (Vorgabe 30 Tage)",
+   "einheit": "Datum",
+   "quellen": [
+    "app:oblPosten"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-OB-BRUTTO",
+   "bereich": "Obligo",
+   "name": "Brutto",
+   "formel": "netto × (1 + Umsatzsteuersatz; Vorgabe 19 %)",
+   "einheit": "Währung",
+   "quellen": [
+    "app:oblPosten"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-OB-ZAEHLT",
+   "bereich": "Obligo",
+   "name": "Zählt im Obligo",
+   "formel": "nicht im Ist (gebucht und Periode bis zum letzten SuSa-Monat, oder als gebucht geklärt), nicht doppelt aus ERP und Candis, einem Budget zugeordnet; Bestellungen zählen nur mit dem Rest, den keine Rechnung belegt",
+   "einheit": "",
+   "quellen": [
+    "app:oblPosten",
+    "app:zelle",
+    "db:budget_stand"
+   ]
+  }
+ ],
+ "bwa": [
+  {
+   "id": "gl",
+   "name": "Gesamtleistung",
+   "formel": "Umsatzerlöse + Bestandsveränderungen"
+  },
+  {
+   "id": "roh",
+   "name": "Rohertrag",
+   "formel": "Gesamtleistung − Materialaufwand"
+  },
+  {
+   "id": "brh",
+   "name": "Betrieblicher Rohertrag",
+   "formel": "Rohertrag + Sonstige betriebliche Erträge"
+  },
+  {
+   "id": "ebitda",
+   "name": "EBITDA",
+   "formel": "Betrieblicher Rohertrag − Personalkosten − Raumkosten − Instandhaltung − Fahrzeugkosten − Sonstige Kosten"
+  },
+  {
+   "id": "ebit",
+   "name": "Betriebsergebnis (EBIT)",
+   "formel": "EBITDA − Abschreibungen"
+  },
+  {
+   "id": "ebt",
+   "name": "Ergebnis vor Steuern",
+   "formel": "Betriebsergebnis (EBIT) − Zinsaufwand"
+  },
+  {
+   "id": "jue",
+   "name": "Ergebnis nach Steuern",
+   "formel": "Ergebnis vor Steuern − Ertragsteuern"
+  }
+ ],
+ "annahmen": [
+  {
+   "hinweis": "Nicht je Branchenpaket; die Pakete führen eigene Sätze für die Zahlungsströme.",
+   "id": "A-01",
+   "wert": "× 1,13",
+   "bedeutung": "Umsatz brutto für die Forderungslaufzeit: pauschaler Mischsatz Umsatzsteuer (Inland 19 %, Ausland 0 %).",
+   "wirkt": "Debitorenlaufzeit, Forderungslaufzeit in der Frühwarnung",
+   "quellen": [
+    "app:dsoW",
+    "app:kennzahlen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-02",
+   "wert": "× 1,19",
+   "bedeutung": "Materialaufwand brutto für die Kreditorenlaufzeit.",
+   "wirkt": "Kreditorenlaufzeit",
+   "quellen": [
+    "app:dpoW",
+    "app:kennzahlen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-03",
+   "wert": "91,25 Tage · 30,4 Tage · 4,33 Wochen",
+   "bedeutung": "Tage je Quartal, Tage je Monat, Wochen je Monat.",
+   "wirkt": "Laufzeiten, Reichweiten",
+   "quellen": [
+    "app:dsoW",
+    "app:kennzahlen",
+    "app:fruehwarnung"
+   ]
+  },
+  {
+   "hinweis": "Noch nicht je Mandant einstellbar.",
+   "id": "A-04",
+   "wert": "250.000 × Größenfaktor",
+   "bedeutung": "Mindestliquidität in der 13-Wochen-Sicht (Musterwert).",
+   "wirkt": "Erste Unterdeckung, freie Liquidität 13 Wochen (gelb)",
+   "quellen": [
+    "app:w13Calc"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-05",
+   "wert": "50 / 150 / 400 / 1.000 T × Größenfaktor",
+   "bedeutung": "Grenzen der Schadensklassen im Risikoinventar.",
+   "wirkt": "Risikomatrix",
+   "quellen": [
+    "app:sKlassen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-06",
+   "wert": "3 % · 12,5 % · 35 % · 65 % · 90 %",
+   "bedeutung": "Rechenwerte der Wahrscheinlichkeitsklassen 1 bis 5.",
+   "wirkt": "Erwartungswert eines Risikos",
+   "quellen": [
+    "app:W_KL",
+    "db:w_faktor"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-07",
+   "wert": "−10 %, eine Woche später",
+   "bedeutung": "Stressfall der 13-Wochen-Sicht für Kundenzahlungen.",
+   "wirkt": "Stress 13 Wochen",
+   "quellen": [
+    "app:vorschau13"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-08",
+   "wert": "0,9 · 0,6",
+   "bedeutung": "Anteil, zu dem Lieferantenzahlungen einem Umsatzrückgang (0,9) bzw. dem Ausfall des größten Kunden (0,6) folgen.",
+   "wirkt": "Stresstest 24 Monate",
+   "quellen": [
+    "app:stresstest"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-09",
+   "wert": "30 Tage · 19 %",
+   "bedeutung": "Zahlungsziel und Umsatzsteuersatz, wenn ein Obligo-Beleg keine Angabe enthält.",
+   "wirkt": "Fälligkeit und Bruttobetrag im Obligo, Liquiditätsplanung",
+   "quellen": [
+    "app:oblPosten"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-10",
+   "wert": "seit 01.06.2026",
+   "bedeutung": "Betrachtungszeitraum für Rückstände bei Finanzamt, SV und Löhnen in der Oberfläche (Datenbank: gleitend 6 Monate).",
+   "wirkt": "Frühwarnung Rückstände",
+   "quellen": [
+    "app:fruehwarnung",
+    "db:rueckstand_ampel"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-11",
+   "wert": "10 % Abstand · 4 Quartale",
+   "bedeutung": "Kreditauflage gilt als knapp bei weniger als 10 % Abstand zur Grenze oder Verletzung in den nächsten vier Quartalsenden.",
+   "wirkt": "Kreditauflagen",
+   "quellen": [
+    "app:covenants",
+    "db:covenant_status"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-12",
+   "wert": "2 % · 8 %",
+   "bedeutung": "Grenzen der Kennzahlen-Ampel gegen Plan (beobachten, handeln).",
+   "wirkt": "Kennzahlen, Cockpit, Auswertung je Dimension",
+   "quellen": [
+    "app:bewerte"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-13",
+   "wert": "15 % · 5 % · 0,5 Pp",
+   "bedeutung": "Grenzen der Plausibilitätsprüfung der Planung.",
+   "wirkt": "Hockey-Stick-Prüfung",
+   "quellen": [
+    "app:hockey"
+   ]
+  }
+ ],
+ "pakete": [
+  {
+   "id": "metall",
+   "name": "Fertigung Metall",
+   "kurz": "Fertigung",
+   "quelle": "Betriebsdaten aus ERP-Abfrage 12 und BDE",
+   "mandanten": [
+    "Musterfirma Metallbau GmbH",
+    "Muster Stanztechnik KG",
+    "Muster Gießerei GmbH"
+   ],
+   "dimensionen": [
+    "Fertigungsbereich"
+   ],
+   "nichtAnwendbar": [],
+   "namen": [],
+   "sammel": [],
+   "kzAbweichung": [],
+   "kennzahlen": [
+    {
+     "id": "oee",
+     "name": "OEE Engpassanlagen",
+     "formel": "laufzeit / belegungszeit * (sollzeit / laufzeit) * (gutmenge / menge) * 100",
+     "worte": "Verfügbarkeit × Leistung × Qualität",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      65,
+      85
+     ],
+     "branche": 70,
+     "planFest": null,
+     "text": "Gesamtanlageneffektivität aus Betriebsdaten: Laufzeit / Belegungszeit × Soll-Zeit / Laufzeit × Gutmenge / Menge.",
+     "reaktion": "Stillstände und Rüstzeiten an der Engpassanlage auswerten.",
+     "dimension": "Fertigungsbereich"
+    },
+    {
+     "id": "aus",
+     "name": "Ausschussquote",
+     "formel": "(menge - gutmenge) / menge * 100",
+     "worte": "Ausschussmenge / Gesamtmenge × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      0,
+      2.5
+     ],
+     "branche": 2.8,
+     "planFest": null,
+     "text": "Anteil fehlerhafter Teile aus Betriebsdaten.",
+     "reaktion": "Fehlerarten nach Linie und Artikel auswerten, Sofortmaßnahme festlegen.",
+     "dimension": "Fertigungsbereich"
+    },
+    {
+     "id": "lt",
+     "name": "Liefertreue",
+     "formel": "pos_termintreu / pos_geliefert * 100",
+     "worte": "Termintreue Positionen / alle Positionen × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      95,
+      100
+     ],
+     "branche": 93,
+     "planFest": null,
+     "text": "Anteil termingerecht gelieferter Positionen.",
+     "reaktion": "Terminverzug nach Ursache trennen: Material, Kapazität, Planung.",
+     "dimension": ""
+    },
+    {
+     "id": "prod",
+     "name": "Arbeitsproduktivität",
+     "formel": "gutmenge / fertigungsstunden",
+     "worte": "Gutmenge / Fertigungsstunden",
+     "einheit": "Stk/h",
+     "richtung": "höher ist besser",
+     "ziel": [
+      38,
+      50
+     ],
+     "branche": 37.5,
+     "planFest": null,
+     "text": "Stück je Fertigungsstunde aus Betriebsdaten.",
+     "reaktion": "Stillstände, Rüstaufwand und Personaleinsatz prüfen.",
+     "dimension": "Fertigungsbereich"
+    },
+    {
+     "id": "rg",
+     "name": "Rüstgrad",
+     "formel": "ruestzeit / belegungszeit * 100",
+     "worte": "Rüstzeit / Belegungszeit × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      5,
+      10
+     ],
+     "branche": 10,
+     "planFest": null,
+     "text": "Anteil der Belegungszeit, der auf das Rüsten entfällt.",
+     "reaktion": "Losgrößen, Reihenfolge und Rüstabläufe je Bereich prüfen.",
+     "dimension": "Fertigungsbereich"
+    },
+    {
+     "id": "pq",
+     "name": "Produktivität der Stunden",
+     "formel": "fertigungsstunden / anwesenheitsstunden * 100",
+     "worte": "Fertigungsstunden / Anwesenheitsstunden × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      80,
+      90
+     ],
+     "branche": 80,
+     "planFest": null,
+     "text": "Anteil der Anwesenheit, der auf Aufträge gebucht ist.",
+     "reaktion": "Nicht verrechnete Zeiten nach Ursache trennen: Warten, Nacharbeit, Hilfstätigkeiten.",
+     "dimension": "Fertigungsbereich"
+    },
+    {
+     "id": "wsh",
+     "name": "Wertschöpfung je Fertigungsstunde",
+     "formel": "(b_gl - b_mat) / fertigungsstunden",
+     "worte": "(Gesamtleistung − Materialaufwand) / Fertigungsstunden",
+     "einheit": "Währung/h",
+     "richtung": "höher ist besser",
+     "ziel": [
+      95,
+      130
+     ],
+     "branche": 98,
+     "planFest": null,
+     "text": "Rohertrag je auf Aufträge gebuchter Stunde.",
+     "reaktion": "Preise, Materialeinsatz und Stundenverbrauch je Produktgruppe gegen die Kalkulation prüfen.",
+     "dimension": "Fertigungsbereich"
+    },
+    {
+     "id": "ar",
+     "name": "Auftragsreichweite",
+     "formel": "auftragsbestand / (b_ums / MONATE)",
+     "worte": "Auftragsbestand / durchschnittlicher Monatsumsatz",
+     "einheit": "Monate",
+     "richtung": "höher ist besser",
+     "ziel": [
+      2,
+      4
+     ],
+     "branche": 2.4,
+     "planFest": null,
+     "text": "Für wie viele Monate der Auftragsbestand die Fertigung auslastet.",
+     "reaktion": "Angebotsbestand und Abrufe der größten Kunden prüfen.",
+     "dimension": ""
+    },
+    {
+     "id": "btb",
+     "name": "Auftragseingang zu Umsatz",
+     "formel": "auftragseingang / b_ums",
+     "worte": "Auftragseingang / Umsatz",
+     "einheit": "x",
+     "richtung": "höher ist besser",
+     "ziel": [
+      0.95,
+      1.2
+     ],
+     "branche": 1,
+     "planFest": null,
+     "text": "Über 1 wächst der Auftragsbestand, unter 1 schrumpft er.",
+     "reaktion": "Auftragseingang nach Kunden und Produktgruppen zerlegen.",
+     "dimension": ""
+    }
+   ]
+  },
+  {
+   "id": "weiter",
+   "name": "Weiterverarbeitung",
+   "kurz": "Weiterverarbeitung",
+   "quelle": "Einkaufs-, Bestands- und Auftragsdaten aus dem ERP",
+   "mandanten": [
+    "Muster Profiltechnik GmbH"
+   ],
+   "dimensionen": [
+    "Materialgruppe"
+   ],
+   "nichtAnwendbar": [],
+   "namen": [],
+   "sammel": [],
+   "kzAbweichung": [
+    {
+     "id": "roh",
+     "name": "",
+     "ziel": [
+      34,
+      40
+     ],
+     "branche": 36,
+     "plan": null,
+     "reaktion": ""
+    },
+    {
+     "id": "ebitda",
+     "name": "",
+     "ziel": [
+      7,
+      12
+     ],
+     "branche": 8.5,
+     "plan": null,
+     "reaktion": ""
+    },
+    {
+     "id": "ebit",
+     "name": "",
+     "ziel": [
+      4.5,
+      9
+     ],
+     "branche": 5.8,
+     "plan": null,
+     "reaktion": ""
+    },
+    {
+     "id": "mat",
+     "name": "",
+     "ziel": [
+      58,
+      65
+     ],
+     "branche": 63,
+     "plan": null,
+     "reaktion": "Einkaufspreise, Ausbeute und Weitergabe der Zuschläge als Treiber trennen."
+    },
+    {
+     "id": "pkq",
+     "name": "",
+     "ziel": [
+      17,
+      23
+     ],
+     "branche": 21,
+     "plan": null,
+     "reaktion": ""
+    },
+    {
+     "id": "dso",
+     "name": "",
+     "ziel": [
+      30,
+      55
+     ],
+     "branche": 48,
+     "plan": 52,
+     "reaktion": ""
+    },
+    {
+     "id": "dio",
+     "name": "",
+     "ziel": [
+      40,
+      65
+     ],
+     "branche": 60,
+     "plan": 65,
+     "reaktion": "Vormaterial nach Materialgruppe und Reichweite prüfen, Mindestmengen nachverhandeln."
+    },
+    {
+     "id": "dpo",
+     "name": "",
+     "ziel": null,
+     "branche": 36,
+     "plan": 34,
+     "reaktion": ""
+    },
+    {
+     "id": "ccc",
+     "name": "",
+     "ziel": [
+      40,
+      85
+     ],
+     "branche": 72,
+     "plan": 83,
+     "reaktion": ""
+    }
+   ],
+   "kennzahlen": [
+    {
+     "id": "wsh",
+     "name": "Wertschöpfung je Bearbeitungsstunde",
+     "formel": "(b_gl - b_mat) / bearbeitungsstunden",
+     "worte": "(Gesamtleistung − Materialaufwand) / Bearbeitungsstunden",
+     "einheit": "Währung/h",
+     "richtung": "höher ist besser",
+     "ziel": [
+      85,
+      110
+     ],
+     "branche": 86,
+     "planFest": null,
+     "text": "Was eine auf Aufträge gebuchte Stunde nach Material und Fremdleistung einbringt. Steuerungsgröße statt Umsatz, weil Materialpreise den Umsatz verzerren.",
+     "reaktion": "Preisweitergabe, Ausbeute und Stundenverbrauch je Auftrag gegen die Kalkulation prüfen.",
+     "dimension": ""
+    },
+    {
+     "id": "mpi",
+     "name": "Materialpreisindex",
+     "formel": "einkauf_ist / einkauf_planpreis * 100",
+     "worte": "Einkauf zu Ist-Preisen / Einkauf zu Planpreisen × 100",
+     "einheit": "",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      97,
+      102
+     ],
+     "branche": 102,
+     "planFest": null,
+     "text": "Über 100 liegen die Einkaufspreise über dem Planpreis. Auswertbar je Materialgruppe.",
+     "reaktion": "Preisabweichung je Materialgruppe und Lieferant zerlegen, Kontrakte und Alternativlieferanten prüfen.",
+     "dimension": "Materialgruppe"
+    },
+    {
+     "id": "ppv",
+     "name": "Einkaufspreisabweichung",
+     "formel": "einkauf_ist - einkauf_planpreis",
+     "worte": "(Ist-Einkaufspreis − Plan-Einkaufspreis) × Ist-Menge",
+     "einheit": "Währung",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      -20000,
+      5000
+     ],
+     "branche": null,
+     "planFest": 0,
+     "text": "Mehr- oder Minderkosten aus Einkaufspreisen gegenüber dem Planpreis, im gewählten Zeitraum.",
+     "reaktion": "Mehrkosten der betroffenen Materialgruppe mit den Zuschlägen an Kunden abgleichen.",
+     "dimension": "Materialgruppe"
+    },
+    {
+     "id": "wgq",
+     "name": "Weitergabequote Materialpreise",
+     "formel": "k4405 / max(einkauf_ist - einkauf_planpreis; 1) * 100",
+     "worte": "Erlöse aus Materialteuerungszuschlägen / Mehrkosten aus Einkaufspreisen × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      90,
+      120
+     ],
+     "branche": 85,
+     "planFest": 100,
+     "text": "Wie viel der Material-Mehrkosten über Zuschläge bei den Kunden ankommt.",
+     "reaktion": "Kunden ohne Preisgleitklausel benennen und Zuschläge nachverhandeln.",
+     "dimension": "Materialgruppe"
+    },
+    {
+     "id": "ausb",
+     "name": "Materialausbeute",
+     "formel": "gutteil_menge / eingesetzte_menge * 100",
+     "worte": "Material im Gutteil / eingesetztes Vormaterial × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      92,
+      97
+     ],
+     "branche": 92,
+     "planFest": null,
+     "text": "Anteil des Vormaterials, der im verkauften Teil landet. Der Rest ist Verschnitt und Schrott.",
+     "reaktion": "Verschnitt je Materialgruppe auswerten: Stangenlängen, Schachtelung, Restlängenlager.",
+     "dimension": "Materialgruppe"
+    },
+    {
+     "id": "rwv",
+     "name": "Reichweite Vormaterial",
+     "formel": "vormaterial_bestand / einkauf_ist * TAGE",
+     "worte": "Bestand Vormaterial / Einkauf im Zeitraum × Tage",
+     "einheit": "Tage",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      25,
+      45
+     ],
+     "branche": 42,
+     "planFest": null,
+     "text": "Für wie viele Tage der Bestand an Vormaterial reicht.",
+     "reaktion": "Materialgruppen mit hoher Reichweite: Bestellrhythmus und Mindestmengen prüfen.",
+     "dimension": "Materialgruppe"
+    },
+    {
+     "id": "ltl",
+     "name": "Liefertermintreue der Lieferanten",
+     "formel": "wareneingaenge_termintreu / wareneingaenge * 100",
+     "worte": "Termingerechte Wareneingänge / alle Wareneingänge × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      92,
+      100
+     ],
+     "branche": 90,
+     "planFest": null,
+     "text": "Anteil der Lieferungen, die zum bestätigten Termin eintreffen.",
+     "reaktion": "Verspätungen je Lieferant auswerten, Sicherheitsbestand gezielt statt pauschal.",
+     "dimension": ""
+    },
+    {
+     "id": "top3",
+     "name": "Lieferantenkonzentration",
+     "formel": "einkauf_top3 / einkauf_ist * 100",
+     "worte": "Einkauf bei den drei größten Lieferanten / Einkauf gesamt × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      30,
+      55
+     ],
+     "branche": 50,
+     "planFest": null,
+     "text": "Abhängigkeit von wenigen Lieferanten.",
+     "reaktion": "Zweitlieferanten für die größte Materialgruppe qualifizieren.",
+     "dimension": "Materialgruppe"
+    },
+    {
+     "id": "frq",
+     "name": "Fremdbearbeitungsanteil",
+     "formel": "k5900 / b_gl * 100",
+     "worte": "Fremdleistungen / Gesamtleistung × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      3,
+      7
+     ],
+     "branche": 6.5,
+     "planFest": null,
+     "text": "Anteil der Leistung, der außer Haus bearbeitet wird (verlängerte Werkbank).",
+     "reaktion": "Fremdvergabe gegen eigene Kapazität und Durchlaufzeit rechnen.",
+     "dimension": ""
+    },
+    {
+     "id": "pq",
+     "name": "Produktivität der Stunden",
+     "formel": "bearbeitungsstunden / anwesenheitsstunden * 100",
+     "worte": "Bearbeitungsstunden / Anwesenheitsstunden × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      80,
+      90
+     ],
+     "branche": 82,
+     "planFest": null,
+     "text": "Anteil der Anwesenheit, der auf Aufträge gebucht ist.",
+     "reaktion": "Nicht verrechnete Zeiten nach Ursache trennen: Warten auf Material, Nacharbeit, Umlagern.",
+     "dimension": ""
+    }
+   ]
+  },
+  {
+   "id": "handel",
+   "name": "Handel stationär",
+   "kurz": "Handel",
+   "quelle": "Warenwirtschaft und Kassensystem",
+   "mandanten": [
+    "Muster Sport und Outdoor GmbH"
+   ],
+   "dimensionen": [
+    "Warengruppe",
+    "Filiale"
+   ],
+   "nichtAnwendbar": [
+    {
+     "id": "top1",
+     "name": "Anteil größter Kunde",
+     "grund": "Im stationären Handel kaufen viele einzelne Kunden an der Kasse. Ein Klumpenrisiko bei Kunden entsteht so nicht; die Tageskasse einer Filiale oder die Kartenabrechnung ist kein Großkunde."
+    },
+    {
+     "id": "reich",
+     "name": "Auftragsreichweite",
+     "grund": "Der stationäre Handel arbeitet ohne Auftragsbestand. Die Nachfrage zeigt sich in Frequenz, Bon-Umsatz und Flächenleistung (Betriebskennzahlen des Pakets)."
+    }
+   ],
+   "namen": [
+    {
+     "id": "mat",
+     "standard": "Materialquote gegenüber Plan",
+     "name": "Wareneinsatzquote gegenüber Plan"
+    }
+   ],
+   "sammel": [
+    "Tageskasse",
+    "Kartenabrechnung"
+   ],
+   "kzAbweichung": [
+    {
+     "id": "roh",
+     "name": "Handelsspanne (Rohertragsmarge)",
+     "ziel": [
+      35,
+      42
+     ],
+     "branche": 37,
+     "plan": null,
+     "reaktion": "Spanne je Warengruppe, Preisabschriften und Konditionen prüfen."
+    },
+    {
+     "id": "ebitda",
+     "name": "",
+     "ziel": [
+      5,
+      10
+     ],
+     "branche": 6.5,
+     "plan": null,
+     "reaktion": ""
+    },
+    {
+     "id": "ebit",
+     "name": "",
+     "ziel": [
+      3,
+      8
+     ],
+     "branche": 4.2,
+     "plan": null,
+     "reaktion": ""
+    },
+    {
+     "id": "mat",
+     "name": "Wareneinsatzquote",
+     "ziel": [
+      58,
+      65
+     ],
+     "branche": 63,
+     "plan": null,
+     "reaktion": "Einkaufskonditionen, Abschriften und Sortimentsmix als Treiber trennen."
+    },
+    {
+     "id": "pkq",
+     "name": "",
+     "ziel": [
+      14,
+      19
+     ],
+     "branche": 17.5,
+     "plan": null,
+     "reaktion": "Personaleinsatz je Filiale an Frequenz und Umsatz je Stunde ausrichten."
+    },
+    {
+     "id": "dso",
+     "name": "",
+     "ziel": [
+      0,
+      8
+     ],
+     "branche": 4,
+     "plan": 3,
+     "reaktion": ""
+    },
+    {
+     "id": "dio",
+     "name": "",
+     "ziel": [
+      70,
+      110
+     ],
+     "branche": 98,
+     "plan": 108,
+     "reaktion": "Altware und Reichweite je Warengruppe prüfen, Limit für den Einkauf anpassen."
+    },
+    {
+     "id": "dpo",
+     "name": "",
+     "ziel": null,
+     "branche": 35,
+     "plan": 28,
+     "reaktion": ""
+    },
+    {
+     "id": "ccc",
+     "name": "",
+     "ziel": [
+      40,
+      85
+     ],
+     "branche": 67,
+     "plan": 83,
+     "reaktion": ""
+    },
+    {
+     "id": "liq2",
+     "name": "",
+     "ziel": [
+      50,
+      110
+     ],
+     "branche": 70,
+     "plan": 60,
+     "reaktion": ""
+    },
+    {
+     "id": "ekq",
+     "name": "",
+     "ziel": [
+      20,
+      45
+     ],
+     "branche": 28,
+     "plan": 34,
+     "reaktion": ""
+    }
+   ],
+   "kennzahlen": [
+    {
+     "id": "sp",
+     "name": "Spanne je Warengruppe",
+     "formel": "(umsatz_wg - wareneinsatz_wg) / umsatz_wg * 100",
+     "worte": "(Umsatz − Wareneinsatz) / Umsatz × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      35,
+      42
+     ],
+     "branche": 37,
+     "planFest": null,
+     "text": "Handelsspanne aus Umsatz und Wareneinsatz der Warenwirtschaft. Gesamtwert entspricht der Rohertragsmarge der BWA.",
+     "reaktion": "Warengruppen mit schwacher Spanne: Kalkulation, Abschriften und Konditionen prüfen.",
+     "dimension": "Warengruppe"
+    },
+    {
+     "id": "lu",
+     "name": "Lagerumschlag",
+     "formel": "wareneinsatz_wg / bestand_wg * 12 / MONATE",
+     "worte": "Wareneinsatz / durchschnittlicher Lagerbestand, auf das Jahr gerechnet",
+     "einheit": "x",
+     "richtung": "höher ist besser",
+     "ziel": [
+      3.2,
+      5
+     ],
+     "branche": 3.6,
+     "planFest": null,
+     "text": "Wie oft sich das Lager im Jahr dreht. Im Winter und vor Saisonstart schwankt der Monatswert stark, daher mehrere Monate als Basis wählen.",
+     "reaktion": "Langsamdreher je Warengruppe benennen, Limit und Vororder anpassen.",
+     "dimension": "Warengruppe"
+    },
+    {
+     "id": "gm",
+     "name": "Rohertragsrendite auf den Bestand (GMROI)",
+     "formel": "(umsatz_wg - wareneinsatz_wg) / bestand_wg * 12 / MONATE",
+     "worte": "Rohertrag / durchschnittlicher Lagerbestand zu Einstandspreisen, auf das Jahr gerechnet",
+     "einheit": "x",
+     "richtung": "höher ist besser",
+     "ziel": [
+      1.9,
+      3
+     ],
+     "branche": 2.1,
+     "planFest": null,
+     "text": "Rohertrag je im Lager gebundenem Euro: verbindet Spanne und Umschlag in einer Zahl.",
+     "reaktion": "Warengruppen mit niedrigem Wert: Bestand senken oder Spanne heben.",
+     "dimension": "Warengruppe"
+    },
+    {
+     "id": "alt",
+     "name": "Altwarenanteil",
+     "formel": "altware_wg / bestand_wg * 100",
+     "worte": "Bestand ohne Abgang seit mehr als 180 Tagen / Gesamtbestand × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      0,
+      12
+     ],
+     "branche": 11,
+     "planFest": null,
+     "text": "Anteil des Bestands, der sich seit einem halben Jahr nicht bewegt hat.",
+     "reaktion": "Abverkaufsplan für Altware, Abschriftenbedarf mit der Geschäftsführung abstimmen.",
+     "dimension": "Warengruppe"
+    },
+    {
+     "id": "abq",
+     "name": "Abschriftenquote",
+     "formel": "abschriften_wg / umsatz_wg * 100",
+     "worte": "Preisabschriften / Umsatz × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      0,
+      3.5
+     ],
+     "branche": 3,
+     "planFest": null,
+     "text": "Preisnachlässe gegenüber dem ursprünglichen Verkaufspreis.",
+     "reaktion": "Abschriften nach Anlass trennen: Saisonende, Überbestand, Wettbewerb.",
+     "dimension": "Warengruppe"
+    },
+    {
+     "id": "fp",
+     "name": "Flächenproduktivität",
+     "formel": "umsatz_fil / verkaufsflaeche * 12 / MONATE",
+     "worte": "Umsatz / m² Verkaufsfläche, auf das Jahr gerechnet",
+     "einheit": "Währung/m²",
+     "richtung": "höher ist besser",
+     "ziel": [
+      3800,
+      5500
+     ],
+     "branche": 4100,
+     "planFest": null,
+     "text": "Umsatz je Quadratmeter Verkaufsfläche. Allein nicht aussagefähig, deshalb immer mit dem Rohertrag je m² lesen.",
+     "reaktion": "Schwache Filiale: Sortiment, Flächenaufteilung und Frequenz prüfen.",
+     "dimension": "Filiale"
+    },
+    {
+     "id": "rqm",
+     "name": "Rohertrag je m²",
+     "formel": "rohertrag_fil / verkaufsflaeche * 12 / MONATE",
+     "worte": "Rohertrag / m² Verkaufsfläche, auf das Jahr gerechnet",
+     "einheit": "Währung/m²",
+     "richtung": "höher ist besser",
+     "ziel": [
+      1400,
+      2100
+     ],
+     "branche": 1500,
+     "planFest": null,
+     "text": "Was ein Quadratmeter nach Wareneinsatz einbringt. Muss Miete und Personal der Fläche tragen.",
+     "reaktion": "Rohertrag je m² gegen Miete je m² der Filiale stellen.",
+     "dimension": "Filiale"
+    },
+    {
+     "id": "pp",
+     "name": "Personalproduktivität",
+     "formel": "umsatz_fil / mitarbeiterstunden",
+     "worte": "Umsatz / geleistete Mitarbeiterstunden",
+     "einheit": "Währung/h",
+     "richtung": "höher ist besser",
+     "ziel": [
+      150,
+      200
+     ],
+     "branche": 155,
+     "planFest": null,
+     "text": "Umsatz je geleisteter Stunde im Verkauf.",
+     "reaktion": "Einsatzplanung an Frequenz je Wochentag und Stunde ausrichten.",
+     "dimension": "Filiale"
+    },
+    {
+     "id": "kq",
+     "name": "Kaufquote",
+     "formel": "bons / besucher * 100",
+     "worte": "Anzahl Bons / Besucher × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      32,
+      40
+     ],
+     "branche": 33,
+     "planFest": null,
+     "text": "Anteil der Besucher, die kaufen.",
+     "reaktion": "Beratung, Warenverfügbarkeit und Wartezeiten an der Kasse prüfen.",
+     "dimension": "Filiale"
+    },
+    {
+     "id": "bon",
+     "name": "Durchschnittsbon",
+     "formel": "umsatz_fil / bons",
+     "worte": "Umsatz / Anzahl Bons",
+     "einheit": "Währung",
+     "richtung": "höher ist besser",
+     "ziel": [
+      45,
+      60
+     ],
+     "branche": 47,
+     "planFest": null,
+     "text": "Durchschnittlicher Nettoumsatz je Kauf.",
+     "reaktion": "Zusatzverkäufe und Sortimentsbreite je Filiale prüfen.",
+     "dimension": "Filiale"
+    },
+    {
+     "id": "rkq",
+     "name": "Raumkostenquote",
+     "formel": "b_raum / b_ums * 100",
+     "worte": "Raumkosten / Umsatz × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      4,
+      7
+     ],
+     "branche": 6.2,
+     "planFest": null,
+     "text": "Miete und Nebenkosten im Verhältnis zum Umsatz.",
+     "reaktion": "Mietverträge der schwächsten Filiale prüfen: Laufzeit, Indexierung, Fläche.",
+     "dimension": ""
+    }
+   ]
+  },
+  {
+   "id": "ecom",
+   "name": "Handel E-Commerce",
+   "kurz": "E-Commerce",
+   "quelle": "Shop-Export, Marktplatzabrechnungen und Werbekonten",
+   "mandanten": [
+    "Muster Heimtextil Online GmbH"
+   ],
+   "dimensionen": [
+    "Vertriebskanal"
+   ],
+   "nichtAnwendbar": [
+    {
+     "id": "top1",
+     "name": "Anteil größter Kunde",
+     "grund": "Im Onlinehandel bestellen viele einzelne Kunden. Zahlungsdienste (PayPal, Klarna, Kreditkarte) und Marktplatzauszahlungen sind keine Kunden; die Abhängigkeit von Marktplätzen steht im Risikoinventar."
+    },
+    {
+     "id": "reich",
+     "name": "Auftragsreichweite",
+     "grund": "Ein Onlineshop arbeitet ohne Auftragsbestand; Bestellungen werden in wenigen Tagen ausgeliefert. Die Nachfrage zeigt sich in Sitzungen, Konversion und Warenkorb (Betriebskennzahlen des Pakets)."
+    }
+   ],
+   "namen": [
+    {
+     "id": "mat",
+     "standard": "Materialquote gegenüber Plan",
+     "name": "Wareneinsatzquote gegenüber Plan"
+    }
+   ],
+   "sammel": [
+    "Shop-Bestellungen",
+    "Auszahlung"
+   ],
+   "kzAbweichung": [
+    {
+     "id": "roh",
+     "name": "",
+     "ziel": [
+      45,
+      55
+     ],
+     "branche": 48,
+     "plan": null,
+     "reaktion": "Rabatte, Einkaufspreise und Bezugskosten als Treiber trennen."
+    },
+    {
+     "id": "ebitda",
+     "name": "",
+     "ziel": [
+      4,
+      10
+     ],
+     "branche": 5.5,
+     "plan": null,
+     "reaktion": "Deckungsbeitrag je Kanal nach Versand, Gebühren und Werbung zerlegen."
+    },
+    {
+     "id": "ebit",
+     "name": "",
+     "ziel": [
+      2.5,
+      8
+     ],
+     "branche": 3.5,
+     "plan": null,
+     "reaktion": ""
+    },
+    {
+     "id": "mat",
+     "name": "Wareneinsatzquote",
+     "ziel": [
+      45,
+      54
+     ],
+     "branche": 52,
+     "plan": null,
+     "reaktion": "Einkaufspreise, Zölle und Rabattaktionen als Treiber trennen."
+    },
+    {
+     "id": "pkq",
+     "name": "",
+     "ziel": [
+      11,
+      16
+     ],
+     "branche": 14.5,
+     "plan": null,
+     "reaktion": ""
+    },
+    {
+     "id": "dso",
+     "name": "",
+     "ziel": [
+      0,
+      10
+     ],
+     "branche": 6,
+     "plan": 5,
+     "reaktion": ""
+    },
+    {
+     "id": "dio",
+     "name": "",
+     "ziel": [
+      55,
+      100
+     ],
+     "branche": 85,
+     "plan": 100,
+     "reaktion": "Reichweite je Sortiment prüfen, Vororder für die Saison anpassen."
+    },
+    {
+     "id": "dpo",
+     "name": "",
+     "ziel": [
+      20,
+      45
+     ],
+     "branche": 32,
+     "plan": 26,
+     "reaktion": ""
+    },
+    {
+     "id": "ccc",
+     "name": "",
+     "ziel": [
+      30,
+      80
+     ],
+     "branche": 59,
+     "plan": 79,
+     "reaktion": ""
+    },
+    {
+     "id": "liq2",
+     "name": "",
+     "ziel": [
+      50,
+      120
+     ],
+     "branche": 75,
+     "plan": 62,
+     "reaktion": ""
+    },
+    {
+     "id": "ekq",
+     "name": "",
+     "ziel": [
+      18,
+      40
+     ],
+     "branche": 24,
+     "plan": 28,
+     "reaktion": ""
+    }
+   ],
+   "kennzahlen": [
+    {
+     "id": "db1",
+     "name": "Deckungsbeitrag I (nach Wareneinsatz)",
+     "formel": "(nettoumsatz - wareneinsatz) / nettoumsatz * 100",
+     "worte": "(Nettoumsatz − Wareneinsatz) / Nettoumsatz × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      45,
+      55
+     ],
+     "branche": 48,
+     "planFest": null,
+     "text": "Erste Stufe der Deckungsbeitragstreppe je Kanal.",
+     "reaktion": "Preise, Rabatte und Einkauf je Kanal prüfen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "db2",
+     "name": "Deckungsbeitrag II (nach Versand und Gebühren)",
+     "formel": "(nettoumsatz - wareneinsatz - versand - gebuehren) / nettoumsatz * 100",
+     "worte": "(Nettoumsatz − Wareneinsatz − Versand − Gebühren) / Nettoumsatz × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      30,
+      40
+     ],
+     "branche": 32,
+     "planFest": null,
+     "text": "Was nach den Kosten der Abwicklung bleibt. Trennt das Kanalproblem (Gebühren, Versand) vom Werbeproblem.",
+     "reaktion": "Kanäle mit hohen Gebühren oder Retouren: Mindestpreise und Sortiment je Kanal prüfen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "db3",
+     "name": "Deckungsbeitrag III (nach Werbung)",
+     "formel": "(nettoumsatz - wareneinsatz - versand - gebuehren - werbung) / nettoumsatz * 100",
+     "worte": "(Nettoumsatz − Wareneinsatz − Versand − Gebühren − Werbung) / Nettoumsatz × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      20,
+      30
+     ],
+     "branche": 23,
+     "planFest": null,
+     "text": "Beitrag des Kanals zur Deckung von Personal, Miete und Gewinn. Ist Stufe II gut und Stufe III schwach, liegt es an der Werbung.",
+     "reaktion": "Werbebudget nach Deckungsbeitrag je Kanal statt nach Umsatz verteilen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "db3b",
+     "name": "Deckungsbeitrag III je Bestellung",
+     "formel": "(nettoumsatz - wareneinsatz - versand - gebuehren - werbung) / bestellungen",
+     "worte": "Deckungsbeitrag III / Bestellungen",
+     "einheit": "Währung",
+     "richtung": "höher ist besser",
+     "ziel": [
+      9,
+      16
+     ],
+     "branche": 10.5,
+     "planFest": null,
+     "text": "Was eine Bestellung nach allen direkten Kosten beiträgt.",
+     "reaktion": "Mindestbestellwert, Versandkostengrenze und Bündel je Kanal prüfen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "retq",
+     "name": "Retourenquote (Stück)",
+     "formel": "retouren / bestellungen * 100",
+     "worte": "Retouren / Bestellungen × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      8,
+      16
+     ],
+     "branche": 16,
+     "planFest": null,
+     "text": "Anteil der Bestellungen, die zurückkommen.",
+     "reaktion": "Retourengründe je Artikel und Kanal auswerten: Größe, Qualität, Abbildung.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "retw",
+     "name": "Retourenquote (Wert)",
+     "formel": "retourenwert / (nettoumsatz + retourenwert) * 100",
+     "worte": "Wert der Retouren / Umsatz vor Retouren × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      8,
+      15
+     ],
+     "branche": 14.5,
+     "planFest": null,
+     "text": "Anteil des fakturierten Umsatzes, der durch Retouren wegfällt.",
+     "reaktion": "Artikel mit hohem Retourenwert zuerst angehen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "rabq",
+     "name": "Rabattquote",
+     "formel": "rabatte / (nettoumsatz + rabatte + retourenwert) * 100",
+     "worte": "Rabatte und Gutscheine / Bruttoumsatz × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      3,
+      6.5
+     ],
+     "branche": 5.5,
+     "planFest": null,
+     "text": "Anteil des Bruttoumsatzes, der als Rabatt oder Gutschein gewährt wird.",
+     "reaktion": "Gutscheine und Aktionen nach Neukunden- und Bestandskundenwirkung trennen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "aov",
+     "name": "Durchschnittlicher Bestellwert",
+     "formel": "nettoumsatz / bestellungen",
+     "worte": "Nettoumsatz / Bestellungen",
+     "einheit": "Währung",
+     "richtung": "höher ist besser",
+     "ziel": [
+      44,
+      60
+     ],
+     "branche": 46,
+     "planFest": null,
+     "text": "Nettoumsatz je Bestellung.",
+     "reaktion": "Bündel, Staffelpreise und Versandkostengrenze prüfen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "cac",
+     "name": "Kundengewinnungskosten",
+     "formel": "werbung / neukunden",
+     "worte": "Werbekosten / Neukunden",
+     "einheit": "Währung",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      10,
+      20
+     ],
+     "branche": 19.5,
+     "planFest": null,
+     "text": "Was ein neuer Kunde an Werbung kostet. Muss sich über den Deckungsbeitrag der Folgekäufe zurückverdienen.",
+     "reaktion": "Kampagnen nach Kosten je Neukunde ordnen, schwächste Kampagnen stoppen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "wkq",
+     "name": "Werbekostenquote",
+     "formel": "werbung / nettoumsatz * 100",
+     "worte": "Werbekosten / Nettoumsatz × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      6,
+      11
+     ],
+     "branche": 10,
+     "planFest": null,
+     "text": "Gesamter Werbeaufwand im Verhältnis zum Nettoumsatz, unabhängig von der Zuordnung einzelner Klicks.",
+     "reaktion": "Werbekosten gegen Deckungsbeitrag II je Kanal stellen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "gebq",
+     "name": "Gebührenquote",
+     "formel": "gebuehren / nettoumsatz * 100",
+     "worte": "Marktplatz- und Zahlungsgebühren / Nettoumsatz × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      3,
+      7
+     ],
+     "branche": 6.5,
+     "planFest": null,
+     "text": "Gebühren der Marktplätze und Zahlungsanbieter. Je Kanal sehr unterschiedlich.",
+     "reaktion": "Sortiment je Marktplatz nach Gebührenklasse prüfen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "ffk",
+     "name": "Versandkosten je Bestellung",
+     "formel": "versand / bestellungen",
+     "worte": "Versand, Verpackung und Retourenfracht / Bestellungen",
+     "einheit": "Währung",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      3.5,
+      4.8
+     ],
+     "branche": 4.6,
+     "planFest": null,
+     "text": "Fracht, Verpackung und Retourenfracht je Bestellung.",
+     "reaktion": "Paketklassen, Rahmenvertrag und Retourenanteil prüfen.",
+     "dimension": "Vertriebskanal"
+    },
+    {
+     "id": "cr",
+     "name": "Konversionsrate Shop",
+     "formel": "shop_bestellungen / shop_besuche * 100",
+     "worte": "Bestellungen im eigenen Shop / Besuche × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      1.8,
+      3
+     ],
+     "branche": 2,
+     "planFest": null,
+     "text": "Anteil der Shop-Besuche, die zu einer Bestellung führen.",
+     "reaktion": "Kaufabbrüche im Bestellablauf und Ladezeiten prüfen.",
+     "dimension": ""
+    },
+    {
+     "id": "wkr",
+     "name": "Wiederkaufrate",
+     "formel": "kunden_wiederkauf / kunden_aktiv * 100",
+     "worte": "Kunden mit früherer Bestellung / Kunden mit Bestellung × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      25,
+      40
+     ],
+     "branche": 27,
+     "planFest": null,
+     "text": "Anteil der Käufer, die schon einmal bestellt haben.",
+     "reaktion": "Newsletter, Nachkaufangebote und Lieferqualität prüfen.",
+     "dimension": ""
+    }
+   ]
+  },
+  {
+   "id": "handwerk",
+   "name": "Handwerk",
+   "kurz": "Handwerk",
+   "quelle": "Zeiterfassung und Auftragsdaten der Handwerkersoftware",
+   "mandanten": [
+    "Muster Haustechnik GmbH"
+   ],
+   "dimensionen": [
+    "Leistungsart"
+   ],
+   "nichtAnwendbar": [],
+   "namen": [],
+   "sammel": [
+    "(Sammel)"
+   ],
+   "kzAbweichung": [
+    {
+     "id": "roh",
+     "name": "",
+     "ziel": [
+      52,
+      62
+     ],
+     "branche": 56,
+     "plan": null,
+     "reaktion": "Materialaufschlag, Subunternehmeranteil und Nachträge je Auftrag prüfen."
+    },
+    {
+     "id": "ebitda",
+     "name": "",
+     "ziel": [
+      7,
+      12
+     ],
+     "branche": 8.5,
+     "plan": null,
+     "reaktion": ""
+    },
+    {
+     "id": "ebit",
+     "name": "",
+     "ziel": [
+      4.5,
+      9
+     ],
+     "branche": 6,
+     "plan": null,
+     "reaktion": ""
+    },
+    {
+     "id": "mat",
+     "name": "",
+     "ziel": [
+      38,
+      46
+     ],
+     "branche": 44,
+     "plan": null,
+     "reaktion": "Materialpreise des Großhandels und Subunternehmeranteil als Treiber trennen."
+    },
+    {
+     "id": "pkq",
+     "name": "",
+     "ziel": [
+      34,
+      40
+     ],
+     "branche": 38.5,
+     "plan": null,
+     "reaktion": "Produktivität und Stundeneinhaltung je Leistungsart prüfen."
+    },
+    {
+     "id": "dso",
+     "name": "",
+     "ziel": [
+      20,
+      40
+     ],
+     "branche": 35,
+     "plan": 38,
+     "reaktion": "Abschlagsrechnungen nach Leistungsstand stellen, Schlussrechnungen zeitnah schreiben."
+    },
+    {
+     "id": "dio",
+     "name": "",
+     "ziel": [
+      30,
+      70
+     ],
+     "branche": 55,
+     "plan": 68,
+     "reaktion": "Unfertige Leistungen und Lager getrennt prüfen: Abrechnungsstand je Auftrag."
+    },
+    {
+     "id": "dpo",
+     "name": "",
+     "ziel": [
+      20,
+      40
+     ],
+     "branche": 30,
+     "plan": 26,
+     "reaktion": ""
+    },
+    {
+     "id": "ccc",
+     "name": "",
+     "ziel": [
+      30,
+      80
+     ],
+     "branche": 60,
+     "plan": 80,
+     "reaktion": ""
+    },
+    {
+     "id": "ekq",
+     "name": "",
+     "ziel": [
+      20,
+      40
+     ],
+     "branche": 24,
+     "plan": 34,
+     "reaktion": ""
+    },
+    {
+     "id": "liq2",
+     "name": "",
+     "ziel": [
+      100,
+      150
+     ],
+     "branche": 110,
+     "plan": 105,
+     "reaktion": ""
+    }
+   ],
+   "kennzahlen": [
+    {
+     "id": "pq",
+     "name": "Produktivität",
+     "formel": "produktive_stunden / anwesenheitsstunden * 100",
+     "worte": "Produktive Stunden / Anwesenheitsstunden × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      78,
+      88
+     ],
+     "branche": 78,
+     "planFest": null,
+     "text": "Anteil der Anwesenheit der Monteure, der auf Aufträge gebucht und abrechenbar ist.",
+     "reaktion": "Unproduktive Zeiten trennen: Fahrten, Lager, Nacharbeit, Warten auf Material.",
+     "dimension": "Leistungsart"
+    },
+    {
+     "id": "svs",
+     "name": "Stundenverrechnungssatz Ist (kostendeckend)",
+     "formel": "(b_pers + b_raum + b_inst + b_kfz + b_sonst + b_afa + b_zins) / produktive_stunden",
+     "worte": "(Personalkosten + Betriebskosten + Abschreibungen + Zinsen) / produktive Stunden",
+     "einheit": "Währung/h",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      52,
+      61
+     ],
+     "branche": 59,
+     "planFest": null,
+     "text": "Was eine produktive Stunde kosten muss, damit alle Kosten ohne Material und Subunternehmer gedeckt sind. Noch ohne Unternehmerlohn, Wagnis und Gewinn.",
+     "reaktion": "Sinkt die Produktivität, steigt der Satz: zuerst Stunden prüfen, dann Kosten.",
+     "dimension": "Leistungsart"
+    },
+    {
+     "id": "erz",
+     "name": "Erzielter Stundensatz",
+     "formel": "(erloes_la - material_la - sub_la) / produktive_stunden",
+     "worte": "(Erlöse − Material − Subunternehmer) / produktive Stunden",
+     "einheit": "Währung/h",
+     "richtung": "höher ist besser",
+     "ziel": [
+      62,
+      75
+     ],
+     "branche": 64,
+     "planFest": null,
+     "text": "Wertschöpfung je produktiver Stunde. Liegt er über dem kostendeckenden Stundenverrechnungssatz, verdient der Betrieb Geld. Auswertbar je Leistungsart.",
+     "reaktion": "Leistungsarten unter dem kostendeckenden Satz: Kalkulation, Nachträge und Stundenverbrauch prüfen.",
+     "dimension": "Leistungsart"
+    },
+    {
+     "id": "ste",
+     "name": "Stundeneinhaltung",
+     "formel": "kalk_stunden / produktive_stunden * 100",
+     "worte": "Kalkulierte Stunden / gebuchte Stunden × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      97,
+      105
+     ],
+     "branche": 96,
+     "planFest": null,
+     "text": "Unter 100 wurden mehr Stunden gebraucht als kalkuliert.",
+     "reaktion": "Nachkalkulation der größten Aufträge: Kalkulationsfehler, Störungen, nicht berechnete Zusatzleistungen.",
+     "dimension": "Leistungsart"
+    },
+    {
+     "id": "subq",
+     "name": "Subunternehmerquote",
+     "formel": "k5900 / b_gl * 100",
+     "worte": "Fremdleistungen / Gesamtleistung × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      4,
+      9
+     ],
+     "branche": 8,
+     "planFest": null,
+     "text": "Anteil der Leistung, den Subunternehmer erbringen.",
+     "reaktion": "Fremdvergabe gegen eigene Kapazität und Marge je Leistungsart rechnen.",
+     "dimension": ""
+    },
+    {
+     "id": "ar",
+     "name": "Auftragsreichweite",
+     "formel": "auftragsbestand_h / (produktive_stunden / MONATE) * 4.33",
+     "worte": "Auftragsbestand in Stunden / produktive Stunden je Woche",
+     "einheit": "Wochen",
+     "richtung": "höher ist besser",
+     "ziel": [
+      8,
+      16
+     ],
+     "branche": 12,
+     "planFest": null,
+     "text": "Für wie viele Wochen die Monteure mit dem Auftragsbestand ausgelastet sind.",
+     "reaktion": "Unter acht Wochen Angebote nachfassen, über sechzehn Wochen Termine und Preise prüfen.",
+     "dimension": "Leistungsart"
+    },
+    {
+     "id": "aeq",
+     "name": "Angebotserfolgsquote",
+     "formel": "angebote_beauftragt / angebote * 100",
+     "worte": "Beauftragte Angebote / abgegebene Angebote × 100",
+     "einheit": "%",
+     "richtung": "höher ist besser",
+     "ziel": [
+      33,
+      50
+     ],
+     "branche": 35,
+     "planFest": null,
+     "text": "Anteil der Angebote, die zum Auftrag werden.",
+     "reaktion": "Angebote nach Kundengruppe und Auftragsgröße auswerten, Nachfassen terminieren.",
+     "dimension": ""
+    },
+    {
+     "id": "ufl",
+     "name": "Unfertige Leistungen in Umsatztagen",
+     "formel": "(unfertige_leistungen - anzahlungen) / b_ums * TAGE",
+     "worte": "(Unfertige Leistungen − erhaltene Anzahlungen) / Umsatz × Tage",
+     "einheit": "Tage",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      0,
+      12
+     ],
+     "branche": 10,
+     "planFest": null,
+     "text": "Wie viele Tage Umsatz in angefangenen, noch nicht abgerechneten Aufträgen stecken, soweit nicht durch Anzahlungen gedeckt.",
+     "reaktion": "Abschlagsrechnungen nach Leistungsstand stellen, fertige Aufträge sofort abrechnen.",
+     "dimension": ""
+    },
+    {
+     "id": "gwq",
+     "name": "Gewährleistungsquote",
+     "formel": "gewaehrleistung / b_ums * 100",
+     "worte": "Kosten für Nacharbeit und Gewährleistung / Umsatz × 100",
+     "einheit": "%",
+     "richtung": "niedriger ist besser",
+     "ziel": [
+      0,
+      1.2
+     ],
+     "branche": 1.2,
+     "planFest": null,
+     "text": "Kosten für Nacharbeit und Gewährleistung im Verhältnis zum Umsatz.",
+     "reaktion": "Nacharbeit nach Leistungsart und Ursache auswerten.",
+     "dimension": ""
+    }
+   ]
+  }
+ ],
+ "kreditauflagen": [
+  {
+   "mandant": "Musterfirma Metallbau GmbH",
+   "paket": "Fertigung Metall",
+   "bank": "Sparkasse Olpe",
+   "kennzahl": "Eigenkapitalquote",
+   "grenze": 30,
+   "richtung": "mindestens",
+   "takt": "quartalsweise",
+   "quelle": "Darlehensvertrag 4711, Nr. 9.2"
+  },
+  {
+   "mandant": "Musterfirma Metallbau GmbH",
+   "paket": "Fertigung Metall",
+   "bank": "Sparkasse Olpe",
+   "kennzahl": "Nettofinanzverbindlichkeiten / EBITDA",
+   "grenze": 3,
+   "richtung": "höchstens",
+   "takt": "jährlich",
+   "quelle": "Darlehensvertrag 4711, Nr. 9.3"
+  },
+  {
+   "mandant": "Musterfirma Metallbau GmbH",
+   "paket": "Fertigung Metall",
+   "bank": "Volksbank Südwestfalen",
+   "kennzahl": "Schuldendienstdeckung (DSCR)",
+   "grenze": 1.2,
+   "richtung": "mindestens",
+   "takt": "jährlich",
+   "quelle": "Darlehensvertrag 0815, Anlage 2"
+  },
+  {
+   "mandant": "Muster Stanztechnik KG",
+   "paket": "Fertigung Metall",
+   "bank": "Volksbank Südwestfalen",
+   "kennzahl": "Eigenkapitalquote",
+   "grenze": 25,
+   "richtung": "mindestens",
+   "takt": "quartalsweise",
+   "quelle": "Kreditvertrag Pressenlinie, Nr. 7"
+  },
+  {
+   "mandant": "Muster Stanztechnik KG",
+   "paket": "Fertigung Metall",
+   "bank": "Volksbank Südwestfalen",
+   "kennzahl": "Schuldendienstdeckung (DSCR)",
+   "grenze": 1.25,
+   "richtung": "mindestens",
+   "takt": "jährlich",
+   "quelle": "Kreditvertrag Pressenlinie, Nr. 7"
+  },
+  {
+   "mandant": "Muster Gießerei GmbH",
+   "paket": "Fertigung Metall",
+   "bank": "Sparkasse Olpe",
+   "kennzahl": "Eigenkapitalquote",
+   "grenze": 15,
+   "richtung": "mindestens",
+   "takt": "quartalsweise",
+   "quelle": "Kreditvertrag Schmelzofen, Nr. 8"
+  },
+  {
+   "mandant": "Muster Gießerei GmbH",
+   "paket": "Fertigung Metall",
+   "bank": "Sparkasse Olpe",
+   "kennzahl": "Ausnutzung Kontokorrent",
+   "grenze": 90,
+   "richtung": "höchstens",
+   "takt": "monatlich",
+   "quelle": "Kreditvertrag Kontokorrent, Nr. 4"
+  },
+  {
+   "mandant": "Muster Gießerei GmbH",
+   "paket": "Fertigung Metall",
+   "bank": "Sparkasse Olpe",
+   "kennzahl": "Schuldendienstdeckung (DSCR)",
+   "grenze": 1.1,
+   "richtung": "mindestens",
+   "takt": "jährlich",
+   "quelle": "Kreditvertrag Schmelzofen, Nr. 8"
+  },
+  {
+   "mandant": "Muster Profiltechnik GmbH",
+   "paket": "Weiterverarbeitung",
+   "bank": "Volksbank Südwestfalen",
+   "kennzahl": "Eigenkapitalquote",
+   "grenze": 25,
+   "richtung": "mindestens",
+   "takt": "quartalsweise",
+   "quelle": "Darlehensvertrag 2210, Nr. 8"
+  },
+  {
+   "mandant": "Muster Profiltechnik GmbH",
+   "paket": "Weiterverarbeitung",
+   "bank": "Volksbank Südwestfalen",
+   "kennzahl": "Schuldendienstdeckung (DSCR)",
+   "grenze": 1.2,
+   "richtung": "mindestens",
+   "takt": "jährlich",
+   "quelle": "Darlehensvertrag 2210, Nr. 8"
+  },
+  {
+   "mandant": "Muster Sport und Outdoor GmbH",
+   "paket": "Handel stationär",
+   "bank": "Sparkasse Olpe",
+   "kennzahl": "Eigenkapitalquote",
+   "grenze": 20,
+   "richtung": "mindestens",
+   "takt": "jährlich",
+   "quelle": "Darlehensvertrag 5530, Nr. 6"
+  },
+  {
+   "mandant": "Muster Sport und Outdoor GmbH",
+   "paket": "Handel stationär",
+   "bank": "Sparkasse Olpe",
+   "kennzahl": "Ausnutzung Kontokorrent",
+   "grenze": 85,
+   "richtung": "höchstens",
+   "takt": "monatlich",
+   "quelle": "Kreditvertrag Kontokorrent, Nr. 3"
+  },
+  {
+   "mandant": "Muster Heimtextil Online GmbH",
+   "paket": "Handel E-Commerce",
+   "bank": "Volksbank Südwestfalen",
+   "kennzahl": "Eigenkapitalquote",
+   "grenze": 20,
+   "richtung": "mindestens",
+   "takt": "quartalsweise",
+   "quelle": "Darlehensvertrag 7718, Nr. 7"
+  },
+  {
+   "mandant": "Muster Heimtextil Online GmbH",
+   "paket": "Handel E-Commerce",
+   "bank": "Volksbank Südwestfalen",
+   "kennzahl": "Schuldendienstdeckung (DSCR)",
+   "grenze": 1.1,
+   "richtung": "mindestens",
+   "takt": "jährlich",
+   "quelle": "Darlehensvertrag 7718, Nr. 7"
+  },
+  {
+   "mandant": "Muster Haustechnik GmbH",
+   "paket": "Handwerk",
+   "bank": "Volksbank Südwestfalen",
+   "kennzahl": "Eigenkapitalquote",
+   "grenze": 20,
+   "richtung": "mindestens",
+   "takt": "jährlich",
+   "quelle": "Darlehensvertrag 3104, Nr. 5"
+  }
+ ],
+ "quellen": [
+  {
+   "ref": "app:AMP",
+   "ort": "app/assets/app.js · AMP",
+   "summe": "9811635210bc"
+  },
+  {
+   "ref": "app:ANSATZ",
+   "ort": "app/assets/app.js · ANSATZ",
+   "summe": "10ba64e1dfb5"
+  },
+  {
+   "ref": "app:auftragsbestand",
+   "ort": "app/assets/app.js · auftragsbestand",
+   "summe": "ae10d70999f1"
+  },
+  {
+   "ref": "app:AUSSAGE",
+   "ort": "app/assets/app.js · AUSSAGE",
+   "summe": "69801a8dbcf8"
+  },
+  {
+   "ref": "app:bewerte",
+   "ort": "app/assets/app.js · bewerte",
+   "summe": "f8fe22315aa8"
+  },
+  {
+   "ref": "app:bStatus",
+   "ort": "app/assets/app.js · bStatus",
+   "summe": "2e4864d71c67"
+  },
+  {
+   "ref": "app:covenants",
+   "ort": "app/assets/app.js · covenants",
+   "summe": "9cc40305bb22"
+  },
+  {
+   "ref": "app:covenantWert",
+   "ort": "app/assets/app.js · covenantWert",
+   "summe": "81c8c8d39320"
+  },
+  {
+   "ref": "app:dpoW",
+   "ort": "app/assets/app.js · dpoW",
+   "summe": "e13a393e1f0f"
+  },
+  {
+   "ref": "app:dsoW",
+   "ort": "app/assets/app.js · dsoW",
+   "summe": "057532799fc1"
+  },
+  {
+   "ref": "app:erwartung",
+   "ort": "app/assets/app.js · erwartung",
+   "summe": "5409a05297a3"
+  },
+  {
+   "ref": "app:finanzstatus",
+   "ort": "app/assets/app.js · finanzstatus",
+   "summe": "6e9de62861fe"
+  },
+  {
+   "ref": "app:fruehwarnung",
+   "ort": "app/assets/app.js · fruehwarnung",
+   "summe": "0a0423a77e15"
+  },
+  {
+   "ref": "app:fsEinordnung",
+   "ort": "app/assets/app.js · fsEinordnung",
+   "summe": "df26a123d109"
+  },
+  {
+   "ref": "app:fsPostenRoh",
+   "ort": "app/assets/app.js · fsPostenRoh",
+   "summe": "5f0016bc6737"
+  },
+  {
+   "ref": "app:hockey",
+   "ort": "app/assets/app.js · hockey",
+   "summe": "ff3aacd4fb82"
+  },
+  {
+   "ref": "app:istSammel",
+   "ort": "app/assets/app.js · istSammel",
+   "summe": "c6a33ecdf10e"
+  },
+  {
+   "ref": "app:kennzahlen",
+   "ort": "app/assets/app.js · kennzahlen",
+   "summe": "abe242d29fd9"
+  },
+  {
+   "ref": "app:kkMonat",
+   "ort": "app/assets/app.js · kkMonat",
+   "summe": "424ddc4f6ff1"
+  },
+  {
+   "ref": "app:krisenStreifen",
+   "ort": "app/assets/app.js · krisenStreifen",
+   "summe": "3a3ebe39a326"
+  },
+  {
+   "ref": "app:matW",
+   "ort": "app/assets/app.js · matW",
+   "summe": "da2e17acb4bf"
+  },
+  {
+   "ref": "app:oblPosten",
+   "ort": "app/assets/app.js · oblPosten",
+   "summe": "b3bdb8245738"
+  },
+  {
+   "ref": "app:REAKTION",
+   "ort": "app/assets/app.js · REAKTION",
+   "summe": "a7da2c719f56"
+  },
+  {
+   "ref": "app:rohW",
+   "ort": "app/assets/app.js · rohW",
+   "summe": "a8eff68d8ec7"
+  },
+  {
+   "ref": "app:SCHOCKS",
+   "ort": "app/assets/app.js · SCHOCKS",
+   "summe": "1ec1d61b03a0"
+  },
+  {
+   "ref": "app:SCHWELLEN",
+   "ort": "app/assets/app.js · SCHWELLEN",
+   "summe": "fdb48e8f21a3"
+  },
+  {
+   "ref": "app:SEGMENT",
+   "ort": "app/assets/app.js · SEGMENT",
+   "summe": "95b8b6ee42e1"
+  },
+  {
+   "ref": "app:sKlassen",
+   "ort": "app/assets/app.js · sKlassen",
+   "summe": "a93b26b40b69"
+  },
+  {
+   "ref": "app:stresstest",
+   "ort": "app/assets/app.js · stresstest",
+   "summe": "f55c7c5489e3"
+  },
+  {
+   "ref": "app:STUFEN",
+   "ort": "app/assets/app.js · STUFEN",
+   "summe": "4c7376acd03f"
+  },
+  {
+   "ref": "app:topKunden",
+   "ort": "app/assets/app.js · topKunden",
+   "summe": "2fa68d167ee6"
+  },
+  {
+   "ref": "app:V.liquiditaet",
+   "ort": "app/assets/app.js · V.liquiditaet",
+   "summe": "0a5e738e7698"
+  },
+  {
+   "ref": "app:V.risikoinventar",
+   "ort": "app/assets/app.js · V.risikoinventar",
+   "summe": "acd38c3d4209"
+  },
+  {
+   "ref": "app:vorschau13",
+   "ort": "app/assets/app.js · vorschau13",
+   "summe": "f8aa5255654f"
+  },
+  {
+   "ref": "app:W_KL",
+   "ort": "app/assets/app.js · W_KL",
+   "summe": "db5598e7d550"
+  },
+  {
+   "ref": "app:W12",
+   "ort": "app/assets/app.js · W12",
+   "summe": "84d0635337d8"
+  },
+  {
+   "ref": "app:w13Calc",
+   "ort": "app/assets/app.js · w13Calc",
+   "summe": "977d191e9524"
+  },
+  {
+   "ref": "app:W3",
+   "ort": "app/assets/app.js · W3",
+   "summe": "79672a9d1893"
+  },
+  {
+   "ref": "app:wirkung",
+   "ort": "app/assets/app.js · wirkung",
+   "summe": "c5c4f4111e5f"
+  },
+  {
+   "ref": "app:zelle",
+   "ort": "app/assets/app.js · zelle",
+   "summe": "641518def970"
+  },
+  {
+   "ref": "claude:Grundsatz Nachvollziehbarkeit",
+   "ort": "CLAUDE.md · Grundsatz Nachvollziehbarkeit",
+   "summe": "d4352567c3da"
+  },
+  {
+   "ref": "claude:Grundsatz Risikomodul",
+   "ort": "CLAUDE.md · Grundsatz Risikomodul",
+   "summe": "4a20189d4c75"
+  },
+  {
+   "ref": "db:ansatz_faktor",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.ansatz_faktor",
+   "summe": "6261c80d26e3"
+  },
+  {
+   "ref": "db:befund_eintrag_folgen",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.befund_eintrag_folgen",
+   "summe": "8bdcf4891bff"
+  },
+  {
+   "ref": "db:budget_regeln",
+   "ort": "datenbank/migrations/20261203_01_mandanten_und_rechte.sql · delta.budget_regeln",
+   "summe": "c21f1d731e2a"
+  },
+  {
+   "ref": "db:budget_stand",
+   "ort": "datenbank/migrations/20261205_07_kost_zuordnung.sql · delta.budget_stand",
+   "summe": "494978fca05d"
+  },
+  {
+   "ref": "db:covenant_status",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.covenant_status",
+   "summe": "1b987585e3f1"
+  },
+  {
+   "ref": "db:finanzstatus_einordnung",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.finanzstatus_einordnung",
+   "summe": "fb171cc4679a"
+  },
+  {
+   "ref": "db:finanzstatus_posten",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.finanzstatus_posten",
+   "summe": "1a31976d6fb1"
+  },
+  {
+   "ref": "db:finanzstatus_summe",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.finanzstatus_summe",
+   "summe": "23597eaeb93a"
+  },
+  {
+   "ref": "db:massnahme_in_basis",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.massnahme_in_basis",
+   "summe": "efef5df321dc"
+  },
+  {
+   "ref": "db:nur_fortschreiben",
+   "ort": "datenbank/migrations/20261203_01_mandanten_und_rechte.sql · delta.nur_fortschreiben",
+   "summe": "6ed3e00503db"
+  },
+  {
+   "ref": "db:obligo_budget",
+   "ort": "datenbank/migrations/20261203_03_obligo.sql · delta.obligo_budget",
+   "summe": "273fb4b169a4"
+  },
+  {
+   "ref": "db:risiko_ampel",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.risiko_ampel",
+   "summe": "64a4cd7b6eac"
+  },
+  {
+   "ref": "db:risiko_segment",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.risiko_segment",
+   "summe": "414cec7ff547"
+  },
+  {
+   "ref": "db:rueckstand_ampel",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.rueckstand_ampel",
+   "summe": "2144772a40b0"
+  },
+  {
+   "ref": "db:w_faktor",
+   "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.w_faktor",
+   "summe": "033e6ae5e808"
+  }
+ ]
+}
