@@ -10,12 +10,14 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `migrations/20261203_02_grunddaten.sql` | Funktionen, Sonderrechte und die sechs Standardrollen wie im Prototyp |
 | `migrations/20261203_03_obligo.sql` | Obligo: importierte Rechnungen und Bestellungen, Bewertung, Import-Funktion, Budgetstand ohne Doppelzählung |
 | `migrations/20261205_04_anlagen.sql` | Anlagen zu Budgetanfragen (Angebote, Kostenvoranschläge), Regel „Angebot erforderlich ab“ |
+| `migrations/20261205_05_risiko.sql` | Risiko und Frühwarnung: Schwellen, Finanzstatus, Finanzierungen und Covenants, Risikoinventar, Befund-Akte, Auswertungspaket |
 | `supabase/01_einrichtung.sql` | alle Migrationen in einer Datei für den SQL Editor, erzeugt mit `supabase/erzeugen.sh` |
 | `supabase/03_speicher_anlagen.sql` | Dateispeicher (Supabase Storage) für die Anlagen, dünne Regeln |
 | `tests/10_musterdaten.sql` | zwei Mandanten, sieben Benutzer, Buchungen, Budgets (nur für Tests) |
 | `tests/20_rechte_tests.sql` | 47 Prüfungen: wer sieht was, wer darf was |
 | `tests/30_obligo_tests.sql` | 28 Prüfungen zum Obligo: Import, Bewertung, keine Doppelzählung, Rechte |
 | `tests/40_anlagen_tests.sql` | 25 Prüfungen zu Anlagen: Dateityp und Größe, Sichtbarkeit, Löschen nur vor der ersten Entscheidung, Regel „Angebot ab“ |
+| `tests/50_risiko_tests.sql` | 61 Prüfungen zum Risikomodul: Finanzstatus mit Rechenbeispiel, Ampel und Schwellen, Covenants, Segment, Befund-Akte, Berichte, Rechte von Bank und Geschäftsführung |
 | `tests/ausfuehren.sh` | spielt alles in eine leere Testdatenbank und führt die Prüfungen aus |
 
 ## So funktioniert die Trennung
@@ -48,12 +50,21 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
    - Regel `budget_regeln.angebot_ab` (leer = keine Pflicht, 0 = bei jeder Anfrage): `anfrage_entscheiden` gibt erst frei, wenn ein Angebot oder Kostenvoranschlag angehängt ist. Ablehnen geht immer.
    - Auf Supabase regelt `supabase/03_speicher_anlagen.sql` den Speicher. Er prüft nur, ob zur Datei eine sichtbare Anlage existiert.
 
+11. **Risiko und Frühwarnung** (Migration 05). Grundsatz: Delta zeigt Prüfanlässe, keine Feststellungen.
+   - **Ampel:** `risiko_ampel(mandant, kennzahl, wert)` mit Orientierungswerten aus `risiko_kennzahlen`. Je Mandant überschreibbar in `risiko_schwellen` (nur Recht „Frühwarnung“ = Bearbeiten, mit Protokoll).
+   - **Finanzstatus:** `finanzstatus_posten(mandant, stichtag)` und `finanzstatus_summe(…)`. Angesetzt werden verfügbare Guthaben, freie zugesagte Linien, offene Posten bis Tag 21 bzw. 42 sowie verbindlich zugesagte Zuflüsse. Forderungen älter als 90 Tage, unsichere Forderungen, gekündigte Linien und verhandelte Maßnahmen zählen nicht. Beantragte Raten bleiben fällig.
+   - **Einordnung** nach der Linie des BGH: ab 10 % Lücke Prüfanlass; darunter ebenfalls, wenn die Lücke bis Tag 42 auf 10 % oder mehr wächst. Unter 10 % gibt es nie eine Entwarnung.
+   - **Ansatz je Posten** (`finanzstatus_ansatz`): nur fortschreibbar, Begründung Pflicht. Der jüngste Eintrag gilt, ältere bleiben als Verlauf.
+   - **Risikoinventar:** Bewertungen je Quartal sind nur fortschreibbar. `risiken_stand` zeigt den Erwartungswert der letzten Bewertung.
+   - **Befund-Akte:** sichtbar nur mit dem Recht „Befunde“, also nicht für Bank und Geschäftsführung. Einträge sind unveränderlich. Stufe 5 („Feststellung“) nur mit Angabe, wer geprüft hat. Hinweise an die Geschäftsführung nur mit dem Sonderrecht „frei“. Ein Abschluss schließt den Befund.
+   - **Auswertungspaket:** freigegebene Berichte sind unveränderlich. Berichte an die Bank enthalten nie die Befund-Akte. Die Bank sieht nur Bankberichte, die Geschäftsführung keine internen.
+
 Den angemeldeten Benutzer liefert `delta.ich()`. Das ist der einzige plattformabhängige Punkt.
 
 ## Einrichten auf Supabase
 
 1. Projekt in der Region **Frankfurt (eu-central-1)** anlegen und den Auftragsverarbeitungsvertrag (DPA) abschließen.
-2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
+2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Ist die Datenbank schon eingerichtet, genügen die neuen Dateien (zuletzt `20261205_05_risiko.sql`). Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
 3. Unter *Project Settings → Data API → Exposed schemas* das Schema `delta` ergänzen.
 4. Benutzer melden sich über Supabase Auth an. Die `id` in `delta.benutzer` muss der ID in `auth.users` entsprechen. `delta.ich()` liest sie aus dem Anmelde-Token.
 5. Die Oberfläche nutzt nur den öffentlichen Schlüssel („anon/publishable“). Der Service-Schlüssel umgeht alle Zeilenrechte und gehört nie in den Browser.

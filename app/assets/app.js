@@ -2099,16 +2099,16 @@
   // ---------- Schwellen ----------
   // [gelb, rot]; Richtung: „hoch“ = je höher, desto schlechter
   const SCHWELLEN = {
-    kka: { name: 'Auslastung Kontokorrent', e: '%', std: [85, 100], text: (g, r) => 'gelb über ' + g + ' % in zwei Monaten, rot ab ' + r + ' % oder Überziehung' },
+    kka: { name: 'Auslastung Kontokorrent', e: '%', std: [85, 100], text: (g, r) => 'gelb ab ' + g + ' % in zwei Monaten, rot ab ' + r + ' % oder Überziehung' },
     rueck: { name: 'Rückstände Finanzamt, SV, Löhne', e: '', std: [1, 2], text: (g, r) => 'gelb ab ' + g + ' Auffälligkeit, rot ab ' + r + ' oder bei Ratenantrag, Teilzahlung, Vollstreckung' },
     dso: { name: 'Forderungslaufzeit gegenüber Vorjahr', e: ' Tage', std: [15, 30], text: (g, r) => 'gelb ab +' + g + ' Tagen, rot ab +' + r + ' Tagen' },
     dpo: { name: 'Kreditorenlaufzeit gegenüber Vorjahr', e: ' Tage', std: [15, 30], text: (g, r) => 'gelb ab +' + g + ' Tagen, rot ab +' + r + ' Tagen' },
     roh: { name: 'Rohertragsmarge gegenüber Vorjahr', e: ' Pp', std: [3, 5], text: (g, r) => 'gelb ab −' + g + ' Prozentpunkten, rot ab −' + r },
     erg: { name: 'Ergebnis der letzten 12 Monate', e: '', std: [0, 0], text: () => 'gelb negativ, rot negativ und schlechter als vor drei Monaten' },
-    ekq: { name: 'Eigenkapitalquote', e: '%', std: [10, 0], text: (g, r) => 'gelb unter ' + g + ' %, rot ' + (r ? 'unter ' + r + ' %' : 'negativ (Fehlbetrag)') },
-    buch: { name: 'Buchungsrückstand', e: ' Monate', std: [1, 2], text: (g, r) => 'gelb über ' + g + ' Monat, rot über ' + r + ' Monate' },
+    ekq: { name: 'Eigenkapitalquote', e: '%', std: [10, 0], text: (g, r) => 'gelb bis ' + g + ' %, rot ' + (r ? 'bis ' + r + ' %' : 'ab null oder negativ (Fehlbetrag)') },
+    buch: { name: 'Buchungsrückstand', e: ' Monate', std: [2, 3], text: (g, r) => 'gelb ab ' + g + ' Monaten, rot ab ' + r + ' Monaten' },
     top1: { name: 'Anteil größter Kunde', e: '%', std: [15, 25], text: (g, r) => 'gelb über ' + g + ' %, rot über ' + r + ' %' },
-    reich: { name: 'Auftragsreichweite', e: ' Wochen', std: [8, 6], text: (g, r) => 'gelb unter ' + g + ' Wochen, rot unter ' + r + ' Wochen' },
+    reich: { name: 'Auftragsreichweite', e: ' Wochen', std: [8, 6], text: (g, r) => 'gelb bis ' + g + ' Wochen, rot bis ' + r + ' Wochen' },
     mat: { name: 'Materialquote gegenüber Plan', e: ' Pp', std: [2, 4], text: (g, r) => 'gelb ab +' + g + ' Prozentpunkten, rot ab +' + r },
     liq13: { name: 'Freie Liquidität in 13 Wochen', e: '', std: [0, 0], text: () => 'gelb unter Mindestliquidität, rot unter null (inklusive Kontokorrentlinie)' }
   };
@@ -2258,14 +2258,14 @@
     const st2 = (v, [g, r], hoch) => (hoch ? (v >= r ? 'rot' : v >= g ? 'gelb' : 'gruen') : (v <= -r ? 'rot' : v <= -g ? 'gelb' : 'gruen'));
     // Liquidität und Finanzierung
     const k0 = kkMonat(iBank), k1 = kkMonat(iBank - 1), [kg, kr] = schwelle('kka');
-    add({ id: 'kka', ebene: 'fin', wert: k0.wert, txt: nf0.format(k0.wert) + ' %', vgl: 'Vormonat ' + nf0.format(k1.wert) + ' %' + (k0.ende >= 100 ? ' · Monatsende ' + nf0.format(k0.ende) + ' %' : ''), st: k0.wert >= kr || k0.ende >= kr ? 'rot' : k0.wert > kg && k1.wert > kg ? 'gelb' : 'gruen', daten: buchOk() ? 'vorhanden' : 'teilweise' });
+    add({ id: 'kka', ebene: 'fin', wert: k0.wert, txt: nf0.format(k0.wert) + ' %', vgl: 'Vormonat ' + nf0.format(k1.wert) + ' %' + (k0.ende >= 100 ? ' · Monatsende ' + nf0.format(k0.ende) + ' %' : ''), st: k0.wert >= kr || k0.ende >= kr ? 'rot' : k0.wert >= kg && k1.wert >= kg ? 'gelb' : 'gruen', daten: buchOk() ? 'vorhanden' : 'teilweise' });
     const seit = '2026-06-01', af = auffaellig().filter((a) => ['fa', 'sv', 'lohn'].includes(a.gl) && a.datum >= seit), schwer = af.filter((a) => ['rate', 'vollstreckung', 'teilzahlung'].includes(a.art)), [rg, rr] = schwelle('rueck');
     add({ id: 'rueck', ebene: 'fin', wert: af.length, txt: af.length ? af.length + (af.length === 1 ? ' Auffälligkeit' : ' Auffälligkeiten') : 'keine', vgl: schwer.length ? schwer.map((a) => AUF_ART[a.art]).join(', ') : 'seit Juni 2026', st: af.length >= rr || schwer.length ? 'rot' : af.length >= rg ? 'gelb' : 'gruen', daten: 'teilweise' });
     const dso = dsoW(i), dsoV = dsoW(i - 12), dpo = dpoW(i), dpoV = dpoW(i - 12);
     add({ id: 'dso', ebene: 'fin', wert: dso - dsoV, txt: sg(dso - dsoV, nf0.format) + ' Tage', vgl: nf0.format(dso) + ' Tage, Vorjahr ' + nf0.format(dsoV), st: st2(dso - dsoV, schwelle('dso'), true), daten: 'vorhanden' });
     add({ id: 'dpo', ebene: 'fin', wert: dpo - dpoV, txt: sg(dpo - dpoV, nf0.format) + ' Tage', vgl: nf0.format(dpo) + ' Tage, Vorjahr ' + nf0.format(dpoV), st: st2(dpo - dpoV, schwelle('dpo'), true), daten: 'vorhanden' });
     const b = d.bilanz[i], ekq = b.ek / b.aktiva * 100, [eg, er] = schwelle('ekq');
-    add({ id: 'ekq', ebene: 'fin', wert: ekq, txt: p1(ekq), vgl: 'Eigenkapital ' + te(b.ek) + ' T€', st: ekq < er || (er === 0 && b.ek < 0) ? 'rot' : ekq < eg ? 'gelb' : 'gruen', daten: 'vorhanden' });
+    add({ id: 'ekq', ebene: 'fin', wert: ekq, txt: p1(ekq), vgl: 'Eigenkapital ' + te(b.ek) + ' T€', st: ekq <= er ? 'rot' : ekq <= eg ? 'gelb' : 'gruen', daten: 'vorhanden' });
     const v13 = vorschau13();
     add({ id: 'liq13', ebene: 'fin', wert: v13.min, txt: te(v13.min) + ' T€', vgl: 'tiefster Stand inkl. Linie' + (v13.erste >= 0 ? ' · unter null ab KW ' + v13.w.kw(v13.w.wochen[v13.erste].a) : ''), st: v13.min < 0 ? 'rot' : v13.min < v13.w.mind ? 'gelb' : 'gruen', daten: 'vorhanden' });
     const cov = covenants(), cr = cov.filter((c) => c.st === 'rot'), cg = cov.filter((c) => c.st === 'gelb');
@@ -2281,10 +2281,10 @@
     add(tk ? { id: 'top1', ebene: 'wett', wert: tk.liste[0].a, txt: p1(tk.liste[0].a), vgl: esc(tk.liste[0].p) + ' · Top 5: ' + p1(sum(tk.liste.slice(0, 5).map((x) => x.a))), st: st2(tk.liste[0].a, schwelle('top1'), true), daten: 'vorhanden' }
       : { id: 'top1', ebene: 'wett', wert: NaN, txt: '–', vgl: 'Einzelbuchungen fehlen', st: 'na', daten: 'fehlt' });
     const ab = auftragsbestand(), mu = W3('ums', i) / 3, reich = ab.summe / (mu / 4.33), [hg, hr] = schwelle('reich');
-    add({ id: 'reich', ebene: 'wett', wert: reich, txt: nf1.format(reich) + ' Wochen', vgl: 'Auftragsbestand ' + te(ab.summe) + ' T€', st: reich < hr ? 'rot' : reich < hg ? 'gelb' : 'gruen', daten: 'teilweise' });
+    add({ id: 'reich', ebene: 'wett', wert: reich, txt: nf1.format(reich) + ' Wochen', vgl: 'Auftragsbestand ' + te(ab.summe) + ' T€', st: reich <= hr ? 'rot' : reich <= hg ? 'gelb' : 'gruen', daten: 'teilweise' });
     // Datenqualität
     const gb = m.gebuchtBis || D.IST_ENDE, rueckM = D.idx('2026-11') - D.idx(gb), [bg, br] = schwelle('buch');
-    add({ id: 'buch', ebene: 'daten', wert: rueckM, txt: rueckM + (rueckM === 1 ? ' Monat' : ' Monate'), vgl: 'abgestimmt bis ' + M[D.idx(gb)].lang + (gb !== D.IST_ENDE ? ', ' + M[iIst].lang + ' vorläufig' : ''), st: rueckM > br ? 'rot' : rueckM > bg ? 'gelb' : 'gruen', daten: 'vorhanden' });
+    add({ id: 'buch', ebene: 'daten', wert: rueckM, txt: rueckM + (rueckM === 1 ? ' Monat' : ' Monate'), vgl: 'abgestimmt bis ' + M[D.idx(gb)].lang + (gb !== D.IST_ENDE ? ', ' + M[iIst].lang + ' vorläufig' : ''), st: rueckM >= br ? 'rot' : rueckM >= bg ? 'gelb' : 'gruen', daten: 'vorhanden' });
     out.forEach((k) => { k.name = (SCHWELLEN[k.id] || { name: k.id === 'cov' ? 'Kreditauflagen (Covenants)' : k.id }).name; k.regel = SCHWELLEN[k.id] ? SCHWELLEN[k.id].text(...schwelle(k.id)) : 'rot bei Verletzung, gelb bei weniger als 10 % Abstand oder Verletzung in der Vorschau'; });
     const fs = finanzstatus(), t42 = fs.varianten.find((x) => x.id === 't42'), ein = fsEinordnung(fs.basis.quote, t42 && t42.quote);
     // Segment nach Kanzleiregel (Seminar): Grün, Gelb, Rot, Akut
