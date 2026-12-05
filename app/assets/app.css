@@ -174,6 +174,15 @@ tr.psel .pname{color:var(--bronze);font-weight:600}
 .app.eng .side .lbl,.app.eng .side .grp,.app.eng .side .foot,.app.eng .side .neu{display:none}
 .app.eng .side a.nav{justify-content:center;padding:9px 0}
 .app.eng .side .grp+a.nav,.app.eng .side a.nav{margin-top:2px}
+/* Eingeklapptes Menü: beim Darüberfahren (oder per Tastatur) über dem Inhalt aufklappen; der Inhalt bleibt stehen.
+   Symbole, Logo und Knopf bleiben dabei exakt an ihrer Stelle, nur die Beschriftungen kommen rechts dazu. */
+.app.eng .side{z-index:22;overflow-x:hidden;transition:flex-basis .15s ease,margin-right .15s ease,box-shadow .15s ease}
+.app.eng .side-kopf{width:48px}
+.app.eng .side a.nav{white-space:nowrap}
+.app.eng .side.auf,.app.eng .side:focus-within{flex-basis:244px;margin-right:-180px;box-shadow:10px 0 28px rgba(23,37,63,.30)}
+.app.eng .side.auf .lbl,.app.eng .side.auf .neu,.app.eng .side:focus-within .lbl,.app.eng .side:focus-within .neu{display:inline}
+.app.eng .side.auf a.nav,.app.eng .side:focus-within a.nav{justify-content:flex-start;padding:9px 16px}
+@media (prefers-reduced-motion:reduce){.app.eng .side{transition:none}}
 /* Werte beim Überfahren */
 #tip{position:fixed;z-index:200;pointer-events:none;background:var(--navy);color:#fff;font-size:12px;line-height:1.4;padding:6px 9px;border-radius:6px;box-shadow:0 4px 14px rgba(23,37,63,.25);max-width:320px;opacity:0;transition:opacity .08s}
 #tip.on{opacity:1}
