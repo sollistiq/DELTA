@@ -92,12 +92,31 @@
   };
 
   const MANDANTEN = [
-    { id: 'mm', wkz: 'EUR', name: 'Musterfirma Metallbau GmbH', kurz: 'MM', branche: 'Herstellung von Metallerzeugnissen', paket: 'Metall', faktor: 1, seed: 11, buchungen: true, kkLinie: 1000000, start: 640000 },
-    { id: 'ms', wkz: 'EUR', name: 'Muster Stanztechnik KG', kurz: 'MS', branche: 'Schmiede-, Press- und Stanzteile', paket: 'Metall', faktor: 0.58, seed: 29, buchungen: false, kkLinie: 600000, start: 380000,
-      profil: { ums: -0.02, mat: 0.095, kunde: 0.68, lief: 0.1, fc: 0.5 } },
-    { id: 'mg', wkz: 'EUR', name: 'Muster Gießerei GmbH', kurz: 'MG', branche: 'Eisen- und Stahlguss', paket: 'Metall', faktor: 0.46, seed: 47, buchungen: true, kkLinie: 500000, start: 150000, gebuchtBis: '2026-09',
-      profil: { ums: -0.2, mat: 0.11, pers: 0.03, kunde: 1, lief: 1, fc: 0.85, ekBasis: 420000, kkZiel: -1.012 } }
+    { id: 'mm', wkz: 'EUR', name: 'Musterfirma Metallbau GmbH', kurz: 'MM', branche: 'Herstellung von Metallerzeugnissen', paket: 'Metall', pk: 'metall', faktor: 1, seed: 11, buchungen: true, kkLinie: 1000000, start: 640000 },
+    { id: 'ms', wkz: 'EUR', name: 'Muster Stanztechnik KG', kurz: 'MS', branche: 'Schmiede-, Press- und Stanzteile', paket: 'Metall', pk: 'metall', faktor: 0.58, seed: 29, buchungen: false, kkLinie: 600000, start: 380000,
+      profil: { ums: -0.02, mat: 0.095, kunde: 0.68, lief: 0.1, fc: 0.5 }, btr: { ruestzeit: 0.2, pos_termintreu: 0.02 } },
+    { id: 'mg', wkz: 'EUR', name: 'Muster Gießerei GmbH', kurz: 'MG', branche: 'Eisen- und Stahlguss', paket: 'Metall', pk: 'metall', faktor: 0.46, seed: 47, buchungen: true, kkLinie: 500000, start: 150000, gebuchtBis: '2026-09',
+      profil: { ums: -0.2, mat: 0.11, pers: 0.03, kunde: 1, lief: 1, fc: 0.85, ekBasis: 420000, kkZiel: -1.012 },
+      btr: { gutmenge: -0.022, pos_termintreu: -0.07, belegungszeit: -0.16, menge: -0.18, fertigungsstunden: -0.1, auftragseingang: -0.2, auftragsbestand: -0.3 } },
+    // Mustermandanten zu den Branchenpaketen (pakete.js): Größe und Struktur kommen aus dem Paket, faktor skaliert
+    { id: 'mp', wkz: 'EUR', name: 'Muster Profiltechnik GmbH', kurz: 'MP', branche: 'Zuschnitt und Bearbeitung von Aluminium- und Stahlprofilen', paket: 'Weiterverarbeitung', pk: 'weiter', faktor: 1, seed: 61, buchungen: true, kkLinie: 700000, start: 420000 },
+    { id: 'mh', wkz: 'EUR', name: 'Muster Sport und Outdoor GmbH', kurz: 'MH', branche: 'Einzelhandel mit Sportartikeln, drei Filialen', paket: 'Handel stationär', pk: 'handel', faktor: 1, seed: 73, buchungen: true, kkLinie: 400000, start: 310000 },
+    { id: 'me', wkz: 'EUR', name: 'Muster Heimtextil Online GmbH', kurz: 'ME', branche: 'Versand- und Internet-Einzelhandel mit Heimtextilien', paket: 'Handel E-Commerce', pk: 'ecom', faktor: 1, seed: 89, buchungen: true, kkLinie: 300000, start: 190000 },
+    { id: 'mw', wkz: 'EUR', name: 'Muster Haustechnik GmbH', kurz: 'MW', branche: 'Sanitär-, Heizungs- und Klimainstallation', paket: 'Handwerk', pk: 'handwerk', faktor: 1, seed: 97, buchungen: true, kkLinie: 150000, start: 95000 }
   ];
+
+  // ---------- Branchenpakete (pakete.js) ----------
+  const PK_DATEI = window.DELTA_PAKETE || { PAKETE: {}, formel: null };
+  const PAKETE = PK_DATEI.PAKETE, FORMEL = PK_DATEI.formel;
+  const paket = (md) => PAKETE[md.pk] || PAKETE.metall || {};
+  // Bilanz-, Zahlungs- und Investitionsstruktur: Standard = Metallbetrieb, Pakete und Mandanten überschreiben einzelne Werte
+  const STRUKTUR = {
+    zahlK: [0, 0.33, 0.55, 0.12], ustK: 1.13, ustL: 1.17, ustZ: 0.071, opK: 1, fordF: 1, vllF: 1, bestAmp: 60000, est: 170000,
+    kredit: 480000, invest: 520000, investName: 'Laserschneidanlage', investText: 'der Laserschneidanlage', kapital: [500000, 900000], invOkt: 54000, invLfd: 8500, tilgung: 21000, verkauf: { '2026-06': 18500, '2027-04': 24000 },
+    anlage: 3420000, afaMon: 38000, vorr: 1950000, vorrAmp: 160000, vorrPlus: 190000, sonstVG: 210000, ek: 3498000, vorjahre: 560000, rst: 640000, bankv: 2150000,
+    opLKonten: ['5100', '5900'], banken: null, mieteName: 'Miete Halle und Büro', tilgungName: 'Tilgung Darlehen 4711 und 0815', matKontenText: '5100/5900'
+  };
+  const struktur = (md) => Object.assign({}, STRUKTUR, paket(md).struktur || {}, md.struktur || {});
 
   const IST_ENDE = '2026-10';   // letzte SuSa
   const BANK_ENDE = '2026-11';  // Bankumsätze bis heute
@@ -107,20 +126,23 @@
     const r = rng(md.seed);
     const iEnde = idx(IST_ENDE), bEnde = idx(BANK_ENDE);
     const P = md.profil || {};
+    const PK = paket(md), ST = struktur(md);
+    const KT = PK.konten || KONTEN, SA = PK.saison || SAISON, SAS = SA.reduce((a, b) => a + b, 0);
+    const PB = Object.assign({}, PARTNER_BANK, PK.partnerBank || {});
     const rampe = (i) => { const a = idx('2025-07'); return i < a ? 0 : Math.min(1, (i - a) / (iEnde - a)); };
     const profilF = (zeile, i, prognose) => { const st = prognose ? (P.fc || 0) : rampe(i); return 1 + st * (zeile === 'ums' ? P.ums || 0 : zeile === 'mat' ? (P.ums || 0) + (P.mat || 0) : zeile === 'pers' ? P.pers || 0 : 0); };
     const konten = {};
     // Monatswerte je Konto: plan, ist (Vorzeichen: Erträge +, Aufwand +; die Richtung steht in BWA)
-    KONTEN.forEach(([nr, name, zeile, jahr, partner, gegen, abw]) => {
+    KT.forEach(([nr, name, zeile, jahr, partner, gegen, abw]) => {
       const plan = [], ist = [], fc = [];
       MONATE.forEach((mo, i) => {
-        const basis = jahr * md.faktor * SAISON[mo.m] / SSUM * (mo.y === 2027 ? 1.04 : mo.y === 2028 ? 1.0712 : mo.y === 2025 ? 0.955 : 1);
+        const basis = jahr * md.faktor * SA[mo.m] / SAS * (mo.y === 2027 ? 1.04 : mo.y === 2028 ? 1.0712 : mo.y === 2025 ? 0.955 : 1);
         let p = zeile === 'afa' || nr === '6310' ? jahr * md.faktor / 12 * (mo.y === 2025 ? 0.96 : 1) : basis;
         if (nr === '4800') p = 0;
         if (nr === '7600') p = mo.m % 3 === 2 ? jahr * md.faktor / 4 : 0;
         plan.push(round2(p));
         let v = p * (1 + abw * (mo.y === 2026 ? 1 : 0.4) + (r() - 0.5) * (zeile === 'afa' || nr === '6310' || nr === '7600' ? 0 : 0.07)) * profilF(zeile, i);
-        if (nr === '4800') v = (r() - 0.45) * 60000 * md.faktor;
+        if (nr === '4800') v = (r() - 0.45) * ST.bestAmp * md.faktor;
         if (nr === '7600' && P.ums && P.ums < -0.1) v = 0;
         ist.push(i <= iEnde ? round2(v) : null);
         fc.push(i <= iEnde ? null : round2(nr === '7600' && P.ums && P.ums < -0.1 ? 0 : p * profilF(zeile, i, true)));
@@ -156,34 +178,37 @@
     // ---------- Liquidität ----------
     const R = (i, art) => zeileWert('ums', i, art);
     const M = (i, art) => zeileWert('mat', i, art);
-    const K = (nr, i, art) => { const k = konten[nr]; const v = art === 'plan' ? k.plan[i] : (k.ist[i] != null ? k.ist[i] : k.fc[i]); return v || 0; };
+    const K = (nr, i, art) => { const k = konten[nr]; if (!k) return 0; const v = art === 'plan' ? k.plan[i] : (k.ist[i] != null ? k.ist[i] : k.fc[i]); return v || 0; };
+    // Sonstige Betriebsausgaben: alle Konten der Zeilen Instandhaltung, Fahrzeuge und Sonstige, dazu die Berufsgenossenschaft
+    const betriebKonten = ['inst', 'kfz', 'sonst'].flatMap((z) => KT.filter((k) => k[2] === z).map((k) => k[0])).concat(['6130'], KT.filter((k) => k[2] === 'raum' && k[0] !== '6310').map((k) => k[0]));
+    const ZK = ST.zahlK;
     // langsamere Zahlungen bei Krisensignalen (Kunden zahlen später, Lieferanten werden später bezahlt)
     const lagK = (i) => (P.kunde || 0) * (i > iEnde ? 1 : rampe(i)), lagL = (i) => (P.lief || 0) * (i > iEnde ? 1 : rampe(i));
     function flussBasis(id, i, art) {
       const mo = MONATE[i];
       const v = (j) => (j >= 0 ? R(j, art) : R(i, art));
       switch (id) {
-        case 'kunden': { const k = lagK(i); return ((0.33 - 0.22 * k) * v(i - 1) + (0.55 - 0.08 * k) * v(i - 2) + (0.12 + 0.3 * k) * v(i - 3)) * 1.13; }
+        case 'kunden': { const k = lagK(i); return (ZK[0] * (art === 'ist' && i > iEnde ? R(i, 'fc') : R(i, art)) + (ZK[1] - 0.22 * k) * v(i - 1) + (ZK[2] - 0.08 * k) * v(i - 2) + (ZK[3] + 0.3 * k) * v(i - 3)) * ST.ustK; }
         case 'sonst_ein': return K('4830', i, art);
-        case 'anlagenverkauf': return mo.key === '2026-06' ? 18500 * md.faktor : mo.key === '2027-04' ? 24000 * md.faktor : 0;
-        case 'kredit_ein': return mo.key === '2027-03' ? 480000 * md.faktor : 0;
-        case 'lieferanten': { const l = lagL(i), mm1 = M(i - 1 >= 0 ? i - 1 : i, art); return ((0.55 - 0.1 * l) * mm1 + (0.45 - 0.35 * l) * M(i, art) + 0.45 * l * M(i - 2 >= 0 ? i - 2 : i, art)) * 1.17; }
+        case 'anlagenverkauf': return ST.verkauf[mo.key] ? ST.verkauf[mo.key] * md.faktor : 0;
+        case 'kredit_ein': return mo.key === '2027-03' ? ST.kredit * md.faktor : 0;
+        case 'lieferanten': { const l = lagL(i), mm1 = M(i - 1 >= 0 ? i - 1 : i, art); return ((0.55 - 0.1 * l) * mm1 + (0.45 - 0.35 * l) * M(i, art) + 0.45 * l * M(i - 2 >= 0 ? i - 2 : i, art)) * ST.ustL; }
         case 'loehne': return 0.63 * (K('6000', i, art) + K('6020', i, art));
         case 'sozial': return K('6110', i, art) + 0.37 * (K('6000', i, art) + K('6020', i, art));
         case 'miete': return K('6310', i, art) * 1.0;
-        case 'betrieb': return (K('6450', i, art) + K('6500', i, art) + K('6600', i, art) + K('6825', i, art) + K('6300', i, art) + K('6130', i, art)) * 1.15;
-        case 'ust': return 0.071 * v(i - 1);
-        case 'ertragst': return [2, 5, 8, 11].includes(mo.m) && !(P.ums < -0.1 && i > idx('2026-03')) ? 170000 * md.faktor / 4 : 0;
-        case 'invest': return mo.key === '2027-03' ? 520000 * md.faktor : mo.key === '2026-10' ? 54000 * md.faktor : 8500 * md.faktor;
-        case 'tilgung': return 21000 * md.faktor;
+        case 'betrieb': return betriebKonten.reduce((a, nr) => a + K(nr, i, art), 0) * 1.15;
+        case 'ust': return ST.ustZ * v(i - 1);
+        case 'ertragst': return [2, 5, 8, 11].includes(mo.m) && !(P.ums < -0.1 && i > idx('2026-03')) ? ST.est * md.faktor / 4 : 0;
+        case 'invest': return mo.key === '2027-03' ? ST.invest * md.faktor : mo.key === '2026-10' ? ST.invOkt * md.faktor : ST.invLfd * md.faktor;
+        case 'tilgung': return ST.tilgung * md.faktor;
         case 'zinsen': return K('7310', i, art);
         default: return 0;
       }
     }
     const SZEN = {
       haupt: { name: 'Hauptszenario', f: {} },
-      opt: { name: 'Optimistisch: Auftragseingang +5 %', f: { kunden: 1.05, lieferanten: 1.03 } },
-      pess: { name: 'Pessimistisch: Stahlpreis +8 %, Zahlungsziele +10 Tage', f: { kunden: 0.9, lieferanten: 1.08 } }
+      opt: { name: (PK.szen || {}).opt || 'Optimistisch: Auftragseingang +5 %', f: { kunden: 1.05, lieferanten: 1.03 } },
+      pess: { name: (PK.szen || {}).pess || 'Pessimistisch: Stahlpreis +8 %, Zahlungsziele +10 Tage', f: { kunden: 0.9, lieferanten: 1.08 } }
     };
     const liq = {};
     let startKorr = 0;
@@ -206,9 +231,9 @@
     });
 
     // Bankumsätze (Ist) je Kategorie und Monat, summengleich
-    const bankkonten = [{ id: 'spk', name: 'Sparkasse Olpe', iban: 'DE12 4625 0049 •••• 4711', anteil: 0.68 }, { id: 'vb', name: 'Volksbank Südwestfalen', iban: 'DE87 4476 1534 •••• 0815', anteil: 0.32 }];
-    const kunden = KONTEN.filter((k) => ['4400', '4125', '4120'].includes(k[0])).flatMap((k) => k[4]);
-    const lief = KONTEN.filter((k) => ['5100', '5900', '5190'].includes(k[0])).flatMap((k) => k[4]);
+    const bankkonten = ST.banken || [{ id: 'spk', name: 'Sparkasse Olpe', iban: 'DE12 4625 0049 •••• 4711', anteil: 0.68 }, { id: 'vb', name: 'Volksbank Südwestfalen', iban: 'DE87 4476 1534 •••• 0815', anteil: 0.32 }];
+    const kunden = KT.filter((k) => k[2] === 'ums' && k[3] > 0).flatMap((k) => k[4]);
+    const lief = KT.filter((k) => k[2] === 'mat' && k[3] > 0).flatMap((k) => k[4]);
     const bank = {}; let tx = 5000;
     const transaktionen = [];
     BLAETTER.forEach((b) => {
@@ -216,7 +241,7 @@
       liq.haupt.werte[b.id].forEach((v, i) => {
         if (i > bEnde || Math.abs(v) < 1) return;
         const mo = MONATE[i];
-        const partner = b.id === 'kunden' ? kunden : b.id === 'lieferanten' ? lief : PARTNER_BANK[b.id];
+        const partner = b.id === 'kunden' ? kunden : b.id === 'lieferanten' ? lief : PB[b.id];
         const n = b.id === 'kunden' ? 10 + Math.floor(r() * 8) : b.id === 'lieferanten' ? 8 + Math.floor(r() * 6) : Math.min(partner.length, 1 + Math.floor(r() * 3));
         const teile = zerlege(r, v, n);
         bank[b.id][mo.key] = teile.map((betrag, j) => {
@@ -224,7 +249,7 @@
           const p = partner[Math.floor(r() * partner.length)];
           const t = { id: 'T' + (tx++), datum: String(tag).padStart(2, '0') + '.' + String(mo.m + 1).padStart(2, '0') + '.' + mo.y, iso: mo.key + '-' + String(tag).padStart(2, '0'),
             text: p + (b.id === 'kunden' ? ' · RE ' + (26000 + Math.floor(r() * 9000)) : b.id === 'lieferanten' ? ' · Rg ' + (4000 + Math.floor(r() * 5000)) : ''), partner: p,
-            betrag: b.typ === 'ein' ? betrag : -betrag, kat: b.id, konto: r() < bankkonten[0].anteil ? 'spk' : 'vb', monat: mo.key };
+            betrag: b.typ === 'ein' ? betrag : -betrag, kat: b.id, konto: r() < bankkonten[0].anteil ? bankkonten[0].id : bankkonten[bankkonten.length - 1].id, monat: mo.key };
           transaktionen.push(t); return t;
         }).sort((a, b) => a.iso.localeCompare(b.iso));
       });
@@ -237,7 +262,10 @@
     const offenAus = Object.values(konten).filter((k) => k.zeile === 'ums' && k.nr !== '4720');
     // offene Kundenrechnungen aus Sep/Okt
     // Bei Krisensignalen (Profil) zahlen Kunden später: mehr offene und unsichere Posten, auch aus dem August
+    // Barverkauf und Sofortzahlung (Handel): nur ein Teil der Erlöse wird je zum offenen Posten (ST.opK)
+    const r2 = rng(md.seed * 131 + 7);
     (P.kunde >= 1 ? ['2026-08'] : []).concat(['2026-09', '2026-10']).forEach((mk) => offenAus.forEach((k) => (k.buchungen[mk] || []).forEach((b) => {
+      if (ST.opK < 1 && r2() > ST.opK) return;
       const brutto = round2(b.betrag * (k.nr === '4400' ? 1.19 : 1));
       const faellig = mk === '2026-08' ? '2026-10-' + String(5 + Math.floor(r() * 24)).padStart(2, '0') : mk === '2026-09' ? '2026-11-' + String(5 + Math.floor(r() * 24)).padStart(2, '0') : P.kunde >= 1 ? '2026-12-' + String(14 + Math.floor(r() * 18)) : '2026-12-' + String(1 + Math.floor(r() * 27)).padStart(2, '0');
       if (mk === '2026-08' && r() < 0.75) return;
@@ -246,7 +274,7 @@
     })));
     // offene Lieferantenrechnungen
     // Bei Krisensignalen werden Lieferanten später bezahlt: Rechnungen aus dem September sind noch offen und überfällig
-    (P.lief >= 1 ? ['2026-09'] : []).concat(['2026-10']).forEach((mk) => ['5100', '5900'].forEach((nr) => (konten[nr].buchungen[mk] || []).forEach((b) => {
+    (P.lief >= 1 ? ['2026-09'] : []).concat(['2026-10']).forEach((mk) => ST.opLKonten.forEach((nr) => (konten[nr].buchungen[mk] || []).forEach((b) => {
       if (mk === '2026-09' && r() < 0.45) return;
       erwartet.push({ id: 'E' + (ex++), text: b.text + ' · ' + b.beleg, partner: b.text, betrag: -round2(b.betrag * 1.19), faellig: mk === '2026-09' ? '2026-10-' + String(8 + Math.floor(r() * 20)) : (r() < 0.3 + 0.45 * (P.lief || 0) ? '2026-11-' + String(18 + Math.floor(r() * 10)) : '2026-12-' + String(2 + Math.floor(r() * 25)).padStart(2, '0')), kat: 'lieferanten', sicher: true, quelle: 'Offener Posten (Kreditoren)' });
     })));
@@ -256,36 +284,123 @@
     const wiederholungen = [
       { name: 'Löhne und Gehälter', kat: 'loehne', rhythmus: 'monatlich', tag: 28, betrag: -round2(liq.haupt.werte.loehne[idx('2026-12')]), naechste: '28.12.2026' },
       { name: 'Sozialversicherung', kat: 'sozial', rhythmus: 'monatlich', tag: 26, betrag: -round2(liq.haupt.werte.sozial[idx('2026-12')]), naechste: '26.12.2026' },
-      { name: 'Miete Halle und Büro', kat: 'miete', rhythmus: 'monatlich', tag: 3, betrag: -round2(liq.haupt.werte.miete[idx('2026-12')]), naechste: '03.12.2026' },
-      { name: 'Tilgung Darlehen 4711 und 0815', kat: 'tilgung', rhythmus: 'monatlich', tag: 30, betrag: -21000 * md.faktor, naechste: '30.12.2026' },
+      { name: ST.mieteName, kat: 'miete', rhythmus: 'monatlich', tag: 3, betrag: -round2(liq.haupt.werte.miete[idx('2026-12')]), naechste: '03.12.2026' },
+      { name: ST.tilgungName, kat: 'tilgung', rhythmus: 'monatlich', tag: 30, betrag: -ST.tilgung * md.faktor, naechste: '30.12.2026' },
       { name: 'USt-Voranmeldung', kat: 'ust', rhythmus: 'monatlich', tag: 10, betrag: -round2(liq.haupt.werte.ust[idx('2026-12')]), naechste: '10.12.2026' },
-      { name: 'Ertragsteuer-Vorauszahlung', kat: 'ertragst', rhythmus: 'quartalsweise', tag: 10, betrag: -42500 * md.faktor, naechste: '10.12.2026' }
+      { name: 'Ertragsteuer-Vorauszahlung', kat: 'ertragst', rhythmus: 'quartalsweise', tag: 10, betrag: -ST.est / 4 * md.faktor, naechste: '10.12.2026' }
     ];
 
     // ---------- Bilanz (Monatsende) ----------
     const bilanz = MONATE.map((mo, i) => {
       const art = i <= iEnde ? 'ist' : 'fc';
       const rev = (j) => R(Math.max(0, j), art);
-      const anlage = 3420000 * md.faktor - (i - idx('2026-01')) * 38000 * md.faktor + (i >= idx('2027-03') ? 520000 * md.faktor : 0);
-      const vorr = (1950000 + 160000 * Math.sin(i / 2) + (i > idx('2026-03') && i <= iEnde ? 190000 : 0)) * md.faktor;
-      const ford = (rev(i) * 1.13 * 0.6 + rev(i - 1) * 1.13 * (0.75 + 0.45 * lagK(i)) + rev(i - 2) * 1.13 * (0.12 + 0.55 * lagK(i)));
+      const anlage = ST.anlage * md.faktor - (i - idx('2026-01')) * ST.afaMon * md.faktor + (i >= idx('2027-03') ? ST.invest * md.faktor : 0);
+      const vorr = (ST.vorr + ST.vorrAmp * Math.sin(i / 2) + (i > idx('2026-03') && i <= iEnde ? ST.vorrPlus : 0)) * md.faktor;
+      const ford = (rev(i) * 1.13 * 0.6 + rev(i - 1) * 1.13 * (0.75 + 0.45 * lagK(i)) + rev(i - 2) * 1.13 * (0.12 + 0.55 * lagK(i))) * ST.fordF;
       const liquide = Math.max(0, liq.haupt.ende[i]);
-      const sonstVG = 210000 * md.faktor;
+      const sonstVG = ST.sonstVG * md.faktor;
       const aktiva = anlage + vorr + ford + liquide + sonstVG;
       let erg = 0; for (let j = 0; j <= i; j++) if (MONATE[j].y === mo.y) erg += zeileWert('jue', j, art);
-      let vorjahre = mo.y >= 2027 ? 560000 * md.faktor : 0;
+      let vorjahre = mo.y >= 2027 ? ST.vorjahre * md.faktor : 0;
       if (mo.y === 2028) { for (let j = idx('2027-01'); j <= idx('2027-12'); j++) vorjahre += 0.65 * zeileWert('jue', j, 'fc'); }
       if (P.ekBasis && mo.y >= 2027) { vorjahre = 0; for (let j = idx('2026-01'); j < idx(mo.y + '-01'); j++) vorjahre += zeileWert('jue', j, art === 'ist' && j <= iEnde ? 'ist' : 'fc'); }
-      const ek = (P.ekBasis || 3498000) * md.faktor + vorjahre + erg;
-      const rst = 640000 * md.faktor;
-      const bankv = (2150000 - (i - idx('2026-01')) * 21000 + (i >= idx('2027-03') ? 480000 : 0)) * md.faktor;
+      const ek = (P.ekBasis || ST.ek) * md.faktor + vorjahre + erg;
+      const rst = ST.rst * md.faktor;
+      const bankv = (ST.bankv - (i - idx('2026-01')) * ST.tilgung + (i >= idx('2027-03') ? ST.kredit : 0)) * md.faktor;
       const kk = Math.max(0, -liq.haupt.ende[i]);
-      const vll = (M(i, art) * 1.19 * (0.55 + 0.3 * lagL(i)) + M(Math.max(0, i - 1), art) * 1.19 * (0.25 + 0.75 * lagL(i)));
+      const vll = (M(i, art) * 1.19 * (0.55 + 0.3 * lagL(i)) + M(Math.max(0, i - 1), art) * 1.19 * (0.25 + 0.75 * lagL(i))) * ST.vllF;
       const sonstV = aktiva - ek - rst - bankv - kk - vll;
       return { anlage, vorr, ford, liquide, sonstVG, aktiva, ek, erg, rst, bankv, kk, vll, sonstV, passiva: aktiva };
     });
 
-    return { md, konten, zeileWert, liq, bank, transaktionen, erwartet, wiederholungen, bankkonten, bilanz, iEnde, bEnde };
+    const betrieb = baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde);
+    return { md, konten, zeileWert, liq, bank, transaktionen, erwartet, wiederholungen, bankkonten, bilanz, iEnde, bEnde, betrieb, paket: PK, struktur: ST };
+  }
+
+  // ---------- Betriebsdaten: Datenreihen des Pakets und Branchenkennzahlen als Formeln ----------
+  // Datenreihen entstehen aus der Paketdefinition (Planwert, Saison, Abweichung) oder exakt aus BWA-Zeilen und Konten.
+  // Je Dimensionswert gerundet, die Summe der Dimension ist der Gesamtwert (Aufschlüsselung stimmt exakt).
+  function baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde) {
+    const r = rng(md.seed * 977 + 13), tr = {}, liste = PK.treiber || [], dims = PK.dimensionen || {};
+    const je = (x, d, std) => (Array.isArray(x) ? x[d] : x != null ? x : std);
+    const jahrF = (mo) => (mo.y === 2027 ? 1.04 : mo.y === 2028 ? 1.0712 : mo.y === 2025 ? 0.955 : 1);
+    liste.forEach((t) => {
+      const n = t.dim ? dims[t.dim].werte.length : 1, rd = Math.pow(10, t.nk || 0), rund = (v) => Math.round(v * rd) / rd;
+      const anteil = t.anteil || Array.from({ length: n }, () => 1 / n), anteilIst = t.anteilIst || anteil;
+      const extra = (md.btr || {})[t.key] || 0;
+      const exakt = t.aus && (t.aus.bwa || t.aus.konten) && t.f == null && t.fIst == null;
+      const dim = Array.from({ length: n }, () => ({ plan: [], ist: [] }));
+      const quelle = (i, art) => {
+        if (t.aus.bwa) return zeileWert(t.aus.bwa, i, art);
+        return t.aus.konten.reduce((a, nr) => a + ((konten[nr] ? (art === 'plan' ? konten[nr].plan[i] : konten[nr].ist[i]) : 0) || 0), 0);
+      };
+      const teile = (total, gew) => { let rest = rund(total); const s = gew.reduce((a, b) => a + b, 0); return gew.map((g, d) => { if (d === n - 1) return rund(rest); const v = rund(total * g / s); rest = rund(rest - v); return v; }); };
+      MONATE.forEach((mo, i) => {
+        const hatIst = i <= iEnde;
+        const rausch = () => (r() - 0.5) * (t.streu || 0);
+        if (t.art === 'stamm') { dim.forEach((x, d) => { const v = rund(t.werte[d] * (t.skal ? md.faktor : 1)); x.plan.push(v); x.ist.push(hatIst ? v : null); }); return; }
+        if (exakt) {
+          teile(quelle(i, 'plan'), anteil).forEach((v, d) => dim[d].plan.push(v));
+          const w = hatIst ? teile(quelle(i, 'ist'), anteilIst.map((a) => a * (1 + rausch()))) : null;
+          dim.forEach((x, d) => x.ist.push(w ? w[d] : null));
+          return;
+        }
+        dim.forEach((x, d) => {
+          let p, q;
+          if (t.aus && t.aus.treiber) {
+            const src = tr[t.aus.treiber], gleich = src.def.dim === t.dim && !!t.dim;
+            p = (gleich ? src.dim[d].plan[i] : src.plan[i] * anteil[d]) * je(t.f, d, 1);
+            q = hatIst ? (gleich ? src.dim[d].ist[i] : src.ist[i] * anteilIst[d]) * je(t.fIst != null ? t.fIst : t.f, d, 1) : null;
+          } else if (t.aus) {
+            p = quelle(i, 'plan') * anteil[d] * je(t.f, d, 1);
+            q = hatIst ? quelle(i, 'ist') * anteilIst[d] * je(t.fIst != null ? t.fIst : t.f, d, 1) : null;
+          } else {
+            p = t.basis * (t.skal ? md.faktor : 1) * (t.saison ? SA[mo.m] / SAS * 12 : 1) * (t.art === 'bestand' ? 1 : jahrF(mo)) * anteil[d];
+            q = hatIst ? p : null;
+          }
+          x.plan.push(rund(p));
+          x.ist.push(q == null ? null : rund(q * (1 + je(t.abw, d, 0) + extra + rausch())));
+        });
+      });
+      const summe = (art) => MONATE.map((mo, i) => (dim[0][art][i] == null ? null : rund(dim.reduce((a, x) => a + x[art][i], 0))));
+      tr[t.key] = { def: t, plan: summe('plan'), ist: summe('ist'), dim: t.dim ? dim : null };
+    });
+    // Wert einer Datenreihe im Zeitraum: fluss = Summe, bestand = Durchschnitt, stamm = letzter Wert
+    function wert(key, von, bis, art, d) {
+      const t = tr[key]; if (!t) return NaN;
+      const reihe = (d != null ? t.dim[d] : t)[art === 'plan' ? 'plan' : 'ist'], w = [];
+      for (let j = Math.max(0, von); j <= bis; j++) if (reihe[j] != null) w.push(reihe[j]);
+      if (!w.length) return NaN;
+      const s = w.reduce((a, b) => a + b, 0);
+      return t.def.art === 'stamm' ? w[w.length - 1] : t.def.art === 'bestand' ? s / w.length : s;
+    }
+    // Bestandteil einer Formel: Datenreihe, BWA-Zeile (b_…), Konto (k…), MONATE, TAGE
+    function teil(name, von, bis, art, dimKey, d) {
+      const basis = bis - Math.max(0, von) + 1, a = art === 'plan' ? 'plan' : 'ist';
+      if (name === 'MONATE') return { name, typ: 'konst', bez: 'Monate im Zeitraum', wert: basis };
+      if (name === 'TAGE') return { name, typ: 'konst', bez: 'Tage im Zeitraum (30,4 je Monat)', wert: 30.4 * basis };
+      let m = /^b_([a-z]+)$/.exec(name);
+      if (m) { let s = 0; for (let j = Math.max(0, von); j <= bis; j++) s += zeileWert(m[1], j, a); return { name, typ: 'bwa', key: m[1], bez: (BWA.find((b) => b[0] === m[1]) || [0, m[1]])[1], wert: s, ohneDim: true }; }
+      m = /^k(\d{4})$/.exec(name);
+      if (m) { const k = konten[m[1]]; let s = 0; if (k) for (let j = Math.max(0, von); j <= bis; j++) s += (a === 'plan' ? k.plan[j] : k.ist[j]) || 0; return { name, typ: 'konto', key: m[1], bez: k ? m[1] + ' · ' + k.name : 'Konto ' + m[1] + ' (fehlt im Kontenplan)', wert: k ? s : NaN, ohneDim: true }; }
+      const t = tr[name];
+      if (!t) return { name, typ: 'fehlt', bez: name + ' (Datenreihe fehlt)', wert: NaN };
+      const passt = d != null && t.def.dim === dimKey;
+      return { name, typ: 'treiber', key: name, bez: t.def.name, einheit: t.def.einheit, wert: wert(name, von, bis, a, passt ? d : null), ohneDim: d != null && !passt };
+    }
+    // Kennzahl im Zeitraum (bis, basis Monate), art ist | plan, optional je Dimensionswert
+    function kennzahl(def, bis, basis, art, dimKey, d) {
+      const baum = FORMEL.parse(def.formel), von = bis - basis + 1, teile = {};
+      const v = FORMEL.rechne(baum, (name) => (teile[name] || (teile[name] = teil(name, von, bis, art, dimKey, d))).wert);
+      return { v, teile: Object.values(teile), von: Math.max(0, von), bis };
+    }
+    // Dimension, nach der eine Kennzahl aufgeschlüsselt werden kann: alle Datenreihen der Formel teilen sie, keine BWA-Zeile
+    function dimVon(def) {
+      const ns = FORMEL.namen(FORMEL.parse(def.formel)).filter((x) => x !== 'MONATE' && x !== 'TAGE');
+      if (!ns.length || ns.some((x) => !tr[x] || !tr[x].def.dim)) return null;
+      const k = tr[ns[0]].def.dim; return ns.every((x) => tr[x].def.dim === k) ? k : null;
+    }
+    return { tr, wert, kennzahl, dimVon, liste, dimensionen: dims, kennzahlen: PK.kennzahlen || [] };
   }
 
   // Stammdaten Kunden und Lieferanten (Musterdaten, im Echtbetrieb aus ERP bzw. Debitoren-/Kreditorenstamm)
@@ -313,6 +428,8 @@
     'Stadtwerke Lennestadt': ['Lennestadt', 'DE', 'Energie (Rahmenvertrag)', 0, '–'],
     'Gasversorgung Südwestfalen': ['Siegen', 'DE', 'Energie (Rahmenvertrag)', 0, '–']
   };
+
+  Object.values(PAKETE).forEach((p) => Object.assign(PARTNER_STAMM, p.partnerStamm || {}));
 
   // ---------- Risiko und Frühwarnung: Stammdaten je Mandant (Musterdaten, alle Angaben fiktiv) ----------
   // Finanzierungen: art kk | darlehen | gesellschafter; anteil = Anteil an den Bankverbindlichkeiten der Bilanz
@@ -409,8 +526,76 @@
       befunde: [],
       kasse: 1800, gesperrt: [['Mietkaution Halle 2 (verpfändet)', 15000]],
       ansatz: { bestritten: 'Mängelrüge zur Lieferung vom 12.11.2026, Teilmenge zurückgewiesen', gestundet: 'Schriftliche Stundung bis 31.01.2027' }
+    },
+    // Mustermandanten der Branchenpakete: ohne Krisensignale, mit branchentypischen Risiken
+    mp: {
+      gf: 'Christian Wiese',
+      finanzierungen: [
+        { id: 'f1', bank: 'Volksbank Südwestfalen', art: 'kk', bez: 'Kontokorrentkredit', linie: 700000, zins: 7.8, bis: 'bis auf Weiteres', sich: 'Globalzession, Raumsicherung Vormaterial' },
+        { id: 'f2', bank: 'Volksbank Südwestfalen', art: 'darlehen', bez: 'Darlehen 2210 · Bearbeitungszentren', anteil: 1, zins: 4.2, tilgung: 11000, bis: '31.12.2032', sich: 'Sicherungsübereignung Maschinen' }],
+      covenants: [
+        { id: 'c1', bank: 'Volksbank Südwestfalen', k: 'ekq', grenze: 25, richtung: 'min', takt: 'quartalsweise', quelle: 'Darlehensvertrag 2210, Nr. 8' },
+        { id: 'c2', bank: 'Volksbank Südwestfalen', k: 'dscr', grenze: 1.2, richtung: 'min', takt: 'jährlich', quelle: 'Darlehensvertrag 2210, Nr. 8' }],
+      auffaellig: [],
+      risiken: [
+        ['R-01', 'Lieferanten', 'Aluminiumpreis und Aufpreise der Presswerke', 'Christian Wiese', 'Preisgleitklausel in allen Rahmenverträgen, Kontrakte für sechs Monate', 'roh', [['2026-Q1', 3, 180000], ['2026-Q2', 4, 240000], ['2026-Q3', 4, 240000], ['2026-Q4', 4, 240000]]],
+        ['R-02', 'Kunden', 'Zuschläge werden nicht vollständig weitergegeben', 'Christian Wiese', 'Kunden ohne Gleitklausel einzeln nachverhandeln', 'roh', [['2026-Q2', 3, 120000], ['2026-Q3', 3, 140000], ['2026-Q4', 3, 140000]]],
+        ['R-03', 'Lieferanten', 'Abhängigkeit von drei Vormateriallieferanten', 'Einkaufsleitung', 'Zweitlieferanten für Aluminiumprofile qualifizieren', 'dpo', [['2026-Q2', 2, 200000], ['2026-Q3', 3, 200000], ['2026-Q4', 3, 200000]]],
+        ['R-04', 'Produktion', 'Verschnitt bei Aluminiumprofilen über Kalkulation', 'Fertigungsleitung', 'Restlängenlager, Schnittoptimierung im Sägezentrum', '', [['2026-Q3', 3, 90000], ['2026-Q4', 3, 90000]]],
+        ['R-05', 'Finanzierung', 'Hoher Bestand an Vormaterial bindet Liquidität', 'Christian Wiese', 'Reichweite je Materialgruppe monatlich prüfen', 'liq', [['2026-Q3', 2, 150000], ['2026-Q4', 3, 150000]]]],
+      massnahmen: [], befunde: []
+    },
+    mh: {
+      gf: 'Katrin Hoffmann',
+      finanzierungen: [
+        { id: 'f1', bank: 'Sparkasse Olpe', art: 'kk', bez: 'Kontokorrentkredit (Saisonlinie)', linie: 400000, zins: 8.1, bis: 'Prolongation 30.06.2027', sich: 'Raumsicherung Warenlager' },
+        { id: 'f2', bank: 'Sparkasse Olpe', art: 'darlehen', bez: 'Darlehen 5530 · Ladenausbau', anteil: 1, zins: 4.4, tilgung: 6500, bis: '30.06.2031', sich: 'Sicherungsübereignung Ladeneinrichtung, Bürgschaft' }],
+      covenants: [
+        { id: 'c1', bank: 'Sparkasse Olpe', k: 'ekq', grenze: 20, richtung: 'min', takt: 'jährlich', quelle: 'Darlehensvertrag 5530, Nr. 6' },
+        { id: 'c2', bank: 'Sparkasse Olpe', k: 'kka', grenze: 85, richtung: 'max', takt: 'monatlich', quelle: 'Kreditvertrag Kontokorrent, Nr. 3' }],
+      auffaellig: [],
+      risiken: [
+        ['R-01', 'Markt', 'Frequenzrückgang in der Innenstadt Lüdenscheid', 'Katrin Hoffmann', 'Mietvertrag bis 12/2027 prüfen, Fläche und Sortiment anpassen', '', [['2026-Q1', 3, 120000], ['2026-Q2', 3, 140000], ['2026-Q3', 4, 140000], ['2026-Q4', 4, 140000]]],
+        ['R-02', 'Lieferanten', 'Vororder Rad: Überbestand und Altware', 'Einkauf', 'Abverkaufsplan, Vororder 2027 um ein Viertel kürzen', 'liq', [['2026-Q2', 3, 90000], ['2026-Q3', 4, 110000], ['2026-Q4', 4, 110000]]],
+        ['R-03', 'Markt', 'Preisdruck durch Onlinehandel', 'Katrin Hoffmann', 'Eigenmarken und Service ausbauen, Preisabschriften steuern', 'roh', [['2026-Q1', 3, 100000], ['2026-Q2', 3, 100000], ['2026-Q3', 3, 100000], ['2026-Q4', 3, 100000]]],
+        ['R-04', 'Personal', 'Fachkräfte im Verkauf, Abhängigkeit von Aushilfen', 'Filialleitungen', 'Einsatzplanung nach Frequenz, Ausbildung ab 08/2027', '', [['2026-Q3', 3, 60000], ['2026-Q4', 3, 60000]]],
+        ['R-05', 'Finanzierung', 'Saisonfinanzierung der Winterware', 'Katrin Hoffmann', 'Limitrechnung je Warengruppe, Valuta mit dem Verbund', 'kk', [['2026-Q3', 2, 150000], ['2026-Q4', 2, 150000]]]],
+      massnahmen: [], befunde: []
+    },
+    me: {
+      gf: 'Dennis Rinke',
+      finanzierungen: [
+        { id: 'f1', bank: 'Volksbank Südwestfalen', art: 'kk', bez: 'Kontokorrentkredit', linie: 300000, zins: 8.6, bis: 'Prolongation 31.03.2027', sich: 'Raumsicherung Warenlager' },
+        { id: 'f2', bank: 'Volksbank Südwestfalen', art: 'darlehen', bez: 'Darlehen 7718 · Lagerausbau und Shop', anteil: 1, zins: 4.9, tilgung: 7500, bis: '31.12.2030', sich: 'Bürgschaft Gesellschafter' }],
+      covenants: [
+        { id: 'c1', bank: 'Volksbank Südwestfalen', k: 'ekq', grenze: 20, richtung: 'min', takt: 'quartalsweise', quelle: 'Darlehensvertrag 7718, Nr. 7' },
+        { id: 'c2', bank: 'Volksbank Südwestfalen', k: 'dscr', grenze: 1.1, richtung: 'min', takt: 'jährlich', quelle: 'Darlehensvertrag 7718, Nr. 7' }],
+      auffaellig: [],
+      risiken: [
+        ['R-01', 'Markt', 'Steigende Werbekosten je Neukunde im eigenen Shop', 'Dennis Rinke', 'Budget nach Deckungsbeitrag III je Kanal, Bestandskunden über Newsletter', 'roh', [['2026-Q1', 3, 120000], ['2026-Q2', 4, 150000], ['2026-Q3', 4, 150000], ['2026-Q4', 4, 150000]]],
+        ['R-02', 'Kunden', 'Abhängigkeit von Marktplätzen (Gebühren, Kontosperrung)', 'Dennis Rinke', 'Anteil eigener Shop halten, Sortiment je Marktplatz steuern', 'top1', [['2026-Q1', 2, 300000], ['2026-Q2', 3, 300000], ['2026-Q3', 3, 300000], ['2026-Q4', 3, 300000]]],
+        ['R-03', 'Produktion', 'Retourenquote über Kalkulation', 'Kundenservice', 'Größentabellen und Produktbilder überarbeiten, Retourengründe auswerten', '', [['2026-Q2', 3, 80000], ['2026-Q3', 4, 95000], ['2026-Q4', 4, 95000]]],
+        ['R-04', 'Lieferanten', 'Lieferzeiten und Frachtkosten aus der Türkei und Portugal', 'Einkauf', 'Vororder für das vierte Quartal früher platzieren', 'liq', [['2026-Q2', 3, 110000], ['2026-Q3', 3, 110000], ['2026-Q4', 2, 110000]]],
+        ['R-05', 'IT', 'Ausfall des Shops im vierten Quartal', 'Dennis Rinke', 'Lasttest vor dem Aktionszeitraum, Notfallplan mit der Agentur', '', [['2026-Q3', 2, 140000], ['2026-Q4', 2, 140000]]]],
+      massnahmen: [], befunde: []
+    },
+    mw: {
+      gf: 'Stefan Lange',
+      finanzierungen: [
+        { id: 'f1', bank: 'Volksbank Südwestfalen', art: 'kk', bez: 'Kontokorrentkredit', linie: 150000, zins: 8.9, bis: 'bis auf Weiteres', sich: 'Globalzession' },
+        { id: 'f2', bank: 'Volksbank Südwestfalen', art: 'darlehen', bez: 'Darlehen 3104 · Fahrzeuge und Lager', anteil: 1, zins: 4.6, tilgung: 4200, bis: '30.09.2030', sich: 'Sicherungsübereignung Fahrzeuge' }],
+      covenants: [
+        { id: 'c1', bank: 'Volksbank Südwestfalen', k: 'ekq', grenze: 20, richtung: 'min', takt: 'jährlich', quelle: 'Darlehensvertrag 3104, Nr. 5' }],
+      auffaellig: [],
+      risiken: [
+        ['R-01', 'Personal', 'Monteure fehlen, Produktivität unter Kalkulation', 'Stefan Lange', 'Zwei Auszubildende übernehmen, Tourenplanung im Kundendienst', '', [['2026-Q1', 4, 90000], ['2026-Q2', 4, 90000], ['2026-Q3', 4, 110000], ['2026-Q4', 4, 110000]]],
+        ['R-02', 'Kunden', 'Bäder: Stunden laufen über die Kalkulation', 'Meister', 'Nachkalkulation je Auftrag, Zusatzleistungen als Nachtrag abrechnen', 'roh', [['2026-Q2', 3, 60000], ['2026-Q3', 4, 70000], ['2026-Q4', 4, 70000]]],
+        ['R-03', 'Finanzierung', 'Unfertige Leistungen und späte Schlussrechnungen', 'Büro und Abrechnung', 'Abschlagsrechnungen nach Leistungsstand, Schlussrechnung binnen 14 Tagen', 'dso', [['2026-Q2', 3, 50000], ['2026-Q3', 3, 50000], ['2026-Q4', 3, 50000]]],
+        ['R-04', 'Kunden', 'Zahlungsausfall eines Bauträgers', 'Stefan Lange', 'Bauhandwerkersicherung verlangen, Abschläge eng takten', 'top1', [['2026-Q3', 2, 80000], ['2026-Q4', 2, 80000]]],
+        ['R-05', 'Recht', 'Gewährleistung bei Wärmepumpen', 'Meister', 'Inbetriebnahmeprotokolle, Herstellerschulung', '', [['2026-Q3', 2, 40000], ['2026-Q4', 2, 40000]]]],
+      massnahmen: [], befunde: []
     }
   };
 
-  window.DELTA = { MONATE, idx, KONTEN, BWA, SUMMEN, KATEGORIEN, BLAETTER, MANDANTEN, IST_ENDE, BANK_ENDE, HEUTE, baue, SAISON, PARTNER_STAMM, RISIKO };
+  window.DELTA = { MONATE, idx, KONTEN, BWA, SUMMEN, KATEGORIEN, BLAETTER, MANDANTEN, IST_ENDE, BANK_ENDE, HEUTE, baue, SAISON, PARTNER_STAMM, RISIKO, PAKETE, paket, struktur, FORMEL };
 })();

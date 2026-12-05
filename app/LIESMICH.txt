@@ -9,6 +9,27 @@ Inhalt
 - vorlagen/             Excel-Importvorlagen: Finanzdaten, Planung-Personal, Betriebsdaten, Obligo
 - assets/               Logos, Stile, Musterdaten (data.js), Anwendung (app.js), pdf.js
 
+Neu am 05.12.2026 · Branchenpakete als Daten und vier weitere Mustermandanten
+- assets/pakete.js: je Branchenpaket Kontenplan, Partner, Saison, Bilanz- und Zahlungsstruktur, Vergleichswerte, Datenreihen
+  und Branchenkennzahlen. Die Kennzahlen sind Formeln als Text (Datenreihe · b_… = BWA-Zeile · k… = Konto), ausgewertet von
+  einem eigenen Parser mit fester Funktionsliste. Kein Programmcode je Mandant; ein Mandant wählt sein Paket über „pk“.
+- Pakete: Fertigung Metall (bisherige drei Mandanten, Zahlen unverändert), Weiterverarbeitung, Handel stationär,
+  Handel E-Commerce, Handwerk.
+- Neue Mustermandanten: Muster Profiltechnik GmbH (Weiterverarbeitung), Muster Sport und Outdoor GmbH (Handel stationär,
+  drei Filialen), Muster Heimtextil Online GmbH (E-Commerce, vier Kanäle), Muster Haustechnik GmbH (Handwerk).
+- Betriebskennzahlen: Kennzahlen des Pakets mit Ampel gegen Plan, Auswertung je Dimension (Fertigungsbereich, Materialgruppe,
+  Warengruppe, Filiale, Vertriebskanal, Leistungsart), Datenreihen und Formeln des Pakets.
+- Herkunft: Kennzahl → Bestandteile der Formel → Datenreihe je Monat und Dimension bzw. BWA-Zeile → Konto → Buchungen,
+  überall mit „← zurück“. Summen der Aufschlüsselung stimmen exakt.
+- Noch nicht je Paket: Budgets und Freigaben sowie das Obligo zeigen bei allen Mandanten die Musterdaten des Metallbetriebs.
+  Die BWA-Zeilen sind für alle Pakete gleich; paketeigene Zeilen und ein Formel-Editor in der Oberfläche sind der nächste Schritt.
+
+Ausprobieren (neu)
+- Muster Sport und Outdoor: Betriebskennzahlen › „Nach Warengruppe“ (Rad: Altware, Umschlag) und „Nach Filiale“ (Lüdenscheid).
+- Muster Heimtextil Online: Deckungsbeitrag I bis III je Kanal; Stufe II gut und Stufe III schwach = Werbung.
+- Muster Haustechnik: erzielter Stundensatz je Leistungsart gegen den kostendeckenden Stundenverrechnungssatz (Bad).
+- Muster Profiltechnik: Materialpreisindex und Materialausbeute je Materialgruppe, Weitergabequote der Zuschläge.
+
 Neu am 03.12.2026
 - Obligo (Planung › Obligo): Bestellungen und Eingangsrechnungen, die noch nicht in der SuSa stehen. Import aus Candis-Export
   (CSV/Excel) oder neuer Vorlage vorlagen/Delta-Importvorlage-Obligo.xlsx; Prüfung zeilengenau mit Vorschau vor der Übernahme.
