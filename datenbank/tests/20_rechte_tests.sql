@@ -30,7 +30,7 @@ select test.ok('Ohne Anmeldung sind keine Salden sichtbar', (select count(*) fro
 select test.als('00000000-0000-0000-0000-000000000005');
 select test.ok('Fertigung sieht nur den eigenen Mandanten', (select count(*) from mandanten) = 1);
 select test.ok('Fertigung sieht keine Bankumsätze (keine Liquidität)', (select count(*) from bankumsaetze) = 0);
-select test.ok('Fertigung sieht keine Einzelbuchungen', (select count(*) from buchungen) = 0);
+select test.ok('Fertigung sieht nur die Buchungen ihrer eigenen Budgets (KST 100 und 200)', (select count(*) from buchungen) = 3 and not exists (select 1 from buchungen where kost1 is null));
 select test.ok('Fertigung sieht Salden, weil Kennzahlen im Mandanten freigegeben sind', (select count(*) from salden) = 2);
 select test.ok('Fertigung sieht nur eigene Budgets (2 von 4)', (select count(*) from budgets) = 2);
 select test.ok('Fertigung sieht „ausgegeben“ ihrer Budgets ohne Einzelbuchungen', (select ausgegeben from budget_stand where code = 'KST 200') = 60600);
