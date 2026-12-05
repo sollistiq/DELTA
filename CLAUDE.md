@@ -34,6 +34,6 @@
 
 ## Sonstiges
 
-- Sprache der Oberfläche und Dokumentation: Deutsch. Corporate Design: Navy #17253F, Bronze #795B42, Schrift Inter (opsz 18). Bearbeitbare Felder einheitlich, geänderte Werte mit bronzener Ecke.
+- Sprache der Oberfläche und Dokumentation: Deutsch. Corporate Design: Navy #17253F, Bronze #795B42, Schrift Inter (opsz 18, also „Inter 18pt“). Zahlen immer tabellarisch (`tabular-nums`). Das gilt auch für Berichte und PDFs: Sie binden Inter selbst ein und drucken erst, wenn die Schrift geladen ist. Bearbeitbare Felder einheitlich, geänderte Werte mit bronzener Ecke.
 - Währung: Beträge stehen in der Währung des Mandanten (`mandanten.wkz`). Tabellen zeigen Beträge ohne Währungszeichen; Kacheln, Texte, Berichte und Exporte nennen sie. Im Code nie `€` oder `T€` fest schreiben, sondern `eur()`, `WS()` und `TW()` verwenden.
 - Keine Zugangsdaten, Schlüssel oder echten Mandantendaten ins Repository.
