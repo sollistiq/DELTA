@@ -17,7 +17,7 @@ jobs:
       - run: node --check app/assets/app.js && node --check app/assets/data.js && node --check app/assets/daten.js && node --check app/assets/konfig.js
 
   datenbank:
-    name: Datenbank (Zeilenrechte, Obligo, Anlagen)
+    name: Datenbank (Zeilenrechte, Obligo, Anlagen, Risiko)
     runs-on: ubuntu-latest
     services:
       postgres:
