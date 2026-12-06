@@ -356,14 +356,16 @@
       return { anlage, vorr, ford, liquide, sonstVG, aktiva, ek, erg, rst, bankv, kk, vll, sonstV, passiva: aktiva };
     });
 
-    const betrieb = baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde);
+    const betrieb = baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde, opt && opt.betrieb);
     return { md, konten, zeileWert, liq, bank, transaktionen, erwartet, wiederholungen, bankkonten, bilanz, iEnde, bEnde, betrieb, paket: PK, struktur: ST, wc: WCR };
   }
 
   // ---------- Betriebsdaten: Datenreihen des Pakets und Branchenkennzahlen als Formeln ----------
   // Datenreihen entstehen aus der Paketdefinition (Planwert, Saison, Abweichung) oder exakt aus BWA-Zeilen und Konten.
   // Je Dimensionswert gerundet, die Summe der Dimension ist der Gesamtwert (Aufschlüsselung stimmt exakt).
-  function baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde) {
+  // BU: Planwerte der Datenreihen aus dem Teilplan Leistung und Mengen der Grundlagen (je Monatsindex, gesamt und je Dimensionswert);
+  // sie ersetzen den Plan der Paketdefinition, das Ist bleibt.
+  function baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde, BU) {
     const r = rng(md.seed * 977 + 13), tr = {}, liste = PK.treiber || [], dims = PK.dimensionen || {};
     const je = (x, d, std) => (Array.isArray(x) ? x[d] : x != null ? x : std);
     const jahrF = (mo) => (mo.y === J(1) ? 1.04 : mo.y === J(2) ? 1.0712 : mo.y === J(-1) ? 0.955 : 1);
@@ -407,6 +409,11 @@
       });
       const summe = (art) => MONATE.map((mo, i) => (dim[0][art][i] == null ? null : rund(dim.reduce((a, x) => a + x[art][i], 0))));
       tr[t.key] = { def: t, plan: summe('plan'), ist: summe('ist'), dim: t.dim ? dim : null };
+    });
+    Object.entries(BU || {}).forEach(([key, o]) => {
+      const t = tr[key]; if (!t) return;
+      Object.entries(o.tot || {}).forEach(([i, v]) => { if (+i >= 0 && +i < MONATE.length) t.plan[i] = v; });
+      (o.dim || []).forEach((x, d) => { if (t.dim && t.dim[d] && x) Object.entries(x).forEach(([i, v]) => { if (+i >= 0 && +i < MONATE.length) t.dim[d].plan[i] = v; }); });
     });
     // Wert einer Datenreihe im Zeitraum: fluss = Summe, bestand = Durchschnitt, stamm = letzter Wert
     function wert(key, von, bis, art, d) {

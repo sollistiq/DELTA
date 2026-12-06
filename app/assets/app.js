@@ -26,7 +26,7 @@
     erwTab: 'alle', budMonat: 'kum', bilMonat: D.IST_ENDE, plan: '', teil: 'erg', planOpen: {}, pneu: null, manuell: {}, perTab: 'ma', berTyp: 'monat', prgJahr: Y0, posLine: 'ums',
     favsPk: {}, erledigt: {}, eng: (() => { try { return localStorage.getItem('delta-menue') === 'eng'; } catch (e) { return false; } })(),
     erwRicht: 'ein', erwSicht: 'posten', erwOpen: {}, kuli: 'kunden', budTab: 'uebersicht', budDim: 'kst', budOpen: {}, anfF: 'mir',
-    man: {}, meta: {}, pz: '', pab: 'jahr',
+    man: {}, meta: {}, pz: '', pab: 'jahr', leistOffen: {},
     oblTab: 'uebersicht', oblWoche: 1, oblF: 'alle'
   };
   const cache = {};
@@ -783,7 +783,7 @@
     add('kdf', 'Auslastung Kapitaldienstfähigkeit', 'rat', (STR().tilgung * 12 * md().faktor + W('zins', 'ist') * 12 / basis) / (W('ebitda', 'ist') * 12 / basis) * 100, 60, 55, [0, 60], ' %', 0, -1, '(Tilgung + Zinsen) / EBITDA × 100, Jahreswerte', 'Wie viel des operativen Ergebnisses der Schuldendienst bindet.', 'Bank');
     // Branchenkennzahlen des Pakets: Formeln über Datenreihen, BWA-Zeilen und Konten (pakete.js), Plan = dieselbe Formel auf Planwerten
     const B = d.betrieb;
-    B.kennzahlen.forEach((kd) => {
+    kzListe().forEach((kd) => {
       const a = B.kennzahl(kd, i, basis, 'ist').v, p = kd.planFix != null ? kd.planFix : B.kennzahl(kd, i, basis, 'plan').v;
       add(kd.id, kd.name, 'fer', a, p, kd.bra, kd.ziel, einh(kd.einheit), kd.dez, kd.dir, kd.worte, kd.text, kd.potArt, kd.pot ? kd.pot * md().faktor : 0, { pk: kd, reaktion: kd.reaktion, quelle: PK().quelle });
     });
@@ -978,6 +978,8 @@
     // Teilplan Working Capital: Musterpläne aus den Musterdaten, andere Pläne aus der Grundlage ihres Jahres
     // Teilplan Personal: Musterpläne aus dem Branchenpaket; andere Pläne richtet der Planer im Reiter Personal ein
     PLS[k].plaene.filter((p) => !p.pers && p.quelle.art === 'muster' && !p.persAus).forEach((p) => { if (!persEinrichten(k, p, null)) p.persAus = 1; });
+    // Teilplan Leistung und Mengen: Musterpläne aus den Leistungen des Branchenpakets; andere Pläne richtet der Planer im Reiter ein
+    PLS[k].plaene.filter((p) => !p.leist && p.quelle.art === 'muster' && !p.leistAus).forEach((p) => { if (!leistEinrichten(k, p, null)) p.leistAus = 1; });
     PLS[k].plaene.filter((p) => !p.wc).sort((a, b) => (b.quelle.art === 'muster') - (a.quelle.art === 'muster')).forEach((p) => wcFortschreiben(k, p, p.quelle.art === 'muster' ? null : PLS[k].plaene.find((x) => x.grund && x.wc && x.jahr === p.jahr)));
     return PLS[k];
   }
@@ -992,16 +994,17 @@
   const pLogP = (p, text, extra) => p.verlauf.unshift(Object.assign({ am: jetzt(), wer: ich().name, text }, extra || {}));
   // Planwerte für data.js: je Konto und Monat die Summe aller Zeilen des Grundlage-Plans (ersetzt die Musterplanwerte)
   function planUeber(m) {
-    const u = {}, liq = {}, T = {};
+    const u = {}, liq = {}, T = {}, BU = {};
     planStand(m).plaene.filter((p) => p.grund && PJAHRE.includes(p.jahr)).forEach((g) => {
       const i0 = pI0(g.jahr);
       Object.values(g.z).forEach((z) => { if (z.inv) return; const o = u[z.konto] || (u[z.konto] = {}); z.w.forEach((v, j) => { o[i0 + j] = cent((o[i0 + j] || 0) + v); }); });
       if (g.inv) teilLiq(g, liq);
       if (g.pers) persLiq(g, liq, planStand(m).plaene.find((x) => x.grund && x.jahr === g.jahr - 1));
+      if (g.leist) leistUeber(g, m, BU);
       Object.assign(T, wcTage(g));
     });
     // Working Capital: data.js ruft wcRechnen mit den Konten nach dem Plan-Overlay und den Beständen laut Ist bzw. Musterdaten
-    return { plan: u, liq, wc: Object.keys(T).length ? (ctx) => wcRechnen(T, wcUst(m), ctx) : null };
+    return { plan: u, liq, betrieb: BU, wc: Object.keys(T).length ? (ctx) => wcRechnen(T, wcUst(m), ctx) : null };
   }
   // Zeilen und Summen eines Plans
   const pKonten = (key) => Object.values(data().konten).filter((k) => k.zeile === key).sort((a, b) => a.nr.localeCompare(b.nr));
@@ -1016,6 +1019,7 @@
   function zeilenText(z) {
     if (z.anp) return 'Anpassung (nur mit Grund)';
     if (z.ber === 'pers') return (z.k1 ? 'KOST1 ' + z.k1 + ' · ' : '') + 'aus Personalplan';
+    if (z.ber === 'leist') return 'ohne KOST · aus Leistungsplan';
     if (z.ber && !z.inv) return z.ber === 'fin' ? 'aus Finanzierungsplan' : 'aus Investitionsplan';
     if (!(z.k1 || z.k2)) return z.inv ? 'ohne KOST · aus Investitionsplan' : 'ohne KOST';
     const b = budgetFuerKost(z.k1, z.k2), t = [z.k1 ? 'KOST1 ' + z.k1 : '', z.k2 ? 'KOST2 ' + z.k2 : ''].filter(Boolean).join(' · ');
@@ -1054,7 +1058,7 @@
   const afaKonto = (konto) => (+konto < 200 ? '6200' : '6220');                       // immaterielle Anlagen (SKR04 0100–0199) → 6200
   const ym = (y, j) => y + '-' + String(j + 1).padStart(2, '0');
   const ymText = (s) => (s ? s.slice(5, 7) + '.' + s.slice(0, 4) : '');
-  const gefuehrt = (p, nr) => (!!(p && p.inv) && GEFUEHRT.includes(nr)) || (!!(p && p.pers) && ['6000', '6020', '6110', '6130'].includes(nr));
+  const gefuehrt = (p, nr) => (!!(p && p.inv) && GEFUEHRT.includes(nr)) || (!!(p && p.pers) && ['6000', '6020', '6110', '6130'].includes(nr)) || leistGefuehrt(p, nr);
   const anpKey = (nr) => zk(nr) + '|anp';
   // Abschreibung eines Zugangs im Planjahr: jede Monatstranche linear über die Nutzungsdauer, ab ihrem Monat
   function iAfa(it) {
@@ -1081,8 +1085,8 @@
   }
   // Berechnete Zeilen des Ergebnisplans aus den Teilplänen neu bilden
   function teilRechnen(p) {
-    if (!p.inv || !p.fin) { persRechnen(p); return; }
-    Object.keys(p.z).forEach((k) => { if (p.z[k].ber && p.z[k].ber !== 'pers') delete p.z[k]; });
+    if (!p.inv || !p.fin) { persRechnen(p); leistRechnen(p); return; }
+    Object.keys(p.z).forEach((k) => { if (p.z[k].ber && p.z[k].ber !== 'pers' && p.z[k].ber !== 'leist') delete p.z[k]; });
     GEFUEHRT.forEach((kt) => { delete p.z[zk(kt)]; });
     const add = (key, z, w) => { const x = p.z[key] || (p.z[key] = Object.assign({ w: nullen() }, z)); w.forEach((v, j) => { x.w[j] = cent(x.w[j] + v); }); };
     p.inv.items.forEach((it) => add(zk(it.konto, it.k1, it.k2), { konto: it.konto, k1: it.k1 || '', k2: it.k2 || '', inv: 1, ber: 'inv' }, it.w));
@@ -1090,7 +1094,7 @@
     p.inv.items.forEach((it) => add(zk(afaKonto(it.konto)), { konto: afaKonto(it.konto), k1: '', k2: '', ber: 'inv' }, iAfa(it)));
     add(zk(ZINS_KONTO), { konto: ZINS_KONTO, k1: '', k2: '', ber: 'fin' }, p.fin.sonst || nullen());
     p.fin.darlehen.forEach((d) => add(zk(ZINS_KONTO), { konto: ZINS_KONTO, k1: '', k2: '', ber: 'fin' }, dPlan(d, p.jahr).zins));
-    persRechnen(p);
+    persRechnen(p); leistRechnen(p);
   }
   const teilNeuId = (p, pre) => pre + (1 + Math.max(0, ...(pre === 'i' ? p.inv.items : p.fin.darlehen).map((x) => +String(x.id).slice(1) || 0)));
   // Teilpläne für einen Plan einrichten: aus den bisherigen Planzeilen (Abschreibung, Zinsen, Investitionsbudgets),
@@ -1448,6 +1452,453 @@
     mstSpeichern(); protokoll(m.name + ': ' + PERS_SAETZE.find((x) => x[0] === k)[1] + ' ' + persSatzTxt(u.satz) + ' → ' + persSatzTxt(v)); persSaetzeNeu(m.id); delete cache[m.id]; return true;
   }
 
+  // ---------- Teilplan Leistung und Mengen (Variante a, Vorgabe 06.12.2026) ----------
+  // Leistungen: Menge je Monat × Preis je Einheit = Umsatz, aufgeteilt auf Erlöskonten (Anteile je Leistung, zusammen 100 %).
+  // Material je Leistung wählbar: Betrag je Einheit oder % vom Umsatz. Verkaufs- und Materialpreisänderung gelten für den ganzen
+  // Plan ab einem Monat; die Materialpreisänderung wirkt auf Material je Einheit, Material in % vom Umsatz folgt dem Umsatz.
+  // Der Teilplan führt je Erlös- und Materialkonto die Summe. KOST-Zeilen (Budgets) teilen sie auf, „ohne KOST“ ist der Rest;
+  // Abweichungen nur über „Anpassung“ mit Grund. Liquidität und Bilanz folgen über das Working Capital.
+  // Betriebsdaten: Die Datenreihen des Branchenpakets werden hier geplant (Eingabe je Monat oder Faktor auf die Quelle).
+  // Die Planwerte der Grundlage sind das Soll der Branchenkennzahlen.
+  const LEIST_ART = { einheit: 'Betrag je Einheit', quote: '% vom Umsatz' };
+  const r4 = (v) => Math.round(v * 10000) / 10000;
+  const nfP = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const reiheArt = (t) => (t.art === 'stamm' ? 'stamm' : !t.aus ? 'eingabe' : (t.aus.bwa || t.aus.konten) && t.f == null && t.fIst == null ? 'folgt' : 'faktor');
+  const reiheN = (t, B) => (t.dim ? B.dimensionen[t.dim].werte.length : 1);
+  const jeD = (x, d, std) => (Array.isArray(x) ? x[d] : x != null ? x : std);
+  const leistB = (m) => roh(m || S.mandant).betrieb;                        // Definitionen der Datenreihen (ohne Planwerte aus Delta)
+  const leistKt = (m) => roh(m || S.mandant).konten;
+  const ktName = (nr, m) => nr + ' ' + ((leistKt(m)[nr] || {}).name || '');
+  const leistMz = (v) => (Math.abs(v - Math.round(v)) > 1e-9 ? nf2.format(v) : z0(v));
+  const leistEh = (e) => (e === '{W}' ? WS() : esc(e || ''));
+  const jahrW = (t, a) => (t.art === 'bestand' ? sum(a) / 12 : t.art === 'stamm' ? a[11] : sum(a));
+  const pct = (f) => nfP.format(Math.round(f * 1000000) / 10000).replace(/,?0+$/, '').replace(/,$/, '') + ' %';
+  // BWA-Zeile im Plan ohne data() (wird auch beim Aufbau der Daten gebraucht)
+  function leistBwa(p, m, key, j) {
+    if (D.SUMMEN[key]) return D.SUMMEN[key].reduce((a, t) => a + (t[0] === '-' ? -leistBwa(p, m, t.slice(1), j) : leistBwa(p, m, t, j)), 0);
+    const kz = leistKt(m); let s = 0; Object.values(p.z).forEach((z) => { if (!z.inv && kz[z.konto] && kz[z.konto].zeile === key) s += z.w[j] || 0; }); return cent(s);
+  }
+  // Planwerte aller Datenreihen eines Plans je Monat (und Dimensionswert), in der Reihenfolge des Pakets; Rundung wie in den Betriebsdaten
+  function leistReihen(p, m) {
+    const mid = m || (p.leist && p.leist.m) || S.mandant, B = leistB(mid), pl = (p.leist && p.leist.reihen) || {}, out = {}, i0 = pI0(p.jahr);
+    B.liste.forEach((t) => {
+      const art = reiheArt(t), n = reiheN(t, B), rd = Math.pow(10, t.nk || 0), rund = (v) => Math.round(v * rd) / rd;
+      const anteil = t.anteil || Array.from({ length: n }, () => 1 / n), fx = (pl[t.key] || {}).f;
+      const f = Array.from({ length: n }, (_, d) => (fx && fx[d] != null ? +fx[d] : jeD(t.f, d, 1)));
+      const q = (j) => (t.aus && t.aus.bwa ? leistBwa(p, mid, t.aus.bwa, j) : t.aus && t.aus.konten ? sum(t.aus.konten.map((nr) => pKt(p, nr, j))) : 0);
+      let dim;
+      if (art === 'stamm') { const tr = B.tr[t.key]; dim = Array.from({ length: n }, (_, d) => Array.from({ length: 12 }, (_, j) => (t.dim ? tr.dim[d] : tr).plan[i0 + j] || 0)); }
+      else if (art === 'eingabe') dim = Array.from({ length: n }, (_, d) => Array.from({ length: 12 }, (_, j) => +((((pl[t.key] || {}).w || [])[d] || [])[j]) || 0));
+      else if (art === 'folgt') {
+        dim = Array.from({ length: n }, () => nullen());
+        for (let j = 0; j < 12; j++) { const tot = q(j), s = sum(anteil); let rest = rund(tot); anteil.forEach((g, d) => { const v = d === n - 1 ? rund(rest) : rund(tot * g / s); rest = rund(rest - v); dim[d][j] = v; }); }
+      } else if (t.aus.treiber) {
+        const src = out[t.aus.treiber], gleich = !!t.dim && !!src && src.def.dim === t.dim;
+        dim = Array.from({ length: n }, (_, d) => Array.from({ length: 12 }, (_, j) => rund((src ? (gleich ? src.dim[d][j] : src.tot[j] * anteil[d]) : 0) * f[d])));
+      } else dim = Array.from({ length: n }, (_, d) => Array.from({ length: 12 }, (_, j) => rund(q(j) * anteil[d] * f[d])));
+      out[t.key] = { def: t, art, f, n, dim: t.dim ? dim : null, tot: Array.from({ length: 12 }, (_, j) => rund(sum(dim.map((x) => x[j])))) };
+    });
+    return out;
+  }
+  const reiheName = (r, d, B) => esc(r.def.name) + (r.dim && d != null ? ' · ' + esc(B.dimensionen[r.def.dim].werte[d]) : '');
+  const leistMenge = (l, RE) => { if (!l.reihe) return (l.menge || nullen()).map((v) => +v || 0); const r = RE[l.reihe.key]; return r ? (r.dim && l.reihe.d != null ? r.dim[l.reihe.d] : r.tot).slice() : nullen(); };
+  const leistKontenL = (l) => [...new Set((l.erl || []).map((e) => e.konto).concat((l.mat || []).map((x) => x.konto)))];
+  const leistGefuehrt = (p, nr) => !!(p && p.leist) && p.leist.leistungen.some((l) => (l.erl || []).some((e) => e.konto === nr) || (l.mat || []).some((x) => x.konto === nr));
+  const leistF = (pr, j) => (pr && +pr.p && j >= +pr.ab ? 1 + pr.p / 100 : 1);
+  // Alle Größen des Teilplans: je Leistung Menge, Preis, Umsatz (je Erlöskonto), Material (je Eintrag), Deckungsbeitrag; je Konto die Summe
+  function leistWerte(p, m) {
+    const L = p.leist, RE = leistReihen(p, m), R = { l: {}, kt: {}, ums: nullen(), mat: nullen(), RE };
+    const add = (konto, w) => { const x = R.kt[konto] || (R.kt[konto] = nullen()); w.forEach((v, j) => { x[j] = cent(x[j] + v); }); };
+    L.leistungen.forEach((l) => {
+      const menge = leistMenge(l, RE), preis = menge.map((_, j) => r4((+l.preis || 0) * leistF(L.preise.vk, j))), ums = menge.map((q, j) => cent(q * preis[j]));
+      const erl = {}, gew = (l.erl || []).map((e) => +e.p || 0);
+      (l.erl || []).forEach((e) => { erl[e.konto] = erl[e.konto] || nullen(); });
+      if ((l.erl || []).length) ums.forEach((u, j) => { const t = verteile(u, gew); l.erl.forEach((e, n) => { erl[e.konto][j] = cent(erl[e.konto][j] + t[n]); }); });
+      const mat = (l.mat || []).map((x) => ({ konto: x.konto, art: x.art, wert: +x.wert || 0,
+        w: x.art === 'quote' ? ums.map((u) => cent(u * (+x.wert || 0) / 100)) : menge.map((q, j) => cent(q * r4((+x.wert || 0) * leistF(L.preise.mat, j)))) }));
+      const matSum = nullen(); mat.forEach((x) => x.w.forEach((v, j) => { matSum[j] = cent(matSum[j] + v); }));
+      R.l[l.id] = { menge, preis, ums, erl, mat, matSum, db: ums.map((u, j) => cent(u - matSum[j])) };
+      Object.entries(erl).forEach(([k, w]) => add(k, w)); mat.forEach((x) => add(x.konto, x.w));
+      ums.forEach((u, j) => { R.ums[j] = cent(R.ums[j] + u); R.mat[j] = cent(R.mat[j] + matSum[j]); });
+    });
+    return R;
+  }
+  // Ergebniszeilen aus dem Teilplan: je Konto „ohne KOST“ = Summe laut Teilplan − KOST-Zeilen; Anpassungen bleiben.
+  // Ein Konto, das keine Leistung mehr nutzt, behält seinen letzten Wert als Eingabe.
+  function leistRechnen(p) {
+    if (!p.leist) return;
+    const R = leistWerte(p), kt = R.kt;
+    Object.keys(p.z).forEach((k) => { const z = p.z[k]; if (z.ber === 'leist') { if (kt[z.konto]) delete p.z[k]; else delete z.ber; } else if (kt[z.konto] && !z.k1 && !z.k2 && !z.anp && !z.inv && !z.ber) delete p.z[k]; });
+    Object.entries(kt).forEach(([konto, w]) => {
+      const kost = nullen(); Object.values(p.z).forEach((z) => { if (z.konto === konto && !z.anp && !z.inv && (z.k1 || z.k2)) z.w.forEach((v, j) => { kost[j] = cent(kost[j] + v); }); });
+      p.z[zk(konto)] = { konto, k1: '', k2: '', ber: 'leist', w: w.map((v, j) => cent(v - kost[j])) };
+    });
+  }
+  // Planwerte der Datenreihen für die Betriebsdaten (data.js): Eingaben und Faktoren der Grundlage je Monatsindex
+  function leistUeber(g, m, u) {
+    const RE = leistReihen(g, m), i0 = pI0(g.jahr);
+    Object.values(RE).forEach((r) => {
+      if (r.art !== 'eingabe' && r.art !== 'faktor') return;
+      const o = u[r.def.key] || (u[r.def.key] = { tot: {}, dim: [] });
+      r.tot.forEach((v, j) => { o.tot[i0 + j] = v; });
+      if (r.dim) r.dim.forEach((x, d) => { const od = o.dim[d] || (o.dim[d] = {}); x.forEach((v, j) => { od[i0 + j] = v; }); });
+    });
+  }
+  const leistDefs = (m) => (D.paket(mandObj(m)) || {}).leistungen || null;
+  const LEIST_PREISE0 = () => ({ vk: { p: 0, ab: 0 }, mat: { p: 0, ab: 0 } });
+  // Datenreihen eines neuen Teilplans: Planwerte des Jahres aus den Betriebsdaten, Faktoren aus dem Paket
+  function leistReihenNeu(m, y) {
+    const B = leistB(m), i0 = pI0(y), r = {};
+    B.liste.forEach((t) => {
+      const a = reiheArt(t), n = reiheN(t, B);
+      if (a === 'eingabe') r[t.key] = { w: Array.from({ length: n }, (_, d) => Array.from({ length: 12 }, (_, j) => (t.dim ? B.tr[t.key].dim[d] : B.tr[t.key]).plan[i0 + j] || 0)) };
+      else if (a === 'faktor') r[t.key] = { f: Array.from({ length: n }, (_, d) => jeD(t.f, d, 1)) };
+    });
+    return r;
+  }
+  // Leistungen des Branchenpakets, abgestimmt auf die Planzeilen: Umsatz je Leistung = Anteil × Umsatz laut Plan (Erlöskonten mit
+  // positivem Jahreswert, Aufteilung wie im Plan); Preis = Umsatz / Jahresmenge. Material je Konto: Jahreswert laut Plan, auf die
+  // Leistungen nach Gewicht × Umsatz verteilt, als Betrag je Einheit bzw. % vom Umsatz.
+  function leistAusPaket(m, p, defs) {
+    const kz = leistKt(m), jahr = (nr) => pJahr((j) => pKt(p, nr, j));
+    const erlK = Object.keys(kz).filter((nr) => kz[nr].zeile === 'ums' && jahr(nr) > 0).sort(), U = sum(erlK.map(jahr));
+    if (U <= 0) return null;
+    const erl = erlK.map((nr) => ({ konto: nr, p: Math.round(jahr(nr) / U * 10000) / 100 }));
+    erl[erl.length - 1].p = Math.round((100 - sum(erl.slice(0, -1).map((e) => e.p))) * 100) / 100;
+    const L = { leistungen: [], preise: LEIST_PREISE0(), reihen: leistReihenNeu(m, p.jahr) }, RE = leistReihen({ jahr: p.jahr, z: p.z, leist: L }, m);
+    const sa = sum(defs.map((d) => d.anteil)), form = Array.from({ length: 12 }, (_, j) => sum(erlK.map((nr) => pKt(p, nr, j)))), hilf = [];
+    defs.forEach((d, n) => {
+      const Rl = U * d.anteil / sa, l = { id: 'l' + (n + 1), bez: d.bez, einheit: d.einheit, preis: 0, erl: erl.map((e) => Object.assign({}, e)), mat: [] };
+      if (d.reihe) l.reihe = { key: d.reihe[0], d: d.reihe[1] };
+      else l.menge = form.map((u) => Math.max(0, Math.round(u / U * Rl / (d.preis || 1))));
+      const ms = sum(leistMenge(l, RE)); l.preis = ms > 0 ? cent(Rl / ms) : 0;
+      hilf.push({ R: ms * l.preis, ms }); L.leistungen.push(l);
+    });
+    [...new Set(defs.flatMap((d) => Object.keys(d.mat || {})))].filter((nr) => kz[nr] && kz[nr].zeile === 'mat' && jahr(nr) > 0).sort().forEach((nr) => {
+      const Mk = jahr(nr), gew = defs.map((d, n) => (d.mat && d.mat[nr] ? d.mat[nr][1] * hilf[n].R : 0)), sg = sum(gew); if (sg <= 0) return;
+      defs.forEach((d, n) => {
+        if (!gew[n]) return; const Mkl = Mk * gew[n] / sg, art = d.mat[nr][0];
+        L.leistungen[n].mat.push({ konto: nr, art, wert: art === 'quote' ? Math.round(Mkl / hilf[n].R * 10000) / 100 : cent(Mkl / hilf[n].ms) });
+      });
+    });
+    return L;
+  }
+  // Ohne Leistungen im Branchenpaket: je Erlöskonto eine Leistung in Währung (Menge = Planwert, Preis 1), Material in % vom Umsatz laut Plan
+  function leistAusPlan(m, p) {
+    const kz = leistKt(m), jahr = (nr) => pJahr((j) => pKt(p, nr, j));
+    const erlK = Object.keys(kz).filter((nr) => kz[nr].zeile === 'ums' && jahr(nr) > 0).sort(), U = sum(erlK.map(jahr)); if (U <= 0) return null;
+    const matK = Object.keys(kz).filter((nr) => kz[nr].zeile === 'mat' && jahr(nr) > 0).sort();
+    return { preise: LEIST_PREISE0(), reihen: leistReihenNeu(m, p.jahr), leistungen: erlK.map((nr, n) => ({ id: 'l' + (n + 1), bez: (kz[nr].name || 'Erlöse ' + nr) + ' (aus dem Plan, Menge und Preis eintragen)', einheit: '{W}', preis: 1,
+      menge: Array.from({ length: 12 }, (_, j) => cent(pKt(p, nr, j))), erl: [{ konto: nr, p: 100 }], mat: matK.map((k) => ({ konto: k, art: 'quote', wert: Math.round(jahr(k) / U * 10000) / 100 })) })) };
+  }
+  // Aus der Grundlage: gleiches Jahr wie dort; Folgejahr mit den Mengen je Monat und den Preisen vom Dezember (Preisänderungen eingerechnet)
+  function leistAusGrundlage(g, y) {
+    const x = JSON.parse(JSON.stringify({ leistungen: g.leist.leistungen, preise: g.leist.preise, reihen: g.leist.reihen }));
+    if (g.jahr === y) return x;
+    const pr = x.preise;
+    x.leistungen.forEach((l) => { l.preis = r4(l.preis * leistF(pr.vk, 11)); (l.mat || []).forEach((e) => { if (e.art === 'einheit') e.wert = r4(e.wert * leistF(pr.mat, 11)); }); });
+    x.preise = LEIST_PREISE0();
+    return x;
+  }
+  // Teilplan einrichten: aus der Grundlage (gleiches Jahr oder Vorjahr), sonst Leistungen des Branchenpakets auf die Planzeilen abgestimmt,
+  // sonst je Erlöskonto eine Leistung aus den Planzeilen
+  function leistEinrichten(m, p, g) {
+    const defs = leistDefs(m), x = g && g.leist ? leistAusGrundlage(g, p.jahr) : (defs && leistAusPaket(m, p, defs)) || leistAusPlan(m, p);
+    if (!x || !x.leistungen.length) return false;
+    const muster = mandObj(m).muster && p.quelle && p.quelle.art === 'muster';
+    p.leist = Object.assign(x, { m, quelle: g && g.leist ? 'aus „' + g.titel + '“ (' + g.jahr + ')' : defs && x.leistungen.some((l) => l.einheit !== '{W}') ? (muster ? 'Musterdaten: ' : '') + 'Leistungen des Branchenpakets, Preise und Material auf die Planzeilen abgestimmt' : 'aus den Planzeilen' });
+    leistRechnen(p); return true;
+  }
+  const leistNeuId = (p) => 'l' + (1 + Math.max(0, ...p.leist.leistungen.map((l) => +String(l.id).slice(1) || 0)));
+  // Branchenkennzahl auf den Planwerten eines Plans (Planjahr, zwölf Monate): Soll, wenn der Plan Grundlage ist
+  function leistKz(p, kd, RE, m) {
+    const mid = m || S.mandant, teile = {};
+    const hole = (name) => {
+      if (teile[name]) return teile[name].wert;
+      let t, x;
+      if (name === 'MONATE') t = { name, typ: 'konst', bez: 'Monate im Planjahr', wert: 12 };
+      else if (name === 'TAGE') t = { name, typ: 'konst', bez: 'Tage im Planjahr (30,4 je Monat)', wert: 30.4 * 12 };
+      else if ((x = /^b_([a-z]+)$/.exec(name))) t = { name, typ: 'bwa', key: x[1], bez: D.BWA.some((b) => b[0] === x[1]) ? bwaName(x[1]) : x[1], wert: pJahr((j) => leistBwa(p, mid, x[1], j)) };
+      else if ((x = /^k(\d{4})$/.exec(name))) t = { name, typ: 'konto', key: x[1], bez: ktName(x[1], mid), wert: leistKt(mid)[x[1]] ? pJahr((j) => pKt(p, x[1], j)) : NaN };
+      else if (RE[name]) t = { name, typ: 'reihe', key: name, bez: RE[name].def.name, einheit: RE[name].def.einheit, wert: jahrW(RE[name].def, RE[name].tot) };
+      else t = { name, typ: 'fehlt', bez: name + ' (Datenreihe fehlt)', wert: NaN };
+      teile[name] = t; return t.wert;
+    };
+    let v; try { v = D.FORMEL.rechne(D.FORMEL.parse(kd.formel), hole); } catch (e) { v = NaN; }
+    return { v: kd.planFix != null ? kd.planFix : v, formelWert: v, teile: Object.values(teile) };
+  }
+  const kzTxt = (kd, v) => (v == null || !isFinite(v) ? '–' : (kd.dez === 0 ? nf0.format(v) : kd.dez === 2 ? nf2.format(v) : nf1.format(v)).replace('-', '−') + einh(kd.einheit || ''));
+
+  // Oberfläche
+  const leistHkA = (p, e, id, j) => attr({ act: 'leisthk', p: p.id, e, id, j });
+  function leistGrid(p) {
+    const ed = planDarf(p), i0 = pI0(p.jahr), mo = M.slice(i0, i0 + 12), dis = ed ? '' : ' readonly';
+    if (!p.leist) {
+      return '<p class="small" style="margin:0 0 10px;line-height:1.5">Der Teilplan Leistung und Mengen führt Umsatz und Material aus Leistungen mit Menge × Preis und plant die Betriebsdaten; die Planwerte der Grundlage sind das Soll der Branchenkennzahlen.</p>' +
+        '<div class="hint">Dieser Plan hat noch keinen Teilplan Leistung und Mengen; Erlöse und Material sind Zeilen des Ergebnisplans.' + (ed ? ' <button class="btn br" data-act="leisteinr" style="margin-left:8px">Teilplan Leistung und Mengen einrichten</button><div class="small" style="margin-top:6px">Übernimmt die Leistungen der Grundlage, sonst die Leistungen des Branchenpakets mit Preisen und Material, abgestimmt auf die Planzeilen. Danach führt der Teilplan die Erlös- und Materialkonten.</div>' : '') + '</div>';
+    }
+    const R = leistWerte(p), L = p.leist, B = leistB(), kz = leistKt();
+    const ber = (name, w, e, id, o) => { o = o || {}; const f = o.fmt || z0, kl = o.klein ? ' small' : '';
+      return '<tr' + (o.fett ? ' class="s"' : o.klein ? ' class="pkost"' : '') + '><td class="l' + kl + '"' + (o.einzug ? ' style="padding-left:' + o.einzug + 'px"' : '') + '>' + name + (o.ziel ? ' <span class="small">→ ' + o.ziel + '</span>' : '') + '</td>' +
+        w.map((v, j) => '<td class="click' + kl + '" ' + leistHkA(p, e, id, j) + ' title="Herkunft anzeigen">' + f(v) + '</td>').join('') +
+        '<td class="click' + kl + '" ' + leistHkA(p, e, id, 'jahr') + ' title="Herkunft anzeigen"><b>' + f(o.jahr != null ? o.jahr : sum(w)) + '</b></td></tr>'; };
+    const kopf = (tx, sub) => '<tr class="h"><td class="l" colspan="14"><b>' + tx + '</b>' + (sub ? ' <span class="small">· ' + sub + '</span>' : '') + '</td></tr>';
+    const eingabe = (w, a, label, mkPre) => mo.map((m, j) => { const mk = mkPre + ':' + j, man = !!p.meta[mk]; return '<td><input class="cell' + (man ? ' man' : '') + '" ' + attr(Object.assign({ j }, a)) + ' value="' + leistMz(w[j]) + '" inputmode="decimal" aria-label="' + esc(label + ' ' + m.kurz) + '"' + (man ? ' title="' + esc(p.meta[mk].wer + ', ' + p.meta[mk].am + ' · vorher ' + p.meta[mk].von) + '"' : '') + dis + '></td>'; }).join('');
+    let h = kopf('Leistungen', 'Menge je Monat, darunter Umsatz, Material und Deckungsbeitrag');
+    L.leistungen.forEach((l) => {
+      const w = R.l[l.id], eh = leistEh(l.einheit), rq = l.reihe ? R.RE[l.reihe.key] : null;
+      const info = 'Preis ' + nfP.format(+l.preis || 0) + ' ' + WS() + ' je ' + eh + ' · Erlöse ' + (l.erl || []).map((e) => e.konto + ((l.erl || []).length > 1 ? ' (' + nf1.format(e.p) + ' %)' : '')).join(', ') + (rq ? ' · Menge = ' + reiheName(rq, l.reihe.d, B) : '');
+      h += '<tr><td class="l"><button class="pname" ' + attr({ act: 'leistl', l: l.id }) + ' title="Leistung bearbeiten">' + esc(l.bez) + '</button> <span class="small">(' + eh + ')</span><div class="small leist-info">' + info + '</div></td>' +
+        (l.reihe ? w.menge.map((v, j) => '<td class="click" ' + leistHkA(p, 'menge', l.id, j) + ' title="aus den Betriebsdaten · Herkunft anzeigen">' + leistMz(v) + '</td>').join('') : eingabe(w.menge, { lm: l.id }, l.bez + ' Menge', 'leist:' + l.id)) +
+        '<td class="click" ' + leistHkA(p, 'menge', l.id, 'jahr') + ' title="Herkunft anzeigen"><b>' + leistMz(sum(w.menge)) + '</b></td></tr>';
+      h += ber('Umsatz', w.ums, 'u', l.id, { klein: 1, einzug: 24 });
+      w.mat.forEach((x, n) => { h += ber('Material ' + x.konto + ' · ' + (x.art === 'quote' ? nf2.format(x.wert) + ' % vom Umsatz' : nfP.format(x.wert) + ' ' + WS() + ' je ' + eh), x.w, 'm', l.id + ':' + n, { klein: 1, einzug: 24 }); });
+      h += ber('Deckungsbeitrag', w.db, 'db', l.id, { klein: 1, einzug: 24 });
+    });
+    if (!L.leistungen.length) h += '<tr><td class="l small" colspan="14">Noch keine Leistung angelegt.</td></tr>';
+    const kts = Object.keys(R.kt).sort(), erlK = kts.filter((nr) => (kz[nr] || {}).zeile === 'ums'), matK = kts.filter((nr) => (kz[nr] || {}).zeile !== 'ums');
+    h += kopf('Ergebnisplan', 'Summen je Konto führen die Zeilen des Ergebnisplans; KOST-Zeilen (Budgets) teilen sie auf');
+    erlK.forEach((nr) => { h += ber(esc(ktName(nr)), R.kt[nr], 'kt', nr, { ziel: 'Konto ' + nr }); });
+    h += ber('Umsatz aus Leistungen', R.ums, 'sum', 'ums', { fett: 1 });
+    matK.forEach((nr) => { h += ber(esc(ktName(nr)), R.kt[nr], 'kt', nr, { ziel: 'Konto ' + nr }); });
+    h += ber('Material aus Leistungen', R.mat, 'sum', 'mat', { fett: 1 });
+    h += ber('Deckungsbeitrag aus Leistungen', R.ums.map((u, j) => cent(u - R.mat[j])), 'sum', 'db', { fett: 1 });
+    // Betriebsdaten: Eingabe je Monat (je Dimensionswert), Faktor auf die Quelle oder aus dem Ergebnisplan
+    h += kopf('Betriebsdaten', 'Plan der Datenreihen' + (p.grund ? ' · Soll der Branchenkennzahlen ' + p.jahr : ' · Soll der Branchenkennzahlen, sobald der Plan Grundlage ist'));
+    Object.values(R.RE).forEach((r) => {
+      const t = r.def, offen = !!(S.leistOffen || {})[t.key], fm = (v) => leistMz(v);
+      const quelleTx = t.aus ? (t.aus.treiber ? esc((B.tr[t.aus.treiber] || { def: { name: t.aus.treiber } }).def.name) : t.aus.bwa ? 'BWA-Zeile „' + esc(bwaName(t.aus.bwa)) + '“' : 'Konto ' + t.aus.konten.join(', ')) : '';
+      const unter = r.art === 'eingabe' ? 'Eingabe je Monat' + (r.dim ? ' je ' + esc(B.dimensionen[t.dim].name) : '') : r.art === 'faktor' ? '= ' + quelleTx + ' × Faktor' : r.art === 'folgt' ? 'folgt dem Ergebnisplan: ' + quelleTx : 'Stammwert';
+      const tog = r.dim ? '<button class="mini keep" ' + attr({ act: 'leisttog', k: t.key }) + ' aria-expanded="' + offen + '" title="' + (offen ? 'zuklappen' : 'je ' + esc(B.dimensionen[t.dim].name) + ' aufklappen') + '">' + (offen ? '▾' : '▸') + '</button> ' : '';
+      const faktorFeld = (d) => (r.art === 'faktor' ? ' × <input class="eingabe zahl" ' + attr({ lf: t.key, d }) + ' value="' + nfP.format(Math.round(r.f[d] * 1000000) / 10000).replace(/,?0+$/, '').replace(/,$/, '') + '" inputmode="decimal" style="width:64px" aria-label="' + esc(t.name + ' Faktor in Prozent') + '"' + dis + '> %' : '');
+      const name = (d) => (d == null ? tog + '<b>' + esc(t.name) + '</b> <span class="small">(' + einh(t.einheit) + ')</span><div class="small leist-info">' + unter + (r.dim ? '' : faktorFeld(0)) + '</div>' : esc(B.dimensionen[t.dim].werte[d]) + faktorFeld(d));
+      if (r.art === 'eingabe' && !r.dim) h += '<tr><td class="l">' + name(null) + '</td>' + eingabe(r.tot, { lr: t.key, d: 0 }, t.name, 'leistr:' + t.key + '|0') + '<td class="click" ' + leistHkA(p, 'r', t.key, 'jahr') + ' title="Herkunft anzeigen"><b>' + fm(jahrW(t, r.tot)) + '</b></td></tr>';
+      else h += ber(name(null), r.tot, 'r', t.key, { fmt: fm, jahr: jahrW(t, r.tot) });
+      if (r.dim && offen) r.dim.forEach((w, d) => {
+        if (r.art === 'eingabe') h += '<tr class="pkost"><td class="l small" style="padding-left:24px">' + name(d) + '</td>' + eingabe(w, { lr: t.key, d }, t.name + ' ' + B.dimensionen[t.dim].werte[d], 'leistr:' + t.key + '|' + d) + '<td class="click small" ' + leistHkA(p, 'r', t.key + '|' + d, 'jahr') + '><b>' + fm(jahrW(t, w)) + '</b></td></tr>';
+        else h += ber(name(d), w, 'r', t.key + '|' + d, { fmt: fm, klein: 1, einzug: 24, jahr: jahrW(t, w) });
+      });
+    });
+    // Kennzahlen: Formeln des Pakets (bzw. des Mandanten) auf den Planwerten dieses Plans
+    const kzl = kzListe();
+    const kzTab = kzl.length ? '<h2 style="font-size:13px;margin:18px 0 8px">Branchenkennzahlen auf diesem Plan</h2><p class="small" style="margin:0 0 8px">Jahreswerte ' + p.jahr + ' aus den Planwerten dieses Plans. ' + (p.grund ? 'Der Plan ist Grundlage ' + p.jahr + ': Diese Werte sind das Soll der Branchenkennzahlen.' : 'Soll der Branchenkennzahlen ist die Grundlage „' + esc(gTitel(p.jahr)) + '“.') + ' Klick auf einen Wert zeigt Formel und Bestandteile.</p><div class="tbox"><table class="t"><thead><tr><th class="l">Kennzahl</th><th class="l">Formel</th><th>Plan ' + p.jahr + '</th><th>Zielbereich</th><th>Branchenmittel</th></tr></thead><tbody>' +
+      kzl.map((kd) => { const s = leistKz(p, kd, R.RE); return '<tr><td class="l"><b>' + esc(kd.name) + '</b>' + (kd.eigen ? ' <span class="badge br">' + (kd.eigen === 'neu' ? 'eigene Kennzahl' : 'Formel angepasst') + '</span>' : '') + '</td><td class="l small" style="white-space:normal"><code>' + esc(kd.formel) + '</code></td><td class="click" ' + leistHkA(p, 'kz', kd.id, 'jahr') + ' title="Herkunft anzeigen"><b>' + kzTxt(kd, s.v) + '</b></td><td>' + (kd.ziel ? kzTxt(kd, kd.ziel[0]) + ' bis ' + kzTxt(kd, kd.ziel[1]) : '–') + '</td><td>' + (kd.bra != null ? kzTxt(kd, kd.bra) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '';
+    // Hinweise: KOST-Zeilen über dem Wert des Teilplans
+    const zuviel = kts.filter((nr) => { const z = p.z[zk(nr)]; return z && z.ber === 'leist' && z.w.some((v) => v < -0.005); });
+    const info = '<p class="small" style="margin:0 0 10px;line-height:1.5">Der Teilplan führt die Erlös- und Materialkonten der Leistungen im Ergebnisplan: je Konto die Summe, KOST-Zeilen (Budgets) teilen sie auf, „ohne KOST“ ist der Rest. Abweichungen nur über „Anpassung“ mit Grund. Liquidität und Bilanz folgen über das Working Capital. ' +
+      (p.grund ? 'Plan „' + esc(p.titel) + '“ ist Grundlage ' + p.jahr + '.' : 'Dieser Plan wirkt, sobald er Grundlage ist.') + (L.quelle ? ' Eingerichtet ' + esc(L.quelle) + '.' : '') + '</p>';
+    const pr = L.preise, monSel = (k) => '<select class="sel" ' + attr({ lpreis: k, f: 'ab' }) + ' aria-label="Monat der Preisänderung"' + (ed ? '' : ' disabled') + '>' + mo.map((m, j) => '<option value="' + j + '"' + (+pr[k].ab === j ? ' selected' : '') + '>' + MLANG_(i0 + j) + '</option>').join('') + '</select>';
+    const preise = '<div class="pers-tarif small">Verkaufspreise <input class="eingabe zahl" ' + attr({ lpreis: 'vk', f: 'p' }) + ' value="' + nf1.format(+pr.vk.p || 0) + '" inputmode="decimal" style="width:64px" aria-label="Verkaufspreisänderung in Prozent"' + dis + '> % ab ' + monSel('vk') +
+      ' · Materialpreise je Einheit <input class="eingabe zahl" ' + attr({ lpreis: 'mat', f: 'p' }) + ' value="' + nf1.format(+pr.mat.p || 0) + '" inputmode="decimal" style="width:64px" aria-label="Materialpreisänderung in Prozent"' + dis + '> % ab ' + monSel('mat') +
+      (ed ? ' <button class="btn gh" data-act="leistl" data-l="" style="margin-left:auto">Leistung hinzufügen</button>' : '') + '</div>';
+    const warn = zuviel.length ? '<div class="hint wn" style="margin-bottom:10px">KOST-Zeilen (Budgets) übersteigen in einzelnen Monaten den Wert aus dem Teilplan: ' + zuviel.map((nr) => esc(ktName(nr))).join(', ') + '. „Ohne KOST“ ist dort negativ; Budgets oder Leistungen prüfen.</div>' : '';
+    return info + preise + warn + '<div class="tbox"><table class="t ptab tplan">' + teilKopf(p, 'Leistung') + '<tbody>' + h + '</tbody></table></div>' + kzTab;
+  }
+  // Herkunft jeder Zahl des Teilplans
+  function leistHk(pid, e, id, jj) {
+    const hkL = (t, sub, o) => hkDrawer(t, sub, Object.assign({ formelUnten: true }, o));
+    const p = PLAENE().find((x) => x.id === pid) || aktPlan(); if (!p.leist) return;
+    const R = leistWerte(p), L = p.leist, B = leistB(), ganz = jj === 'jahr', j = ganz ? null : +jj, i0 = pI0(p.jahr), mon = ganz ? 'Jahr ' + p.jahr : M[i0 + j].lang;
+    const quelle = 'Teilplan Leistung und Mengen im Plan „' + esc(p.titel) + '“ (' + p.jahr + ')';
+    const jahrZeilen = (arr, ee, iid, fmt) => { const g = fmt ? arr : ganzMitRest(arr, sum(arr)); return { zeilen: arr.map((v, x) => ({ zellen: [M[i0 + x].lang, (fmt || eur)(g[x])], act: leistHkA(p, ee, iid, x) })), summe: sum(arr), fmt, formel: '<b>Jahreswert</b> = Summe der zwölf Monate' + (fmt ? '' : ' (Rundungsrest im Dezember)') }; };
+    const teileZeilen = (teile, total) => { const g = ganzMitRest(teile.map((t) => t.v), total); return teile.map((t, n) => ({ zellen: [t.label, eur(g[n])], act: t.act })); };
+    const lid = String(id).split(':')[0], l = L.leistungen.find((x) => x.id === lid), w = l ? R.l[l.id] : null;
+    if (e === 'menge' && l) {
+      const eh = leistEh(l.einheit), fm = (v) => leistMz(v) + ' ' + eh;
+      if (ganz) return hkL(esc(l.bez) + ': Menge', mon, Object.assign(jahrZeilen(w.menge, 'menge', l.id, fm), { quelle }));
+      if (l.reihe) { const r = R.RE[l.reihe.key]; return hkL(esc(l.bez) + ': Menge', mon, { formel: '<b>Menge</b> = Datenreihe „' + reiheName(r || { def: { name: l.reihe.key } }, l.reihe.d, B) + '“ im Teilplan (Betriebsdaten)', fmt: fm, kopf: ['Bestandteil', 'Menge'],
+        zeilen: [{ zellen: [r ? reiheName(r, l.reihe.d, B) : esc(l.reihe.key), fm(w.menge[j])], act: leistHkA(p, 'r', l.reihe.key + (r && r.dim && l.reihe.d != null ? '|' + l.reihe.d : ''), j) }], summe: w.menge[j], summeLabel: '= Menge', quelle }); }
+      const me = p.meta['leist:' + l.id + ':' + j];
+      return hkL(esc(l.bez) + ': Menge', mon, { formel: me ? '<b>Eingabe im Teilplan</b>, zuletzt ' + esc(me.wer) + ', ' + me.am + ' · vorher ' + esc(String(me.von)) : '<b>Eingabe im Teilplan</b> wie beim Einrichten übernommen', fmt: fm, kopf: ['Bestandteil', 'Menge'], zeilen: [{ zellen: ['Eingabe ' + mon, fm(w.menge[j])] }], summe: w.menge[j], summeLabel: '= Menge', quelle });
+    }
+    if (e === 'u' && l) {
+      if (ganz) return hkL(esc(l.bez) + ': Umsatz', mon, Object.assign(jahrZeilen(w.ums, 'u', l.id), { quelle }));
+      const vk = L.preise.vk, f = leistF(vk, j), eh = leistEh(l.einheit);
+      const aufteilung = '<h2 style="font-size:13px;margin:18px 0 8px">Aufteilung auf Erlöskonten</h2><table class="t"><thead><tr><th class="l">Konto</th><th>Anteil</th><th>Betrag</th></tr></thead><tbody>' +
+        Object.entries(w.erl).map(([k, a]) => '<tr><td class="l click" ' + leistHkA(p, 'kt', k, j) + '>' + esc(ktName(k)) + '</td><td>' + nf2.format(sum((l.erl || []).filter((x) => x.konto === k).map((x) => +x.p || 0))) + ' %</td><td>' + eur(a[j]) + '</td></tr>').join('') + '</tbody></table><p class="small">Centgenau, Rundungsrest auf das letzte Konto.</p>';
+      return hkL(esc(l.bez) + ': Umsatz', mon, { formel: '<b>Umsatz</b> = Menge × Preis je Einheit<br>Preis = ' + nfP.format(+l.preis || 0) + ' ' + WS() + (f !== 1 ? ' × (1 + ' + nf1.format(vk.p) + ' % Verkaufspreisänderung ab ' + MLANG_(i0 + +vk.ab) + ') = ' + nfP.format(w.preis[j]) + ' ' + WS() : ''),
+        zeilen: teileZeilen([{ label: 'Menge ' + leistMz(w.menge[j]) + ' ' + eh + ' × Preis ' + nfP.format(w.preis[j]) + ' ' + WS(), v: w.ums[j], act: leistHkA(p, 'menge', l.id, j) }], w.ums[j]), summe: w.ums[j], summeLabel: '= Umsatz', nach: aufteilung, quelle });
+    }
+    if (e === 'm' && l) {
+      const n = +String(id).split(':')[1], x = w.mat[n]; if (!x) return;
+      const titel = esc(l.bez) + ': Material ' + x.konto;
+      if (ganz) return hkL(titel, mon, Object.assign(jahrZeilen(x.w, 'm', id), { quelle }));
+      const mp = L.preise.mat, f = leistF(mp, j), eh = leistEh(l.einheit);
+      const t = x.art === 'quote' ? { formel: '<b>Material</b> = Umsatz × ' + nf2.format(x.wert) + ' % (Material in % vom Umsatz folgt dem Umsatz)', teile: [{ label: 'Umsatz ' + eur(w.ums[j]) + ' × ' + nf2.format(x.wert) + ' %', v: x.w[j], act: leistHkA(p, 'u', l.id, j) }] }
+        : { formel: '<b>Material</b> = Menge × Betrag je Einheit<br>Betrag = ' + nfP.format(x.wert) + ' ' + WS() + (f !== 1 ? ' × (1 + ' + nf1.format(mp.p) + ' % Materialpreisänderung ab ' + MLANG_(i0 + +mp.ab) + ')' : ''), teile: [{ label: 'Menge ' + leistMz(w.menge[j]) + ' ' + eh + ' × ' + nfP.format(r4(x.wert * f)) + ' ' + WS(), v: x.w[j], act: leistHkA(p, 'menge', l.id, j) }] };
+      return hkL(titel, mon, { formel: t.formel + '<br>Konto ' + esc(ktName(x.konto)), zeilen: teileZeilen(t.teile, x.w[j]), summe: x.w[j], summeLabel: '= Material', quelle });
+    }
+    if (e === 'db' && l) {
+      if (ganz) return hkL(esc(l.bez) + ': Deckungsbeitrag', mon, Object.assign(jahrZeilen(w.db, 'db', l.id), { quelle }));
+      const teile = [{ label: 'Umsatz', v: w.ums[j], act: leistHkA(p, 'u', l.id, j) }].concat(w.mat.map((x, n) => ({ label: '− Material ' + esc(ktName(x.konto)), v: -x.w[j], act: leistHkA(p, 'm', l.id + ':' + n, j) })));
+      return hkL(esc(l.bez) + ': Deckungsbeitrag', mon, { formel: '<b>Deckungsbeitrag</b> = Umsatz − Material der Leistung', zeilen: teileZeilen(teile, w.db[j]), summe: w.db[j], quelle });
+    }
+    if (e === 'kt') {
+      const arr = R.kt[id] || nullen(), titel = esc(ktName(id)) + ' laut Teilplan';
+      if (ganz) return hkL(titel, mon, Object.assign(jahrZeilen(arr, 'kt', id), { quelle, nach: '<p class="small"><a href="#" ' + attr({ act: 'phk', p: p.id, e: 'k', id, j: 'jahr' }) + '>Konto ' + id + ' im Ergebnisplan</a> (mit KOST-Zeilen und Anpassung)</p>' }));
+      const teile = [];
+      L.leistungen.forEach((x) => { const y = R.l[x.id]; if (y.erl[id]) teile.push({ label: esc(x.bez) + ' · Umsatzanteil', v: y.erl[id][j], act: leistHkA(p, 'u', x.id, j) }); y.mat.forEach((mm, n) => { if (mm.konto === id) teile.push({ label: esc(x.bez) + ' · Material', v: mm.w[j], act: leistHkA(p, 'm', x.id + ':' + n, j) }); }); });
+      return hkL(titel, mon, { formel: '<b>Konto ' + id + '</b> = Summe der Leistungen. Im Ergebnisplan teilen KOST-Zeilen (Budgets) diese Summe auf, „ohne KOST“ ist der Rest.', zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle, nach: '<p class="small"><a href="#" ' + attr({ act: 'phk', p: p.id, e: 'k', id, j }) + '>Konto ' + id + ' im Ergebnisplan</a></p>' });
+    }
+    if (e === 'sum') {
+      const kz = leistKt(), kts = Object.keys(R.kt).sort(), erlK = kts.filter((nr) => (kz[nr] || {}).zeile === 'ums'), matK = kts.filter((nr) => (kz[nr] || {}).zeile !== 'ums');
+      const arr = id === 'ums' ? R.ums : id === 'mat' ? R.mat : R.ums.map((u, x) => cent(u - R.mat[x])), titel = { ums: 'Umsatz aus Leistungen', mat: 'Material aus Leistungen', db: 'Deckungsbeitrag aus Leistungen' }[id];
+      if (ganz) return hkL(titel, mon, Object.assign(jahrZeilen(arr, 'sum', id), { quelle }));
+      const ks = id === 'ums' ? erlK.map((nr) => [nr, 1]) : id === 'mat' ? matK.map((nr) => [nr, 1]) : erlK.map((nr) => [nr, 1]).concat(matK.map((nr) => [nr, -1]));
+      return hkL(titel, mon, { formel: '<b>' + titel + '</b> = ' + (id === 'db' ? 'Erlöskonten − Materialkonten' : 'Summe der Konten') + ' laut Teilplan', zeilen: teileZeilen(ks.map(([nr, s]) => ({ label: (s < 0 ? '− ' : '') + esc(ktName(nr)), v: s * R.kt[nr][j], act: leistHkA(p, 'kt', nr, j) })), arr[j]), summe: arr[j], quelle });
+    }
+    if (e === 'r') {
+      const [key, dS] = String(id).split('|'), r = R.RE[key]; if (!r) return;
+      const t = r.def, d = dS == null ? null : +dS, arr = d != null && r.dim ? r.dim[d] : r.tot, fm = (v) => (t.einheit === '{W}' ? eur(v) : leistMz(v) + ' ' + einh(t.einheit));
+      const titel = reiheName(r, d, B);
+      if (ganz) {
+        const jz = jahrZeilen(arr, 'r', id, fm);
+        if (t.art === 'bestand') Object.assign(jz, { summe: jahrW(t, arr), summeLabel: 'Durchschnitt der zwölf Monate', formel: '<b>Jahreswert</b> = Durchschnitt der Monate (Bestand)' });
+        if (t.art === 'stamm') Object.assign(jz, { summe: arr[11], summeLabel: 'Stand Dezember', formel: '<b>Stammwert</b>, Stand Dezember' });
+        return hkL(titel, mon, Object.assign(jz, { kopf: ['Monat', 'Wert'], quelle: quelle + ' · Betriebsdaten' }));
+      }
+      if (r.dim && d == null) {
+        const teile = r.dim.map((x, n) => ({ zellen: [esc(B.dimensionen[t.dim].werte[n]), fm(x[j])], act: leistHkA(p, 'r', key + '|' + n, j) }));
+        return hkL(titel, mon, { formel: '<b>' + esc(t.name) + '</b> = Summe je ' + esc(B.dimensionen[t.dim].name), kopf: [esc(B.dimensionen[t.dim].name), 'Wert'], fmt: fm, zeilen: teile, summe: arr[j], quelle: quelle + ' · Betriebsdaten' });
+      }
+      const dd = d == null ? 0 : d;
+      if (r.art === 'eingabe') { const me = p.meta['leistr:' + key + '|' + dd + ':' + j]; return hkL(titel, mon, { formel: me ? '<b>Eingabe im Teilplan</b>, zuletzt ' + esc(me.wer) + ', ' + me.am + ' · vorher ' + esc(String(me.von)) : '<b>Eingabe im Teilplan</b>, beim Einrichten aus den Betriebsdaten übernommen', kopf: ['Bestandteil', 'Wert'], fmt: fm, zeilen: [{ zellen: ['Eingabe ' + mon, fm(arr[j])] }], summe: arr[j], summeLabel: '= Wert', quelle: quelle + ' · Betriebsdaten' }); }
+      if (r.art === 'faktor' && t.aus.treiber) {
+        const src = R.RE[t.aus.treiber], gleich = !!t.dim && src && src.def.dim === t.dim, sv = src ? (gleich ? src.dim[dd][j] : src.tot[j]) : 0, an = gleich || !t.dim ? 1 : (t.anteil || [])[dd];
+        return hkL(titel, mon, { formel: '<b>' + esc(t.name) + '</b> = ' + esc(src ? src.def.name : t.aus.treiber) + (an !== 1 ? ' × Anteil ' + pct(an) : '') + ' × Faktor ' + pct(r.f[dd]) + ' (im Teilplan änderbar)', kopf: ['Bestandteil', 'Wert'], fmt: fm,
+          zeilen: [{ zellen: [(src ? reiheName(src, gleich ? dd : null, B) : esc(t.aus.treiber)) + ' ' + (src ? (src.def.einheit === '{W}' ? eur(sv) : leistMz(sv) + ' ' + einh(src.def.einheit)) : '') + (an !== 1 ? ' × ' + pct(an) : '') + ' × ' + pct(r.f[dd]), fm(arr[j])], act: src ? leistHkA(p, 'r', t.aus.treiber + (gleich ? '|' + dd : ''), j) : '' }], summe: arr[j], summeLabel: '= Wert', quelle: quelle + ' · Betriebsdaten' });
+      }
+      const qTx = t.aus.bwa ? 'BWA-Zeile „' + esc(bwaName(t.aus.bwa)) + '“' : 'Konto ' + t.aus.konten.join(' + '), qv = t.aus.bwa ? leistBwa(p, L.m || S.mandant, t.aus.bwa, j) : sum(t.aus.konten.map((nr) => pKt(p, nr, j))), an = (t.anteil || [1])[dd] != null ? (t.anteil || [1])[dd] : 1;
+      const act = t.aus.bwa ? attr({ act: 'phk', p: p.id, e: D.SUMMEN[t.aus.bwa] ? 's' : 'z', id: t.aus.bwa, j }) : t.aus.konten.length === 1 ? attr({ act: 'phk', p: p.id, e: 'k', id: t.aus.konten[0], j }) : '';
+      return hkL(titel, mon, { formel: '<b>' + esc(t.name) + '</b> = ' + qTx + ' im Plan' + (r.dim ? ' × Anteil ' + pct(an) : '') + (r.art === 'faktor' ? ' × Faktor ' + pct(r.f[dd]) : '') + (r.art === 'folgt' ? '; folgt dem Ergebnisplan (Rundungsrest auf den letzten Wert)' : ''), kopf: ['Bestandteil', 'Wert'], fmt: fm,
+        zeilen: [{ zellen: [qTx + ' ' + eur(qv) + (r.dim ? ' × ' + pct(an) : '') + (r.art === 'faktor' ? ' × ' + pct(r.f[dd]) : ''), fm(arr[j])], act }], summe: arr[j], summeLabel: '= Wert', quelle: quelle + ' · Ergebnisplan' });
+    }
+    if (e === 'kz') {
+      const kd = kzListe().find((x) => x.id === id); if (!kd) return; const s = leistKz(p, kd, R.RE);
+      const art = { reihe: 'Datenreihe', bwa: 'BWA-Zeile', konto: 'Konto', konst: '', fehlt: 'fehlt' };
+      const fw = (t) => (t.typ === 'reihe' ? (t.einheit === '{W}' ? eur(t.wert) : leistMz(Math.round(t.wert * 100) / 100) + ' ' + einh(t.einheit)) : t.typ === 'konst' ? nf1.format(t.wert) : isFinite(t.wert) ? eur(t.wert) : '–');
+      const act = (t) => (t.typ === 'reihe' ? leistHkA(p, 'r', t.key, 'jahr') : t.typ === 'bwa' ? attr({ act: 'phk', p: p.id, e: D.SUMMEN[t.key] ? 's' : 'z', id: t.key, j: 'jahr' }) : t.typ === 'konto' && isFinite(t.wert) ? attr({ act: 'phk', p: p.id, e: 'k', id: t.key, j: 'jahr' }) : '');
+      return hkL(esc(kd.name) + ': Plan ' + p.jahr, 'Plan „' + esc(p.titel) + '“ · ' + kzTxt(kd, s.v), { kopf: ['Bestandteil', 'Art', 'Wert im Jahr'], links: [1], fmt: (v) => v,
+        vor: '<p class="sub" style="line-height:1.55">' + esc(kd.worte || '') + ' = <b>' + kzTxt(kd, s.v) + '</b>' + (kd.planFix != null ? ' (fester Planwert des Pakets; die Formel ergäbe ' + kzTxt(kd, s.formelWert) + ')' : '') + '. ' + (p.grund ? 'Der Plan ist Grundlage ' + p.jahr + ': Soll der Kennzahl.' : 'Soll der Kennzahl wird der Wert, wenn der Plan Grundlage ist.') + '</p>',
+        zeilen: s.teile.filter((t) => t.typ !== 'konst').map((t) => ({ zellen: [esc(t.bez) + ' <span class="small"><code>' + esc(t.name) + '</code></span>', art[t.typ] || '', fw(t)], act: act(t) })),
+        formel: '<b>' + esc(kd.name) + '</b> = ' + esc(kd.worte || '') + '<br><code>' + esc(kd.formel) + '</code><br>Jahreswerte: Datenreihen als Summe (Bestände als Durchschnitt), BWA-Zeilen und Konten als Summe der zwölf Monate; MONATE = 12.' + (kd.eigen ? '<br>Formel für diesen Mandanten ' + (kd.eigen === 'neu' ? 'angelegt' : 'angepasst') + ' (Verlauf unter Betriebskennzahlen).' : ''), quelle });
+    }
+  }
+  // Leistung anlegen oder bearbeiten
+  function leistDrawer(lid) {
+    const p = aktPlan(), ed = planDarf(p), l = p.leist.leistungen.find((x) => x.id === lid), neu = !l, kz = leistKt(), B = leistB(), RE = leistReihen(p), dis = ed ? '' : ' disabled';
+    const x = l || { bez: '', einheit: 'Stk', preis: 0, menge: nullen(), erl: [], mat: [] };
+    const erlK = Object.keys(kz).filter((nr) => kz[nr].zeile === 'ums').sort(), matK = Object.keys(kz).filter((nr) => kz[nr].zeile === 'mat').sort();
+    const kSel = (idn, ks, v, leer) => '<select class="sel" id="' + idn + '"' + dis + '>' + (leer ? '<option value="">–</option>' : '') + ks.map((nr) => '<option value="' + nr + '"' + (nr === v ? ' selected' : '') + '>' + esc(ktName(nr)) + '</option>').join('') + '</select>';
+    const feld = (lab, html) => '<label class="small" style="display:block;margin:10px 0 4px">' + lab + '</label>' + html;
+    const quellen = [['', 'Eingabe je Monat']].concat(Object.values(RE).filter((r) => r.art !== 'stamm').flatMap((r) => [[r.def.key, esc(r.def.name) + (r.dim ? ' (gesamt)' : '')]].concat(r.dim ? B.dimensionen[r.def.dim].werte.map((w, d) => [r.def.key + '|' + d, esc(r.def.name) + ' · ' + esc(w)]) : [])));
+    const qv = x.reihe ? x.reihe.key + (x.reihe.d != null ? '|' + x.reihe.d : '') : '';
+    const erlZ = (x.erl || []).concat([{ konto: '', p: (x.erl || []).length ? '' : 100 }]), matZ = (x.mat || []).concat([{ konto: '', art: 'quote', wert: '' }]);
+    drawer(neu ? 'Leistung hinzufügen' : esc(x.bez), 'Teilplan Leistung und Mengen · ' + esc(p.titel) + ' (' + p.jahr + ')',
+      feld('Bezeichnung', '<input class="eingabe" id="le-bez" value="' + esc(x.bez) + '" style="width:100%"' + dis + '>') +
+      '<div style="display:flex;gap:12px">' + '<div>' + feld('Einheit (z. B. Stk, kg, h)', '<input class="eingabe" id="le-einh" value="' + esc(x.einheit === '{W}' ? WS() : x.einheit) + '" style="width:110px"' + dis + '>') + '</div>' +
+      '<div>' + feld('Preis je Einheit (netto, ' + WS() + ')', '<input class="eingabe zahl" id="le-preis" value="' + (x.preis ? nfP.format(x.preis) : '') + '" inputmode="decimal" style="width:130px"' + dis + '>') + '</div></div>' +
+      feld('Menge', '<select class="sel" id="le-quelle"' + dis + '>' + quellen.map(([k, t]) => '<option value="' + esc(k) + '"' + (k === qv ? ' selected' : '') + '>' + t + '</option>').join('') + '</select><div class="small" style="margin-top:4px">Aus einer Datenreihe: Die Menge folgt dem Plan der Betriebsdaten.</div>') +
+      feld('Menge für alle Monate setzen (nur bei Eingabe; leer lassen = Monatswerte behalten)', '<input class="eingabe zahl" id="le-menge" value="" inputmode="decimal" style="width:120px"' + dis + '>') +
+      '<h2 style="font-size:13px;margin:16px 0 6px">Erlöskonten</h2><p class="small" style="margin:0 0 6px">Aufteilung des Umsatzes in %, zusammen 100 %.</p>' +
+      erlZ.map((e, n) => '<div style="display:flex;gap:8px;margin-bottom:6px;align-items:center">' + kSel('le-ek-' + n, erlK, e.konto, true) + '<input class="eingabe zahl" id="le-ep-' + n + '" value="' + (e.p === '' ? '' : nf2.format(+e.p)) + '" inputmode="decimal" style="width:80px" aria-label="Anteil in Prozent"' + dis + '> %</div>').join('') +
+      '<h2 style="font-size:13px;margin:16px 0 6px">Material</h2><p class="small" style="margin:0 0 6px">Je Konto als Betrag je Einheit oder in % vom Umsatz. Konto leer lassen = Eintrag entfernen.</p>' +
+      matZ.map((mm, n) => '<div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;align-items:center">' + kSel('le-mk-' + n, matK, mm.konto, true) + '<select class="sel" id="le-ma-' + n + '"' + dis + '>' + Object.entries(LEIST_ART).map(([k, t]) => '<option value="' + k + '"' + (mm.art === k ? ' selected' : '') + '>' + (k === 'einheit' ? WS() + ' je Einheit' : t) + '</option>').join('') + '</select><input class="eingabe zahl" id="le-mw-' + n + '" value="' + (mm.wert === '' ? '' : nfP.format(+mm.wert)) + '" inputmode="decimal" style="width:100px" aria-label="Wert"' + dis + '></div>').join('') +
+      (ed ? '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn br" ' + attr({ act: 'leistok', l: lid || '', ne: erlZ.length, nm: matZ.length }) + '>Speichern</button>' + (neu ? '' : '<button class="btn gh" ' + attr({ act: 'leistweg', l: lid }) + '>Leistung löschen</button>') + '</div>' : ''));
+  }
+  function leistSpeichern(p, lid, ne, nm) {
+    const g = (id) => ((document.getElementById(id) || {}).value || '').trim(), alt = p.leist.leistungen.find((x) => x.id === lid);
+    const bez = g('le-bez'), eh = g('le-einh') || 'Stk', preis = zahlAus(g('le-preis') || 'x'), q = g('le-quelle'), mg = g('le-menge');
+    if (!bez) return 'Bitte eine Bezeichnung angeben.';
+    if (preis == null || preis < 0) return 'Bitte einen Preis je Einheit angeben (0 oder mehr).';
+    const erl = [], mat = [];
+    for (let n = 0; n < ne; n++) { const k = g('le-ek-' + n), v = zahlAus(g('le-ep-' + n) || 'x'); if (!k) continue; if (v == null || v <= 0) return 'Bitte für Konto ' + k + ' einen Anteil über 0 % angeben.'; erl.push({ konto: k, p: Math.round(v * 100) / 100 }); }
+    if (!erl.length) return 'Bitte mindestens ein Erlöskonto angeben.';
+    if (Math.abs(sum(erl.map((e) => e.p)) - 100) > 0.005) return 'Die Anteile der Erlöskonten ergeben ' + nf2.format(sum(erl.map((e) => e.p))) + ' %, nicht 100 %.';
+    for (let n = 0; n < nm; n++) { const k = g('le-mk-' + n), a = g('le-ma-' + n), v = zahlAus(g('le-mw-' + n) || 'x'); if (!k) continue; if (v == null || v < 0 || !LEIST_ART[a] || (a === 'quote' && v > 1000)) return 'Bitte für Material ' + k + ' einen Wert ab 0 angeben.'; mat.push({ konto: k, art: a, wert: r4(v) }); }
+    const m0 = mg === '' ? null : zahlAus(mg); if (mg !== '' && (m0 == null || m0 < 0)) return 'Bitte eine Menge ab 0 angeben.';
+    const l = alt || { id: leistNeuId(p), menge: nullen() }, vorher = alt ? JSON.stringify([alt.bez, alt.einheit, alt.preis, alt.reihe, alt.erl, alt.mat]) : '';
+    Object.assign(l, { bez, einheit: eh === WS() ? '{W}' : eh, preis: r4(preis), erl, mat });
+    if (q) { const [key, d] = q.split('|'); l.reihe = { key, d: d == null ? null : +d }; } else { if (l.reihe) l.menge = leistMenge(l, leistReihen(p)); delete l.reihe; if (!l.menge) l.menge = nullen(); }
+    if (m0 != null && !l.reihe) l.menge = Array(12).fill(m0);
+    if (!alt) p.leist.leistungen.push(l);
+    if (!alt || vorher !== JSON.stringify([l.bez, l.einheit, l.preis, l.reihe, l.erl, l.mat]) || m0 != null) pLogP(p, 'Leistung „' + l.bez + '“ ' + (alt ? 'geändert' : 'angelegt') + ': Preis ' + nfP.format(l.preis) + ' ' + WS() + (m0 != null ? ', Menge ' + leistMz(m0) + ' je Monat' : ''), { keys: ['leist:' + l.id] });
+    leistRechnen(p); return '';
+  }
+
+  // ---------- Branchenkennzahlen je Mandant: Formeln des Pakets anpassen oder eigene anlegen (Formeleditor, Vorgabe 06.12.2026) ----------
+  // Verlauf je Kennzahl in den Stammdaten des Mandanten, nur fortschreibbar: def = Formel des Mandanten, 'paket' = zurück zur Formel
+  // des Pakets, null = eigene Kennzahl entfernt. Formeln laufen über den Parser des Pakets (feste Funktionsliste, nie eval).
+  function kzListe(m) {
+    const mid = m || S.mandant, B = leistB(mid), f = (MST[mid] && MST[mid].formeln) || {}, out = [];
+    const akt = (id) => { const v = f[id]; return v && v.length ? v[v.length - 1] : null; };
+    B.kennzahlen.forEach((kd) => { const a = akt(kd.id); out.push(a && a.def && a.def !== 'paket' ? Object.assign({}, kd, a.def, { id: kd.id, eigen: 'angepasst', paket: kd }) : kd); });
+    Object.keys(f).filter((id) => !B.kennzahlen.some((kd) => kd.id === id)).forEach((id) => { const a = akt(id); if (a && a.def && a.def !== 'paket') out.push(Object.assign({ potArt: 'Betrieb', bra: null, reaktion: '', text: '' }, a.def, { id, eigen: 'neu' })); });
+    return out;
+  }
+  const darfFormel = () => istAdmin() || ich().rolle === 'berater' || (istPraes() && istMuster(S.mandant));
+  // Prüfung: lesbar für den Parser, nur bekannte Namen (Datenreihen des Pakets, b_<BWA-Zeile>, k<Konto>, MONATE, TAGE)
+  function formelPruefen(src, m) {
+    const t = String(src || '').trim(), B = leistB(m), kz = leistKt(m), bwa = D.BWA.map((b) => b[0]);
+    if (!t) return { fehler: 'Bitte eine Formel angeben.' };
+    if (t.length > 400) return { fehler: 'Die Formel ist zu lang (höchstens 400 Zeichen).' };
+    let baum; try { baum = D.FORMEL.parse(t); } catch (e) { return { fehler: e.message }; }
+    const namen = D.FORMEL.namen(baum), unb = namen.filter((n) => !(n === 'MONATE' || n === 'TAGE' || B.tr[n] || (/^b_[a-z]+$/.test(n) && bwa.includes(n.slice(2))) || (/^k\d{4}$/.test(n) && kz[n.slice(1)])));
+    if (unb.length) return { fehler: 'Unbekannte Namen: ' + unb.join(', ') + '. Erlaubt sind Datenreihen des Pakets, b_<BWA-Zeile>, k<Konto>, MONATE und TAGE.' };
+    return { namen };
+  }
+  function formelDrawer(id, hinweis, entwurf) {
+    const kd = kzListe().find((x) => x.id === id), darf = darfFormel(), dis = darf ? '' : ' disabled', B = leistB(), vl = (((MST[S.mandant] || {}).formeln || {})[id]) || [];
+    const x = entwurf || (kd ? { name: kd.name, formel: kd.formel, worte: kd.worte || '', einheit: String(kd.einheit || '').trim(), dez: kd.dez, dir: kd.dir, zv: kd.ziel ? kd.ziel[0] : '', zb: kd.ziel ? kd.ziel[1] : '', text: kd.text || '' }
+      : { name: '', formel: '', worte: '', einheit: '%', dez: 1, dir: 1, zv: '', zb: '', text: '' });
+    const pr = formelPruefen(x.formel), basis = +S.kzBasis, zeit = basis === 1 ? M[iIst].lang : M[Math.max(0, iIst - basis + 1)].kurz + ' – ' + M[iIst].kurz;
+    let vorschau = '';
+    if (x.formel && !pr.fehler) { const k = { dez: +x.dez, einheit: x.einheit ? ' ' + x.einheit : '' }, BB = data().betrieb; vorschau = '<div class="hint" style="margin-top:8px">Formel lesbar. Vorschau ' + zeit + ': Ist <b>' + kzTxt(k, BB.kennzahl({ formel: x.formel }, iIst, basis, 'ist').v) + '</b> · Plan <b>' + kzTxt(k, BB.kennzahl({ formel: x.formel }, iIst, basis, 'plan').v) + '</b></div>'; }
+    else if (x.formel) vorschau = '<div class="hint wn" style="margin-top:8px">' + esc(pr.fehler) + '</div>';
+    const feld = (lab, html) => '<label class="small" style="display:block;margin:10px 0 4px">' + lab + '</label>' + html;
+    const inp = (idn, v, w, extra) => '<input class="eingabe' + (extra || '') + '" id="' + idn + '" value="' + esc(v == null ? '' : String(v)) + '" style="width:' + w + '"' + dis + '>';
+    const hilfe = '<details class="fdet"><summary>Namen für Formeln</summary><table class="t"><tbody>' +
+      B.liste.map((t) => '<tr><td class="l"><code>' + esc(t.key) + '</code></td><td class="l" style="white-space:normal">' + esc(t.name) + ' (' + einh(t.einheit) + (t.dim ? ', je ' + esc(B.dimensionen[t.dim].name) : '') + ')</td></tr>').join('') +
+      D.BWA.map((b) => '<tr><td class="l"><code>b_' + b[0] + '</code></td><td class="l">BWA-Zeile ' + esc(b[1]) + '</td></tr>').join('') +
+      '<tr><td class="l"><code>k5100</code></td><td class="l">Konto (vierstellig)</td></tr><tr><td class="l"><code>MONATE</code>, <code>TAGE</code></td><td class="l">Monate bzw. Tage im Zeitraum (30,4 je Monat)</td></tr><tr><td class="l"><code>+ − * / ( )</code></td><td class="l">Rechenzeichen, Dezimalpunkt; <code>max(a; b)</code>, <code>min(a; b)</code></td></tr></tbody></table></details>';
+    const verlauf = vl.length ? '<h2 style="font-size:13px;margin:18px 0 8px">Verlauf für diesen Mandanten</h2><table class="t"><thead><tr><th class="l">Zeitpunkt</th><th class="l">Wer</th><th class="l">Änderung</th></tr></thead><tbody>' +
+      vl.slice().reverse().map((v) => '<tr><td class="l small">' + esc(v.am) + '</td><td class="l">' + esc(v.wer) + '</td><td class="l" style="white-space:normal">' + esc(v.aktion) + (v.def && v.def !== 'paket' ? ': <code>' + esc(v.def.formel) + '</code>' : '') + (v.alt ? '<div class="small">vorher <code>' + esc(v.alt) + '</code></div>' : '') + '<div class="small">Grund: ' + esc(v.grund) + '</div></td></tr>').join('') + '</tbody></table>' : '';
+    drawer(kd ? esc(kd.name) : 'Kennzahl anlegen', (kd ? (kd.eigen === 'neu' ? 'Eigene Kennzahl dieses Mandanten' : kd.eigen ? 'Formel für diesen Mandanten angepasst · Paket: ' + esc(kd.paket.formel) : 'Formel aus dem Branchenpaket') : 'Eigene Branchenkennzahl für diesen Mandanten') + ' · ' + esc(md().name),
+      (hinweis ? '<div class="hint wn" style="margin-bottom:8px">' + esc(hinweis) + '</div>' : '') +
+      '<p class="small" style="line-height:1.55;margin:0">Die Formel gilt nur für diesen Mandanten; das Branchenpaket bleibt unverändert. Ist und Plan rechnen mit derselben Formel, der Plan der Grundlage ist das Soll. Jede Änderung steht mit Grund im Verlauf.</p>' +
+      feld('Bezeichnung', inp('fe-name', x.name, '100%')) +
+      feld('Formel', '<textarea class="eingabe" id="fe-formel" rows="3" style="width:100%;font-family:ui-monospace,monospace"' + dis + '>' + esc(x.formel) + '</textarea>') + vorschau +
+      feld('Formel in Worten', inp('fe-worte', x.worte, '100%')) +
+      '<div style="display:flex;gap:12px;flex-wrap:wrap"><div>' + feld('Einheit ({W} = Währung)', inp('fe-einh', x.einheit, '110px')) + '</div><div>' + feld('Nachkommastellen', '<select class="sel" id="fe-dez"' + dis + '>' + [0, 1, 2].map((n) => '<option value="' + n + '"' + (+x.dez === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>') + '</div>' +
+      '<div>' + feld('Zielrichtung', '<select class="sel" id="fe-dir"' + dis + '><option value="1"' + (+x.dir > 0 ? ' selected' : '') + '>höher ist besser</option><option value="-1"' + (+x.dir < 0 ? ' selected' : '') + '>niedriger ist besser</option></select>') + '</div>' +
+      '<div>' + feld('Zielbereich von – bis', inp('fe-zv', x.zv === '' ? '' : String(x.zv).replace('.', ','), '80px', ' zahl') + ' – ' + inp('fe-zb', x.zb === '' ? '' : String(x.zb).replace('.', ','), '80px', ' zahl')) + '</div></div>' +
+      feld('Beschreibung', inp('fe-text', x.text, '100%')) +
+      (darf ? feld('Grund der Änderung (Pflicht, steht im Verlauf)', '<input class="eingabe" id="fe-grund" style="width:100%" placeholder="z. B. Gutmenge ohne Nacharbeit zählen">') +
+        '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn gh" ' + attr({ act: 'fprf', id: id || '' }) + '>Prüfen</button><button class="btn br" ' + attr({ act: 'fok', id: id || '' }) + '>Speichern</button>' +
+        (kd && kd.eigen === 'angepasst' ? '<button class="btn gh" ' + attr({ act: 'fpaket', id }) + '>Formel des Pakets wiederherstellen</button>' : '') + (kd && kd.eigen === 'neu' ? '<button class="btn gh" ' + attr({ act: 'fweg', id }) + '>Kennzahl entfernen</button>' : '') + '</div>'
+        : '<p class="small" style="margin-top:12px">Formeln ändern Administrator und Berater.</p>') + hilfe + verlauf);
+  }
+  const formelEntwurf = () => { const g = (i) => ((document.getElementById(i) || {}).value || '').trim(); return { name: g('fe-name'), formel: g('fe-formel'), worte: g('fe-worte'), einheit: g('fe-einh'), dez: +g('fe-dez') || 0, dir: +g('fe-dir') || 1, zv: g('fe-zv'), zb: g('fe-zb'), text: g('fe-text') }; };
+  // Speichern: Fehlertext oder '' (gespeichert); aktion: 'speichern' | 'paket' | 'weg'
+  function formelSpeichern(id, aktion) {
+    if (!darfFormel()) return 'Formeln ändern Administrator und Berater.';
+    const x = formelEntwurf(), grund = ((document.getElementById('fe-grund') || {}).value || '').trim(), kd = kzListe().find((k) => k.id === id), m = md();
+    if (!grund) return 'Bitte den Grund der Änderung angeben; er steht im Verlauf.';
+    const st = MST[m.id] = MST[m.id] || {}; st.formeln = st.formeln || {};
+    const neuerEintrag = (kid, e) => { (st.formeln[kid] = st.formeln[kid] || []).push(Object.assign({ grund, wer: ich().name, am: jetzt() }, e)); mstSpeichern(); delete cache[m.id]; };
+    if (aktion === 'paket') { if (!kd || kd.eigen !== 'angepasst') return ''; neuerEintrag(id, { def: 'paket', aktion: 'Formel des Pakets wiederhergestellt', alt: kd.formel }); protokoll(m.name + ': Kennzahl ' + kd.name + ' wieder mit der Formel des Pakets'); return ''; }
+    if (aktion === 'weg') { if (!kd || kd.eigen !== 'neu') return ''; neuerEintrag(id, { def: null, aktion: 'Kennzahl entfernt', alt: kd.formel }); protokoll(m.name + ': eigene Kennzahl ' + kd.name + ' entfernt'); return ''; }
+    if (!x.name) return 'Bitte eine Bezeichnung angeben.';
+    const pr = formelPruefen(x.formel); if (pr.fehler) return pr.fehler;
+    const zv = zahlAus(x.zv || 'x'), zb = zahlAus(x.zb || 'x'); if (zv == null || zb == null || zv > zb) return 'Bitte einen Zielbereich angeben (von höchstens bis).';
+    const def = { name: x.name, formel: x.formel, worte: x.worte || x.formel, einheit: x.einheit ? ' ' + x.einheit : '', dez: [0, 1, 2].includes(x.dez) ? x.dez : 1, dir: x.dir < 0 ? -1 : 1, ziel: [zv, zb], text: x.text };
+    if (kd && ['name', 'formel', 'worte', 'einheit', 'dez', 'dir', 'text'].every((k) => String(kd[k] == null ? '' : kd[k]) === String(def[k])) && kd.ziel && kd.ziel[0] === zv && kd.ziel[1] === zb) return 'Keine Änderung gegenüber der gültigen Formel.';
+    const kid = id || 'f' + Date.now().toString(36);
+    neuerEintrag(kid, { def, aktion: kd ? 'Formel geändert' : 'Kennzahl angelegt', alt: kd ? kd.formel : null });
+    protokoll(m.name + ': Kennzahl ' + def.name + (kd ? ' geändert' : ' angelegt') + ' (' + grund + ')');
+    return { id: kid };
+  }
+
   // ---------- Teilplan Working Capital (Variante a, Vorgabe 06.12.2026) ----------
   // Laufzeiten je Monat (Tage) führen Forderungen, Vorräte und Verbindlichkeiten aus Lieferungen und Leistungen; Kunden- und
   // Lieferantenzahlungen folgen aus Umsatz bzw. Einkauf und der Veränderung der Bestände. Dieselben Definitionen wie die Laufzeiten
@@ -1774,8 +2225,10 @@
         // geführte Konten: berechnete Zeile und immer eine Zeile „Anpassung“ (wird beim ersten Eintrag angelegt)
         const zeilen = gefuehrt(p, k.nr) && !p.z[anpKey(k.nr)] ? rows.concat([[anpKey(k.nr), { konto: k.nr, k1: '', k2: '', anp: 1, w: nullen() }]]) : rows;
         zeilen.forEach(([kk, z]) => { h += '<tr class="pkost' + (z.anp ? ' panp' : '') + (S.pz === 'r:' + kk ? ' psel' : '') + '">' + name('r', kk, esc(zeilenText(z)), false, 0, 2) + mo.map((_, j) => zelle('r', kk, j, z.w[j], k.nr + ' ' + zeilenText(z))).join('') + jahrZ('r', kk, sum(z.w)) + '</tr>'; });
-        if (ed && !gefuehrt(p, k.nr)) h += '<tr class="pkost"><td class="l" colspan="14" style="padding-left:61px">' + kostForm(k.nr) + '</td></tr>';
-        if (gefuehrt(p, k.nr)) h += '<tr class="pkost"><td class="l small" colspan="14" style="padding-left:61px">Berechnet aus dem Teilplan <a href="#" ' + attr({ act: 'set', k: 'teil', v: PERS_KONTEN.includes(k.nr) ? 'pers' : k.nr === ZINS_KONTO ? 'fin' : 'invest' }) + '>' + (PERS_KONTEN.includes(k.nr) ? 'Personal' : k.nr === ZINS_KONTO ? 'Finanzierung' : 'Investitionen') + '</a>; Abweichungen nur über „Anpassung“ mit Grund.</td></tr>';
+        const lg = leistGefuehrt(p, k.nr);
+        if (ed && (!gefuehrt(p, k.nr) || lg)) h += '<tr class="pkost"><td class="l" colspan="14" style="padding-left:61px">' + kostForm(k.nr) + '</td></tr>';
+        if (lg) h += '<tr class="pkost"><td class="l small" colspan="14" style="padding-left:61px">Summe aus dem Teilplan <a href="#" ' + attr({ act: 'set', k: 'teil', v: 'menge' }) + '>Leistung und Mengen</a>; KOST-Zeilen (Budgets) teilen sie auf, „ohne KOST“ ist der Rest. Abweichungen nur über „Anpassung“ mit Grund.</td></tr>';
+        else if (gefuehrt(p, k.nr)) h += '<tr class="pkost"><td class="l small" colspan="14" style="padding-left:61px">Berechnet aus dem Teilplan <a href="#" ' + attr({ act: 'set', k: 'teil', v: PERS_KONTEN.includes(k.nr) ? 'pers' : k.nr === ZINS_KONTO ? 'fin' : 'invest' }) + '>' + (PERS_KONTEN.includes(k.nr) ? 'Personal' : k.nr === ZINS_KONTO ? 'Finanzierung' : 'Investitionen') + '</a>; Abweichungen nur über „Anpassung“ mit Grund.</td></tr>';
       });
     });
     // Investitionsbudgets: Zeilen auf Anlagekonten, nicht Teil der GuV
@@ -1796,6 +2249,7 @@
   // Teilplan-Schlüssel hinter einer berechneten Zeile (für Verlauf und bronze Markierung)
   function teilKeysZeile(p, key) {
     const z = p.z[key]; if (!z || !z.ber) return [];
+    if (z.ber === 'leist') return p.leist ? p.leist.leistungen.filter((l) => leistKontenL(l).includes(z.konto)).map((l) => 'leist:' + l.id).concat(['leist:preise']) : [];
     if (z.ber === 'pers') return p.pers ? p.pers.stellen.filter((s) => [PERS_SV, PERS_BG].includes(z.konto) ? (s.k1 || '') === z.k1 : s.konto === z.konto && (s.k1 || '') === z.k1).map((s) => 'pers:' + s.id).concat(['pers:tarif']) : [];
     if (!p.inv) return [];
     if (z.inv) return p.inv.items.filter((it) => it.konto === z.konto && (it.k1 || '') === z.k1 && (it.k2 || '') === z.k2).map((it) => 'inv:' + it.id);
@@ -1870,13 +2324,18 @@
       teile = pKonten(id).map((k) => ({ label: k.nr + ' ' + esc(k.name), v: wert('k', k.nr), act: lk('k', k.nr) }));
     } else if (e === 'k') {
       titel = 'Konto ' + id + ' ' + esc((data().konten[id] || {}).name || '');
-      formel = gefuehrt(p, id) ? '<b>Konto ' + id + '</b> = Wert aus dem Teilplan ' + (PERS_KONTEN.includes(id) ? 'Personal' : id === ZINS_KONTO ? 'Finanzierung' : 'Investitionen') + ' + Anpassung' : '<b>Konto ' + id + '</b> = Planwert ohne KOST + Planwerte je KOST1/KOST2';
+      formel = leistGefuehrt(p, id) ? '<b>Konto ' + id + '</b> = Summe aus dem Teilplan Leistung und Mengen + Anpassung; KOST-Zeilen (Budgets) teilen die Summe auf, „ohne KOST“ ist der Rest'
+        : gefuehrt(p, id) ? '<b>Konto ' + id + '</b> = Wert aus dem Teilplan ' + (PERS_KONTEN.includes(id) ? 'Personal' : id === ZINS_KONTO ? 'Finanzierung' : 'Investitionen') + ' + Anpassung' : '<b>Konto ' + id + '</b> = Planwert ohne KOST + Planwerte je KOST1/KOST2';
       teile = pZeilenKonto(p, id).map(([kk, z]) => ({ label: esc(zeilenText(z)), v: wert('r', kk), act: lk('r', kk) }));
     } else {
       const z = p.z[id]; if (!z) return;
       titel = esc(z.konto + ' · ' + zeilenText(z));
       const val = (a) => (ganz ? sum(a) : a[j]);
-      if (z.ber === 'pers') {
+      if (z.ber === 'leist') {
+        const T = (leistWerte(p).kt[z.konto] || nullen()), kost = pZeilenKonto(p, z.konto).filter(([, x]) => (x.k1 || x.k2) && !x.anp);
+        formel = '<b>' + esc(z.konto) + ' ohne KOST</b> = Summe laut Teilplan Leistung und Mengen − KOST-Zeilen (Budgets)';
+        teile = [{ label: 'Summe laut Teilplan Leistung und Mengen', v: val(T), act: leistHkA(p, 'kt', z.konto, ganz ? 'jahr' : j) }].concat(kost.map(([kk, x]) => ({ label: '− ' + esc(zeilenText(x)), v: -val(x.w), act: lk('r', kk) })));
+      } else if (z.ber === 'pers') {
         const R = persWerte(p), lg = [PERS_LOHN, PERS_GEHALT].includes(z.konto);
         if (lg) { formel = '<b>' + esc(z.konto + ' · ' + zeilenText(z)) + '</b> = Brutto der Stellen laut Personalplan'; teile = p.pers.stellen.filter((s) => s.konto === z.konto && (s.k1 || '') === z.k1).map((s) => ({ label: esc(s.bez) + (persVerdeckt(s) ? ' <span class="small">(einzeln nur mit Recht „Gehälter“)</span>' : ''), v: val(R.stellen[s.id].brutto), act: persVerdeckt(s) ? '' : persHkA(p, 'b', s.id, ganz ? 'jahr' : j) })); }
         else { const n = R.nkGr[z.k1] || { brutto: nullen(), sv: nullen(), bg: nullen() }; formel = '<b>' + esc(z.konto + ' · ' + zeilenText(z)) + '</b> = Brutto × Satz der Arbeitgeber-Nebenkosten ' + persSatzTxt(p.pers.saetze.nk) + (z.konto === PERS_BG ? ' × Anteil BG laut SuSa' : ' × (1 − Anteil BG laut SuSa)'); teile = [{ label: 'Arbeitgeber-Nebenkosten ' + (z.k1 ? 'KOST1 ' + esc(z.k1) : 'ohne KOST'), v: val(z.konto === PERS_BG ? n.bg : n.sv), act: persHkA(p, 'nk', z.konto === PERS_BG ? 'bg' : 'sv', ganz ? 'jahr' : j) }]; }
@@ -1997,6 +2456,8 @@
       p.z = JSON.parse(JSON.stringify(q.z)); p.quelle = { art: 'kopie', text: 'Kopie von „' + q.titel + '“ (' + q.jahr + ')', von: q.id };
       if (q.inv) { p.inv = JSON.parse(JSON.stringify(q.inv)); p.fin = JSON.parse(JSON.stringify(q.fin)); teilRechnen(p); }
       if (q.wc) p.wc = Object.assign(JSON.parse(JSON.stringify(q.wc)), { quelle: 'aus „' + q.titel + '“ (' + q.jahr + ') kopiert' });
+      if (q.pers) { p.pers = Object.assign(JSON.parse(JSON.stringify(q.pers)), { quelle: 'aus „' + q.titel + '“ (' + q.jahr + ') kopiert' }); persRechnen(p); }
+      if (q.leist) { p.leist = Object.assign(JSON.parse(JSON.stringify(q.leist)), { quelle: 'aus „' + q.titel + '“ (' + q.jahr + ') kopiert' }); leistRechnen(p); }
     } else if (f.quelle === 'excel' && f.excel) {
       const g = grundPlan(y);
       f.excel.zeilen.forEach((r) => {
@@ -2062,6 +2523,7 @@
     else if (S.teil === 'fin') grid = teilFinGrid(p);
     else if (S.teil === 'wc') grid = wcGrid(p);
     else if (S.teil === 'pers') grid = persGrid(p);
+    else if (S.teil === 'menge') grid = leistGrid(p);
     else {
       const zeile = (name, werte, key, edit) => {
         if (edit) ZEILEN[key] = { name, werte };
@@ -2139,11 +2601,12 @@
         dim.werte.map((w, n) => '<tr><td class="l">' + esc(w) + '</td>' + sp.map((k) => zelle(k, n)).join('') + '</tr>').join('') +
         '<tr class="s"><td class="l">Gesamt</td>' + sp.map((k) => '<td class="click" data-act="kpi" data-id="' + k.id + '" title="Kennzahl öffnen">' + k.txt(k.v) + '</td>').join('') + '</tr></tbody></table></div></div>';
     }).join('');
-    const fliesst = (key) => B.kennzahlen.filter((kd) => D.FORMEL.namen(D.FORMEL.parse(kd.formel)).includes(key)).map((kd) => kd.name).join(', ') || 'Grundlage anderer Datenreihen';
+    const KZL = kzListe(), fliesst = (key) => KZL.filter((kd) => D.FORMEL.namen(D.FORMEL.parse(kd.formel)).includes(key)).map((kd) => kd.name).join(', ') || 'Grundlage anderer Datenreihen';
     const reihen = '<div class="card"><div class="hd"><h2>Datenreihen des Pakets</h2><span style="display:flex;gap:8px"><button class="btn gh">Datenreihe hinzufügen</button><button class="btn">CSV importieren</button></span></div><p class="small" style="margin:0 0 8px">' + zeit + ' · Summe, bei Beständen Durchschnitt · Klick auf eine Zeile zeigt Monate und Aufschlüsselung · Import über ' + esc(PK().vorlage || 'Importvorlage') + '</p><div class="tbox"><table class="t"><thead><tr><th class="l">Datenreihe</th><th class="l">Einheit</th><th class="l">Rhythmus</th><th class="l">Aufgeteilt nach</th><th class="l">Fließt in</th><th>Plan</th><th>Ist</th><th class="l">Blatt der Vorlage</th><th class="l">Stand</th></tr></thead><tbody>' +
       B.liste.map((t) => '<tr class="click" ' + attr({ act: 'pktr', t: t.key, dk: '', d: '' }) + ' style="cursor:pointer"><td class="l"><b>' + esc(t.name) + '</b></td><td class="l">' + einh(t.einheit) + '</td><td class="l">' + (t.art === 'stamm' ? 'Stammwert' : t.rhythmus) + '</td><td class="l">' + (t.dim ? B.dimensionen[t.dim].name : '–') + '</td><td class="l small" style="white-space:normal;min-width:180px">' + esc(fliesst(t.key)) + '</td><td class="small">' + trTxt(t, B.wert(t.key, iIst - basis + 1, iIst, 'plan')) + '</td><td>' + trTxt(t, B.wert(t.key, iIst - basis + 1, iIst, 'ist')) + '</td><td class="l">' + esc(t.vorlage || 'Betriebsdaten') + '</td><td class="l"><span class="badge gr">aktuell</span></td></tr>').join('') + '</tbody></table></div></div>';
-    const formeln = '<div class="card"><div class="hd"><h2>Kennzahlen des Pakets als Formeln</h2><span class="small">Die Formeln sind Daten des Branchenpakets „' + esc(PK().name || '') + '“, kein Programmcode. Namen: Datenreihe · b_… = BWA-Zeile · k… = Konto</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Kennzahl</th><th class="l">Formel</th><th class="l">Auswertbar nach</th><th class="l">Zielrichtung</th></tr></thead><tbody>' +
-      B.kennzahlen.map((kd) => { const dk = B.dimVon(kd); return '<tr class="click" data-act="kpi" data-id="' + kd.id + '" style="cursor:pointer"><td class="l"><b>' + esc(kd.name) + '</b></td><td class="l" style="white-space:normal"><code>' + esc(kd.formel) + '</code></td><td class="l">' + (dk ? B.dimensionen[dk].name : 'nur gesamt') + '</td><td class="l">' + (kd.dir > 0 ? 'höher ist besser' : 'niedriger ist besser') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+    const fd = darfFormel();
+    const formeln = '<div class="card"><div class="hd"><h2>Branchenkennzahlen als Formeln</h2><span style="display:flex;gap:8px;align-items:center"><span class="small">Formeln des Branchenpakets „' + esc(PK().name || '') + '“, je Mandant anpassbar · Namen: Datenreihe · b_… = BWA-Zeile · k… = Konto</span>' + (fd ? '<button class="btn gh" data-act="fedit" data-id="">Kennzahl anlegen</button>' : '') + '</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Kennzahl</th><th class="l">Formel</th><th class="l">Herkunft</th><th class="l">Auswertbar nach</th><th class="l">Zielrichtung</th><th class="l"></th></tr></thead><tbody>' +
+      KZL.map((kd) => { const dk = B.dimVon(kd); return '<tr class="click" data-act="kpi" data-id="' + kd.id + '" style="cursor:pointer"><td class="l"><b>' + esc(kd.name) + '</b></td><td class="l" style="white-space:normal"><code>' + esc(kd.formel) + '</code></td><td class="l">' + (kd.eigen === 'neu' ? '<span class="badge br">eigene Kennzahl</span>' : kd.eigen ? '<span class="badge br">für den Mandanten angepasst</span>' : '<span class="small">Branchenpaket</span>') + '</td><td class="l">' + (dk ? B.dimensionen[dk].name : 'nur gesamt') + '</td><td class="l">' + (kd.dir > 0 ? 'höher ist besser' : 'niedriger ist besser') + '</td><td class="l"><button class="mini keep" ' + attr({ act: 'fedit', id: kd.id }) + '>' + (fd ? 'Formel bearbeiten' : 'Formel und Verlauf') + '</button></td></tr>'; }).join('') + '</tbody></table></div><p class="small" style="margin:8px 0 0">Ist und Plan rechnen mit derselben Formel; Plan ist das Soll aus der Grundlage (Betriebsdaten im Teilplan Leistung und Mengen). <a href="#" data-act="leistzu">Betriebsdaten planen</a></p></div>';
     const schnitt = '<div class="card"><h2>Schnittstelle für ERP-Abfragen (Entwurf)</h2><p class="sub" style="line-height:1.6">Jede SQL-Abfrage im ERP des Mandanten liefert eine CSV-Datei in diesem festen Format. Damit ist es egal, aus welchem System die Daten kommen.</p><table class="t"><thead><tr><th class="l">Spalte</th><th class="l">Beispiel</th><th class="l">Bedeutung</th></tr></thead><tbody>' +
       [['datum', Z.vt('2026-11-20'), 'Tag, Wochenbeginn oder Monatsende (ISO)'], ['reihe', B.liste[0].key, 'Kennung der Datenreihe'], ['objekt', Object.values(B.dimensionen)[0] ? Object.values(B.dimensionen)[0].werte[0] : '–', 'optional: Wert der Dimension (' + Object.values(B.dimensionen).map((x) => x.name).join(', ') + ')'], ['wert', '4870', 'Zahl mit Punkt als Dezimaltrenner'], ['einheit', einh(B.liste[0].einheit), 'wie in der Datenreihe hinterlegt'], ['quelle', 'ERP, Abfrage 12', 'für das Änderungsprotokoll']].map((r) => '<tr><td class="l"><code>' + r[0] + '</code></td><td class="l">' + esc(r[1]) + '</td><td class="l">' + esc(r[2]) + '</td></tr>').join('') + '</tbody></table></div>';
     return { title: titel, crumb, right, html: karten + dimKarten + reihen + formeln + schnitt };
@@ -3399,6 +3862,8 @@
   }
 
   // ---------- Rendern und Ereignisse ----------
+  // Hinweis im offenen Fenster (Eingaben bleiben stehen); ohne Fenster oben auf der Seite
+  const drawerHinweis = (t) => { const db = document.querySelector('#drawer.on .db'); if (!db) return alertHint(esc(t)); let h = db.querySelector('.dhw'); if (!h) { h = document.createElement('div'); h.className = 'hint wn dhw'; h.style.marginBottom = '8px'; db.prepend(h); } h.innerHTML = '<strong>' + esc(t) + '</strong>'; };
   function alertHint(t) { const n = document.querySelector('main.page'); if (n) { const h = document.createElement('div'); h.className = 'hint'; h.innerHTML = '<strong>' + t + '</strong>'; n.prepend(h); } }
   // ---------- Angemeldeter Benutzer (Datenschicht) ----------
   const LIVE = () => window.DELTA_ICH && !window.DELTA_ICH.demo ? window.DELTA_ICH : null;
@@ -4704,6 +5169,31 @@
     if (a === 'pzeile') { S.pz = S.pz === el.dataset.k ? '' : el.dataset.k; render(); return; }
     if (a === 'perszu') { e.preventDefault(); S.plan = el.dataset.p; S.teil = 'pers'; closeDrawer(); if (location.hash !== '#/planung') location.hash = '#/planung'; else render(); return; }
     if (a === 'pershk') return hkZeigen(() => persHk(el.dataset.p, el.dataset.e, el.dataset.id, el.dataset.j), !!el.closest('#drawer'));
+    if (a === 'leisthk') return hkZeigen(() => leistHk(el.dataset.p, el.dataset.e, el.dataset.id, el.dataset.j), !!el.closest('#drawer'));
+    if (a === 'leistl') { e.preventDefault(); if (aktPlan().leist) leistDrawer(el.dataset.l || ''); return; }
+    if (a === 'leistzu') { e.preventDefault(); S.teil = 'menge'; const g = grundPlan(BUDJAHR + 1) || grundPlan(BUDJAHR); if (g) S.plan = g.id; closeDrawer(); if (location.hash !== '#/planung') location.hash = '#/planung'; else render(); return; }
+    if (a === 'leisttog') { S.leistOffen[el.dataset.k] = !S.leistOffen[el.dataset.k]; render(); return; }
+    if (a === 'leisteinr') {
+      const p = aktPlan(); if (!planDarf(p) || p.leist) return;
+      const g = PLAENE().find((x) => x.grund && x.leist && x.jahr === p.jahr && x !== p) || PLAENE().find((x) => x.grund && x.leist && x.jahr === p.jahr - 1);
+      if (leistEinrichten(S.mandant, p, g)) { pLogP(p, 'Teilplan Leistung und Mengen eingerichtet (' + p.leist.quelle + ')', { keys: ['leist:preise'] }); protokoll('Plan „' + p.titel + '“: Teilplan Leistung und Mengen eingerichtet'); planGeaendert(); }
+      else alertHint('Der Plan enthält keine Erlöse; ohne sie lässt sich der Teilplan nicht einrichten.');
+      render(); return;
+    }
+    if (a === 'leistok' || a === 'leistweg') {
+      const p = aktPlan(); if (!planDarf(p) || !p.leist) return;
+      const lid = el.dataset.l, alt = p.leist.leistungen.find((x) => x.id === lid);
+      if (a === 'leistweg') { if (!alt) return; p.leist.leistungen = p.leist.leistungen.filter((x) => x !== alt); pLogP(p, 'Leistung „' + alt.bez + '“ gelöscht', { keys: ['leist:' + lid] }); leistRechnen(p); planGeaendert(); closeDrawer(); render(); return; }
+      const f = leistSpeichern(p, lid, +el.dataset.ne || 0, +el.dataset.nm || 0); if (f) { drawerHinweis(f); return; }
+      planGeaendert(); closeDrawer(); render(); return;
+    }
+    if (a === 'fedit') { e.preventDefault(); e.stopPropagation(); return formelDrawer(el.dataset.id || ''); }
+    if (a === 'fprf') return formelDrawer(el.dataset.id || '', '', formelEntwurf());
+    if (a === 'fok' || a === 'fpaket' || a === 'fweg') {
+      const id = el.dataset.id || '', x = formelEntwurf(), r = formelSpeichern(id, a === 'fok' ? 'speichern' : a === 'fpaket' ? 'paket' : 'weg');
+      if (typeof r === 'string' && r) return formelDrawer(id, r, x);
+      render(); if (a === 'fweg') return closeDrawer(); return formelDrawer(r && r.id ? r.id : id);
+    }
     if (a === 'persst') { e.preventDefault(); if (aktPlan().pers) persStelleDrawer(el.dataset.s || ''); return; }
     if (a === 'perseinr') {
       const p = aktPlan(); if (!planDarf(p) || p.pers) return;
@@ -4758,7 +5248,7 @@
         verteile(sum(alt.slice(von, bis + 1)), gew).forEach((v, x) => pAendere(p, e2, id, von + x, v));
         if (pSammel.length) pLogP(p, pName(e2, id) + ' ' + txt + ': ' + (el.dataset.v === 'gleich' ? 'gleichmäßig' : 'nach Saisonkurve') + ' verteilt', Object.assign({ keys: pSammel }, anp ? { grund } : {}));
       }
-      pSammel = null; planGeaendert(); render(); return;
+      leistRechnen(p); pSammel = null; planGeaendert(); render(); return;
     }
     if (a === 'pproz' || a === 'pvert') {
       if (gesperrt() || !S.pz || !ZEILEN[S.pz]) return;
@@ -4828,7 +5318,7 @@
       const anp = e2 === 'r' && id.endsWith('|anp'), grund = (S.pGrund || '').trim();
       if (anp && !grund) { S.pz = 'r:' + id; S.pHinweis = 'Bitte zuerst den Grund der Anpassung eintragen, dann den Betrag.'; render(); const g = document.getElementById('p-grund'); if (g) g.focus(); return; }
       if (anp && !p.z[id]) p.z[id] = { konto: id.split('|')[0], k1: '', k2: '', anp: 1, w: nullen() };
-      const alt = pWert(p, e2, id, j); pSammel = []; pAendere(p, e2, id, j, v);
+      const alt = pWert(p, e2, id, j); pSammel = []; pAendere(p, e2, id, j, v); leistRechnen(p);
       if (pSammel.length) { pLogP(p, pName(e2, id) + ' · ' + M[pI0(p.jahr) + j].kurz + ': ' + z0(alt) + ' → ' + z0(v), Object.assign({ keys: pSammel }, anp ? { grund } : {})); planGeaendert(); S.pHinweis = ''; }
       pSammel = null; render(); return;
     }
@@ -4840,6 +5330,37 @@
       const mk = 'pers:' + st.id + ':' + j; if (!p.meta[mk]) p.meta[mk] = { von: persK(alt) + ' Köpfe' }; Object.assign(p.meta[mk], { wer: ich().name, am: jetzt() });
       st.koepfe[j] = neu; pLogP(p, 'Personal: ' + st.bez + ' · ' + M[pI0(p.jahr) + j].kurz + ': ' + persK(alt) + ' → ' + persK(neu) + ' Köpfe', { keys: ['pers:' + st.id] });
       persRechnen(p); planGeaendert(); render(); return;
+    }
+    if (el.dataset.lm || el.dataset.lr || el.dataset.lf || el.dataset.lpreis) {
+      const p = aktPlan(); if (!planDarf(p) || !p.leist) { render(); return; }
+      const L = p.leist, t = el.value.replace('%', '').trim(), mon = (j) => M[pI0(p.jahr) + j].kurz;
+      const setze = (mk, von, txt, keys, fn) => { if (!p.meta[mk]) p.meta[mk] = { von }; Object.assign(p.meta[mk], { wer: ich().name, am: jetzt() }); fn(); pLogP(p, txt, { keys }); leistRechnen(p); planGeaendert(); };
+      if (el.dataset.lm) {
+        const l = L.leistungen.find((x) => x.id === el.dataset.lm), j = +el.dataset.j, v = zahlAus(t || 'x'); if (!l || l.reihe) { render(); return; }
+        if (v == null || v < 0) { render(); alertHint('Bitte eine Menge ab 0 angeben.'); return; }
+        const alt = +l.menge[j] || 0, neu = Math.round(v * 100) / 100; if (alt !== neu) setze('leist:' + l.id + ':' + j, leistMz(alt) + ' ' + (l.einheit === '{W}' ? WS() : l.einheit), 'Leistung „' + l.bez + '“ · ' + mon(j) + ': Menge ' + leistMz(alt) + ' → ' + leistMz(neu), ['leist:' + l.id], () => { l.menge[j] = neu; });
+      } else if (el.dataset.lr) {
+        const key = el.dataset.lr, d = +el.dataset.d || 0, j = +el.dataset.j, v = zahlAus(t || 'x'), rr = (L.reihen[key] = L.reihen[key] || { w: [] }), def = (leistB().tr[key] || {}).def;
+        if (!def || reiheArt(def) !== 'eingabe') { render(); return; }
+        if (v == null || v < 0) { render(); alertHint('Bitte einen Wert ab 0 angeben.'); return; }
+        rr.w[d] = rr.w[d] || nullen(); const alt = +rr.w[d][j] || 0, rd = Math.pow(10, def.nk || 0), neu = Math.round(v * rd) / rd;
+        const dn = def.dim ? ' · ' + leistB().dimensionen[def.dim].werte[d] : '';
+        if (alt !== neu) setze('leistr:' + key + '|' + d + ':' + j, leistMz(alt), 'Betriebsdaten: ' + def.name + dn + ' · ' + mon(j) + ': ' + leistMz(alt) + ' → ' + leistMz(neu), ['leistr:' + key], () => { rr.w[d][j] = neu; });
+      } else if (el.dataset.lf) {
+        const key = el.dataset.lf, d = +el.dataset.d || 0, v = zahlAus(t || 'x'), def = (leistB().tr[key] || {}).def;
+        if (!def || reiheArt(def) !== 'faktor') { render(); return; }
+        if (v == null || v < -1000 || v > 100000) { render(); alertHint('Bitte einen Faktor in Prozent angeben.'); return; }
+        const rr = (L.reihen[key] = L.reihen[key] || {}), n = def.dim ? leistB().dimensionen[def.dim].werte.length : 1; rr.f = rr.f || Array.from({ length: n }, (_, x) => jeD(def.f, x, 1));
+        const alt = +rr.f[d], neu = Math.round(v * 10000) / 1000000; const dn = def.dim ? ' · ' + leistB().dimensionen[def.dim].werte[d] : '';
+        if (alt !== neu) setze('leistf:' + key + '|' + d, pct(alt), 'Betriebsdaten: ' + def.name + dn + ' Faktor ' + pct(alt) + ' → ' + pct(neu), ['leistr:' + key], () => { rr.f[d] = neu; });
+      } else {
+        const k = el.dataset.lpreis, pr = L.preise[k], alt = { p: +pr.p || 0, ab: +pr.ab || 0 };
+        if (el.dataset.f === 'p') { const v = zahlAus(t || '0'); if (v == null || v < -50 || v > 100) { render(); alertHint('Bitte eine Preisänderung zwischen −50 und 100 % angeben.'); return; } pr.p = Math.round(v * 10) / 10; }
+        else pr.ab = +el.value || 0;
+        const was = k === 'vk' ? 'Verkaufspreise' : 'Materialpreise je Einheit';
+        if (pr.p !== alt.p || pr.ab !== alt.ab) { pLogP(p, was + ' ' + nf1.format(alt.p) + ' % ab ' + MLANG_(pI0(p.jahr) + alt.ab) + ' → ' + nf1.format(pr.p) + ' % ab ' + MLANG_(pI0(p.jahr) + pr.ab), { keys: ['leist:preise'] }); leistRechnen(p); planGeaendert(); }
+      }
+      render(); return;
     }
     if (el.dataset.ptarif) {
       const p = aktPlan(); if (!planDarf(p) || !p.pers) { render(); return; }
@@ -4909,6 +5430,7 @@
       const jw = keys.map((k) => sum(g.z[k].w)), teile = verteile(v, jw.some((x) => x) ? jw : keys.map(() => 1));
       pSammel = [];
       keys.forEach((k, n) => { const z = g.z[k]; verteile(teile[n], z.w.some((x) => x) ? z.w : b.w || Array(12).fill(1)).forEach((x, j) => pSetze(g, k, j, x)); });
+      leistRechnen(g);
       pLogP(g, 'Budget ' + b.code + ' · ' + KA()[ka] + ': ' + eur(alt) + ' → ' + eur(v) + (g.status === 'frei' ? ' (nach Freigabe)' : ''), Object.assign({ keys: pSammel, bud: { b: id, ka } }, grund ? { grund } : {}));
       pSammel = null; planGeaendert(); protokoll('Budget ' + b.code + ' ' + KA()[ka] + ' → ' + eur(v) + (grund ? ' (' + grund + ')' : '')); render(); budgetDrawer(id); return;
     }

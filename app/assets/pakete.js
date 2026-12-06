@@ -578,5 +578,46 @@
 
   // Musterdaten laufen mit dem Kalender mit (zeit.js): nächste Termine der Partner und Anlagenverkäufe je Monat
   (function zeit(o) { Object.entries(o || {}).forEach(([k, v]) => { if (k === 'partnerStamm' || k === 'verkauf') window.DELTA_ZEIT.verschiebe(v); else if (v && typeof v === 'object' && !Array.isArray(v)) zeit(v); }); })(PAKETE);
+  // =====================================================================
+  // Leistungen für den Teilplan Leistung und Mengen (Musterpläne und Einrichtung aus den Planzeilen)
+  //   LS(Bezeichnung, Einheit, Anteil am Umsatz, { reihe: [Datenreihe, Dimensionswert] oder preis: Ø-Preis als Startwert,
+  //      mat: { Konto: [Art 'einheit' | 'quote', Gewicht] } })
+  //   Delta stimmt Preise und Material auf die Planzeilen ab: Umsatz je Leistung = Anteil × Umsatz laut Plan, Preis = Umsatz / Menge;
+  //   Material je Konto = Jahreswert laut Plan, verteilt nach Gewicht × Umsatz der Leistung. Konten ohne Bezug zu den Leistungen
+  //   (z. B. Energie, erhaltene Skonti) bleiben Zeilen des Ergebnisplans.
+  // =====================================================================
+  const LS = (bez, einheit, anteil, o) => Object.assign({ bez, einheit, anteil }, o);
+  PAKETE.metall.leistungen = [
+    LS('Laserteile und Zuschnitte', 'Stk', 0.22, { reihe: ['gutmenge', 0], mat: { '5100': ['einheit', 1.25], '5900': ['quote', 0.3] } }),
+    LS('Stanz- und Biegeteile', 'Stk', 0.24, { reihe: ['gutmenge', 1], mat: { '5100': ['einheit', 1.1], '5900': ['quote', 0.6] } }),
+    LS('Schweißbaugruppen', 'Stk', 0.34, { reihe: ['gutmenge', 2], mat: { '5100': ['einheit', 0.9], '5900': ['quote', 1.2] } }),
+    LS('Montierte Baugruppen', 'Stk', 0.2, { reihe: ['gutmenge', 3], mat: { '5100': ['einheit', 0.8], '5900': ['quote', 1.6] } })
+  ];
+  PAKETE.weiter.leistungen = [
+    LS('Bearbeitete Aluminiumprofile', 'kg', 0.4, { reihe: ['gutteil_menge', 0], mat: { '5100': ['einheit', 1.0], '5900': ['quote', 1.5], '5800': ['quote', 1] } }),
+    LS('Rohrbaugruppen', 'kg', 0.27, { reihe: ['gutteil_menge', 1], mat: { '5100': ['einheit', 1.0], '5900': ['quote', 0.6], '5800': ['quote', 1] } }),
+    LS('Blechteile', 'kg', 0.25, { reihe: ['gutteil_menge', 2], mat: { '5100': ['einheit', 1.0], '5900': ['quote', 0.8], '5800': ['quote', 1] } }),
+    LS('Zukaufteile und Handelsware', 'kg', 0.08, { reihe: ['gutteil_menge', 3], mat: { '5100': ['einheit', 1.3], '5800': ['quote', 1] } })
+  ];
+  PAKETE.handel.leistungen = [
+    LS('Laufen und Fitness', 'Stk', 0.28, { preis: 54, mat: { '5200': ['quote', 0.936], '5800': ['quote', 1] } }),
+    LS('Outdoor und Wandern', 'Stk', 0.26, { preis: 89, mat: { '5200': ['quote', 0.954], '5800': ['quote', 1] } }),
+    LS('Teamsport', 'Stk', 0.18, { preis: 32, mat: { '5200': ['quote', 1.089], '5800': ['quote', 1] } }),
+    LS('Rad', 'Stk', 0.16, { preis: 640, mat: { '5200': ['quote', 1.113], '5800': ['quote', 1] } }),
+    LS('Bademode und Sonstiges', 'Stk', 0.12, { preis: 29, mat: { '5200': ['quote', 0.967], '5800': ['quote', 1] } })
+  ];
+  PAKETE.ecom.leistungen = [
+    LS('Verkauf eigener Shop', 'Best', 0.46, { reihe: ['bestellungen', 0], mat: { '5200': ['quote', 1], '5800': ['quote', 1.1] } }),
+    LS('Verkauf Amazon', 'Best', 0.31, { reihe: ['bestellungen', 1], mat: { '5200': ['quote', 1], '5800': ['quote', 0.8] } }),
+    LS('Verkauf OTTO Market', 'Best', 0.14, { reihe: ['bestellungen', 2], mat: { '5200': ['quote', 1], '5800': ['quote', 1] } }),
+    LS('Verkauf eBay', 'Best', 0.09, { reihe: ['bestellungen', 3], mat: { '5200': ['quote', 1], '5800': ['quote', 1] } })
+  ];
+  PAKETE.handwerk.leistungen = [
+    LS('Heizung und Sanierung', 'h', 0.44, { reihe: ['produktive_stunden', 0], mat: { '5100': ['quote', 1.1], '5900': ['quote', 0.9] } }),
+    LS('Neubau und Bauträger', 'h', 0.26, { reihe: ['produktive_stunden', 1], mat: { '5100': ['quote', 1.0], '5900': ['quote', 1.5] } }),
+    LS('Bad', 'h', 0.18, { reihe: ['produktive_stunden', 2], mat: { '5100': ['quote', 1.0], '5900': ['quote', 0.8] } }),
+    LS('Kundendienst', 'h', 0.12, { reihe: ['produktive_stunden', 3], mat: { '5100': ['quote', 0.6], '5900': ['quote', 0.2] } })
+  ];
+
   window.DELTA_PAKETE = { PAKETE, formel };
 })();
