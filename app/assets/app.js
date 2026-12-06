@@ -218,11 +218,15 @@
     if (mo.key !== D.BANK_ENDE) d.wiederholungen.filter((w) => blatt.includes(w.kat) && (w.rhythmus === 'monatlich' || [2, 5, 8, 11].includes(mo.m))).forEach((w) => posten.push({ datum: String(w.tag).padStart(2, '0') + '.' + String(mo.m + 1).padStart(2, '0') + '.' + mo.y, text: w.name, quelle: 'Wiederholung ' + w.rhythmus, betrag: Math.abs(liqWert(w.kat, i)), sicher: true }));
     const bekannt = sum(posten.map((p) => p.betrag));
     const rest = wert - bekannt;
+    // Einzahlungen von Kunden und Auszahlungen an Lieferanten folgen dem Teilplan Working Capital der Grundlage
+    const wcK = d.wc && d.wc.fc[i] ? blatt.filter((b) => (b === 'kunden' && isFinite(d.wc.fc[i].kunden)) || (b === 'lieferanten' && isFinite(d.wc.fc[i].lief))) : [];
+    const restHerk = wcK.length && wcK.length === blatt.length ? 'Teilplan Working Capital' : 'aus Planung / Szenario';
+    const wcLinks = wcK.length ? '<p class="small" style="margin-top:6px">' + wcK.map((b) => '<span class="click" ' + attr({ act: 'wcw', k: b === 'kunden' ? 'kunden' : 'lief', i }) + '>' + (b === 'kunden' ? 'Einzahlungen von Kunden' : 'Auszahlungen an Lieferanten') + ' ' + mo.kurz + ' laut Teilplan Working Capital: Herleitung</span>').join(' · ') + (S.szen !== 'haupt' ? ' (Hauptszenario; das Szenario verändert den Wert mit seinem Faktor)' : '') + '</p>' : '';
     drawer(titel, 'Prognose · ' + S.szen.replace('haupt', 'Hauptszenario').replace('opt', 'Optimistisch').replace('pess', 'Pessimistisch') + ' · ' + eur(wert),
       '<table class="t"><thead><tr><th class="l">Fällig</th><th class="l">Bezeichnung</th><th class="l">Herkunft</th><th class="l">Sicherheit</th><th>Betrag</th></tr></thead><tbody>' +
       posten.sort((a, b) => a.datum.split('.').reverse().join('').localeCompare(b.datum.split('.').reverse().join(''))).map((p) => '<tr><td class="l">' + p.datum + '</td><td class="l">' + esc(p.text) + '</td><td class="l small">' + p.quelle + '</td><td class="l">' + (p.sicher ? '<span class="badge gr">sicher</span>' : '<span class="badge gb">unsicher</span>') + '</td><td>' + eur2(p.betrag) + '</td></tr>').join('') +
-      '<tr><td class="l">' + mo.kurz + '</td><td class="l">Planwert ohne Einzelposten</td><td class="l small">aus Planung / Szenario</td><td class="l"><span class="badge gy">geplant</span></td><td>' + eur2(rest) + '</td></tr>' +
-      '<tr class="s"><td class="l" colspan="4">Summe = Prognosewert</td><td>' + eur2(wert) + '</td></tr></tbody></table><p class="small" style="margin-top:10px">Einzelposten stammen aus offenen Posten (Debitoren, Kreditoren) und angelegten Wiederholungen. Der Rest ist der Planwert des Szenarios.</p>');
+      '<tr><td class="l">' + mo.kurz + '</td><td class="l">Planwert ohne Einzelposten</td><td class="l small">' + restHerk + '</td><td class="l"><span class="badge gy">geplant</span></td><td>' + eur2(rest) + '</td></tr>' +
+      '<tr class="s"><td class="l" colspan="4">Summe = Prognosewert</td><td>' + eur2(wert) + '</td></tr></tbody></table><p class="small" style="margin-top:10px">Einzelposten stammen aus offenen Posten (Debitoren, Kreditoren) und angelegten Wiederholungen. Der Rest ist der Planwert des Szenarios.</p>' + wcLinks);
   }
 
   // ---------- SVG-Diagramm ----------
@@ -929,6 +933,8 @@
     if (!PLS[k]) PLS[k] = { plaene: [BUDJAHR, BUDJAHR + 1].map((y) => planMuster(k, y)) };
     // Teilpläne Investitionen und Finanzierung (auch für Pläne aus einem früheren Stand), Jahr für Jahr wegen der Darlehen
     PLS[k].plaene.filter((p) => !p.inv).sort((a, b) => a.jahr - b.jahr).forEach((p) => teilEinrichten(k, p, PLS[k].plaene.find((x) => x.jahr === p.jahr - 1 && x.grund && x.fin)));
+    // Teilplan Working Capital: Musterpläne aus den Musterdaten, andere Pläne aus der Grundlage ihres Jahres
+    PLS[k].plaene.filter((p) => !p.wc).sort((a, b) => (b.quelle.art === 'muster') - (a.quelle.art === 'muster')).forEach((p) => wcFortschreiben(k, p, p.quelle.art === 'muster' ? null : PLS[k].plaene.find((x) => x.grund && x.wc && x.jahr === p.jahr)));
     return PLS[k];
   }
   const PLAENE = () => planStand().plaene;
@@ -942,13 +948,15 @@
   const pLogP = (p, text, extra) => p.verlauf.unshift(Object.assign({ am: jetzt(), wer: ich().name, text }, extra || {}));
   // Planwerte für data.js: je Konto und Monat die Summe aller Zeilen des Grundlage-Plans (ersetzt die Musterplanwerte)
   function planUeber(m) {
-    const u = {}, liq = {};
+    const u = {}, liq = {}, T = {};
     planStand(m).plaene.filter((p) => p.grund && PJAHRE.includes(p.jahr)).forEach((g) => {
       const i0 = pI0(g.jahr);
       Object.values(g.z).forEach((z) => { if (z.inv) return; const o = u[z.konto] || (u[z.konto] = {}); z.w.forEach((v, j) => { o[i0 + j] = cent((o[i0 + j] || 0) + v); }); });
       if (g.inv) teilLiq(g, liq);
+      Object.assign(T, wcTage(g));
     });
-    return { plan: u, liq };
+    // Working Capital: data.js ruft wcRechnen mit den Konten nach dem Plan-Overlay und den Beständen laut Ist bzw. Musterdaten
+    return { plan: u, liq, wc: Object.keys(T).length ? (ctx) => wcRechnen(T, wcUst(m), ctx) : null };
   }
   // Zeilen und Summen eines Plans
   const pKonten = (key) => Object.values(data().konten).filter((k) => k.zeile === key).sort((a, b) => a.nr.localeCompare(b.nr));
@@ -970,6 +978,7 @@
   const pName = (e, id) => (e === 's' || e === 'z' ? bwaName(id) : e === 'k' ? id + ' ' + ((data().konten[id] || {}).name || '') : id.endsWith('|anp') ? id.split('|')[0] + ' · Anpassung' : id.split('|')[0] + ' · ' + zeilenText(aktPlan().z[id] || {}));
   const mitTeil = (p, keys) => keys.concat(keys.flatMap((k) => teilKeysZeile(p, k)));
   const pKeys = (p, e, id) => (e === 'r' ? mitTeil(p, [id]) : e === 'k' ? mitTeil(p, pZeilenKonto(p, id).map(([k]) => k)) : e === 'z' ? mitTeil(p, pKonten(id).flatMap((k) => pZeilenKonto(p, k.nr).map(([kk]) => kk)))
+    : e === 'tw' ? ({ ford: ['wc:dso'], kunden: ['wc:dso'], vorr: ['wc:dio'], einkauf: ['wc:dio'], vll: ['wc:dpo'], lief: ['wc:dio', 'wc:dpo'], wc: ['wc:dso', 'wc:dio', 'wc:dpo'] }[id] || [])
     : e === 'tiz' || e === 'tia' ? ['inv:' + id] : String(e).startsWith('td') ? ['fin:' + id] : e === 'tb' ? ['tb:' + id] : e === 'ts' ? (id === 'invsum' ? p.inv.items.map((it) => 'inv:' + it.id) : p.fin.darlehen.map((d) => 'fin:' + d.id)) : []);
   const pGeaendert = (p, e, id, j) => pKeys(p, e, id).some((k) => p.meta[k + ':' + j]);
   // Ändern: Zeile direkt; Konto über „ohne KOST“; BWA-Zeile anteilig auf ihre Konten (centgenau, Rest auf das letzte Konto)
@@ -1090,6 +1099,90 @@
     p.fin.darlehen.forEach((d) => { const r = dPlan(d, p.jahr); r.aus.forEach((v, j) => put('kredit_ein', j, v)); r.tilg.forEach((v, j) => put('tilgung', j, v)); });
   }
 
+  // ---------- Teilplan Working Capital (Variante a, Vorgabe 06.12.2026) ----------
+  // Laufzeiten je Monat (Tage) führen Forderungen, Vorräte und Verbindlichkeiten aus Lieferungen und Leistungen; Kunden- und
+  // Lieferantenzahlungen folgen aus Umsatz bzw. Einkauf und der Veränderung der Bestände. Dieselben Definitionen wie die Laufzeiten
+  // der Frühwarnung: Bestand / Wert der letzten drei Monate × 91,25 Tage (A-03), brutto je Konto mit dessen Umsatzsteuersatz (kein Mischsatz).
+  // Im Ergebnisplan sperrt der Teilplan keine Zeile. Liquidität (Plan und Prognose) und Bilanz nach dem letzten Ist folgen der Grundlage.
+  const WC_TAGE = 91.25, WC_ARTEN = [['dso', 'Debitorenlaufzeit'], ['dio', 'Lagerdauer'], ['dpo', 'Kreditorenlaufzeit']];
+  const lzTxt = (v) => (v == null || !isFinite(v) ? '–' : nf1.format(v).replace(/,0$/, ''));
+  // Brutto aus [Konto, netto]-Paaren: je Konto netto × (1 + Satz); fehlt der Satz eines Kontos mit Wert, gibt es keinen Wert (NaN)
+  function wcBrutto(paare, U) {
+    const fehlt = [], teile = paare.filter(([, v]) => Math.abs(v || 0) >= 0.005).map(([nr, v]) => { const s = U[nr]; if (s == null) fehlt.push(nr); return { nr, netto: v, satz: s, brutto: s == null ? NaN : v * (1 + s / 100) }; });
+    return { teile, fehlt, wert: fehlt.length ? NaN : sum(teile.map((t) => t.brutto)) };
+  }
+  // Ein Lauf über Monate (Plan oder Prognose). tage[i] = [Debitorenlaufzeit, Lagerdauer, Kreditorenlaufzeit]; w liefert je Monat
+  // Umsatz brutto (ub), Materialaufwand netto (m) und brutto (mb) und Bestandsveränderungen (best); basis(i) die Bestände am Monatsende,
+  // wo der Lauf sie nicht selbst liefert (Ist bzw. Hochrechnung). Werte centgenau wie in der Datenbank (plan_working_capital).
+  function wcLauf(monate, tage, w, basis) {
+    const out = {}, lz = (v) => (v == null || v === '' || !isFinite(v) ? NaN : +v);
+    let vor = null;
+    monate.forEach((i) => {
+      const t = tage[i] || [], x = { i, dso: t[0], dio: t[1], dpo: t[2] }, r3 = (f) => [f(i - 2), f(i - 1), f(i)].map(cent);
+      const ausLauf = (k) => !!(vor && vor.i === i - 1 && isFinite(vor[k]));
+      x.vorLauf = { ford: ausLauf('ford'), vorr: ausLauf('vorr'), vll: ausLauf('vll') }; x.vor = {};
+      ['ford', 'vorr', 'vll'].forEach((k) => { x.vor[k] = x.vorLauf[k] ? vor[k] : cent(basis(i - 1)[k]); });
+      x.ubM = r3(w.ub); x.mM = r3(w.m); x.mbM = r3(w.mb);
+      x.ub = x.ubM[2]; x.m = x.mM[2]; x.mb = x.mbM[2]; x.best = cent(w.best(i));
+      x.ub3 = cent(sum(x.ubM)); x.m3 = cent(sum(x.mM)); x.mb3 = cent(sum(x.mbM));
+      x.ford = cent(x.ub3 * lz(x.dso) / WC_TAGE); x.vorr = cent(x.m3 * lz(x.dio) / WC_TAGE); x.vll = cent(x.mb3 * lz(x.dpo) / WC_TAGE);
+      x.q = x.m3 ? x.mb3 / x.m3 : 1;                                               // brutto/netto des Materialaufwands der drei Monate
+      x.einkauf = cent(x.m + x.vorr - x.vor.vorr - x.best);
+      x.aufbauB = cent((x.einkauf - x.m) * x.q);                                    // Veränderung der Vorräte (Einkauf − Verbrauch), brutto
+      x.einkaufB = cent(x.mb + x.aufbauB);
+      x.kunden = cent(x.ub + x.vor.ford - x.ford);
+      x.lief = cent(x.einkaufB + x.vor.vll - x.vll);
+      x.wc = cent(x.ford + x.vorr - x.vll);
+      out[i] = x; vor = x;
+    });
+    return out;
+  }
+  // Umsatzsteuersätze der Erlös- und Materialkonten eines Mandanten (Stammdaten, sonst Kontenrahmen, sonst fehlt)
+  const wcUst = (m) => { const U = {}; Object.values(roh(m).konten).forEach((k) => { if (k.zeile === 'ums' || k.zeile === 'mat') U[k.nr] = ustSatz(k.nr, m).satz; }); return U; };
+  // Laufzeiten eines Plans je Monatsindex (nur Monate mit mindestens einer Angabe)
+  function wcTage(p) {
+    const T = {}, i0 = pI0(p.jahr); if (!p.wc) return T;
+    for (let j = 0; j < 12; j++) { const t = WC_ARTEN.map(([k]) => (p.wc[k][j] == null ? null : +p.wc[k][j])); if (t.some((v) => v != null)) T[i0 + j] = t; }
+    return T;
+  }
+  // Werte je Konto und Monat: im Planjahr aus dem Plan, davor Ist bzw. Prognose (Hochrechnung)
+  const wcIstFc = (k, j) => (k.ist[j] != null ? k.ist[j] : k.fc[j]) || 0;
+  function wcZugriff(konten, wert, U) {
+    const ks = {}; ['ums', 'mat', 'best'].forEach((z) => { ks[z] = Object.values(konten).filter((k) => k.zeile === z); });
+    return { ub: (j) => wcBrutto(ks.ums.map((k) => [k.nr, wert(k, j)]), U).wert, m: (j) => sum(ks.mat.map((k) => wert(k, j))), mb: (j) => wcBrutto(ks.mat.map((k) => [k.nr, wert(k, j)]), U).wert, best: (j) => sum(ks.best.map((k) => wert(k, j))) };
+  }
+  // Für data.js: Prognose nach dem letzten Ist (ein Lauf über alle Grundlagen) und Plan je Grundlage (Anfangsbestand aus Ist bzw. Prognose)
+  function wcRechnen(T, U, ctx) {
+    const { konten, iEnde: ie, basis } = ctx, monate = Object.keys(T).map(Number).sort((a, b) => a - b);
+    const fc = wcLauf(monate.filter((i) => i > ie), T, wcZugriff(konten, wcIstFc, U), basis);
+    const welt = (j) => { const x = j > ie ? fc[j] : null, b = basis(j), w = (k) => (x && isFinite(x[k]) ? x[k] : b[k]); return { ford: w('ford'), vorr: w('vorr'), vll: w('vll') }; };
+    const plan = {};
+    [...new Set(monate.map((i) => M[i].y))].forEach((y) => { const i0 = pI0(y); Object.assign(plan, wcLauf(monate.filter((i) => M[i].y === y), T, wcZugriff(konten, (k, j) => (j >= i0 ? k.plan[j] || 0 : wcIstFc(k, j)), U), welt)); });
+    return { fc, plan, tage: T, U };
+  }
+  // Lauf eines beliebigen Plans für den Reiter Working Capital; die Grundlage zeigt genau die Werte aus Liquidität und Bilanz
+  const WCC = new WeakMap();
+  function wcFuerPlan(p) {
+    const d = data(), c = WCC.get(d) || {}; WCC.set(d, c);
+    if (c[p.id]) return c[p.id];
+    const i0 = pI0(p.jahr), T = wcTage(p);
+    if (p.grund && d.wc && Object.keys(T).every((i) => d.wc.plan[i])) { const out = {}; Object.keys(T).forEach((i) => { out[i] = d.wc.plan[i]; }); return (c[p.id] = out); }
+    const w = wcZugriff(d.konten, (k, j) => (j >= i0 ? pKt(p, k.nr, j - i0) : wcIstFc(k, j)), wcUst(S.mandant));
+    return (c[p.id] = wcLauf(Object.keys(T).map(Number).sort((a, b) => a - b), T, w, (j) => d.bilanz[j]));
+  }
+  // Startwerte: je Monat die Laufzeit laut Ist; Monate nach dem letzten Ist übernehmen die Laufzeit des letzten Ist-Monats. Eine Nachkommastelle.
+  function wcStart(m, y) {
+    const r = roh(m), U = wcUst(m), w = wcZugriff(r.konten, wcIstFc, U), i0 = pI0(y), out = { dso: [], dio: [], dpo: [] };
+    const s3 = (f, i) => cent(f(i)) + cent(f(i - 1)) + cent(f(i - 2)), q = (a, n) => (n && isFinite(n) ? Math.round(a / n * WC_TAGE * 10) / 10 : null);
+    for (let j = 0; j < 12; j++) { const i = Math.min(i0 + j, iIst), b = r.bilanz[i]; out.dso.push(q(b.ford, s3(w.ub, i))); out.dio.push(q(b.vorr, s3(w.m, i))); out.dpo.push(q(b.vll, s3(w.mb, i))); }
+    return out;
+  }
+  // Teilplan eines Plans ohne Working Capital: aus der Grundlage (Kalendermonat), sonst Startwerte
+  function wcFortschreiben(m, p, g) {
+    if (g && g.wc && g !== p) { p.wc = { dso: g.wc.dso.slice(), dio: g.wc.dio.slice(), dpo: g.wc.dpo.slice(), quelle: 'aus „' + g.titel + '“ (' + g.jahr + ') je Kalendermonat übernommen' }; return; }
+    p.wc = Object.assign(wcStart(m, p.jahr), { quelle: (p.quelle.art === 'muster' ? 'Musterdaten: ' : '') + 'Laufzeit je Monat laut Ist, nach dem letzten Ist-Monat (' + M[iIst].kurz + ') dessen Laufzeit' });
+  }
+
   // ---------- Oberfläche der Teilpläne Investitionen und Finanzierung ----------
   const ANL_NAMEN = { '0135': 'EDV-Software', '0440': 'Maschinen', '0690': 'Sonstige Betriebs- und Geschäftsausstattung' };
   const anlKonten = (p) => { const k = {}; Object.values(PKB().ka).forEach((v) => { if (+v[1] < 1000) k[v[1]] = ANL_NAMEN[v[1]] || v[0]; }); ['0440', '0690', '0135'].forEach((x) => { if (!k[x]) k[x] = ANL_NAMEN[x]; }); p.inv.items.forEach((it) => { if (!k[it.konto]) k[it.konto] = ANL_NAMEN[it.konto] || 'Anlagekonto'; }); return k; };
@@ -1149,6 +1242,129 @@
       '<tr class="s"><td class="l">Restschuld Monatsende <span class="small">→ Bilanz</span></td>' + teilHkZellen(p, 'ts', 'restsum', teilArr(p, 'ts', 'restsum'), true) + '</tr></tbody></table></div>';
     return dl + mw;
   }
+  // ---------- Oberfläche Teilplan Working Capital ----------
+  const WC_ZEILEN = { ub: 'Umsatz brutto', ford: 'Forderungen aus Lieferungen und Leistungen', kunden: 'Einzahlungen von Kunden', m: 'Materialaufwand netto', vorr: 'Vorräte', einkauf: 'Einkauf netto', mb: 'Materialaufwand brutto', vll: 'Verbindlichkeiten aus Lieferungen und Leistungen', lief: 'Auszahlungen an Lieferanten', wc: 'Working Capital' };
+  const WC_STAND = ['ford', 'vorr', 'vll', 'wc'];                                     // Bestände: Jahreswert = Stand 31.12.
+  // Laufzeit ändern; Ausgangswert und Änderung für Verlauf und bronzene Ecke festhalten
+  function wcSetze(p, k, j, v) {
+    const alt = p.wc[k][j]; if ((alt == null && v == null) || (alt != null && v != null && Math.round(alt * 10) === Math.round(v * 10))) return 0;
+    const mk = 'wc:' + k + ':' + j; if (!p.meta[mk]) p.meta[mk] = { von: alt == null ? '–' : lzTxt(alt) + ' Tage', vonW: alt };
+    Object.assign(p.meta[mk], { wer: ich().name, am: jetzt() }); p.wc[k][j] = v; return 1;
+  }
+  // Erlös- und Materialkonten mit Wert, aber ohne Umsatzsteuersatz (im Planjahr und in den zwei Monaten davor)
+  function wcLuecken(p) {
+    const d = data(), U = wcUst(S.mandant), i0 = pI0(p.jahr), out = { ums: [], mat: [] };
+    Object.values(d.konten).forEach((k) => { if ((k.zeile !== 'ums' && k.zeile !== 'mat') || U[k.nr] != null) return; for (let i = i0 - 2; i < i0 + 12; i++) { if (Math.abs(i >= i0 ? pKt(p, k.nr, i - i0) : wcIstFc(k, i)) >= 0.005) { out[k.zeile].push(k.nr); break; } } });
+    return out;
+  }
+  function wcGrid(p) {
+    const ed = planDarf(p), i0 = pI0(p.jahr), mo = M.slice(i0, i0 + 12), R = wcFuerPlan(p), x = (j) => R[i0 + j] || null, dis = ed ? '' : ' readonly';
+    const ein = (k, name) => { const sel = S.pz === 'w:' + k; return '<tr' + (sel ? ' class="psel"' : '') + '><td class="l"><button class="pname" ' + attr({ act: 'pzeile', k: 'w:' + k }) + ' aria-pressed="' + sel + '" title="Zeile als Ganzes anpassen">' + name + '</button></td>' +
+      mo.map((m, j) => { const mk = 'wc:' + k + ':' + j, man = !!p.meta[mk], v = p.wc[k][j]; return '<td><input class="cell' + (man ? ' man' : '') + '" ' + attr({ tw: k, j }) + ' value="' + (v == null ? '' : lzTxt(v)) + '" inputmode="decimal" aria-label="' + esc(name + ' ' + m.kurz + ' in Tagen') + '"' + (man ? ' title="' + esc(teilTip(p, mk)) + '"' : ed ? ' title="Tage eingeben"' : '') + dis + '></td>'; }).join('') + '<td class="small">Tage</td></tr>'; };
+    const ber = (k, name, ziel, fett) => {
+      const w = mo.map((_, j) => (x(j) ? x(j)[k] : NaN)), jahr = WC_STAND.includes(k) ? w[11] : sum(w), z = (v) => (isFinite(v) ? z0(v) : '–');
+      return '<tr' + (fett ? ' class="s"' : '') + '><td class="l">' + name + (ziel ? ' <span class="small">→ ' + ziel + '</span>' : '') + '</td>' + w.map((v, j) => '<td class="click" ' + attr({ act: 'phk', p: p.id, e: 'tw', id: k, j }) + ' title="Herkunft anzeigen">' + z(v) + '</td>').join('') +
+        '<td class="click" ' + attr({ act: 'phk', p: p.id, e: 'tw', id: k, j: 'jahr' }) + ' title="Herkunft anzeigen"><b>' + z(jahr) + '</b></td></tr>';
+    };
+    const kopf = (t, s) => '<tr class="h"><td class="l" colspan="14"><b>' + t + '</b>' + (s ? ' <span class="small">· ' + s + '</span>' : '') + '</td></tr>';
+    let h = kopf('Laufzeiten', 'Tage je Monat, wie in der Frühwarnung: Bestand / Wert der letzten drei Monate × 91,25') + WC_ARTEN.map(([k, n]) => ein(k, n)).join('');
+    h += kopf('Forderungen und Kundeneinzahlungen') + ber('ub', 'Umsatz brutto <span class="small">aus dem Ergebnisplan</span>') + ber('ford', 'Forderungen aus LuL am Monatsende', 'Bilanz') + ber('kunden', 'Einzahlungen von Kunden', 'Liquidität', true);
+    h += kopf('Vorräte und Einkauf') + ber('m', 'Materialaufwand netto <span class="small">aus dem Ergebnisplan</span>') + ber('vorr', 'Vorräte am Monatsende', 'Bilanz') + ber('einkauf', 'Einkauf netto');
+    h += kopf('Verbindlichkeiten und Lieferantenzahlungen') + ber('mb', 'Materialaufwand brutto') + ber('vll', 'Verbindlichkeiten aus LuL am Monatsende', 'Bilanz') + ber('lief', 'Auszahlungen an Lieferanten', 'Liquidität', true);
+    h += kopf('Gebundenes Kapital') + ber('wc', 'Working Capital am Monatsende <span class="small">Forderungen + Vorräte − Verbindlichkeiten</span>', '', true);
+    const lu = wcLuecken(p), luTxt = [['ums', 'Erlöskonto', 'Forderungen und Einzahlungen von Kunden'], ['mat', 'Materialkonto', 'Verbindlichkeiten und Auszahlungen an Lieferanten']].filter(([z]) => lu[z].length)
+      .map(([z, n, f]) => 'Umsatzsteuersatz fehlt für ' + n + ' ' + lu[z].join(', ') + ': ' + f + ' rechnet Delta nicht aus dem Teilplan.').join(' ');
+    const info = '<p class="small" style="margin:0 0 10px;line-height:1.5">Der Teilplan führt Forderungen, Vorräte und Verbindlichkeiten aus Lieferungen und Leistungen. Einzahlungen von Kunden und Auszahlungen an Lieferanten in der Liquiditätsplanung folgen daraus, im Plan und in der Prognose nach dem letzten Ist, die Bilanz ebenso. Im Ergebnisplan bleiben Umsatz und Material Eingaben. ' +
+      (p.grund ? 'Plan „' + esc(p.titel) + '“ ist Grundlage ' + p.jahr + ' und wirkt auf Liquidität und Bilanz.' : 'Dieser Plan wirkt auf Liquidität und Bilanz, sobald er Grundlage ist.') + '</p>';
+    return info + (luTxt ? '<div class="hint wn" style="margin-bottom:10px">' + esc(luTxt) + ' <a href="#/daten">In den Stammdaten festlegen</a>; bis dahin rechnen Liquidität und Bilanz ohne den Teilplan.</div>' : '') +
+      '<div class="tbox"><table class="t ptab tplan">' + teilKopf(p) + '<tbody>' + h + '</tbody></table></div>';
+  }
+  // Verweise in der Herkunft: im Planjahr auf den Teilplan, sonst auf Bilanz, Prognose bzw. Konten
+  function wcLink(q, art, i) {
+    if (q.p && i >= q.i0 && i < q.i0 + 12) return attr({ act: 'phk', p: q.p.id, e: 'tw', id: art, j: i - q.i0 });
+    if (WC_STAND.includes(art) && art !== 'wc') return attr({ act: 'bil', k: art, i });
+    if (['ub', 'm', 'mb'].includes(art)) return attr({ act: 'wcb', z: art, i });
+    return attr({ act: 'wcw', k: art, i });
+  }
+  const wcMon = (q, i) => M[i].lang + (q.p && i >= q.i0 ? '' : i <= iIst ? ' <span class="small">(Ist)</span>' : ' <span class="small">(Prognose)</span>');
+  // Bestandteile einer Größe; Beträge ganzzahlig mit Rundungsrest in der letzten Zeile, Summe = angeklickter Wert
+  function wcHkInhalt(x, id, q) {
+    const i = x.i, L = (a, j) => wcLink(q, a, j);
+    const vorL = (k) => (x.vorLauf[k] ? L(k, i - 1) : attr({ act: 'bil', k, i: i - 1 }));
+    const fertig = (o, teile) => { const g = ganzMitRest(teile.map((t) => t[1]), x[id]); o.zeilen = teile.map((t, n) => ({ zellen: [t[0], eur(g[n])], act: t[2] || '' })); o.summe = x[id]; return o; };
+    const lz = { ford: ['dso', 'Debitorenlaufzeit', 'Umsatz brutto', 'ub', x.ubM, x.ub3], vorr: ['dio', 'Lagerdauer', 'Materialaufwand netto', 'm', x.mM, x.m3], vll: ['dpo', 'Kreditorenlaufzeit', 'Materialaufwand brutto', 'mb', x.mbM, x.mb3] }[id];
+    if (lz) {
+      const [k, nm, bn, ba, werte, s3] = lz, t = x[k], g = ganzMitRest(werte.map((v) => v * (+t || 0) / WC_TAGE), x[id]);
+      return { formel: '<b>' + WC_ZEILEN[id] + ' am Monatsende</b> = ' + bn + ' der letzten drei Monate × ' + nm + ' / 91,25 Tage = ' + eur(s3) + ' × ' + lzTxt(t) + ' / 91,25',
+        kopf: ['Monat', bn, 'Anteil (× ' + lzTxt(t) + ' / 91,25)'], zeilen: [i - 2, i - 1, i].map((j, n) => ({ zellen: [wcMon(q, j), eur(werte[n]), eur(g[n])], act: L(ba, j) })), summe: x[id], summeLabel: '= ' + WC_ZEILEN[id],
+        nach: '<p class="small" style="margin-top:8px">' + nm + ' ' + M[i].kurz + ': <b>' + lzTxt(t) + ' Tage</b> · ' + esc(q.lzQuelle ? q.lzQuelle(k, i) : '') + '</p>' };
+    }
+    if (id === 'kunden') return fertig({ formel: '<b>Einzahlungen von Kunden</b> = Umsatz brutto + Forderungen am Ende des Vormonats − Forderungen am Monatsende' },
+      [['+ Umsatz brutto ' + M[i].kurz, x.ub, L('ub', i)], ['+ Forderungen ' + M[i - 1].kurz + (x.vorLauf.ford ? '' : i - 1 <= iIst ? ' (Ist)' : ' (Prognose)'), x.vor.ford, vorL('ford')], ['− Forderungen ' + M[i].kurz, -x.ford, L('ford', i)]]);
+    if (id === 'einkauf') return fertig({ formel: '<b>Einkauf netto</b> = Materialaufwand + Vorräte am Monatsende − Vorräte am Ende des Vormonats' + (x.best ? ' − Bestandsveränderungen (fertige und unfertige Erzeugnisse, Ergebnisplan)' : '') },
+      [['+ Materialaufwand netto ' + M[i].kurz, x.m, L('m', i)], ['+ Vorräte ' + M[i].kurz, x.vorr, L('vorr', i)], ['− Vorräte ' + M[i - 1].kurz + (x.vorLauf.vorr ? '' : i - 1 <= iIst ? ' (Ist)' : ' (Prognose)'), -x.vor.vorr, vorL('vorr')]].concat(x.best ? [['− Bestandsveränderungen laut Ergebnisplan', -x.best, '']] : []));
+    if (id === 'lief') return fertig({ formel: '<b>Auszahlungen an Lieferanten</b> = Materialaufwand brutto + Veränderung der Vorräte brutto + Verbindlichkeiten am Ende des Vormonats − Verbindlichkeiten am Monatsende. Die Vorräte rechnet Delta mit dem Verhältnis brutto zu netto des Materialaufwands der drei Monate auf brutto (' + nf2.format(x.q) + ', aus den Sätzen je Konto).' },
+      [['+ Materialaufwand brutto ' + M[i].kurz, x.mb, L('mb', i)], ['+ Veränderung der Vorräte brutto: (Einkauf − Materialaufwand) × ' + nf2.format(x.q), x.aufbauB, L('einkauf', i)], ['+ Verbindlichkeiten ' + M[i - 1].kurz + (x.vorLauf.vll ? '' : i - 1 <= iIst ? ' (Ist)' : ' (Prognose)'), x.vor.vll, vorL('vll')], ['− Verbindlichkeiten ' + M[i].kurz, -x.vll, L('vll', i)]]);
+    return fertig({ formel: '<b>Working Capital</b> = Forderungen + Vorräte − Verbindlichkeiten aus Lieferungen und Leistungen' }, [['+ Forderungen', x.ford, L('ford', i)], ['+ Vorräte', x.vorr, L('vorr', i)], ['− Verbindlichkeiten', -x.vll, L('vll', i)]]);
+  }
+  // Warum ein Wert fehlt: Laufzeit nicht erfasst oder Umsatzsteuersatz eines Kontos fehlt
+  function wcFehlt(x, id) {
+    const nm = (k) => WC_ARTEN.find((a) => a[0] === k)[1], g = [];
+    const lzk = { ford: ['dso'], kunden: ['dso'], vorr: ['dio'], einkauf: ['dio'], vll: ['dpo'], lief: ['dio', 'dpo'], wc: ['dso', 'dio', 'dpo'] }[id] || [];
+    lzk.forEach((k) => { if (x[k] == null || !isFinite(x[k])) g.push(nm(k) + ' ' + M[x.i].kurz + ' ist nicht erfasst'); });
+    if (['ford', 'kunden', 'wc', 'ub'].includes(id) && !isFinite(x.ub3)) g.push('für ein Erlöskonto fehlt der Umsatzsteuersatz');
+    if (['vll', 'lief', 'wc', 'mb'].includes(id) && !isFinite(x.mb3)) g.push('für ein Materialkonto fehlt der Umsatzsteuersatz');
+    return 'Nicht berechenbar: ' + (g.length ? g.join('; ') : 'ein Vorwert fehlt') + '. Liquidität und Bilanz rechnen diesen Monat ohne den Teilplan.';
+  }
+  function wcHkZeigen(x, id, q, titel, sub, quelle, nach) {
+    if (!x) return hkDrawer(titel, sub, { leer: 'Für diesen Monat ist im Teilplan keine Laufzeit erfasst.', quelle });
+    if (['ub', 'm', 'mb'].includes(id)) return wcKontoHk(x.i, id, q, titel, sub, quelle);
+    const o = wcHkInhalt(x, id, q);
+    if (!isFinite(x[id])) return hkDrawer(titel, sub, { formel: o.formel, leer: wcFehlt(x, id), quelle, nach });
+    hkDrawer(titel, sub + ' · ' + eur(x[id]), Object.assign(o, { quelle, nach: (o.nach || '') + (nach || '') }));
+  }
+  // Umsatz bzw. Material eines Monats je Konto: im Planjahr aus dem Plan, sonst Ist bzw. Prognose
+  function wcKontoHk(i, z, q, titel, sub, quelle) {
+    const d = data(), U = wcUst(S.mandant), imPlan = !!(q.p && i >= q.i0), ks = Object.values(d.konten).filter((k) => k.zeile === (z === 'ub' ? 'ums' : 'mat')).sort((a, b) => a.nr.localeCompare(b.nr));
+    const wert = (k) => (imPlan ? pKt(q.p, k.nr, i - q.i0) : wcIstFc(k, i)), kn = (nr) => (d.konten[nr] || {}).name || '';
+    const lk = (nr) => (imPlan ? attr({ act: 'phk', p: q.p.id, e: 'k', id: nr, j: i - q.i0 }) : i <= iIst ? attr({ act: 'pkkto', nr, von: i, bis: i }) : '');
+    const herk = imPlan ? 'laut Plan „' + esc(q.p.titel) + '“' : i <= iIst ? 'laut SuSa' : 'laut Prognose-BWA';
+    if (z === 'm') {
+      const kk = ks.filter((k) => Math.abs(wert(k)) >= 0.005), tot = cent(sum(kk.map(wert))), g = ganzMitRest(kk.map(wert), tot);
+      return hkDrawer(titel, sub + ' · ' + eur(tot), { formel: '<b>Materialaufwand netto</b> = Summe der Materialkonten ' + herk, kopf: ['Konto', 'netto'], zeilen: kk.map((k, n) => ({ zellen: [k.nr + ' ' + esc(k.name), eur(g[n])], act: lk(k.nr) })), summe: tot, quelle });
+    }
+    const b = wcBrutto(ks.map((k) => [k.nr, wert(k)]), U), tot = cent(b.wert), g = isFinite(tot) ? ganzMitRest(b.teile.map((t) => t.brutto), tot) : [];
+    hkDrawer(titel, sub + (isFinite(tot) ? ' · ' + eur(tot) : ''), { breit: true,
+      formel: '<b>Brutto</b> = Summe je Konto: netto ' + herk + ' × (1 + Umsatzsteuersatz des Kontos). Der Satz kommt aus den Stammdaten des Mandanten, sonst aus dem Kontenrahmen; ein Mischsatz wird nicht angenommen.',
+      kopf: ['Konto', 'netto', 'Satz', 'brutto'], zeilen: b.teile.map((t, n) => ({ zellen: [t.nr + ' ' + esc(kn(t.nr)), eur(t.netto), t.satz == null ? '<b class="neg">fehlt</b>' : ustTxt(t.satz), isFinite(t.brutto) ? eur(g[n]) : '–'], act: lk(t.nr) })),
+      summe: isFinite(tot) ? tot : null, summeLabel: '= brutto',
+      nach: b.fehlt.length ? '<p class="small"><b class="neg">Umsatzsteuersatz fehlt für Konto ' + b.fehlt.join(', ') + '.</b> Ohne Satz rechnet Delta den Bruttowert nicht. <a href="#/daten">In den Stammdaten festlegen</a>.</p>' : '', quelle });
+  }
+  // Herkunft im Reiter Working Capital eines Plans
+  function wcPlanHk(p, id, jj) {
+    const i0 = pI0(p.jahr), R = wcFuerPlan(p), ganz = jj === 'jahr';
+    if (ganz && WC_STAND.includes(id)) return wcPlanHk(p, id, 11);
+    const lzQuelle = (k, i) => { const me = p.meta['wc:' + k + ':' + (i - i0)]; return me ? 'geändert von ' + me.wer + ', ' + me.am + ' (vorher ' + me.von + ')' : p.wc.quelle; };
+    const q = { p, i0, lzQuelle }, titel = WC_ZEILEN[id];
+    const quelle = 'Plan „' + esc(p.titel) + '“ · Teilplan Working Capital · ' + esc(pStatusText(p)) + '. Umsatz und Material aus dem Ergebnisplan, vor ' + p.jahr + ' laut Ist bzw. Prognose; Anfangsbestand 31.12.' + (p.jahr - 1) + ' laut ' + (i0 - 1 <= iIst ? 'Bilanz (SuSa)' : 'Prognose-Bilanz') + '.';
+    const nach = verlaufTabelle(p, 'tw', id);
+    if (ganz) {
+      const v = Array.from({ length: 12 }, (_, j) => (R[i0 + j] || {})[id]), tot = sum(v.map((x) => (x == null ? NaN : x)));
+      const g = isFinite(tot) ? ganzMitRest(v, tot) : v;
+      return hkDrawer(titel, 'Jahr ' + p.jahr + ' · Plan „' + esc(p.titel) + '“' + (isFinite(tot) ? ' · ' + eur(tot) : ''), { formel: '<b>Jahreswert</b> = Summe der zwölf Monate',
+        zeilen: v.map((x, j) => ({ zellen: [M[i0 + j].lang, x != null && isFinite(x) ? eur(g[j]) : '–'], act: attr({ act: 'phk', p: p.id, e: 'tw', id, j }) })), summe: isFinite(tot) ? tot : null, summeLabel: 'Summe = angeklickter Wert', quelle, nach });
+    }
+    const j = +jj; wcHkZeigen(R[i0 + j], id, q, titel, M[i0 + j].lang + ' · Plan „' + esc(p.titel) + '“', quelle, nach);
+  }
+  // Herkunft in der Prognose nach dem letzten Ist (Liquidität und Bilanz): Laufzeiten aus der Grundlage des Jahres
+  function wcWeltHk(k, i, extra) {
+    const d = data(), x = d.wc && d.wc.fc[i], g = grundPlan(M[i].y);
+    const lzQuelle = () => 'laut Teilplan Working Capital der Grundlage ' + M[i].y + (g ? ' „' + g.titel + '“' : '');
+    const quelle = 'Prognose nach dem letzten Ist (' + M[iIst].kurz + '), Hauptszenario · Laufzeiten aus dem Teilplan Working Capital der Grundlage ' + M[i].y + (g ? ' „' + esc(g.titel) + '“' : '') + ' · Umsatz und Material laut Prognose-BWA · Anfangsbestand laut Bilanz ' + M[iIst].kurz + ' (SuSa).';
+    const zu = g ? '<p class="small"><a href="#" ' + attr({ act: 'wczu', p: g.id }) + '>Zum Teilplan Working Capital „' + esc(g.titel) + '“</a></p>' : '';
+    wcHkZeigen(x, k, { p: null, lzQuelle }, WC_ZEILEN[k], M[i].lang + ' · Prognose', quelle, zu + (extra || ''));
+  }
+
   // Eingaben in den Teilplänen: Wert setzen, Ausgangswert und Verlauf festhalten, berechnete Zeilen neu bilden
   function teilAendern(p, key, mk, text, setzen, alt, neu, fmt) {
     if (String(alt) === String(neu)) return false;
@@ -1285,6 +1501,7 @@
   // Herkunft eines Planwerts: Summenzeile → BWA-Zeile → Konto → Planzeile (KOST) → Monat; berechnete Zeilen weiter bis Anlage bzw. Darlehen
   function planHk(e, id, jj, pid) {
     const p = PLAENE().find((x) => x.id === pid) || aktPlan(), i0 = pI0(p.jahr), ganz = jj === 'jahr', j = ganz ? 0 : +jj, zeit = ganz ? 'Jahr ' + p.jahr : M[i0 + j].lang;
+    if (e === 'tw') return wcPlanHk(p, id, jj);
     const teil = TEIL_E.includes(e);
     const wert = (ee, ii) => { if (!TEIL_E.includes(ee)) return ganz ? pJahr((x) => pWert(p, ee, ii, x)) : pWert(p, ee, ii, j); const a = teilArr(p, ee, ii); return teilStand(ee, ii) ? a[ganz ? 11 : j] : ganz ? sum(a) : a[j]; };
     const quelle = 'Plan „' + esc(p.titel) + '“ in Delta · ' + esc(pStatusText(p)) + ' · angelegt ' + p.erstellt.am + ' von ' + esc(p.erstellt.wer) + ' (' + esc(p.quelle.text) + ')' + (p.grund ? ' · Grundlage ' + p.jahr + ' für Soll-Ist und Liquidität' : '') + (teil ? ' · Teilplan ' + (e.startsWith('td') || ['sonst', 'aussum', 'tilgsum', 'restsum'].includes(id) ? 'Finanzierung' : 'Investitionen') : '');
@@ -1424,6 +1641,7 @@
       const q = PLAENE().find((x) => x.id === f.kopie) || aktPlan();
       p.z = JSON.parse(JSON.stringify(q.z)); p.quelle = { art: 'kopie', text: 'Kopie von „' + q.titel + '“ (' + q.jahr + ')', von: q.id };
       if (q.inv) { p.inv = JSON.parse(JSON.stringify(q.inv)); p.fin = JSON.parse(JSON.stringify(q.fin)); teilRechnen(p); }
+      if (q.wc) p.wc = Object.assign(JSON.parse(JSON.stringify(q.wc)), { quelle: 'aus „' + q.titel + '“ (' + q.jahr + ') kopiert' });
     } else if (f.quelle === 'excel' && f.excel) {
       const g = grundPlan(y);
       f.excel.zeilen.forEach((r) => {
@@ -1442,6 +1660,8 @@
       if (ex[ZINS_KONTO].some((v) => v)) { const zd = nullen(); p.fin.darlehen.forEach((d) => dPlan(d, y).zins.forEach((v, j) => { zd[j] += v; })); p.fin.sonst = ex[ZINS_KONTO].map((v, j) => cent(Math.max(0, v - zd[j]))); }
       teilRechnen(p);
     } else { p.quelle = { art: 'leer', text: 'leerer Plan' }; teilFortschreiben(p, null); }
+    // Working Capital: Laufzeiten aus der Grundlage des Jahres bzw. Vorjahres (Kalendermonat), sonst aus Ist und Fortschreibung
+    if (!p.wc) wcFortschreiben(S.mandant, p, grundPlan(y) || grundPlan(y - 1));
     if (p.szen === 'haupt' && !grundPlan(y)) p.grund = true;
     PLAENE().push(p); S.plan = p.id; S.pneu = null;
     pLogP(p, 'Plan „' + p.titel + '“ angelegt: ' + p.quelle.text + (p.grund ? '; Grundlage ' + y : ''));
@@ -1485,6 +1705,7 @@
     if (S.teil === 'erg') grid = planGrid(p);
     else if (S.teil === 'invest') grid = teilInvGrid(p);
     else if (S.teil === 'fin') grid = teilFinGrid(p);
+    else if (S.teil === 'wc') grid = wcGrid(p);
     else {
       const zeile = (name, werte, key, edit) => {
         if (edit) ZEILEN[key] = { name, werte };
@@ -1496,21 +1717,23 @@
           }).join('') + '<td><b>' + z0(sum(werte.map((v, j) => (ma[key + ':' + j] != null ? ma[key + ':' + j] : v)))) + '</b></td></tr>';
       };
       if (S.teil === 'menge') d.betrieb.liste.filter((t) => !t.aus && t.art !== 'stamm').forEach((t, j) => { grid += zeile(t.name + ' (' + einh(t.einheit) + ')', mon.map((m) => d.betrieb.tr[t.key].plan[D.idx(m.key)]), 'menge' + j, true); });
-      else if (S.teil === 'wc') [['Debitorenlaufzeit (Tage)', 55], ['Lagerdauer (Tage)', 70], ['Kreditorenlaufzeit (Tage)', 35]].forEach(([n, v], j) => { grid += zeile(n, mon.map(() => v), 'wc' + j, true); });
       else if (S.teil === 'invest') grid += zeile(STR().investName.charAt(0).toUpperCase() + STR().investName.slice(1) + ' (Zugang März, 10 Jahre)', mon.map((m) => (m.m === 2 ? STR().invest * md().faktor : 0)), 'inv0', true) + zeile('Ersatzinvestitionen', mon.map(() => STR().invLfd * md().faktor), 'inv1', true) + zeile('Abschreibung aus Neuinvestitionen', mon.map((m) => (m.m >= 2 ? STR().invest / 10 / 12 * md().faktor : 0)), 'inv2', false);
       else grid += zeile('Investitionsdarlehen ' + te(STR().kredit * md().faktor) + ' ' + TW() + ', 4,1 %, 8 Jahre', mon.map((m) => (m.m === 2 ? STR().kredit * md().faktor : 0)), 'fin0', true) + zeile('Tilgung', mon.map(() => STR().tilgung * md().faktor), 'fin1', true) + zeile('Zinsen', mon.map((m) => (d.konten['7310'] ? d.konten['7310'].plan[D.idx(m.key)] : 0)), 'fin2', false);
       grid = '<div class="hint" style="margin-bottom:10px">Dieser Teilplan zeigt im Prototyp Musterwerte und ist noch nicht mit Ergebnisplan, Budgets und Liquidität verbunden.</div><div class="tbox"><table class="t"><thead><tr><th class="l">Position</th>' + mon.map((m) => '<th>' + m.kurz + '</th>').join('') + '<th>Jahr</th></tr></thead><tbody>' + grid + '</tbody></table></div>';
     }
     // Zeile anpassen und Verlauf
-    const neuSel = /^[zkr]:/.test(S.pz), anpSel = neuSel && S.pz.endsWith('|anp'), pzName = neuSel ? (S.pz[0] === 'r' && !p.z[S.pz.slice(2)] && !anpSel ? '' : pName(S.pz[0], S.pz.slice(2))) : S.pz && ZEILEN[S.pz] ? ZEILEN[S.pz].name : '';
+    const wArt = S.teil === 'wc' ? WC_ARTEN.find((x) => 'w:' + x[0] === S.pz) : null, neuSel = /^[zkr]:/.test(S.pz), anpSel = neuSel && S.pz.endsWith('|anp'), pzName = wArt ? wArt[1] : neuSel ? (S.pz[0] === 'r' && !p.z[S.pz.slice(2)] && !anpSel ? '' : pName(S.pz[0], S.pz.slice(2))) : S.pz && ZEILEN[S.pz] ? ZEILEN[S.pz].name : '';
     const dis = ed ? '' : ' disabled', zr = [['jahr', 'ganzes Jahr'], ['h2', 'Jul–Dez'], ['q4', 'Okt–Dez']].concat(M[iIst].y === p.jahr && iIst < pI0(p.jahr) + 11 ? [['rest', 'Rest ab ' + M[iIst + 1].kurz.slice(0, 3)]] : []);
     const panelH = '<div class="card"><span class="eyebrow">Zeile anpassen</span><h2 style="margin-top:3px">' + (pzName ? esc(pzName) : 'Keine Zeile gewählt') + '</h2>' +
-      (pzName ? '<div class="small" style="margin:10px 0 6px">Zeitraum</div>' + pills('pab', zr, S.pab) +
+      (pzName ? '<div class="small" style="margin:10px 0 6px">Zeitraum</div>' + pills('pab', zr, S.pab) + (wArt ?
+        '<div class="small" style="margin:12px 0 6px">Um Tage verändern</div><div class="raster4">' + [-5, -1, 1, 5].map((x) => '<button class="btn gh" ' + attr({ act: 'wctage', v: x }) + dis + '>' + (x > 0 ? '+' : '−') + Math.abs(x) + ' Tage</button>').join('') + '</div>' +
+        '<div class="small" style="margin:12px 0 6px">Für den Zeitraum setzen</div><div style="display:flex;gap:8px"><input class="eingabe zahl" id="wc-wert" inputmode="decimal" placeholder="Tage" style="width:90px" aria-label="Laufzeit in Tagen"' + dis + '><button class="btn gh" data-act="wcsetz"' + dis + '>übernehmen</button></div>' +
+        '<p class="small" style="margin:10px 0 0">Die Laufzeit gilt am Monatsende: Bestand / Wert der letzten drei Monate × 91,25 Tage.</p>' : '' +
         '<div class="small" style="margin:12px 0 6px">Prozentual verändern</div><div class="raster4">' + [-5, -2, 2, 5].map((x) => '<button class="btn gh" data-act="pproz" data-v="' + x + '"' + dis + '>' + (x > 0 ? '+' : '−') + Math.abs(x) + ' %</button>').join('') + '</div>' +
         '<div class="small" style="margin:12px 0 6px">Wert des Zeitraums neu verteilen</div><div class="raster2"><button class="btn gh" data-act="pvert" data-v="gleich"' + dis + '>gleichmäßig</button><button class="btn gh" data-act="pvert" data-v="saison"' + dis + '>nach Saisonkurve</button></div>' +
         (anpSel ? '<div class="small" style="margin:12px 0 6px">Grund der Anpassung (Pflicht)</div><input class="eingabe" id="p-grund" data-pgrund="1" value="' + esc(S.pGrund || '') + '" placeholder="z. B. Sonderabschreibung Halle 2" style="width:100%"' + dis + '>' + (S.pHinweis ? '<div class="hint" style="margin-top:8px;padding:8px 10px">' + esc(S.pHinweis) + '</div>' : '') + '<p class="small" style="margin:8px 0 0">Die Zeile weicht vom Teilplan ab; jede Änderung steht mit Grund im Verlauf.</p>' : '') +
         (neuSel && S.pz[0] === 'z' ? '<p class="small" style="margin:10px 0 0">Eine BWA-Zeile verteilt jede Änderung anteilig auf ihre Konten' + (pKonten(S.pz.slice(2)).some((k) => gefuehrt(p, k.nr)) ? ', ohne die aus Teilplänen berechneten' : '') + '.</p>' : neuSel && S.pz[0] === 'k' ? '<p class="small" style="margin:10px 0 0">Ein Konto ändert seinen Wert ohne KOST; KOST-Zeilen bleiben.</p>' : '')
-        : '<p class="small" style="margin:8px 0 0;line-height:1.5">Klick auf den Namen einer Zeile, um sie als Ganzes prozentual anzupassen oder neu zu verteilen. Einzelwerte änderst du direkt in der Zelle.</p>') +
+        ) : '<p class="small" style="margin:8px 0 0;line-height:1.5">Klick auf den Namen einer Zeile, um sie als Ganzes prozentual anzupassen oder neu zu verteilen. Einzelwerte änderst du direkt in der Zelle.</p>') +
       (p.status === 'frei' ? '<div class="hint" style="margin-top:12px;padding:8px 10px">Der Plan ist freigegeben und gesperrt. Änderungen laufen über einen neuen Plan (Forecast). ' + (p.grund && p.jahr === BUDJAHR ? 'Budgets lassen sich mit Grund im Budget-Detail ändern.' : '') + '</div>' : '') + '</div>';
     const logH = '<div class="card"><h2>Änderungen in diesem Plan</h2>' + (p.verlauf.length ? p.verlauf.slice(0, 8).map((l) => '<div class="logz"><span>' + esc(l.text) + (l.grund ? ' <span class="small">· Grund: ' + esc(l.grund) + '</span>' : '') + '</span><span class="small">' + esc(l.wer) + ', ' + l.am + '</span></div>').join('') : '<p class="small">Noch keine Änderungen.</p>') + '</div>';
     const ums = pJahr((j) => pBwa(p, 'ums', j)), ebit = pJahr((j) => pBwa(p, 'ebit', j)), L = d.liq[p.szen] || d.liq.haupt, iJ = (m) => D.idx(p.jahr + '-' + String(m).padStart(2, '0'));
@@ -2610,6 +2833,8 @@
     const d = data(), b = d.bilanz[i], titel = BIL_NAME[k] || k, sub = 'Bilanz zum ' + M[i].lang;
     const verlauf = () => { const ms = []; for (let j = Math.max(0, i - 12); j <= i; j++) ms.push(j);
       return '<h2 style="font-size:13px;margin:18px 0 8px">Verlauf</h2><table class="t"><thead><tr><th class="l">Monatsende</th><th>Wert</th><th>Veränderung</th></tr></thead><tbody>' + ms.map((j) => '<tr><td class="l click" ' + attr({ act: 'bil', k, i: j }) + '>' + M[j].lang + '</td><td>' + eur(d.bilanz[j][k]) + '</td><td>' + (j > 0 ? sg(d.bilanz[j][k] - d.bilanz[j - 1][k]) : '') + '</td></tr>').join('') + '</tbody></table>'; };
+    // nach dem letzten Ist: Forderungen, Vorräte und Verbindlichkeiten aus dem Teilplan Working Capital der Grundlage
+    if (['ford', 'vorr', 'vll'].includes(k) && i > iIst && d.wc && d.wc.fc[i] && isFinite(d.wc.fc[i][k])) return wcWeltHk(k, i, verlauf());
     if (k === 'aktiva' || k === 'passiva') {
       const pos = k === 'aktiva' ? ['anlage', 'vorr', 'ford', 'sonstVG', 'liquide'] : ['ek', 'rst', 'bankv', 'kk', 'vll', 'sonstV'];
       return hkDrawer(titel, sub, { formel: '<b>' + titel + '</b> = Summe der Positionen', zeilen: pos.map((p) => ({ zellen: [BIL_NAME[p], eur(b[p])], act: attr({ act: 'bil', k: p, i }) })), summe: b[k], summeLabel: titel, nach: verlauf() });
@@ -2673,6 +2898,7 @@
       ohk: () => ohkDrawer(ds.q, ds.b || ''),
       pkkz: () => pkKzDrawer(ds.id, ds.dk, +ds.d), pktr: () => pkTreiberDrawer(ds.t, ds.dk || '', ds.d === '' || ds.d == null ? null : +ds.d, ds.von == null ? null : +ds.von, ds.bis == null ? null : +ds.bis),
       ustb: () => ustDrawer(ds.z, +ds.von, +ds.bis), mindvs: () => mindDrawer(),
+      wcw: () => wcWeltHk(ds.k, +ds.i), wcb: () => wcKontoHk(+ds.i, ds.z, { p: null }, WC_ZEILEN[ds.z], M[+ds.i].lang + (+ds.i <= iIst ? ' · Ist' : ' · Prognose'), +ds.i <= iIst ? 'Summen- und Saldenliste ' + M[+ds.i].lang + '; Umsatzsteuersätze aus den Stammdaten bzw. dem Kontenrahmen.' : 'Prognose-BWA (Plan der Grundlage, fortgeschrieben); Umsatzsteuersätze aus den Stammdaten bzw. dem Kontenrahmen.'),
       pkbwa: () => pkBwaDrawer(ds.k, +ds.von, +ds.bis), pkkto: () => { HK.kto = true; kontoBuchungen(ds.nr, +ds.von, +ds.bis, 'ist'); }
     }[a];
     if (fn) hkZeigen(fn, von);
@@ -3564,7 +3790,7 @@
     else if (id === 'dso' || id === 'dpo') { const f = id === 'dso', key = f ? 'ford' : 'vll', z = f ? 'ums' : 'mat', lz = f ? dsoW : dpoW, ok = (x) => isFinite(x);
       const zeilen = []; [i, i - 12].forEach((j) => { const bj = brutto(z, j - 2, j); zeilen.push({ zellen: [(f ? 'Forderungen aus Lieferungen und Leistungen' : 'Verbindlichkeiten aus Lieferungen und Leistungen') + ' ' + mo(j), eur(b[j][key])], act: attr({ act: 'bil', k: key, i: j }) }, { zellen: [(f ? 'Umsatz' : 'Materialaufwand') + ' brutto ' + mo(j - 2) + ' – ' + mo(j) + (bj.fehlt.length ? '<div class="small neg">' + ustFehltText(bj) + '</div>' : ''), ok(bj.wert) ? eur(bj.wert) : '–'], act: attr({ act: 'ustb', z, von: j - 2, bis: j }) }, { zellen: ['= Laufzeit ' + mo(j), ok(lz(j)) ? tz(lz(j)) : '–'], cls: 's' }); });
       zeilen.push({ zellen: ['Veränderung gegenüber Vorjahr', ok(lz(i) - lz(i - 12)) ? sg(lz(i) - lz(i - 12), nf0.format) + ' Tage' : '–'], cls: 'k' });
-      o = { formel: '<b>' + (f ? 'Forderungslaufzeit' : 'Kreditorenlaufzeit') + '</b> = ' + (f ? 'Forderungen LuL / Umsatz brutto' : 'Verbindlichkeiten LuL / Materialaufwand brutto') + ' der letzten drei Monate × 91 Tage. Brutto je Konto mit dessen Umsatzsteuersatz, kein Mischsatz. Vergleich mit dem Vorjahresmonat, nicht mit dem Vormonat (Saison).', zeilen, quelle: 'Bilanz und BWA aus der Summen- und Saldenliste; Umsatzsteuersätze aus den Stammdaten bzw. dem Kontenrahmen.' }; link = '#/daten'; }
+      o = { formel: '<b>' + (f ? 'Forderungslaufzeit' : 'Kreditorenlaufzeit') + '</b> = ' + (f ? 'Forderungen LuL / Umsatz brutto' : 'Verbindlichkeiten LuL / Materialaufwand brutto') + ' der letzten drei Monate × 91,25 Tage. Brutto je Konto mit dessen Umsatzsteuersatz, kein Mischsatz. Vergleich mit dem Vorjahresmonat, nicht mit dem Vormonat (Saison).', zeilen, quelle: 'Bilanz und BWA aus der Summen- und Saldenliste; Umsatzsteuersätze aus den Stammdaten bzw. dem Kontenrahmen.' }; link = '#/daten'; }
     else if (id === 'ekq') { o = { formel: '<b>Eigenkapitalquote</b> = Eigenkapital / Bilanzsumme × 100', zeilen: [{ zellen: ['Eigenkapital ' + mo(i), eur(b[i].ek)], act: attr({ act: 'bil', k: 'ek', i }) }, { zellen: ['Bilanzsumme ' + mo(i), eur(b[i].aktiva)], act: attr({ act: 'bil', k: 'aktiva', i }) }, { zellen: ['= Eigenkapitalquote', p1(b[i].ek / b[i].aktiva * 100)], cls: 's' }], quelle: 'Unterjährige Bilanz aus der SuSa, vorläufig. ' + (b[i].ek < 0 ? 'Ein nicht durch Eigenkapital gedeckter Fehlbetrag ist für sich kein Insolvenzgrund, aber ein Anlass, eine Überschuldung im insolvenzrechtlichen Sinn prüfen zu lassen.' : '') }; link = '#/bilanz'; }
     else if (id === 'liq13') { const v = fw.v13, w = v.w; o = { formel: '<b>Freie Liquidität</b> = Endbestand laut Planung + erhaltene und zugesagte Maßnahmen + Kontokorrentlinie. Gelb bis zur Mindestliquidität (' + (w.mind == null ? 'nicht festgelegt' : eur(w.mind)) + '), rot bei null oder darunter.', kopf: ['Woche', 'Planung', 'Maßnahmen', 'Linie', 'Frei'], zeilen: w.wochen.map((x, j) => ({ zellen: ['KW ' + w.kw(x.a), z0(w.end[j]), z0(v.mb[j]), z0(v.kk), '<b class="' + (v.frei[j] < 0 ? 'neg' : '') + '">' + z0(v.frei[j]) + '</b>'] })), quelle: 'Liquiditätsplanung (Hauptszenario) und Maßnahmen.' }; link = '#/vorschau'; }
     else if (id === 'cov') { o = { formel: 'Status aller Kreditauflagen aus den Darlehensverträgen.', kopf: ['Auflage', 'Ist', 'Grenze', 'Status'], links: [3], zeilen: fw.cov.map((c) => ({ zellen: [esc(c.bank) + ' · ' + c.v.name, c.v.e === ' %' ? p1(c.v.wert) : nf2.format(c.v.wert) + ' x', (c.richtung === 'min' ? 'mind. ' : 'höchstens ') + (c.v.e === ' %' ? p1(c.grenze) : nf2.format(c.grenze) + ' x'), '<span class="badge ' + AMP[c.st][2] + '">' + (c.st === 'rot' ? 'verletzt' : c.st === 'gelb' ? 'knapp' : 'eingehalten') + '</span>'] })), quelle: 'Bankenspiegel und Covenants.' }; link = '#/banken'; }
@@ -4011,7 +4237,7 @@
     const el = e.target.closest('[data-act]'); if (!el) return;
     const a = el.dataset.act;
     if (a === 'close') { HK.stapel = []; return closeDrawer(); }
-    if (['bhk', 'w13', 'w13s', 'w13b', 'bil', 'bilkto', 'ohk', 'hkback', 'pkkz', 'pktr', 'pkbwa', 'pkkto', 'ustb', 'mindvs'].includes(a)) return herkunftAktion(a, el);
+    if (['bhk', 'w13', 'w13s', 'w13b', 'bil', 'bilkto', 'ohk', 'hkback', 'pkkz', 'pktr', 'pkbwa', 'pkkto', 'ustb', 'mindvs', 'wcw', 'wcb'].includes(a)) return herkunftAktion(a, el);
     if (['konto', 'abmelden', 'mfa-ein', 'mfa-ok', 'mfa-aus', 'thema'].includes(a)) { kontoAktion(a, el); return; }
     if (a === 'menue') { S.eng = !S.eng; try { localStorage.setItem('delta-menue', S.eng ? 'eng' : 'weit'); } catch (x) {} render(); return; }
     if (a === 'erwtog') { S.erwOpen[el.dataset.p] = !S.erwOpen[el.dataset.p]; render(); return; }
@@ -4029,7 +4255,7 @@
       const v = inp ? zahlAus(inp.value.replace('%', '').trim() || 'x') : null; if (v == null || v < 0 || v >= 100) { alertHint('Bitte einen Umsatzsteuersatz zwischen 0 und 99 % angeben.'); return; }
       const u = ustSatz(nr); if (u.quelle === 'festgelegt' && u.satz === v && !grund) return render();
       const e = MST[m.id] = MST[m.id] || {}; e.ust = e.ust || {}; (e.ust[nr] = e.ust[nr] || []).push({ satz: v, grund, wer: ich().name, am: jetzt(), alt: u.satz });
-      mstSpeichern(); protokoll(m.name + ': Umsatzsteuersatz Konto ' + nr + ' ' + ustTxt(u.satz) + ' → ' + ustTxt(v)); render(); return;
+      mstSpeichern(); delete cache[m.id]; protokoll(m.name + ': Umsatzsteuersatz Konto ' + nr + ' ' + ustTxt(u.satz) + ' → ' + ustTxt(v)); render(); return;
     }
     if (a === 'oblweg') { OBLV = null; render(); return; }
     if (a === 'oblmuster') { e.preventDefault(); if (permR('obligo') !== 2) return; delete OBL[S.mandant]; oblStand(); oblSpeichern(); OBLV = null; protokoll('Obligo: Musterdaten wiederhergestellt'); render(); return; }
@@ -4058,7 +4284,7 @@
     if (a === 'liqtog') { e.stopPropagation(); S.liqOpen[el.dataset.id] = !S.liqOpen[el.dataset.id]; render(); return; }
     if (a === 'cocktog') { S.cockOpen[el.dataset.k] = !S.cockOpen[el.dataset.k]; render(); return; }
     if (a === 'bwatog') { S.bwaOpen[el.dataset.k] = !S.bwaOpen[el.dataset.k]; render(); return; }
-    if (a === 'liqcell') return liqDrawer(el.dataset.id, +el.dataset.i);
+    if (a === 'liqcell') { const id = el.dataset.id, i = +el.dataset.i; return hkZeigen(() => liqDrawer(id, i), false); }
     if (a === 'bestand') return bestandDrawer(+el.dataset.i);
     if (a === 'als') { U.aktiv = el.dataset.id; protokoll('Ansicht gewechselt zu ' + ich().name); S.erledigt = {}; location.hash = '#/mandanten'; render(); return; }
     if (a === 'ustatus') { const b = U.benutzer.find((x) => x.id === el.dataset.id); b.status = el.dataset.v; if (el.dataset.v === 'aktiv' && b.zuletzt === '–') b.zuletzt = jetzt(); protokoll(b.name + ': Status ' + el.dataset.v); render(); return; }
@@ -4082,13 +4308,28 @@
     if (a === 'kat') { const t = data().transaktionen.find((x) => x.id === el.dataset.id); t.unkat = false; render(); return; }
     if (a === 'reset') {
       const p = aktPlan(); if (!planDarf(p)) return;
+      if (S.teil === 'wc') {
+        const ks = Object.keys(p.meta).filter((mk) => mk.startsWith('wc:') && p.wc); if (!ks.length) return;
+        ks.forEach((mk) => { const [, k, j] = mk.split(':'); if ('vonW' in p.meta[mk]) p.wc[k][+j] = p.meta[mk].vonW; delete p.meta[mk]; });
+        pLogP(p, ks.length + ' Laufzeiten auf den Stand beim Anlegen zurückgesetzt', { keys: WC_ARTEN.map(([k]) => 'wc:' + k) }); planGeaendert(); render(); return;
+      }
       if (S.teil !== 'erg') { S.man[p.id] = {}; S.meta[p.id] = {}; pLog('Teilplan zurückgesetzt'); render(); return; }
-      const n = Object.keys(p.meta).length; if (!n) return;
-      Object.entries(p.meta).forEach(([mk, me]) => { const x = mk.lastIndexOf(':'), key = mk.slice(0, x); if (p.z[key]) p.z[key].w[+mk.slice(x + 1)] = me.von; });
-      const keys = [...new Set(Object.keys(p.meta).map((mk) => mk.slice(0, mk.lastIndexOf(':'))))];
-      p.meta = {}; pLogP(p, n + ' geänderte Werte auf den Stand beim Anlegen zurückgesetzt', { keys }); planGeaendert(); render(); return;
+      const eig = Object.keys(p.meta).filter((mk) => p.z[mk.slice(0, mk.lastIndexOf(':'))]), n = eig.length; if (!n) return;
+      eig.forEach((mk) => { const x = mk.lastIndexOf(':'); p.z[mk.slice(0, x)].w[+mk.slice(x + 1)] = p.meta[mk].von; });
+      const keys = [...new Set(eig.map((mk) => mk.slice(0, mk.lastIndexOf(':'))))];
+      eig.forEach((mk) => { delete p.meta[mk]; }); pLogP(p, n + ' geänderte Werte auf den Stand beim Anlegen zurückgesetzt', { keys }); planGeaendert(); render(); return;
     }
     if (a === 'pzeile') { S.pz = S.pz === el.dataset.k ? '' : el.dataset.k; render(); return; }
+    if (a === 'wczu') { e.preventDefault(); S.plan = el.dataset.p; S.teil = 'wc'; closeDrawer(); if (location.hash !== '#/planung') location.hash = '#/planung'; else render(); return; }
+    if (a === 'wctage' || a === 'wcsetz') {
+      const p = aktPlan(), k = (S.pz || '').slice(2), art = WC_ARTEN.find((x) => x[0] === k); if (!planDarf(p) || !p.wc || !art || !/^w:/.test(S.pz)) return;
+      const [von, bis, txt] = pab(p); let f, was;
+      if (a === 'wctage') { const dv = +el.dataset.v; f = (v) => (v == null ? null : Math.max(0, Math.min(365, Math.round((v + dv) * 10) / 10))); was = (dv > 0 ? '+' : '−') + Math.abs(dv) + ' Tage'; }
+      else { const v = zahlAus(((document.getElementById('wc-wert') || {}).value || '').trim() || 'x'); if (v == null || v < 0 || v > 365) { alertHint('Bitte eine Laufzeit zwischen 0 und 365 Tagen angeben.'); return; } f = () => Math.round(v * 10) / 10; was = 'auf ' + lzTxt(f()) + ' Tage'; }
+      let n = 0; for (let j = von; j <= bis; j++) n += wcSetze(p, k, j, f(p.wc[k][j]));
+      if (n) { pLogP(p, art[1] + ' ' + txt + ': ' + was, { keys: ['wc:' + k] }); planGeaendert(); }
+      render(); return;
+    }
     if ((a === 'pproz' || a === 'pvert') && /^[zkr]:/.test(S.pz)) {
       const p = aktPlan(); if (!planDarf(p)) return;
       const e2 = S.pz[0], id = S.pz.slice(2), anp = id.endsWith('|anp'), grund = (S.pGrund || '').trim();
@@ -4176,6 +4417,14 @@
       pSammel = null; render(); return;
     }
     if (el.dataset.pgrund) { S.pGrund = el.value; S.pHinweis = ''; return; }
+    if (el.dataset.tw) {
+      const p = aktPlan(), k = el.dataset.tw, j = +el.dataset.j, art = WC_ARTEN.find((x) => x[0] === k); if (!planDarf(p) || !p.wc || !art) { render(); return; }
+      const t = el.value.trim(), v = t === '' ? null : zahlAus(t);
+      if (t !== '' && (v == null || v < 0 || v > 365)) { render(); alertHint('Bitte eine Laufzeit zwischen 0 und 365 Tagen angeben.'); return; }
+      const alt = p.wc[k][j], neu = v == null ? null : Math.round(v * 10) / 10;
+      if (wcSetze(p, k, j, neu)) { pLogP(p, art[1] + ' · ' + M[pI0(p.jahr) + j].kurz + ': ' + (alt == null ? '–' : lzTxt(alt)) + ' → ' + (neu == null ? '–' : lzTxt(neu)) + ' Tage', { keys: ['wc:' + k] }); planGeaendert(); }
+      render(); return;
+    }
     if (el.dataset.ti || el.dataset.tb || el.dataset.tf) {
       const p = aktPlan(); if (!planDarf(p)) { render(); return; }
       const mon = (j) => M[pI0(p.jahr) + j].kurz, f = el.dataset.f;
