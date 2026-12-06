@@ -1,6 +1,6 @@
 {
  "stand": "06.12.2026",
- "fassung": "f9573a52",
+ "fassung": "a35c99e3",
  "aenderungen": [
   [
    "05.12.2026",
@@ -33,6 +33,10 @@
   [
    "06.12.2026",
    "Teilplan Working Capital führt (Variante a): Laufzeiten je Monat führen Forderungen, Vorräte und Verbindlichkeiten aus Lieferungen und Leistungen; Einzahlungen von Kunden und Auszahlungen an Lieferanten in der Liquidität (Plan und Prognose) und die Bilanz nach dem letzten Ist folgen (PL-TEIL-WC). Formeln F-PL-WC-BESTAND, F-PL-WC-KUNDEN, F-PL-WC-EINKAUF, F-PL-WC-LIEF; Annahme A-19. Frühwarnung: Text der Laufzeit auf 91,25 Tage berichtigt."
+  ],
+  [
+   "06.12.2026",
+   "Musterdaten laufen mit dem Kalender mit (A-20): Stichtage, Datenstand, Planjahre und Quartale der Mustermandanten folgen dem Monat. Hockey-Stick-Prüfung bis zum letzten vollständigen Ist-Quartal (PL-HOCKEY); Bestellungen und Freigaben zählen im Monat nach dem Bankstand, höchstens im Dezember (F-BU-ZU, F-BU-WIRK)."
   ]
  ],
  "regeln": [
@@ -753,8 +757,8 @@
    "id": "PL-HOCKEY",
    "bereich": "Planung",
    "titel": "Plausibilität der Planung („Hockey-Stick“)",
-   "bedingung": "Vier Prüfungen auf EBITDA je Quartal: (1) Ist fällt seit drei Quartalen · (2) Plan der nächsten vier Quartale mehr als 15 % über dem Ist der letzten vier · (3) Plan des laufenden Jahres bis September um mehr als 5 % verfehlt · (4) geplante EBITDA-Marge mehr als 0,5 Prozentpunkte besser als je erreicht.",
-   "ergebnis": "rot ab drei erfüllten Prüfungen („Hockey-Stick: Annahmen prüfen“) · gelb bei zwei · sonst grün.",
+   "bedingung": "Vier Prüfungen auf EBITDA je Quartal: (1) Ist fällt seit drei Quartalen · (2) Plan der nächsten vier Quartale mehr als 15 % über dem Ist der letzten vier · (3) Plan des Jahres bis zum letzten vollständigen Ist-Quartal um mehr als 5 % verfehlt · (4) geplante EBITDA-Marge mehr als 0,5 Prozentpunkte besser als je erreicht.",
+   "ergebnis": "rot ab drei erfüllten Prüfungen („Hockey-Stick: Annahmen prüfen“) · gelb bei zwei · sonst grün. Ist: bis zu sieben Quartale bis zum letzten vollständigen Ist-Quartal, soweit Daten vorliegen; Plan: die fünf folgenden Quartale.",
    "gilt": "alle Pakete",
    "einstellbar": "nein",
    "datenbank": "",
@@ -1882,7 +1886,7 @@
    "id": "F-BU-ZU",
    "bereich": "Budgets",
    "name": "Zugesagt (Obligo)",
-   "formel": "offene Bestellungen (Rest nach Rechnung) + freigegebene Anfragen (Anteil des Jahres, Rest nach Rechnung) + importierte Rechnungen und Bestellungen, die noch nicht in der SuSa stehen",
+   "formel": "offene Bestellungen (Rest nach Rechnung) + freigegebene Anfragen (Anteil des Jahres, Rest nach Rechnung) + importierte Rechnungen und Bestellungen, die noch nicht in der SuSa stehen. Bestellungen und Freigaben zählen im Monat nach dem Bankstand, höchstens im Dezember des Budgetjahres; Anteil des Jahres = Monate der Verteilung im Budgetjahr / Monate der Verteilung",
    "einheit": "Währung",
    "quellen": [
     "app:zelle",
@@ -1916,7 +1920,7 @@
    "id": "F-BU-WIRK",
    "bereich": "Budgets",
    "name": "Wirkung einer Anfrage",
-   "formel": "verfügbar nachher = verfügbar − Betrag × Anteil des Jahres; Hochrechnung nachher = Hochrechnung + Betrag, soweit er den Plan des Dezembers abzüglich Obligo übersteigt",
+   "formel": "verfügbar nachher = verfügbar − Betrag × Anteil des Jahres; Hochrechnung nachher = Hochrechnung + Betrag, soweit er den Plan des Monats, in dem Zusagen zählen, abzüglich Obligo übersteigt (Monat nach dem Bankstand, höchstens Dezember des Budgetjahres)",
    "einheit": "Währung, %",
    "quellen": [
     "app:wirkung"
@@ -2141,6 +2145,16 @@
    "quellen": [
     "app:wcStart",
     "app:wcFortschreiben"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-20",
+   "wert": "SuSa Vor-Vormonat · Bank Vormonat",
+   "bedeutung": "Die Musterdaten laufen mit dem Kalender mit (geschrieben zum Stand Dezember 2026): SuSa bis zum Vor-Vormonat, Bankumsätze und offene Posten bis zum Ende des Vormonats (Stichtag von Finanzstatus und 13-Wochen-Sicht). Datumsangaben und Monate verschieben sich je Monat um einen Monat, Quartale um ganze Quartale, Planjahre und Jahreszahlen folgen dem Jahr des letzten SuSa-Monats. Neuer Datenstand: Änderungen an Mustermandanten im Browser verfallen.",
+   "wirkt": "nur Mustermandanten (alle Ansichten, Planjahre, Stichtage); echte Mandanten haben ihren eigenen Datenstand",
+   "quellen": [
+    "claude:Mustermandanten für Präsentationen"
    ]
   },
   {
@@ -3884,12 +3898,12 @@
   {
    "ref": "app:finanzstatus",
    "ort": "app/assets/app.js · finanzstatus",
-   "summe": "6e9de62861fe"
+   "summe": "2f0532a40619"
   },
   {
    "ref": "app:fruehwarnung",
    "ort": "app/assets/app.js · fruehwarnung",
-   "summe": "909db6610f2a"
+   "summe": "510af2d90bd1"
   },
   {
    "ref": "app:fsEinordnung",
@@ -3899,12 +3913,12 @@
   {
    "ref": "app:fsPostenRoh",
    "ort": "app/assets/app.js · fsPostenRoh",
-   "summe": "5f0016bc6737"
+   "summe": "0b8fe2a9f8e5"
   },
   {
    "ref": "app:hockey",
    "ort": "app/assets/app.js · hockey",
-   "summe": "ff3aacd4fb82"
+   "summe": "e3d5405eecec"
   },
   {
    "ref": "app:iAfa",
@@ -4034,7 +4048,7 @@
   {
    "ref": "app:stresstest",
    "ort": "app/assets/app.js · stresstest",
-   "summe": "f55c7c5489e3"
+   "summe": "2674ddf63fdd"
   },
   {
    "ref": "app:STUFEN",
@@ -4044,7 +4058,7 @@
   {
    "ref": "app:teilEinrichten",
    "ort": "app/assets/app.js · teilEinrichten",
-   "summe": "d9b97ad5b7de"
+   "summe": "3265dccc2ed3"
   },
   {
    "ref": "app:teilLiq",
@@ -4059,7 +4073,7 @@
   {
    "ref": "app:topKunden",
    "ort": "app/assets/app.js · topKunden",
-   "summe": "2fa68d167ee6"
+   "summe": "cd98e9cb0563"
   },
   {
    "ref": "app:UST_KR",
@@ -4079,7 +4093,7 @@
   {
    "ref": "app:V.liquiditaet",
    "ort": "app/assets/app.js · V.liquiditaet",
-   "summe": "0a5e738e7698"
+   "summe": "965fd3e42b5a"
   },
   {
    "ref": "app:V.risikoinventar",
@@ -4119,7 +4133,7 @@
   {
    "ref": "app:w13Calc",
    "ort": "app/assets/app.js · w13Calc",
-   "summe": "0e91340eebee"
+   "summe": "5466dbdf6eb1"
   },
   {
    "ref": "app:wcBrutto",
@@ -4154,12 +4168,12 @@
   {
    "ref": "app:wirkung",
    "ort": "app/assets/app.js · wirkung",
-   "summe": "c5c4f4111e5f"
+   "summe": "f2d06347a64b"
   },
   {
    "ref": "app:zelle",
    "ort": "app/assets/app.js · zelle",
-   "summe": "ad0394eded8e"
+   "summe": "34f521111eb6"
   },
   {
    "ref": "claude:Grundsatz Nachvollziehbarkeit",
@@ -4175,6 +4189,11 @@
    "ref": "claude:Grundsatz Risikomodul",
    "ort": "CLAUDE.md · Grundsatz Risikomodul",
    "summe": "d9b1ad3e31f2"
+  },
+  {
+   "ref": "claude:Mustermandanten für Präsentationen",
+   "ort": "CLAUDE.md · Mustermandanten für Präsentationen",
+   "summe": "cb695f08b2c8"
   },
   {
    "ref": "db:ansatz_faktor",

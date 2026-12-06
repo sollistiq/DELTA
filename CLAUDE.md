@@ -47,6 +47,8 @@
 - Sehen dürfen sie Administrator und Rolle Präsentation (fest) sowie Benutzer mit dem Recht „Mustermandanten“, das der Administrator je Benutzer vergibt (`benutzer.mustermandanten`).
 - Präsentation: auf Mustermandanten alle Rechte außer Benutzerverwaltung und Regelwerk; zugeordnete echte Mandanten nur lesen, ohne Befunde, Einzelbuchungen, Gehälter, Freigaben und Export.
 - Änderungen an Mustermandanten bleiben im Browser. „Ihr Konto → Mustermandanten zurücksetzen“ stellt den Ausgangsstand her; neue Speicher je Mandant müssen dort mit zurückgesetzt werden (`musterZuruecksetzen`).
+- Die Musterdaten laufen mit dem Kalender mit (`app/assets/zeit.js`, Stand der Texte: Dezember 2026). SuSa bis zum Vor-Vormonat, Bank und offene Posten bis zum Ende des Vormonats; alle Datumsangaben rücken je Monat um einen Monat, Quartale um ganze Quartale, Planjahre und Jahreszahlen folgen dem Jahr des letzten SuSa-Monats (`Y0`). Bei neuem Datenstand verfallen Änderungen an Mustermandanten im Browser; neue Speicher je Mandant gehören in die Liste in `app.js` (`delta-muster-stand`).
+- Neue Musterdaten oder Texte mit Datum nie fest schreiben: Monate über `Z.vk`/`VM()`, Tage über `Z.vt`, Texte über `Z.vText`, Strukturen über `Z.verschiebe`, Stichtage aus `D.HEUTE`, `T21`, `T42`, Jahre aus `Y0` bzw. `BUDJAHR`. Bei `delta-heute` = `2026-12` muss alles exakt wie geschrieben erscheinen; Tests setzen diesen Monat fest (`localStorage 'delta-heute'`), `t-zeit` prüft spätere Monate.
 
 ## Regelwerk pflegen (05.12.2026)
 

@@ -576,5 +576,7 @@
     ]
   };
 
+  // Musterdaten laufen mit dem Kalender mit (zeit.js): nächste Termine der Partner und Anlagenverkäufe je Monat
+  (function zeit(o) { Object.entries(o || {}).forEach(([k, v]) => { if (k === 'partnerStamm' || k === 'verkauf') window.DELTA_ZEIT.verschiebe(v); else if (v && typeof v === 'object' && !Array.isArray(v)) zeit(v); }); })(PAKETE);
   window.DELTA_PAKETE = { PAKETE, formel };
 })();

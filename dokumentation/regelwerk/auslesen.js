@@ -116,7 +116,9 @@ for (let i = KZT.indexOf("add('"); i >= 0; i = KZT.indexOf("add('", i + 5)) {
 }
 
 // ---------- Branchenpakete und Musterdaten ----------
-const ctx = { window: {}, console }; ctx.window.window = ctx.window; vm.createContext(ctx);
+// Musterdaten immer zum geschriebenen Stand Dezember 2026 lesen (zeit.js), damit das Regelwerk nicht vom Kalender abhängt
+const ctx = { window: {}, console, localStorage: { getItem: (k) => (k === 'delta-heute' ? '2026-12' : null) } }; ctx.window.window = ctx.window; vm.createContext(ctx);
+vm.runInContext(lies('app/assets/zeit.js'), ctx);
 vm.runInContext(lies('app/assets/pakete.js'), ctx); ctx.DELTA_PAKETE = ctx.window.DELTA_PAKETE;
 vm.runInContext(lies('app/assets/data.js'), ctx);
 const P = ctx.window.DELTA_PAKETE.PAKETE, D = ctx.window.DELTA;
