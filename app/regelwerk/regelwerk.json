@@ -1,6 +1,6 @@
 {
  "stand": "06.12.2026",
- "fassung": "a35c99e3",
+ "fassung": "e987bf4c",
  "aenderungen": [
   [
    "05.12.2026",
@@ -37,6 +37,10 @@
   [
    "06.12.2026",
    "Musterdaten laufen mit dem Kalender mit (A-20): Stichtage, Datenstand, Planjahre und Quartale der Mustermandanten folgen dem Monat. Hockey-Stick-Prüfung bis zum letzten vollständigen Ist-Quartal (PL-HOCKEY); Bestellungen und Freigaben zählen im Monat nach dem Bankstand, höchstens im Dezember (F-BU-ZU, F-BU-WIRK)."
+  ],
+  [
+   "06.12.2026",
+   "Teilplan Personal führt (Variante a): Stellen mit Köpfen je Monat und Ø-Gehalt führen Löhne, Gehälter und Arbeitgeber-Nebenkosten (PL-TEIL-PERS, F-PL-PERS-BRUTTO, F-PL-PERS-NK); Nettolöhne, Sozialabgaben und Lohnsteuer im Folgemonat folgen in der Liquidität (F-PL-PERS-LIQ, A-22). Sätze je Mandant mit Verlauf (PL-PERS-SATZ), Gehälter einzelner Personen nur mit Recht (PL-PERS-GEHALT), Musterpläne A-21."
   ]
  ],
  "regeln": [
@@ -857,8 +861,8 @@
    "id": "PL-TEIL",
    "bereich": "Planung",
    "titel": "Teilpläne führen ihre Zeilen",
-   "bedingung": "Plan mit Teilplänen Investitionen und Finanzierung.",
-   "ergebnis": "Abschreibung (Sachanlagen, immaterielle Anlagen), Zugänge je Anlagekonto und KOST (Investitionsbudgets) und Zinsen rechnet Delta aus den Teilplänen. Diese Zeilen sind im Ergebnisplan gesperrt; die Herkunft führt bis zur einzelnen Anlage bzw. zum Darlehen. Abweichungen nur über eine Zeile „Anpassung“ je Konto, jede Änderung mit Grund im Verlauf. Ein Investitionsbudget ändern heißt, die Zugänge im Investitionsplan ändern.",
+   "bedingung": "Plan mit Teilplänen Investitionen und Finanzierung; für die Personalkosten ein Plan mit Teilplan Personal (PL-TEIL-PERS).",
+   "ergebnis": "Abschreibung (Sachanlagen, immaterielle Anlagen), Zugänge je Anlagekonto und KOST (Investitionsbudgets) und Zinsen rechnet Delta aus den Teilplänen. Diese Zeilen sind im Ergebnisplan gesperrt; die Herkunft führt bis zur einzelnen Anlage bzw. zum Darlehen. Abweichungen nur über eine Zeile „Anpassung“ je Konto, jede Änderung mit Grund im Verlauf. Ein Investitionsbudget ändern heißt, die Zugänge im Investitionsplan ändern. Löhne, Gehälter und Arbeitgeber-Nebenkosten sind nur in Plänen mit Teilplan Personal gesperrt; ohne ihn bleiben sie Eingaben.",
    "gilt": "alle Pakete",
    "einstellbar": "nein",
    "datenbank": "plan_anlagen, plan_anlagen_zugaenge, plan_darlehen, plan_teilwerte, teilplan_verlauf; berechnete Planwerte mit herkunft = teilplan, Konten über konten.plan_aus",
@@ -878,7 +882,7 @@
    "bereich": "Planung",
    "titel": "Liquidität und Bilanz aus den Teilplänen",
    "bedingung": "Grundlage eines Jahres mit Teilplänen; Monate nach dem letzten Ist.",
-   "ergebnis": "Liquiditätsplanung: Investitionen, Anlagenverkäufe, Darlehensauszahlungen und Tilgung kommen aus den Teilplänen (Plan und Prognose; Ist bleibt aus den Kontoumsätzen). Bilanz nach dem letzten SuSa-Monat: Anlagevermögen und Bankverbindlichkeiten werden aus Investitionen, Abschreibung, Auszahlungen und Tilgung fortgeschrieben.",
+   "ergebnis": "Liquiditätsplanung: Investitionen, Anlagenverkäufe, Darlehensauszahlungen und Tilgung kommen aus den Teilplänen, Löhne und Gehälter sowie Sozialabgaben und Lohnsteuer aus dem Teilplan Personal (Plan und Prognose; Ist bleibt aus den Kontoumsätzen). Bilanz nach dem letzten SuSa-Monat: Anlagevermögen und Bankverbindlichkeiten werden aus Investitionen, Abschreibung, Auszahlungen und Tilgung fortgeschrieben.",
    "gilt": "alle Pakete",
    "einstellbar": "nein",
    "datenbank": "",
@@ -910,6 +914,69 @@
     "db:plan_wc_monat",
     "db:plan_laufzeiten",
     "db:teilplan_pruefen"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-TEIL-PERS",
+   "bereich": "Planung",
+   "titel": "Teilplan Personal führt Personalkosten und Zahlungen",
+   "bedingung": "Plan mit Teilplan Personal (Stellen mit Köpfen je Monat und Ø-Gehalt je Kopf); Satz der Arbeitgeber-Nebenkosten des Mandanten festgelegt.",
+   "ergebnis": "Löhne und Gehälter (Brutto je Konto und KOST1) und die Arbeitgeber-Nebenkosten (je KOST1, verteilt auf Sozialversicherung und Berufsgenossenschaft) rechnet Delta aus den Stellen (F-PL-PERS-BRUTTO, F-PL-PERS-NK); im Ergebnisplan sind diese Konten gesperrt, Abweichungen nur über „Anpassung“ mit Grund. Nettolöhne, Sozialabgaben und Lohnsteuer folgen in der Liquiditätsplanung (F-PL-PERS-LIQ), die Bilanz über Liquidität und Ergebnis. Fehlen die Abzüge vom Brutto, folgt die Liquidität dem Teilplan nicht und Delta nennt die Lücke. Musterpläne richtet Delta aus dem Branchenpaket ein, andere Pläne aus der Grundlage (gleiches Jahr oder Vorjahr mit den Köpfen und Gehältern des Dezembers), sonst je Lohn- und Gehaltskonto eine Stelle aus den Planzeilen.",
+   "gilt": "alle Pakete",
+   "einstellbar": "Köpfe je Stelle und Monat; Ø-Gehalt, KOST1, Weihnachts- und Urlaubsgeld je Stelle; Tariferhöhung je Plan",
+   "datenbank": "plan_personal, plan_stellen, plan_stellen_koepfe, teilplan_verlauf; Konten über konten.plan_aus (loehne, gehaelter, sozialversicherung, berufsgenossenschaft); Rechnung plan_personal_monate, plan_personal_liquiditaet",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Planung",
+    "app:persWerte",
+    "app:persRechnen",
+    "app:persLiq",
+    "app:persEinrichten",
+    "app:planUeber",
+    "db:plan_personal_monate",
+    "db:plan_personal_liquiditaet",
+    "db:teilplan_uebernehmen",
+    "db:planwert_pruefen",
+    "db:teilplan_pruefen"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-PERS-SATZ",
+   "bereich": "Planung",
+   "titel": "Sätze des Teilplans Personal je Mandant",
+   "bedingung": "Arbeitgeber-Nebenkosten (Sozialversicherung, Umlagen, Berufsgenossenschaft) sowie Abzüge vom Brutto (Sozialversicherung Arbeitnehmer, Lohnsteuer) in % vom Brutto.",
+   "ergebnis": "Je Mandant festgelegt, mit Verlauf; kein Musterwert. Ohne Nebenkostensatz gibt es keinen Teilplan Personal. Ein Vorschlag aus der SuSa der letzten zwölf Monate (6110 + 6130 zu 6000 + 6020) wird nur auf Klick übernommen. Neue Sätze wirken auf alle Pläne im Entwurf; freigegebene Pläne behalten die Sätze ihrer Freigabe.",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Mandant, mit Verlauf (Recht Stammdaten)",
+   "datenbank": "personal_saetze (nur fortschreibbar), plan_personal hält die Sätze je Plan",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Risikomodul",
+    "app:persVerlauf",
+    "app:persSatz",
+    "app:persSusa",
+    "app:persSaetzeNeu",
+    "db:personal_satz",
+    "db:personal_bg_anteil",
+    "db:personal_saetze_weitergeben"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-PERS-GEHALT",
+   "bereich": "Planung",
+   "titel": "Gehälter einzelner Personen im Teilplan Personal",
+   "bedingung": "Stelle mit weniger als drei Köpfen in jedem Monat.",
+   "ergebnis": "Ø-Gehalt und Brutto dieser Stelle sieht nur, wer das Recht „Gehälter“ hat; sonst stehen dort Punkte, und in der Herkunft der Konten sind solche Stellen zu einer Zeile zusammengefasst. Summen je Konto bleiben wie in der BWA sichtbar.",
+   "gilt": "alle Pakete",
+   "einstellbar": "Recht „Gehälter“ je Rolle und Benutzer",
+   "datenbank": "Zeilenrecht auf plan_stellen (stelle_mehrere, Sonderrecht gehalt)",
+   "hinweis": "",
+   "quellen": [
+    "app:persVerdeckt",
+    "db:stelle_mehrere"
    ],
    "auto": false
   },
@@ -1859,6 +1926,46 @@
   },
   {
    "hinweis": "",
+   "id": "F-PL-PERS-BRUTTO",
+   "bereich": "Planung",
+   "name": "Brutto je Stelle und Monat",
+   "formel": "Köpfe × Gehalt je Kopf + Sonderzahlung; Gehalt je Kopf = Ø-Gehalt × (1 + Tariferhöhung) ab dem Tarifmonat; Sonderzahlung = laufendes Brutto × Weihnachts- bzw. Urlaubsgeld in % im jeweiligen Monat; je Schritt auf Cent gerundet",
+   "einheit": "Währung",
+   "quellen": [
+    "app:persStelleW",
+    "db:plan_personal_monate"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-PERS-NK",
+   "bereich": "Planung",
+   "name": "Arbeitgeber-Nebenkosten",
+   "formel": "je KOST1: Brutto × Satz der Arbeitgeber-Nebenkosten; davon Berufsgenossenschaft = × Anteil laut SuSa der letzten zwölf Monate (6130 / (6110 + 6130)), Sozialversicherung und Umlagen = Rest",
+   "einheit": "Währung",
+   "quellen": [
+    "app:persWerte",
+    "app:persSusa",
+    "db:plan_personal_monate",
+    "db:personal_bg_anteil"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-PERS-LIQ",
+   "bereich": "Planung",
+   "name": "Zahlungen aus dem Teilplan Personal",
+   "formel": "Nettolöhne = Brutto − Sozialversicherung Arbeitnehmer − Lohnsteuer (im Monat); Sozialabgaben und Lohnsteuer = Arbeitnehmeranteil + Arbeitgeber-Nebenkosten des Monats + Lohnsteuer des Vormonats; Januar: Lohnsteuer Dezember aus der Grundlage des Vorjahres, sonst Löhne und Gehälter Dezember laut SuSa bzw. Plan × Lohnsteuersatz",
+   "einheit": "Währung",
+   "quellen": [
+    "app:persLiq",
+    "app:persSozial",
+    "app:persDezLst",
+    "db:plan_personal_liquiditaet"
+   ]
+  },
+  {
+   "hinweis": "",
    "id": "F-PL-HR",
    "bereich": "Planung",
    "name": "Ausgangswert aus Hochrechnung",
@@ -2155,6 +2262,28 @@
    "wirkt": "nur Mustermandanten (alle Ansichten, Planjahre, Stichtage); echte Mandanten haben ihren eigenen Datenstand",
    "quellen": [
     "claude:Mustermandanten für Präsentationen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-21",
+   "wert": "Stellen des Pakets · Saisonverlauf",
+   "bedeutung": "Musterpläne: Stellen des Branchenpakets, Köpfe je Monat im Saisonverlauf der Musterdaten (eine Nachkommastelle), Ø-Gehalt je Konto so bemessen, dass das Jahresbrutto dem Plan entspricht; im Folgejahr Tariferhöhung 3 % ab April. Sätze der Mustermandanten: Nebenkosten aus ihrer SuSa, Abzüge 20 % (Sozialversicherung Arbeitnehmer) und 17 % (Lohnsteuer).",
+   "wirkt": "nur Mustermandanten",
+   "quellen": [
+    "app:persMuster",
+    "app:persVerlauf"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-22",
+   "wert": "im Monat · Lohnsteuer im Folgemonat",
+   "bedeutung": "Arbeitgeber-Nebenkosten fließen im Monat ab, auch die Berufsgenossenschaft (tatsächlich meist ein Jahresbeitrag); die Lohnsteuer bis zum 10. des Folgemonats. Bis dahin steht sie in den sonstigen Verbindlichkeiten der Bilanz.",
+   "wirkt": "Liquidität und Bilanz aus dem Teilplan Personal",
+   "quellen": [
+    "app:persLiq",
+    "db:plan_personal_liquiditaet"
    ]
   },
   {
@@ -3986,6 +4115,71 @@
    "summe": "a8ca73937738"
   },
   {
+   "ref": "app:persDezLst",
+   "ort": "app/assets/app.js · persDezLst",
+   "summe": "244bd1d05502"
+  },
+  {
+   "ref": "app:persEinrichten",
+   "ort": "app/assets/app.js · persEinrichten",
+   "summe": "d6e4d38cbcc6"
+  },
+  {
+   "ref": "app:persLiq",
+   "ort": "app/assets/app.js · persLiq",
+   "summe": "78f15daba11e"
+  },
+  {
+   "ref": "app:persMuster",
+   "ort": "app/assets/app.js · persMuster",
+   "summe": "dcef88cf27f4"
+  },
+  {
+   "ref": "app:persRechnen",
+   "ort": "app/assets/app.js · persRechnen",
+   "summe": "a6bc9d8f37c3"
+  },
+  {
+   "ref": "app:persSaetzeNeu",
+   "ort": "app/assets/app.js · persSaetzeNeu",
+   "summe": "99b747c7cb22"
+  },
+  {
+   "ref": "app:persSatz",
+   "ort": "app/assets/app.js · persSatz",
+   "summe": "262d756fc85b"
+  },
+  {
+   "ref": "app:persSozial",
+   "ort": "app/assets/app.js · persSozial",
+   "summe": "6b539c1befd7"
+  },
+  {
+   "ref": "app:persStelleW",
+   "ort": "app/assets/app.js · persStelleW",
+   "summe": "f91304029738"
+  },
+  {
+   "ref": "app:persSusa",
+   "ort": "app/assets/app.js · persSusa",
+   "summe": "0c1935d64415"
+  },
+  {
+   "ref": "app:persVerdeckt",
+   "ort": "app/assets/app.js · persVerdeckt",
+   "summe": "796f4a27dc4a"
+  },
+  {
+   "ref": "app:persVerlauf",
+   "ort": "app/assets/app.js · persVerlauf",
+   "summe": "3db10b8ce6cc"
+  },
+  {
+   "ref": "app:persWerte",
+   "ort": "app/assets/app.js · persWerte",
+   "summe": "add51464701f"
+  },
+  {
    "ref": "app:planAnlegen",
    "ort": "app/assets/app.js · planAnlegen",
    "summe": "334420c9cf0e"
@@ -3998,7 +4192,7 @@
   {
    "ref": "app:planUeber",
    "ort": "app/assets/app.js · planUeber",
-   "summe": "29fba746c688"
+   "summe": "9163b839a971"
   },
   {
    "ref": "app:pnExcelLesen",
@@ -4068,7 +4262,7 @@
   {
    "ref": "app:teilRechnen",
    "ort": "app/assets/app.js · teilRechnen",
-   "summe": "9e4b12d6bb29"
+   "summe": "fa10a561d5d9"
   },
   {
    "ref": "app:topKunden",
@@ -4183,7 +4377,7 @@
   {
    "ref": "claude:Grundsatz Planung",
    "ort": "CLAUDE.md · Grundsatz Planung",
-   "summe": "17367f96e579"
+   "summe": "bed16b510c1b"
   },
   {
    "ref": "claude:Grundsatz Risikomodul",
@@ -4266,6 +4460,21 @@
    "summe": "273fb4b169a4"
   },
   {
+   "ref": "db:personal_bg_anteil",
+   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.personal_bg_anteil",
+   "summe": "8a03fccff726"
+  },
+  {
+   "ref": "db:personal_saetze_weitergeben",
+   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.personal_saetze_weitergeben",
+   "summe": "83dae194d078"
+  },
+  {
+   "ref": "db:personal_satz",
+   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.personal_satz",
+   "summe": "83f0ee193128"
+  },
+  {
    "ref": "db:plan_abschreibung",
    "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.plan_abschreibung",
    "summe": "f222afbbd2d4"
@@ -4279,6 +4488,16 @@
    "ref": "db:plan_laufzeiten",
    "ort": "datenbank/migrations/20261206_13_teilplan_working_capital.sql · delta.plan_laufzeiten",
    "summe": "e9b0ae779ceb"
+  },
+  {
+   "ref": "db:plan_personal_liquiditaet",
+   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.plan_personal_liquiditaet",
+   "summe": "876908910ffc"
+  },
+  {
+   "ref": "db:plan_personal_monate",
+   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.plan_personal_monate",
+   "summe": "49b9f8169666"
   },
   {
    "ref": "db:plan_pruefen",
@@ -4307,8 +4526,8 @@
   },
   {
    "ref": "db:planwert_pruefen",
-   "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.planwert_pruefen",
-   "summe": "fbdd4efad4aa"
+   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.planwert_pruefen",
+   "summe": "f53bba8b53a9"
   },
   {
    "ref": "db:planwerte_verlauf",
@@ -4341,6 +4560,11 @@
    "summe": "6d4ab6480ebe"
   },
   {
+   "ref": "db:stelle_mehrere",
+   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.stelle_mehrere",
+   "summe": "ce2d821e45bc"
+  },
+  {
    "ref": "db:steuersatz",
    "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.steuersatz",
    "summe": "f3c9790d1588"
@@ -4352,13 +4576,13 @@
   },
   {
    "ref": "db:teilplan_pruefen",
-   "ort": "datenbank/migrations/20261206_13_teilplan_working_capital.sql · delta.teilplan_pruefen",
-   "summe": "07bc938afc9d"
+   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.teilplan_pruefen",
+   "summe": "8dcc0b6fddb2"
   },
   {
    "ref": "db:teilplan_uebernehmen",
-   "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.teilplan_uebernehmen",
-   "summe": "fa91ae4bb451"
+   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.teilplan_uebernehmen",
+   "summe": "f727abc90c32"
   },
   {
    "ref": "db:verzugstage",

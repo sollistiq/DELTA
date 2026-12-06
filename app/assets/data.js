@@ -204,7 +204,7 @@
     const ZK = ST.zahlK;
     // langsamere Zahlungen bei Krisensignalen (Kunden zahlen später, Lieferanten werden später bezahlt)
     const lagK = (i) => (P.kunde || 0) * (i > iEnde ? 1 : rampe(i)), lagL = (i) => (P.lief || 0) * (i > iEnde ? 1 : rampe(i));
-    // Teilpläne aus Delta (Investitionen, Anlagenverkäufe, Darlehensauszahlungen, Tilgung) für Plan und Prognose; das Ist bleibt aus den Kontoumsätzen
+    // Teilpläne aus Delta (Investitionen, Anlagenverkäufe, Darlehensauszahlungen, Tilgung, Löhne und Sozialabgaben) für Plan und Prognose; das Ist bleibt aus den Kontoumsätzen
     const LU = (opt && opt.liq) || {};
     // Bestände der Musterdaten (Ist bis zum letzten SuSa-Monat, danach fortgeschrieben), solange kein Teilplan Working Capital führt
     const fordBasis = (i, art) => { const rev = (j) => R(Math.max(0, j), art); return (rev(i) * 1.13 * 0.6 + rev(i - 1) * 1.13 * (0.75 + 0.45 * lagK(i)) + rev(i - 2) * 1.13 * (0.12 + 0.55 * lagK(i))) * ST.fordF; };
@@ -216,7 +216,7 @@
     const wcWert = (id, i, art) => { const x = WCR && art !== 'ist' ? (art === 'plan' ? WCR.plan : WCR.fc)[i] : null; const v = x ? x[id] : null; return v != null && isFinite(v) ? v : null; };
     function flussBasis(id, i, art) {
       const mo = MONATE[i];
-      if (art !== 'ist' && LU[id] && LU[id][i] != null) return LU[id][i];
+      if (art !== 'ist' && LU[id] && LU[id][i] != null) { const x = LU[id][i]; return typeof x === 'function' ? x((nr, j) => K(nr, j, j <= iEnde ? 'ist' : art)) : x; }   // Funktion: braucht Kontowerte eines anderen Monats (Lohnsteuer des Vormonats)
       if (id === 'kunden' || id === 'lieferanten') { const w = wcWert(id === 'kunden' ? 'kunden' : 'lief', i, art); if (w != null) return w; }
       const v = (j) => (j >= 0 ? R(j, art) : R(i, art));
       switch (id) {
