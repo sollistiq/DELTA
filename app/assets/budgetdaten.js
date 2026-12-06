@@ -320,4 +320,6 @@
       ]
     }
   };
+  // Musterdaten laufen mit dem Kalender mit (zeit.js): Datumsangaben, Monate und Monatsnamen in Texten
+  window.DELTA_ZEIT.verschiebe(window.DELTA_BUDGETS);
 })();
