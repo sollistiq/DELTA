@@ -20,6 +20,7 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `migrations/20261206_12_teilplaene_investitionen_finanzierung.sql` | Teilpläne Investitionen und Finanzierung: Anlagen mit Zugängen, Darlehen, Eingabereihen, Verlauf; berechnete Planwerte (Abschreibung, Investitionsbudgets, Zinsen) gesperrt, Anpassung nur mit Grund |
 | `migrations/20261206_13_teilplan_working_capital.sql` | Teilplan Working Capital: Laufzeiten je Monat (Debitoren, Lager, Kreditoren) mit Verlauf; `plan_working_capital` rechnet Forderungen, Vorräte, Verbindlichkeiten und die Kunden- und Lieferantenzahlungen |
 | `migrations/20261206_14_mustermandanten_praesentation.sql` | Rolle Präsentation (liest zugeordnete Mandanten, ohne Befunde) und Recht `benutzer.mustermandanten`; `sieht_mustermandanten()` für die Anwendung |
+| `migrations/20261206_15_teilplan_personal.sql` | Teilplan Personal: Stellen mit Köpfen je Monat führen Löhne, Gehälter und Arbeitgeber-Nebenkosten (Konten über `konten.plan_aus`), Sätze je Mandant mit Verlauf (`personal_saetze`), Zahlungen mit Lohnsteuer im Folgemonat (`plan_personal_liquiditaet`), Gehälter einzelner Personen nur mit Sonderrecht |
 | `supabase/01_einrichtung.sql` | alle Migrationen in einer Datei für den SQL Editor, erzeugt mit `supabase/erzeugen.sh` |
 | `supabase/merkmale.txt` | je Migration ein Merkmal, das erst sie anlegt; neue Migration = neue Zeile |
 | `supabase/pruefen.sql` | Prüfabfrage: welche Migrationen in einer Datenbank eingespielt sind (ändert nichts) |
@@ -35,6 +36,7 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `tests/80_budget_buchungen_tests.sql` | 12 Prüfungen: eigene Budgets sichtbar, Löhne, fremde Budgets und Vorjahre nicht, Summe = ausgegeben |
 | `tests/90_ust_liquiditaet_rueckstaende_tests.sql` | 37 Prüfungen: Satz je Konto und Rechte, Mindestliquidität mit Verlauf, Verzugstage, Sechsmonatsfenster und offene Rückstände |
 | `tests/95_bereichsleitung_tests.sql` | 6 Prüfungen: Rolle angelegt, Rechte wie Fertigungsleitung, nur eigene Budgets, keine Liquidität |
+| `tests/99a_personal_tests.sql` | 32 Prüfungen: Sätze und Verlauf, Einrichten, Brutto, Nebenkosten, Tarif, Liquidität mit Lohnsteuer im Folgemonat, Sperre und Anpassung, Sätze im Entwurf und nach Freigabe, Rechte und Gehälter |
 | `tests/ausfuehren.sh` | spielt alles in eine leere Testdatenbank und führt die Prüfungen aus |
 
 ## So funktioniert die Trennung

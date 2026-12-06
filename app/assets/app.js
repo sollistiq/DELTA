@@ -976,6 +976,8 @@
     // Teilpläne Investitionen und Finanzierung (auch für Pläne aus einem früheren Stand), Jahr für Jahr wegen der Darlehen
     PLS[k].plaene.filter((p) => !p.inv).sort((a, b) => a.jahr - b.jahr).forEach((p) => teilEinrichten(k, p, PLS[k].plaene.find((x) => x.jahr === p.jahr - 1 && x.grund && x.fin)));
     // Teilplan Working Capital: Musterpläne aus den Musterdaten, andere Pläne aus der Grundlage ihres Jahres
+    // Teilplan Personal: Musterpläne aus dem Branchenpaket; andere Pläne richtet der Planer im Reiter Personal ein
+    PLS[k].plaene.filter((p) => !p.pers && p.quelle.art === 'muster' && !p.persAus).forEach((p) => { if (!persEinrichten(k, p, null)) p.persAus = 1; });
     PLS[k].plaene.filter((p) => !p.wc).sort((a, b) => (b.quelle.art === 'muster') - (a.quelle.art === 'muster')).forEach((p) => wcFortschreiben(k, p, p.quelle.art === 'muster' ? null : PLS[k].plaene.find((x) => x.grund && x.wc && x.jahr === p.jahr)));
     return PLS[k];
   }
@@ -995,6 +997,7 @@
       const i0 = pI0(g.jahr);
       Object.values(g.z).forEach((z) => { if (z.inv) return; const o = u[z.konto] || (u[z.konto] = {}); z.w.forEach((v, j) => { o[i0 + j] = cent((o[i0 + j] || 0) + v); }); });
       if (g.inv) teilLiq(g, liq);
+      if (g.pers) persLiq(g, liq, planStand(m).plaene.find((x) => x.grund && x.jahr === g.jahr - 1));
       Object.assign(T, wcTage(g));
     });
     // Working Capital: data.js ruft wcRechnen mit den Konten nach dem Plan-Overlay und den Beständen laut Ist bzw. Musterdaten
@@ -1012,6 +1015,7 @@
   const budgetFuerKost = (k1, k2) => (k2 ? BD().find((b) => b.art === 'proj' && ziffern(b.code) === k2) : k1 ? BD().find((b) => b.art === 'kst' && ziffern(b.code) === k1) : null) || null;
   function zeilenText(z) {
     if (z.anp) return 'Anpassung (nur mit Grund)';
+    if (z.ber === 'pers') return (z.k1 ? 'KOST1 ' + z.k1 + ' · ' : '') + 'aus Personalplan';
     if (z.ber && !z.inv) return z.ber === 'fin' ? 'aus Finanzierungsplan' : 'aus Investitionsplan';
     if (!(z.k1 || z.k2)) return z.inv ? 'ohne KOST · aus Investitionsplan' : 'ohne KOST';
     const b = budgetFuerKost(z.k1, z.k2), t = [z.k1 ? 'KOST1 ' + z.k1 : '', z.k2 ? 'KOST2 ' + z.k2 : ''].filter(Boolean).join(' · ');
@@ -1050,7 +1054,7 @@
   const afaKonto = (konto) => (+konto < 200 ? '6200' : '6220');                       // immaterielle Anlagen (SKR04 0100–0199) → 6200
   const ym = (y, j) => y + '-' + String(j + 1).padStart(2, '0');
   const ymText = (s) => (s ? s.slice(5, 7) + '.' + s.slice(0, 4) : '');
-  const gefuehrt = (p, nr) => !!(p && p.inv) && GEFUEHRT.includes(nr);
+  const gefuehrt = (p, nr) => (!!(p && p.inv) && GEFUEHRT.includes(nr)) || (!!(p && p.pers) && ['6000', '6020', '6110', '6130'].includes(nr));
   const anpKey = (nr) => zk(nr) + '|anp';
   // Abschreibung eines Zugangs im Planjahr: jede Monatstranche linear über die Nutzungsdauer, ab ihrem Monat
   function iAfa(it) {
@@ -1077,8 +1081,8 @@
   }
   // Berechnete Zeilen des Ergebnisplans aus den Teilplänen neu bilden
   function teilRechnen(p) {
-    if (!p.inv || !p.fin) return;
-    Object.keys(p.z).forEach((k) => { if (p.z[k].ber) delete p.z[k]; });
+    if (!p.inv || !p.fin) { persRechnen(p); return; }
+    Object.keys(p.z).forEach((k) => { if (p.z[k].ber && p.z[k].ber !== 'pers') delete p.z[k]; });
     GEFUEHRT.forEach((kt) => { delete p.z[zk(kt)]; });
     const add = (key, z, w) => { const x = p.z[key] || (p.z[key] = Object.assign({ w: nullen() }, z)); w.forEach((v, j) => { x.w[j] = cent(x.w[j] + v); }); };
     p.inv.items.forEach((it) => add(zk(it.konto, it.k1, it.k2), { konto: it.konto, k1: it.k1 || '', k2: it.k2 || '', inv: 1, ber: 'inv' }, it.w));
@@ -1086,6 +1090,7 @@
     p.inv.items.forEach((it) => add(zk(afaKonto(it.konto)), { konto: afaKonto(it.konto), k1: '', k2: '', ber: 'inv' }, iAfa(it)));
     add(zk(ZINS_KONTO), { konto: ZINS_KONTO, k1: '', k2: '', ber: 'fin' }, p.fin.sonst || nullen());
     p.fin.darlehen.forEach((d) => add(zk(ZINS_KONTO), { konto: ZINS_KONTO, k1: '', k2: '', ber: 'fin' }, dPlan(d, p.jahr).zins));
+    persRechnen(p);
   }
   const teilNeuId = (p, pre) => pre + (1 + Math.max(0, ...(pre === 'i' ? p.inv.items : p.fin.darlehen).map((x) => +String(x.id).slice(1) || 0)));
   // Teilpläne für einen Plan einrichten: aus den bisherigen Planzeilen (Abschreibung, Zinsen, Investitionsbudgets),
@@ -1140,6 +1145,306 @@
     const i0 = pI0(p.jahr), put = (k, j, v) => { const o = u[k] || (u[k] = {}); o[i0 + j] = cent((o[i0 + j] || 0) + v); };
     for (let j = 0; j < 12; j++) { put('invest', j, sum(p.inv.items.map((it) => it.w[j]))); put('anlagenverkauf', j, p.inv.verkauf[j] || 0); put('kredit_ein', j, 0); put('tilgung', j, 0); }
     p.fin.darlehen.forEach((d) => { const r = dPlan(d, p.jahr); r.aus.forEach((v, j) => put('kredit_ein', j, v)); r.tilg.forEach((v, j) => put('tilgung', j, v)); });
+  }
+
+  // ---------- Teilplan Personal (Variante a, Vorgabe 06.12.2026) ----------
+  // Stellen mit Köpfen je Monat und Ø-Gehalt führen Löhne (6000) und Gehälter (6020); die Arbeitgeber-Nebenkosten folgen über
+  // einen Satz je Mandant (6110 Sozialversicherung und Umlagen, 6130 Berufsgenossenschaft im Verhältnis laut SuSa).
+  // Liquidität: Nettolöhne und Sozialversicherung im Monat, Lohnsteuer im Folgemonat. Die Bilanz folgt über Liquidität und
+  // Ergebnis; die Lohnsteuer eines Monats steht bis zur Zahlung in den sonstigen Verbindlichkeiten.
+  const PERS_LOHN = '6000', PERS_GEHALT = '6020', PERS_SV = '6110', PERS_BG = '6130', PERS_KONTEN = [PERS_LOHN, PERS_GEHALT, PERS_SV, PERS_BG];
+  const PERS_SAETZE = [['nk', 'Arbeitgeber-Nebenkosten', 'Sozialversicherung, Umlagen und Berufsgenossenschaft, in % vom Brutto'],
+    ['ansv', 'Sozialversicherung Arbeitnehmer', 'Arbeitnehmeranteil, in % vom Brutto'], ['lst', 'Lohnsteuer', 'einschließlich Solidaritätszuschlag und Kirchensteuer, in % vom Brutto']];
+  const PERS_ROLLEN = [['Fertigung Schweißen', 22, 3550, 'Lohn'], ['Fertigung Stanzen und Biegen', 14, 3400, 'Lohn'], ['Versand und Logistik', 6, 3100, 'Lohn'], ['Instandhaltung', 4, 3900, 'Lohn'],
+    ['Arbeitsvorbereitung und QS', 7, 4600, 'Gehalt'], ['Vertrieb', 5, 5200, 'Gehalt'], ['Verwaltung und Buchhaltung', 5, 4300, 'Gehalt'], ['Geschäftsführung', 1, 11500, 'Gehalt']];
+  const persRollen = (m) => (D.paket(mandObj(m)) || {}).personal || PERS_ROLLEN;
+  const persSatzTxt = (v) => (v == null ? '–' : nf1.format(v) + ' %');
+  // Laut SuSa der letzten zwölf Ist-Monate: Nebenkosten (6110 + 6130) im Verhältnis zu Löhnen und Gehältern (6000 + 6020), Anteil der Berufsgenossenschaft
+  function persSusa(m) {
+    const r = roh(m), von = Math.max(0, iIst - 11), s = (nr) => { const k = r.konten[nr]; let x = 0; if (k) for (let i = von; i <= iIst; i++) x += k.ist[i] || 0; return cent(x); };
+    const lohn = s(PERS_LOHN), gehalt = s(PERS_GEHALT), sv = s(PERS_SV), bg = s(PERS_BG), lg = lohn + gehalt;
+    return { von, bis: iIst, lohn, gehalt, sv, bg, satz: lg > 0 ? Math.round((sv + bg) / lg * 1000) / 10 : null, bgAnteil: sv + bg > 0 ? bg / (sv + bg) : 0 };
+  }
+  // Sätze je Mandant mit Verlauf; Mustermandanten sind in der Einrichtung festgelegt (Nebenkosten aus ihrer SuSa)
+  function persVerlauf(k, m) {
+    const mid = m || S.mandant, eig = (MST[mid] && MST[mid].pers && MST[mid].pers[k]) || [];
+    let seed = null;
+    if (mandObj(mid).muster) {
+      const am = Z.vText('01.12.2026 09:00');
+      if (k === 'nk') { const q = persSusa(mid); if (q.satz != null) seed = { satz: q.satz, grund: 'Vorschlag aus der SuSa ' + M[q.von].kurz + ' – ' + M[q.bis].kurz + ' übernommen (Einrichtung, Musterdaten)', wer: 'Patrick', am, alt: null }; }
+      else seed = { satz: k === 'ansv' ? 20 : 17, grund: 'aus den Lohnabrechnungen (Einrichtung, Musterdaten)', wer: 'Patrick', am, alt: null };
+    }
+    return (seed ? [seed] : []).concat(eig);
+  }
+  function persSatz(k, m) { const v = persVerlauf(k, m); return v.length ? { satz: v[v.length - 1].satz, x: v[v.length - 1], verlauf: v } : { satz: null, verlauf: [] }; }
+  const persSaetzeAkt = (m) => ({ nk: persSatz('nk', m).satz, ansv: persSatz('ansv', m).satz, lst: persSatz('lst', m).satz, bg: persSusa(m).bgAnteil, am: jetzt() });
+  // Monatswerte einer Stelle: Gehalt je Kopf (Ø-Gehalt, ab dem Tarifmonat erhöht), laufendes Brutto, Sonderzahlungen, Brutto
+  function persStelleW(p, s) {
+    const t = p.pers.tarif || {}, r = { k: [], g: [], lauf: [], sonder: [], sp: [], brutto: [] };
+    for (let j = 0; j < 12; j++) {
+      const g = cent((+s.gehalt || 0) * (+t.p && j >= +t.ab ? 1 + t.p / 100 : 1)), k = +s.koepfe[j] || 0, lauf = cent(k * g);
+      const sp = (s.wg && +s.wg.m === j ? +s.wg.p || 0 : 0) + (s.ug && +s.ug.m === j ? +s.ug.p || 0 : 0), sonder = cent(lauf * sp / 100);
+      r.k.push(k); r.g.push(g); r.lauf.push(lauf); r.sp.push(sp); r.sonder.push(sonder); r.brutto.push(cent(lauf + sonder));
+    }
+    return r;
+  }
+  // Alle Größen eines Plans: Brutto je Konto und KOST1, Nebenkosten je KOST1 (Sozialversicherung und BG), Abzüge, Zahlungen
+  function persWerte(p) {
+    const sa = p.pers.saetze || {}, nk = sa.nk == null ? 0 : sa.nk, R = { stellen: {}, gruppen: {}, nkGr: {}, brutto: nullen(), nkSumme: nullen(), sv: nullen(), bg: nullen(),
+      ansv: nullen(), lst: nullen(), netto: nullen(), abzug: sa.ansv != null && sa.lst != null };
+    p.pers.stellen.forEach((s) => {
+      const w = R.stellen[s.id] = persStelleW(p, s), gk = s.konto + '|' + (s.k1 || ''), g = R.gruppen[gk] || (R.gruppen[gk] = { konto: s.konto, k1: s.k1 || '', brutto: nullen(), ids: [] });
+      const n = R.nkGr[s.k1 || ''] || (R.nkGr[s.k1 || ''] = { k1: s.k1 || '', brutto: nullen(), nk: nullen(), sv: nullen(), bg: nullen() });
+      g.ids.push(s.id); w.brutto.forEach((v, j) => { g.brutto[j] = cent(g.brutto[j] + v); n.brutto[j] = cent(n.brutto[j] + v); R.brutto[j] = cent(R.brutto[j] + v); });
+    });
+    Object.values(R.nkGr).forEach((n) => n.brutto.forEach((b, j) => { const x = cent(b * nk / 100), bg = cent(x * (sa.bg || 0)); n.nk[j] = x; n.bg[j] = bg; n.sv[j] = cent(x - bg); R.nkSumme[j] = cent(R.nkSumme[j] + x); R.sv[j] = cent(R.sv[j] + x - bg); R.bg[j] = cent(R.bg[j] + bg); }));
+    if (R.abzug) R.brutto.forEach((b, j) => { R.ansv[j] = cent(b * sa.ansv / 100); R.lst[j] = cent(b * sa.lst / 100); R.netto[j] = cent(b - R.ansv[j] - R.lst[j]); });
+    return R;
+  }
+  // Ergebniszeilen aus dem Teilplan: Brutto je Konto und KOST1, Nebenkosten je KOST1; Anpassungen bleiben
+  function persRechnen(p) {
+    if (!p.pers) return;
+    Object.keys(p.z).forEach((k) => { const z = p.z[k]; if (PERS_KONTEN.includes(z.konto) && !z.anp) delete p.z[k]; });
+    const add = (key, z, w) => { const x = p.z[key] || (p.z[key] = Object.assign({ w: nullen() }, z)); w.forEach((v, j) => { x.w[j] = cent(x.w[j] + v); }); };
+    const R = persWerte(p);
+    [PERS_LOHN, PERS_GEHALT, PERS_SV, PERS_BG].forEach((kt) => add(zk(kt), { konto: kt, k1: '', k2: '', ber: 'pers' }, nullen()));
+    Object.values(R.gruppen).forEach((g) => add(zk(g.konto, g.k1), { konto: g.konto, k1: g.k1, k2: '', ber: 'pers' }, g.brutto));
+    Object.values(R.nkGr).forEach((n) => { add(zk(PERS_SV, n.k1), { konto: PERS_SV, k1: n.k1, k2: '', ber: 'pers' }, n.sv); add(zk(PERS_BG, n.k1), { konto: PERS_BG, k1: n.k1, k2: '', ber: 'pers' }, n.bg); });
+  }
+  const persGefuehrt = (p, nr) => !!(p && p.pers) && PERS_KONTEN.includes(nr);
+  // Liquidität: Nettolöhne (Löhne und Gehälter) im Monat; Sozialversicherung (Arbeitnehmer- und Arbeitgeberanteil, Umlagen, BG) im Monat,
+  // Lohnsteuer im Folgemonat. Januar: Lohnsteuer des Dezembers aus der Grundlage des Vorjahres, sonst aus den Konten (Ist bzw. Plan).
+  // Ohne festgelegte Abzüge folgt die Liquidität dem Teilplan nicht (Lücke wird genannt).
+  function persLiq(p, u, vor) {
+    const R = persWerte(p); if (!R.abzug) return;
+    const i0 = pI0(p.jahr), put = (k, j, v) => { const o = u[k] || (u[k] = {}); o[i0 + j] = v; }, lst = p.pers.saetze.lst;
+    const dezVor = vor && vor.pers && persWerte(vor).abzug ? persWerte(vor).lst[11] : null;
+    for (let j = 0; j < 12; j++) {
+      put('loehne', j, R.netto[j]);
+      const ohne = cent(R.ansv[j] + R.nkSumme[j]);
+      if (j > 0) put('sozial', j, cent(ohne + R.lst[j - 1]));
+      else if (dezVor != null) put('sozial', j, cent(ohne + dezVor));
+      else put('sozial', j, (K) => cent(ohne + cent((K(PERS_LOHN, i0 - 1) + K(PERS_GEHALT, i0 - 1)) * lst / 100)));
+    }
+  }
+  const persNeuId = (p) => 's' + (1 + Math.max(0, ...p.pers.stellen.map((s) => +String(s.id).slice(1) || 0)));
+  // Musterpläne: Stellen des Branchenpakets, Köpfe je Monat im Saisonverlauf der Musterdaten (eine Nachkommastelle),
+  // Ø-Gehalt je Konto so bemessen, dass das Jahresbrutto dem Plan entspricht; im Folgejahr Tariferhöhung 3 % ab April
+  function persMuster(m, p) {
+    const md0 = mandObj(m), f = md0.faktor || 1, r = roh(m), SA = (r.paket && r.paket.saison) || D.SAISON, mittel = sum(SA) / 12;
+    const tarif = p.jahr > BUDJAHR ? { p: 3, ab: 3 } : { p: 0, ab: 3 }, stellen = [];
+    persRollen(m).forEach(([bez, a, g, t], n) => {
+      const konto = t === 'Lohn' && r.konten[PERS_LOHN] ? PERS_LOHN : PERS_GEHALT, kb = Math.max(1, Math.round(a * f));
+      stellen.push({ id: 's' + (n + 1), bez, konto, k1: '', gehalt: g, koepfe: SA.map((x) => Math.max(0.1, Math.round(kb * x / mittel * 10) / 10)), wg: { m: 10, p: 0 }, ug: { m: 5, p: 0 } });
+    });
+    p.pers = { stellen, tarif, saetze: {} };
+    [PERS_LOHN, PERS_GEHALT].forEach((kt) => {
+      const ss = stellen.filter((s) => s.konto === kt), soll = sum(Array.from({ length: 12 }, (_, j) => pKt(p, kt, j)));
+      if (!ss.length || soll <= 0) return;
+      const ist = sum(ss.map((s) => sum(persStelleW(p, s).brutto))), c = ist > 0 ? soll / ist : 1;
+      ss.forEach((s) => { s.gehalt = Math.round(s.gehalt * c); });
+    });
+    return { stellen, tarif };
+  }
+  // Andere Pläne ohne Grundlage mit Teilplan: je Lohn- und Gehaltskonto (und KOST1) eine Stelle mit einem Kopf und dem Ø-Monatswert
+  function persAusPlan(p) {
+    const stellen = [];
+    Object.values(p.z).filter((z) => [PERS_LOHN, PERS_GEHALT].includes(z.konto) && !z.anp && !z.k2 && sum(z.w)).forEach((z) => {
+      stellen.push({ id: 's' + (stellen.length + 1), bez: (z.konto === PERS_LOHN ? 'Löhne' : 'Gehälter') + (z.k1 ? ' KOST1 ' + z.k1 : '') + ' (aus dem Plan, Köpfe und Gehalt eintragen)', konto: z.konto, k1: z.k1 || '',
+        gehalt: cent(sum(z.w) / 12), koepfe: Array(12).fill(1), wg: { m: 10, p: 0 }, ug: { m: 5, p: 0 } });
+    });
+    return { stellen, tarif: { p: 0, ab: 3 } };
+  }
+  // Aus der Grundlage: gleiches Jahr wie dort; Folgejahr mit den Köpfen und Gehältern des Dezembers (Tariferhöhung eingerechnet)
+  function persAusGrundlage(g, y) {
+    const x = JSON.parse(JSON.stringify({ stellen: g.pers.stellen, tarif: g.pers.tarif }));
+    if (g.jahr === y) return x;
+    const t = x.tarif || {};
+    x.stellen.forEach((s) => { const k = s.koepfe[11]; s.koepfe = Array(12).fill(k); if (+t.p && +t.ab <= 11) s.gehalt = cent(s.gehalt * (1 + t.p / 100)); });
+    x.tarif = { p: 0, ab: 3 };
+    return x;
+  }
+  // Teilplan einrichten: aus der Grundlage (gleiches Jahr oder Vorjahr), bei Musterplänen aus dem Branchenpaket, sonst aus den Planzeilen.
+  // Ohne festgelegten Nebenkostensatz gibt es keinen Teilplan; die Oberfläche nennt die Lücke.
+  function persEinrichten(m, p, g) {
+    const sa = persSaetzeAkt(m); if (sa.nk == null) return false;
+    const x = g && g.pers ? persAusGrundlage(g, p.jahr) : p.quelle && p.quelle.art === 'muster' && mandObj(m).muster ? persMuster(m, p) : persAusPlan(p);
+    p.pers = Object.assign(x, { saetze: sa, quelle: g && g.pers ? 'aus „' + g.titel + '“ (' + g.jahr + ')' : p.quelle && p.quelle.art === 'muster' ? 'Musterdaten: Stellen des Branchenpakets, Gehälter auf den Plan abgestimmt' : 'aus den Planzeilen' });
+    persRechnen(p); return true;
+  }
+  // Neue Sätze in den Stammdaten wirken auf alle Pläne im Entwurf; freigegebene Pläne behalten ihren Stand
+  function persSaetzeNeu(m) {
+    const sa = persSaetzeAkt(m);
+    planStand(m).plaene.forEach((p) => { if (p.pers && p.status !== 'frei') { p.pers.saetze = sa; persRechnen(p); } });
+    planGeaendert(m);
+  }
+
+  // Oberfläche: Beträge einer Stelle mit weniger als drei Köpfen sind Gehälter einzelner Personen (Recht „Gehälter“)
+  const persVerdeckt = (s) => !flag('gehalt') && Math.max(0, ...s.koepfe.map((k) => +k || 0)) < 3;
+  const persK = (v) => nf1.format(Math.round((+v || 0) * 10) / 10).replace(/,0$/, '');
+  const persHkA = (p, e, id, j) => attr({ act: 'pershk', p: p.id, e, id, j });
+  const persMonatTxt = (p, j) => M[pI0(p.jahr) + j].lang;
+  function persGrid(p) {
+    const ed = planDarf(p), i0 = pI0(p.jahr), mo = M.slice(i0, i0 + 12), dis = ed ? '' : ' readonly';
+    if (!p.pers) {
+      const sa = persSaetzeAkt(S.mandant);
+      return '<p class="small" style="margin:0 0 10px;line-height:1.5">Der Teilplan Personal führt Löhne, Gehälter und Arbeitgeber-Nebenkosten aus Stellen mit Köpfen je Monat und Ø-Gehalt; Liquidität und Bilanz folgen.</p>' +
+        (sa.nk == null ? '<div class="hint wn">Für diesen Mandanten ist kein Satz für die Arbeitgeber-Nebenkosten festgelegt. Ohne ihn rechnet Delta keinen Teilplan Personal; Löhne und Gehälter bleiben Zeilen des Ergebnisplans. <a href="#/daten">In den Stammdaten festlegen</a></div>'
+          : '<div class="hint">Dieser Plan hat noch keinen Teilplan Personal; Löhne und Gehälter sind Zeilen des Ergebnisplans.' + (ed ? ' <button class="btn br" data-act="perseinr" style="margin-left:8px">Teilplan Personal einrichten</button><div class="small" style="margin-top:6px">Übernimmt die Stellen der Grundlage, sonst je Lohn- und Gehaltskonto eine Stelle aus den Planzeilen; danach führt der Teilplan diese Konten.</div>' : '') + '</div>');
+    }
+    const R = persWerte(p), sa = p.pers.saetze, t = p.pers.tarif || {};
+    const ber = (name, w, e, id, ziel, fett) => '<tr' + (fett ? ' class="s"' : '') + '><td class="l">' + name + (ziel ? ' <span class="small">→ ' + ziel + '</span>' : '') + '</td>' + w.map((v, j) => '<td class="click" ' + persHkA(p, e, id, j) + ' title="Herkunft anzeigen">' + z0(v) + '</td>').join('') +
+      '<td class="click" ' + persHkA(p, e, id, 'jahr') + ' title="Herkunft anzeigen"><b>' + z0(sum(w)) + '</b></td></tr>';
+    const kopf = (tx, sub) => '<tr class="h"><td class="l" colspan="14"><b>' + tx + '</b>' + (sub ? ' <span class="small">· ' + sub + '</span>' : '') + '</td></tr>';
+    let h = kopf('Stellen', 'Köpfe je Monat (Vollzeit, eine Nachkommastelle), darunter das Brutto');
+    p.pers.stellen.forEach((st) => {
+      const w = R.stellen[st.id], verd = persVerdeckt(st);
+      h += '<tr><td class="l"><button class="pname" ' + attr({ act: 'persst', s: st.id }) + ' title="Stelle bearbeiten">' + esc(st.bez) + '</button><div class="small">' + (st.konto === PERS_LOHN ? 'Löhne 6000' : 'Gehälter 6020') + (st.k1 ? ' · KOST1 ' + esc(st.k1) : '') + ' · Ø ' + (verd ? '•••' : eur(st.gehalt)) + ' je Kopf</div></td>' +
+        mo.map((m, j) => { const mk = 'pers:' + st.id + ':' + j, man = !!p.meta[mk]; return '<td><input class="cell' + (man ? ' man' : '') + '" ' + attr({ pk: st.id, j }) + ' value="' + persK(st.koepfe[j]) + '" inputmode="decimal" aria-label="' + esc(st.bez + ' Köpfe ' + m.kurz) + '"' + (man ? ' title="' + esc(p.meta[mk].wer + ', ' + p.meta[mk].am + ' · vorher ' + p.meta[mk].von) + '"' : '') + dis + '></td>'; }).join('') +
+        '<td class="small">Ø ' + persK(sum(st.koepfe) / 12) + '</td></tr>';
+      h += '<tr class="pkost"><td class="l small" style="padding-left:24px">Brutto</td>' + w.brutto.map((v, j) => '<td class="click small" ' + persHkA(p, 'b', st.id, j) + ' title="Herkunft anzeigen">' + (verd ? '•••' : z0(v)) + '</td>').join('') +
+        '<td class="click small" ' + persHkA(p, 'b', st.id, 'jahr') + ' title="Herkunft anzeigen">' + (verd ? '•••' : z0(sum(w.brutto))) + '</td></tr>';
+    });
+    if (!p.pers.stellen.length) h += '<tr><td class="l small" colspan="14">Noch keine Stelle angelegt.</td></tr>';
+    const kt = (nr) => mo.map((_, j) => sum(Object.values(R.gruppen).filter((g) => g.konto === nr).map((g) => g.brutto[j])));
+    h += kopf('Personalkosten', 'führen die Zeilen des Ergebnisplans') + ber('Löhne', kt(PERS_LOHN), 'kt', PERS_LOHN, 'Konto 6000') + ber('Gehälter', kt(PERS_GEHALT), 'kt', PERS_GEHALT, 'Konto 6020') +
+      ber('Sozialversicherung und Umlagen', R.sv, 'nk', 'sv', 'Konto 6110') + ber('Berufsgenossenschaft', R.bg, 'nk', 'bg', 'Konto 6130') + ber('Personalkosten gesamt', R.brutto.map((v, j) => cent(v + R.nkSumme[j])), 'pk', 'pk', 'Ergebnisplan', true);
+    if (R.abzug) {
+      const soz = persSozial(p, R);
+      h += kopf('Zahlungen', 'Nettolöhne und Sozialversicherung im Monat, Lohnsteuer im Folgemonat') + ber('Nettolöhne', R.netto, 'liq', 'netto', 'Liquidität: Löhne und Gehälter') +
+        ber('Sozialversicherung und Lohnsteuer', soz, 'liq', 'sozial', 'Liquidität: Sozialabgaben und Lohnsteuer') + ber('Lohnsteuer des Monats, offen am Monatsende', R.lst, 'liq', 'lst', 'Bilanz: sonstige Verbindlichkeiten');
+    }
+    const satzA = (k) => '<span class="click" ' + persHkA(p, 'satz', k, 0) + ' title="Herkunft anzeigen">' + persSatzTxt(sa[k]) + '</span>';
+    const info = '<p class="small" style="margin:0 0 10px;line-height:1.5">Der Teilplan führt Löhne (6000), Gehälter (6020) und die Arbeitgeber-Nebenkosten (6110, 6130) im Ergebnisplan; dort sind diese Zeilen gesperrt, Abweichungen nur über „Anpassung“ mit Grund. Nettolöhne, Sozialversicherung und Lohnsteuer folgen in der Liquiditätsplanung, die Bilanz über Liquidität und Ergebnis. ' +
+      (p.grund ? 'Plan „' + esc(p.titel) + '“ ist Grundlage ' + p.jahr + '.' : 'Dieser Plan wirkt auf Liquidität und Bilanz, sobald er Grundlage ist.') + (p.pers.quelle ? ' Eingerichtet ' + esc(p.pers.quelle) + '.' : '') + '</p>';
+    const saetze = '<div class="pers-saetze small">Sätze in diesem Plan: Arbeitgeber-Nebenkosten ' + satzA('nk') + (sa.bg ? ' (davon Berufsgenossenschaft ' + p1(sa.bg * 100) + ' laut SuSa)' : '') + ' · Abzüge vom Brutto: Sozialversicherung Arbeitnehmer ' + satzA('ansv') + ', Lohnsteuer ' + satzA('lst') +
+      ' · <a href="#/daten">Stammdaten</a>' + (p.status === 'frei' ? ' · freigegebener Plan: Sätze vom ' + esc(String(sa.am || '').slice(0, 10)) : '') + '</div>';
+    const tarif = '<div class="pers-tarif small">Tariferhöhung <input class="eingabe zahl" ' + attr({ ptarif: 'p' }) + ' value="' + nf1.format(+t.p || 0) + '" inputmode="decimal" style="width:64px" aria-label="Tariferhöhung in Prozent"' + dis + '> % ab ' +
+      '<select class="sel" ' + attr({ ptarif: 'ab' }) + ' aria-label="Monat der Tariferhöhung"' + (ed ? '' : ' disabled') + '>' + mo.map((m, j) => '<option value="' + j + '"' + (+t.ab === j ? ' selected' : '') + '>' + MLANG_(i0 + j) + '</option>').join('') + '</select> für alle Stellen' +
+      (ed ? ' <button class="btn gh" data-act="persst" data-s="" style="margin-left:auto">Stelle hinzufügen</button>' : '') + '</div>';
+    const luecke = R.abzug ? '' : '<div class="hint wn" style="margin-bottom:10px">Abzüge vom Brutto (Sozialversicherung Arbeitnehmer, Lohnsteuer) sind nicht festgelegt. Bis dahin folgt die Liquidität dem Teilplan nicht. <a href="#/daten">In den Stammdaten festlegen</a></div>';
+    return info + saetze + tarif + luecke + '<div class="tbox"><table class="t ptab tplan">' + teilKopf(p, 'Stelle') + '<tbody>' + h + '</tbody></table></div>';
+  }
+  // Sozialabgaben und Lohnsteuer je Monat: Arbeitnehmeranteil + Nebenkosten + Lohnsteuer des Vormonats (Januar: Dezember des Vorjahres)
+  function persSozial(p, R) {
+    const vor = planStand(S.mandant).plaene.find((x) => x.grund && x.jahr === p.jahr - 1 && x.pers), dez = persDezLst(p, vor);
+    return R.brutto.map((_, j) => cent(R.ansv[j] + R.nkSumme[j] + (j ? R.lst[j - 1] : dez.v)));
+  }
+  function persDezLst(p, vor) {
+    if (vor && persWerte(vor).abzug) return { v: persWerte(vor).lst[11], quelle: 'aus dem Teilplan Personal „' + vor.titel + '“', act: persHkA(vor, 'liq', 'lst', 11) };
+    const i = pI0(p.jahr) - 1, k = data().konten, w = (nr) => { const x = k[nr]; if (!x) return 0; return (i <= iIst ? x.ist[i] : x.plan[i]) || 0; };
+    const b = cent(w(PERS_LOHN) + w(PERS_GEHALT));
+    return { v: cent(b * p.pers.saetze.lst / 100), quelle: 'Löhne und Gehälter ' + M[i].lang + ' ' + (i <= iIst ? 'laut SuSa' : 'laut Plan') + ' ' + eur(b) + ' × Lohnsteuer ' + persSatzTxt(p.pers.saetze.lst) };
+  }
+  // Herkunft jeder Zahl des Teilplans
+  function persHk(pid, e, id, jj) {
+    const p = PLAENE().find((x) => x.id === pid) || aktPlan(); if (!p.pers) return;
+    const R = persWerte(p), ganz = jj === 'jahr', j = ganz ? null : +jj, i0 = pI0(p.jahr), sa = p.pers.saetze, mon = ganz ? 'Jahr ' + p.jahr : persMonatTxt(p, j), quelle = 'Teilplan Personal im Plan „' + esc(p.titel) + '“ (' + p.jahr + ')';
+    const jahrZeilen = (arr, ee, iid) => { const g = ganzMitRest(arr, sum(arr)); return { zeilen: arr.map((v, x) => ({ zellen: [M[i0 + x].lang, eur(g[x])], act: persHkA(p, ee, iid, x) })), summe: sum(arr), formel: '<b>Jahreswert</b> = Summe der zwölf Monate (Rundungsrest im Dezember)' }; };
+    const teileZeilen = (teile, total) => { const g = ganzMitRest(teile.map((t) => t.v), total); return teile.map((t, n) => ({ zellen: [t.label, eur(g[n])], act: t.act })); };
+    if (e === 'satz') {
+      const k = id, d = PERS_SAETZE.find((x) => x[0] === k), v = persVerlauf(k, S.mandant);
+      return hkDrawer(d[1], d[2], { kopf: ['Festlegung', 'Satz'], fmt: persSatzTxt,
+        zeilen: v.map((x) => ({ zellen: [esc(x.am.slice(0, 10) + ' · ' + x.wer + (x.grund ? ' · ' + x.grund : '')) + (x.alt != null ? ' <span class="small">(vorher ' + persSatzTxt(x.alt) + ')</span>' : ''), persSatzTxt(x.satz)] })),
+        formel: '<b>Im Plan</b>: ' + persSatzTxt(sa[k]) + (p.status === 'frei' ? ', Stand der Freigabe (' + esc(String(sa.am || '').slice(0, 10)) + ')' : ', jeweils der aktuelle Satz aus den Stammdaten'),
+        nach: k === 'nk' ? '<p class="small">Verteilt auf 6110 (Sozialversicherung und Umlagen) und 6130 (Berufsgenossenschaft) im Verhältnis laut SuSa: Anteil BG ' + p1((sa.bg || 0) * 100) + '.</p>' : '', quelle: 'Stammdaten des Mandanten, mit Verlauf' });
+    }
+    if (e === 'b') {
+      const st = p.pers.stellen.find((x) => x.id === id); if (!st) return; const w = R.stellen[st.id];
+      if (persVerdeckt(st)) return hkDrawer(esc(st.bez), mon, { formel: 'Weniger als drei Köpfe: Gehälter einzelner Personen sieht nur, wer das Recht „Gehälter“ hat.', zeilen: [], leer: 'Keine Berechtigung.' });
+      if (ganz) return hkDrawer(esc(st.bez) + ': Brutto', mon, Object.assign(jahrZeilen(w.brutto, 'b', st.id), { quelle }));
+      const t = p.pers.tarif || {}, tar = +t.p && j >= +t.ab;
+      return hkDrawer(esc(st.bez) + ': Brutto', mon, { formel: '<b>Brutto</b> = Köpfe × Gehalt je Kopf + Sonderzahlung<br>' + persK(w.k[j]) + ' Köpfe × ' + nf2.format(w.g[j]) + ' ' + WS() + ' = ' + nf2.format(w.lauf[j]) + ' ' + WS() +
+          '<br>Gehalt je Kopf = Ø-Gehalt ' + nf2.format(st.gehalt) + ' ' + WS() + (tar ? ' × (1 + ' + nf1.format(t.p) + ' % Tariferhöhung ab ' + MLANG_(i0 + +t.ab) + ')' : '') + (w.sp[j] ? '<br>Sonderzahlung = ' + nf1.format(w.sp[j]) + ' % des laufenden Brutto' : ''),
+        zeilen: [{ zellen: ['Laufendes Brutto', eur(w.lauf[j])] }, { zellen: ['Sonderzahlung', eur(w.sonder[j])] }], summe: w.brutto[j], summeLabel: '= Brutto', quelle: quelle + (p.meta['pers:' + st.id + ':' + j] ? '; Köpfe geändert ' + esc(p.meta['pers:' + st.id + ':' + j].wer + ', ' + p.meta['pers:' + st.id + ':' + j].am) : '') });
+    }
+    if (e === 'kt') {
+      const ss = p.pers.stellen.filter((x) => x.konto === id), arr = Array.from({ length: 12 }, (_, x) => sum(ss.map((st) => R.stellen[st.id].brutto[x])));
+      const titel = (id === PERS_LOHN ? 'Löhne' : 'Gehälter') + ' (Konto ' + id + ')';
+      if (ganz) return hkDrawer(titel, mon, Object.assign(jahrZeilen(arr, 'kt', id), { quelle }));
+      const offen = ss.filter((st) => !persVerdeckt(st)), zu = ss.filter(persVerdeckt);
+      const teile = offen.map((st) => ({ label: esc(st.bez) + (st.k1 ? ' <span class="small">KOST1 ' + esc(st.k1) + '</span>' : ''), v: R.stellen[st.id].brutto[j], act: persHkA(p, 'b', st.id, j) }))
+        .concat(zu.length ? [{ label: zu.length + ' Stelle' + (zu.length > 1 ? 'n' : '') + ' mit weniger als drei Köpfen <span class="small">(einzeln nur mit Recht „Gehälter“)</span>', v: sum(zu.map((st) => R.stellen[st.id].brutto[j])) }] : []);
+      return hkDrawer(titel, mon, { formel: '<b>' + titel + '</b> = Brutto aller Stellen dieses Kontos', zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle });
+    }
+    if (e === 'nk') {
+      const arr = id === 'sv' ? R.sv : id === 'bg' ? R.bg : R.nkSumme, titel = id === 'sv' ? 'Sozialversicherung und Umlagen (6110)' : id === 'bg' ? 'Berufsgenossenschaft (6130)' : 'Arbeitgeber-Nebenkosten';
+      if (ganz) return hkDrawer(titel, mon, Object.assign(jahrZeilen(arr, 'nk', id), { quelle }));
+      const anteil = id === 'sv' ? '× (1 − Anteil BG ' + p1((sa.bg || 0) * 100) + ')' : id === 'bg' ? '× Anteil BG ' + p1((sa.bg || 0) * 100) + ' laut SuSa' : '';
+      const teile = Object.values(R.nkGr).map((n) => ({ label: (n.k1 ? 'KOST1 ' + esc(n.k1) : 'ohne KOST') + ': Brutto ' + eur(n.brutto[j]) + ' × ' + persSatzTxt(sa.nk) + ' ' + anteil, v: (id === 'sv' ? n.sv : id === 'bg' ? n.bg : n.nk)[j] }));
+      return hkDrawer(titel, mon, { formel: '<b>' + titel + '</b> = Brutto × Satz der Arbeitgeber-Nebenkosten ' + anteil + ' <span class="click" ' + persHkA(p, 'satz', 'nk', 0) + '>Satz ' + persSatzTxt(sa.nk) + '</span>', zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle });
+    }
+    if (e === 'pk' || e === 'brutto') {
+      const pk = e === 'pk', arr = pk ? R.brutto.map((v, x) => cent(v + R.nkSumme[x])) : R.brutto;
+      if (ganz) return hkDrawer(pk ? 'Personalkosten gesamt' : 'Brutto gesamt', mon, Object.assign(jahrZeilen(arr, e, id), { quelle }));
+      const kt = (nr) => sum(p.pers.stellen.filter((st) => st.konto === nr).map((st) => R.stellen[st.id].brutto[j]));
+      const teile = [{ label: 'Löhne (6000)', v: kt(PERS_LOHN), act: persHkA(p, 'kt', PERS_LOHN, j) }, { label: 'Gehälter (6020)', v: kt(PERS_GEHALT), act: persHkA(p, 'kt', PERS_GEHALT, j) }]
+        .concat(pk ? [{ label: 'Sozialversicherung und Umlagen (6110)', v: R.sv[j], act: persHkA(p, 'nk', 'sv', j) }, { label: 'Berufsgenossenschaft (6130)', v: R.bg[j], act: persHkA(p, 'nk', 'bg', j) }] : []);
+      return hkDrawer(pk ? 'Personalkosten gesamt' : 'Brutto gesamt', mon, { formel: pk ? '<b>Personalkosten</b> = Löhne + Gehälter + Arbeitgeber-Nebenkosten' : '<b>Brutto</b> = Löhne + Gehälter', zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle });
+    }
+    if (e === 'liq') {
+      if (!R.abzug) return;
+      const soz = persSozial(p, R), arr = id === 'netto' ? R.netto : id === 'lst' ? R.lst : soz;
+      const titel = id === 'netto' ? 'Nettolöhne' : id === 'lst' ? 'Lohnsteuer des Monats' : 'Sozialversicherung und Lohnsteuer';
+      if (ganz) return hkDrawer(titel, mon, Object.assign(jahrZeilen(arr, 'liq', id), { quelle }));
+      let teile, formel;
+      if (id === 'netto') { formel = '<b>Nettolöhne</b> = Brutto − Sozialversicherung Arbeitnehmer − Lohnsteuer; gezahlt im Monat'; teile = [{ label: 'Brutto', v: R.brutto[j], act: persHkA(p, 'brutto', 'b', j) }, { label: '− Sozialversicherung Arbeitnehmer (' + persSatzTxt(sa.ansv) + ')', v: -R.ansv[j], act: persHkA(p, 'satz', 'ansv', 0) }, { label: '− Lohnsteuer (' + persSatzTxt(sa.lst) + ')', v: -R.lst[j], act: persHkA(p, 'satz', 'lst', 0) }]; }
+      else if (id === 'lst') { formel = '<b>Lohnsteuer</b> = Brutto × ' + persSatzTxt(sa.lst) + '; fällig am 10. des Folgemonats, bis dahin in den sonstigen Verbindlichkeiten'; teile = [{ label: 'Brutto ' + eur(R.brutto[j]) + ' × ' + persSatzTxt(sa.lst), v: R.lst[j], act: persHkA(p, 'satz', 'lst', 0) }]; }
+      else {
+        const vor = planStand(S.mandant).plaene.find((x) => x.grund && x.jahr === p.jahr - 1 && x.pers), dz = j ? null : persDezLst(p, vor);
+        formel = '<b>Sozialversicherung und Lohnsteuer</b> = Arbeitnehmeranteil + Arbeitgeber-Nebenkosten des Monats + Lohnsteuer des Vormonats';
+        teile = [{ label: 'Sozialversicherung Arbeitnehmer (' + persSatzTxt(sa.ansv) + ' vom Brutto)', v: R.ansv[j], act: persHkA(p, 'satz', 'ansv', 0) }, { label: 'Arbeitgeber-Nebenkosten', v: R.nkSumme[j], act: persHkA(p, 'nk', 'nk', j) },
+          j ? { label: 'Lohnsteuer ' + MLANG_(i0 + j - 1), v: R.lst[j - 1], act: persHkA(p, 'liq', 'lst', j - 1) } : { label: 'Lohnsteuer ' + MLANG_(i0 - 1) + ' <span class="small">(' + esc(dz.quelle) + ')</span>', v: dz.v, act: dz.act }];
+      }
+      return hkDrawer(titel, mon, { formel, zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle: quelle + (id === 'lst' ? '' : '; fließt in die Liquiditätsplanung, wenn der Plan Grundlage ist') });
+    }
+  }
+  // Stelle anlegen oder bearbeiten
+  function persStelleDrawer(sid) {
+    const p = aktPlan(), ed = planDarf(p), st = p.pers.stellen.find((x) => x.id === sid), neu = !st, x = st || { bez: '', konto: PERS_GEHALT, k1: '', gehalt: 0, koepfe: Array(12).fill(1), wg: { m: 10, p: 0 }, ug: { m: 5, p: 0 } };
+    const verd = st && persVerdeckt(st), dis = ed ? '' : ' disabled', i0 = pI0(p.jahr);
+    const monSel = (idn, v) => '<select class="sel" id="' + idn + '"' + dis + '>' + Array.from({ length: 12 }, (_, j) => '<option value="' + j + '"' + (+v === j ? ' selected' : '') + '>' + MLANG_(i0 + j) + '</option>').join('') + '</select>';
+    const feld = (l, html) => '<label class="small" style="display:block;margin:10px 0 4px">' + l + '</label>' + html;
+    drawer(neu ? 'Stelle hinzufügen' : esc(x.bez), 'Teilplan Personal · ' + esc(p.titel) + ' (' + p.jahr + ')',
+      feld('Bezeichnung', '<input class="eingabe" id="ps-bez" value="' + esc(x.bez) + '" style="width:100%"' + dis + '>') +
+      feld('Konto', '<select class="sel" id="ps-konto"' + dis + '><option value="' + PERS_LOHN + '"' + (x.konto === PERS_LOHN ? ' selected' : '') + '>6000 Löhne</option><option value="' + PERS_GEHALT + '"' + (x.konto === PERS_GEHALT ? ' selected' : '') + '>6020 Gehälter</option></select>') +
+      feld('KOST1 (Kostenstelle, optional)', '<input class="eingabe" id="ps-k1" value="' + esc(x.k1 || '') + '" style="width:120px"' + dis + '>') +
+      (verd ? '<p class="small" style="margin-top:10px">Weniger als drei Köpfe: Ø-Gehalt nur mit Recht „Gehälter“.</p>' : feld('Ø-Gehalt je Kopf und Monat (brutto, vor Tariferhöhung)', '<input class="eingabe zahl" id="ps-gehalt" value="' + (x.gehalt ? nf2.format(x.gehalt) : '') + '" inputmode="decimal" style="width:140px"' + dis + '>')) +
+      feld('Köpfe für alle Monate setzen (leer lassen = Monatswerte behalten)', '<input class="eingabe zahl" id="ps-koepfe" value="' + (neu ? '1' : '') + '" inputmode="decimal" style="width:90px"' + dis + '>') +
+      feld('Weihnachtsgeld in % eines Monatsgehalts', '<input class="eingabe zahl" id="ps-wg" value="' + nf1.format(+x.wg.p || 0) + '" inputmode="decimal" style="width:80px"' + dis + '> im ' + monSel('ps-wgm', x.wg.m)) +
+      feld('Urlaubsgeld in % eines Monatsgehalts', '<input class="eingabe zahl" id="ps-ug" value="' + nf1.format(+x.ug.p || 0) + '" inputmode="decimal" style="width:80px"' + dis + '> im ' + monSel('ps-ugm', x.ug.m)) +
+      (ed ? '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn br" ' + attr({ act: 'persstok', s: sid || '' }) + '>Speichern</button>' + (neu ? '' : '<button class="btn gh" ' + attr({ act: 'persstweg', s: sid }) + '>Stelle löschen</button>') + '</div>' : ''));
+  }
+  // Personal-Seite, Reiter Gehälter: Teilplan Personal der Grundlagen (laufendes und nächstes Jahr), bearbeitet wird in der Planung
+  function persUebersicht() {
+    return [BUDJAHR, BUDJAHR + 1].map((y) => {
+      const g = grundPlan(y); if (!g) return '';
+      if (!g.pers) return '<div class="card"><div class="hd"><h2>Personalplan ' + y + '</h2></div><p class="small">Die Grundlage „' + esc(g.titel) + '“ hat keinen Teilplan Personal. <a href="#" ' + attr({ act: 'perszu', p: g.id }) + '>In der Planung einrichten</a></p></div>';
+      const R = persWerte(g), mo = M.slice(pI0(y), pI0(y) + 12);
+      return '<div class="card"><div class="hd"><h2>Personalplan ' + y + '</h2><span class="small">aus der Grundlage „' + esc(g.titel) + '“ · in ' + TW() + ' · <a href="#" ' + attr({ act: 'perszu', p: g.id }) + '>im Teilplan bearbeiten</a></span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Stelle</th><th>Köpfe Ø</th>' + mo.map((m) => '<th>' + m.kurz + '</th>').join('') + '<th>Jahr</th></tr></thead><tbody>' +
+        g.pers.stellen.map((st) => { const w = R.stellen[st.id], v = persVerdeckt(st); return '<tr><td class="l">' + esc(st.bez) + '</td><td>' + persK(sum(st.koepfe) / 12) + '</td>' + w.brutto.map((x, j) => '<td class="click" ' + persHkA(g, 'b', st.id, j) + '>' + (v ? '•••' : te(x)) + '</td>').join('') + '<td class="click" ' + persHkA(g, 'b', st.id, 'jahr') + '><b>' + (v ? '•••' : te(sum(w.brutto))) + '</b></td></tr>'; }).join('') +
+        '<tr class="s"><td class="l">Personalkosten gesamt <span class="small">inkl. Arbeitgeber-Nebenkosten</span></td><td></td>' + R.brutto.map((x, j) => '<td class="click" ' + persHkA(g, 'pk', 'pk', j) + '>' + te(x + R.nkSumme[j]) + '</td>').join('') + '<td class="click" ' + persHkA(g, 'pk', 'pk', 'jahr') + '><b>' + te(sum(R.brutto) + sum(R.nkSumme)) + '</b></td></tr></tbody></table></div></div>';
+    }).join('');
+  }
+  // Stammdaten: Sätze des Teilplans Personal je Mandant, mit Verlauf; Vorschlag aus der SuSa nur auf Klick
+  function persKarte() {
+    const darf = permR('daten') === 2, q = persSusa(S.mandant);
+    const zeile = ([k, n, b]) => {
+      const u = persSatz(k), x = u.x, vl = u.verlauf.length > 1 ? '<div class="small">' + u.verlauf.map((y) => (y.alt == null ? '–' : persSatzTxt(y.alt)) + ' → ' + persSatzTxt(y.satz) + ' (' + y.am.slice(0, 10) + ', ' + esc(y.wer) + ')').join(' · ') + '</div>' : '';
+      const vor = k === 'nk' && q.satz != null && q.satz !== u.satz ? '<button class="btn gh" ' + attr({ act: 'persvor', k }) + '>Vorschlag aus der SuSa übernehmen: ' + persSatzTxt(q.satz) + '</button>' : '';
+      return '<tr><td class="l" style="white-space:normal;min-width:200px"><b>' + n + '</b><div class="small">' + b + '</div></td><td>' + (u.satz == null ? '<b class="neg">fehlt</b>' : persSatzTxt(u.satz)) + '</td><td class="l small" style="white-space:normal;min-width:220px">' + (x ? 'festgelegt ' + esc(x.am.slice(0, 10) + ' · ' + x.wer) + (x.grund ? ' · ' + esc(x.grund) : '') : 'fehlt') + vl + '</td>' +
+        (darf ? '<td class="l"><span class="ust-edit"><input class="eingabe zahl" ' + attr({ psatz: k }) + ' value="' + (u.satz == null ? '' : nf1.format(u.satz)) + '" inputmode="decimal" style="width:70px" aria-label="' + esc(n) + ' in Prozent"> % <input class="eingabe" ' + attr({ psatzg: k }) + ' placeholder="Grund" style="width:120px"> <button class="btn gh" ' + attr({ act: 'persok', k }) + '>festlegen</button></span>' + (vor ? '<div style="margin-top:6px">' + vor + '</div>' : '') + '</td>' : '') + '</tr>';
+    };
+    const fehlt = PERS_SAETZE.filter(([k]) => persSatz(k).satz == null);
+    return '<div class="card"><div class="hd"><h2>Personal: Nebenkosten und Abzüge</h2><span class="small">für den Teilplan Personal</span></div><p class="small">Je Mandant festzulegen, mit Verlauf. Neue Sätze wirken auf alle Pläne im Entwurf; freigegebene Pläne behalten ihren Stand. ' +
+      (q.satz != null ? 'Laut SuSa ' + M[q.von].kurz + ' – ' + M[q.bis].kurz + ': Nebenkosten (6110 + 6130) ' + eur(q.sv + q.bg) + ' zu Löhnen und Gehältern ' + eur(q.lohn + q.gehalt) + ' = ' + persSatzTxt(q.satz) + '.' : 'Die SuSa enthält noch keine Löhne und Gehälter.') + '</p>' +
+      (fehlt.length ? '<div class="hint"><strong>Nicht festgelegt: ' + fehlt.map((f) => f[1]).join(', ') + '.</strong> ' + (fehlt.some((f) => f[0] === 'nk') ? 'Ohne Nebenkostensatz rechnet Delta keinen Teilplan Personal.' : 'Ohne Abzüge folgt die Liquidität dem Teilplan Personal nicht.') + '</div>' : '') +
+      '<div class="tbox"><table class="t"><thead><tr><th class="l">Satz</th><th>Wert</th><th class="l">Herkunft und Verlauf</th>' + (darf ? '<th class="l">Ändern</th>' : '') + '</tr></thead><tbody>' + PERS_SAETZE.map(zeile).join('') + '</tbody></table></div></div>';
+  }
+  function persSatzSetzen(k, v, grund) {
+    const m = md(), u = persSatz(k); if (u.satz === v && !grund) return false;
+    const e = MST[m.id] = MST[m.id] || {}; e.pers = e.pers || {}; (e.pers[k] = e.pers[k] || []).push({ satz: v, grund, wer: ich().name, am: jetzt(), alt: u.satz });
+    mstSpeichern(); protokoll(m.name + ': ' + PERS_SAETZE.find((x) => x[0] === k)[1] + ' ' + persSatzTxt(u.satz) + ' → ' + persSatzTxt(v)); persSaetzeNeu(m.id); delete cache[m.id]; return true;
   }
 
   // ---------- Teilplan Working Capital (Variante a, Vorgabe 06.12.2026) ----------
@@ -1469,7 +1774,7 @@
         const zeilen = gefuehrt(p, k.nr) && !p.z[anpKey(k.nr)] ? rows.concat([[anpKey(k.nr), { konto: k.nr, k1: '', k2: '', anp: 1, w: nullen() }]]) : rows;
         zeilen.forEach(([kk, z]) => { h += '<tr class="pkost' + (z.anp ? ' panp' : '') + (S.pz === 'r:' + kk ? ' psel' : '') + '">' + name('r', kk, esc(zeilenText(z)), false, 0, 2) + mo.map((_, j) => zelle('r', kk, j, z.w[j], k.nr + ' ' + zeilenText(z))).join('') + jahrZ('r', kk, sum(z.w)) + '</tr>'; });
         if (ed && !gefuehrt(p, k.nr)) h += '<tr class="pkost"><td class="l" colspan="14" style="padding-left:61px">' + kostForm(k.nr) + '</td></tr>';
-        if (gefuehrt(p, k.nr)) h += '<tr class="pkost"><td class="l small" colspan="14" style="padding-left:61px">Berechnet aus dem Teilplan <a href="#" ' + attr({ act: 'set', k: 'teil', v: k.nr === ZINS_KONTO ? 'fin' : 'invest' }) + '>' + (k.nr === ZINS_KONTO ? 'Finanzierung' : 'Investitionen') + '</a>; Abweichungen nur über „Anpassung“ mit Grund.</td></tr>';
+        if (gefuehrt(p, k.nr)) h += '<tr class="pkost"><td class="l small" colspan="14" style="padding-left:61px">Berechnet aus dem Teilplan <a href="#" ' + attr({ act: 'set', k: 'teil', v: PERS_KONTEN.includes(k.nr) ? 'pers' : k.nr === ZINS_KONTO ? 'fin' : 'invest' }) + '>' + (PERS_KONTEN.includes(k.nr) ? 'Personal' : k.nr === ZINS_KONTO ? 'Finanzierung' : 'Investitionen') + '</a>; Abweichungen nur über „Anpassung“ mit Grund.</td></tr>';
       });
     });
     // Investitionsbudgets: Zeilen auf Anlagekonten, nicht Teil der GuV
@@ -1489,7 +1794,9 @@
   }
   // Teilplan-Schlüssel hinter einer berechneten Zeile (für Verlauf und bronze Markierung)
   function teilKeysZeile(p, key) {
-    const z = p.z[key]; if (!z || !z.ber || !p.inv) return [];
+    const z = p.z[key]; if (!z || !z.ber) return [];
+    if (z.ber === 'pers') return p.pers ? p.pers.stellen.filter((s) => [PERS_SV, PERS_BG].includes(z.konto) ? (s.k1 || '') === z.k1 : s.konto === z.konto && (s.k1 || '') === z.k1).map((s) => 'pers:' + s.id).concat(['pers:tarif']) : [];
+    if (!p.inv) return [];
     if (z.inv) return p.inv.items.filter((it) => it.konto === z.konto && (it.k1 || '') === z.k1 && (it.k2 || '') === z.k2).map((it) => 'inv:' + it.id);
     if (z.ber === 'inv') return ['tb:afa' + z.konto].concat(p.inv.items.filter((it) => afaKonto(it.konto) === z.konto).map((it) => 'inv:' + it.id));
     return ['tb:sonst'].concat(p.fin.darlehen.map((d) => 'fin:' + d.id));
@@ -1562,13 +1869,17 @@
       teile = pKonten(id).map((k) => ({ label: k.nr + ' ' + esc(k.name), v: wert('k', k.nr), act: lk('k', k.nr) }));
     } else if (e === 'k') {
       titel = 'Konto ' + id + ' ' + esc((data().konten[id] || {}).name || '');
-      formel = gefuehrt(p, id) ? '<b>Konto ' + id + '</b> = Wert aus dem Teilplan ' + (id === ZINS_KONTO ? 'Finanzierung' : 'Investitionen') + ' + Anpassung' : '<b>Konto ' + id + '</b> = Planwert ohne KOST + Planwerte je KOST1/KOST2';
+      formel = gefuehrt(p, id) ? '<b>Konto ' + id + '</b> = Wert aus dem Teilplan ' + (PERS_KONTEN.includes(id) ? 'Personal' : id === ZINS_KONTO ? 'Finanzierung' : 'Investitionen') + ' + Anpassung' : '<b>Konto ' + id + '</b> = Planwert ohne KOST + Planwerte je KOST1/KOST2';
       teile = pZeilenKonto(p, id).map(([kk, z]) => ({ label: esc(zeilenText(z)), v: wert('r', kk), act: lk('r', kk) }));
     } else {
       const z = p.z[id]; if (!z) return;
       titel = esc(z.konto + ' · ' + zeilenText(z));
       const val = (a) => (ganz ? sum(a) : a[j]);
-      if (z.ber && z.inv) { formel = '<b>' + esc(z.konto + ' · ' + zeilenText(z)) + '</b> = Zugänge laut Investitionsplan'; teile = p.inv.items.filter((it) => it.konto === z.konto && (it.k1 || '') === z.k1 && (it.k2 || '') === z.k2).map((it) => ({ label: esc(it.bez), v: val(it.w), act: lk('tiz', it.id) })); }
+      if (z.ber === 'pers') {
+        const R = persWerte(p), lg = [PERS_LOHN, PERS_GEHALT].includes(z.konto);
+        if (lg) { formel = '<b>' + esc(z.konto + ' · ' + zeilenText(z)) + '</b> = Brutto der Stellen laut Personalplan'; teile = p.pers.stellen.filter((s) => s.konto === z.konto && (s.k1 || '') === z.k1).map((s) => ({ label: esc(s.bez) + (persVerdeckt(s) ? ' <span class="small">(einzeln nur mit Recht „Gehälter“)</span>' : ''), v: val(R.stellen[s.id].brutto), act: persVerdeckt(s) ? '' : persHkA(p, 'b', s.id, ganz ? 'jahr' : j) })); }
+        else { const n = R.nkGr[z.k1] || { brutto: nullen(), sv: nullen(), bg: nullen() }; formel = '<b>' + esc(z.konto + ' · ' + zeilenText(z)) + '</b> = Brutto × Satz der Arbeitgeber-Nebenkosten ' + persSatzTxt(p.pers.saetze.nk) + (z.konto === PERS_BG ? ' × Anteil BG laut SuSa' : ' × (1 − Anteil BG laut SuSa)'); teile = [{ label: 'Arbeitgeber-Nebenkosten ' + (z.k1 ? 'KOST1 ' + esc(z.k1) : 'ohne KOST'), v: val(z.konto === PERS_BG ? n.bg : n.sv), act: persHkA(p, 'nk', z.konto === PERS_BG ? 'bg' : 'sv', ganz ? 'jahr' : j) }]; }
+      } else if (z.ber && z.inv) { formel = '<b>' + esc(z.konto + ' · ' + zeilenText(z)) + '</b> = Zugänge laut Investitionsplan'; teile = p.inv.items.filter((it) => it.konto === z.konto && (it.k1 || '') === z.k1 && (it.k2 || '') === z.k2).map((it) => ({ label: esc(it.bez), v: val(it.w), act: lk('tiz', it.id) })); }
       else if (z.ber === 'inv') { formel = '<b>Abschreibung Konto ' + z.konto + '</b> = Bestand laut Anlagenspiegel + Abschreibung der Zugänge im Investitionsplan'; teile = [{ label: 'Bestand laut Anlagenspiegel', v: val(p.inv.bestand[z.konto] || nullen()), act: lk('tb', 'afa' + z.konto) }].concat(p.inv.items.filter((it) => afaKonto(it.konto) === z.konto).map((it) => ({ label: esc(it.bez), v: val(iAfa(it)), act: lk('tia', it.id) }))); }
       else if (z.ber === 'fin') { formel = '<b>Zinsen</b> = Zinsen der Darlehen (Restschuld × Zinssatz / 12) + sonstige Zinsen laut Finanzierungsplan'; teile = p.fin.darlehen.map((d) => ({ label: esc(d.bez), v: val(dPlan(d, p.jahr).zins), act: lk('tdz', d.id) })).concat([{ label: 'Sonstige Zinsen (Kontokorrent u. a.)', v: val(p.fin.sonst), act: lk('tb', 'sonst') }]); }
       else if (ganz) { formel = '<b>Jahreswert</b> = Summe der zwölf Monate'; teile = z.w.map((v, x) => ({ label: M[i0 + x].lang, v, act: attr({ act: 'phk', p: p.id, e: 'r', id, j: x }) })); }
@@ -1742,13 +2053,14 @@
 
   V.planung = () => {
     const d = data(), p = aktPlan(), i0 = pI0(p.jahr), ed = planDarf(p), mon = M.slice(i0, i0 + 12);
-    const teile = [['erg', 'Ergebnisplan'], ['menge', 'Leistung und Mengen'], ['wc', 'Working Capital'], ['invest', 'Investitionen'], ['fin', 'Finanzierung']];
+    const teile = [['erg', 'Ergebnisplan'], ['menge', 'Leistung und Mengen'], ['pers', 'Personal'], ['wc', 'Working Capital'], ['invest', 'Investitionen'], ['fin', 'Finanzierung']];
     if (!teile.some((t) => t[0] === S.teil)) S.teil = 'erg';
     let grid = '';
     if (S.teil === 'erg') grid = planGrid(p);
     else if (S.teil === 'invest') grid = teilInvGrid(p);
     else if (S.teil === 'fin') grid = teilFinGrid(p);
     else if (S.teil === 'wc') grid = wcGrid(p);
+    else if (S.teil === 'pers') grid = persGrid(p);
     else {
       const zeile = (name, werte, key, edit) => {
         if (edit) ZEILEN[key] = { name, werte };
@@ -1797,14 +2109,13 @@
 
   V.personal = () => {
     const r = ((s) => () => { s = (s * 9301 + 49297) % 233280; return s / 233280; })(md().seed);
-    const rollen = (PK().personal || [['Fertigung Schweißen', 22, 3550, 'Lohn'], ['Fertigung Stanzen und Biegen', 14, 3400, 'Lohn'], ['Versand und Logistik', 6, 3100, 'Lohn'], ['Instandhaltung', 4, 3900, 'Lohn'], ['Arbeitsvorbereitung und QS', 7, 4600, 'Gehalt'], ['Vertrieb', 5, 5200, 'Gehalt'], ['Verwaltung und Buchhaltung', 5, 4300, 'Gehalt'], ['Geschäftsführung', 1, 11500, 'Gehalt']])
+    const nkM = persSatz('nk').satz, rollen = persRollen(S.mandant)
       .map(([n, a, g, t]) => [n, Math.max(1, Math.round(a * md().faktor)), g, t]);
     const vn = ['Jan', 'Lukas', 'Anna', 'Mehmet', 'Sabine', 'Tobias', 'Katrin', 'Piotr', 'Marco', 'Julia', 'Dennis', 'Elena', 'Stefan', 'Nadine', 'Ali', 'Thomas'];
     const nn = ['Becker', 'Schmidt', 'Yilmaz', 'Hoffmann', 'Wagner', 'Kowalski', 'Krämer', 'Schulte', 'Vogt', 'Lange', 'Rinke', 'Hesse', 'Arndt', 'Bode'];
     const ma = []; rollen.forEach(([rolle, anz, g]) => { for (let j = 0; j < anz; j++) ma.push({ name: vn[Math.floor(r() * vn.length)] + ' ' + nn[Math.floor(r() * nn.length)], rolle, brutto: Math.round(g * (0.88 + r() * 0.24) / 10) * 10, eintritt: '01.' + String(1 + Math.floor(r() * 12)).padStart(2, '0') + '.' + (2008 + Math.floor(r() * 18)) }); });
-    const html = S.perTab === 'ma' ? '<div class="card"><div class="hd"><h2>' + ma.length + ' Mitarbeitende</h2><span style="display:flex;gap:8px"><button class="btn gh">Import</button><button class="btn">Mitarbeiter hinzufügen</button></span></div><div class="tbox" style="max-height:520px;overflow:auto"><table class="t"><thead><tr><th class="l">Name</th><th class="l">Rolle</th><th>Brutto/Monat</th><th>Arbeitgeberkosten</th><th class="l">Eintritt</th></tr></thead><tbody>' + ma.map((m) => '<tr><td class="l">' + m.name + '</td><td class="l">' + m.rolle + '</td><td>' + (flag('gehalt') ? eur(m.brutto) : '<span class="small" title="Keine Berechtigung">•••</span>') + '</td><td>' + (flag('gehalt') ? eur(m.brutto * 1.21) : '<span class="small">•••</span>') + '</td><td class="l small">' + m.eintritt + '</td></tr>').join('') + '</tbody></table></div><p class="small">Namen sind Musterdaten. Echte Personaldaten nur mit Rollen, nicht mit Namen importieren, wenn der Mandant das wünscht.</p></div>' :
-      '<div class="card"><div class="hd"><h2>Gehaltsplanung ' + (Y0 + 1) + ' je Rolle</h2><span class="small">Tarifsteigerung 3,0 % ab April · Weihnachtsgeld im November · Lohnnebenkosten 21 %</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Rolle</th><th>Köpfe</th>' + M.filter((m) => m.y === 2027).map((m) => '<th>' + m.kurz + '</th>').join('') + '<th>Jahr</th></tr></thead><tbody>' +
-        rollen.map(([n, a, g]) => { const w = M.filter((m) => m.y === Y0 + 1).map((m) => a * g * (m.m >= 3 ? 1.03 : 1) * 1.21 * (m.m === 10 ? 1.55 : 1)); return '<tr><td class="l">' + n + '</td><td>' + a + '</td>' + w.map((v) => '<td>' + z0(v) + '</td>').join('') + '<td><b>' + z0(sum(w)) + '</b></td></tr>'; }).join('') + '</tbody></table></div></div>';
+    const html = S.perTab === 'ma' ? '<div class="card"><div class="hd"><h2>' + ma.length + ' Mitarbeitende</h2><span style="display:flex;gap:8px"><button class="btn gh">Import</button><button class="btn">Mitarbeiter hinzufügen</button></span></div><div class="tbox" style="max-height:520px;overflow:auto"><table class="t"><thead><tr><th class="l">Name</th><th class="l">Rolle</th><th>Brutto/Monat</th><th>Arbeitgeberkosten</th><th class="l">Eintritt</th></tr></thead><tbody>' + ma.map((m) => '<tr><td class="l">' + m.name + '</td><td class="l">' + m.rolle + '</td><td>' + (flag('gehalt') ? eur(m.brutto) : '<span class="small" title="Keine Berechtigung">•••</span>') + '</td><td>' + (flag('gehalt') ? (nkM == null ? '<span class="small" title="Satz der Arbeitgeber-Nebenkosten fehlt in den Stammdaten">–</span>' : eur(m.brutto * (1 + nkM / 100))) : '<span class="small">•••</span>') + '</td><td class="l small">' + m.eintritt + '</td></tr>').join('') + '</tbody></table></div><p class="small">Namen sind Musterdaten. Echte Personaldaten nur mit Rollen, nicht mit Namen importieren, wenn der Mandant das wünscht.</p></div>' :
+      persUebersicht();
     return { title: 'Personal', crumb: 'Mitarbeiterstamm und Personalkostenplanung', right: pills('perTab', [['ma', 'Mitarbeiter'], ['geh', 'Gehälter']], S.perTab), html };
   };
 
@@ -1879,7 +2190,7 @@
       '<p class="small" style="margin-top:8px">Alle Beträge dieses Mandanten werden in dieser Währung geführt. Tabellen zeigen sie deshalb ohne Währungszeichen; Kacheln, Texte, Berichte und Exporte nennen die Währung. Ein Wechsel rechnet nichts um: Er ist nur richtig, wenn die importierten Daten in dieser Währung vorliegen.' + (darfW ? '' : ' Ändern kann nur ein Administrator.') + '</p>' +
       (vl.length ? '<div class="small" style="margin-top:6px"><b>Verlauf:</b> Ausgangswert EUR · ' + vl.map((x) => x.am + ' ' + esc(x.wer) + ': ' + x.alt + ' → ' + x.neu).join(' · ') + '</div>' : '') + '</div>';
     return { title: 'Daten und Import', crumb: m.name,
-      html: stamm + ustKarte() + '<div class="card" style="background:var(--navy)"><div class="hd"><h2 style="color:#fff">Summen- und Saldenlisten ' + Y0 + '</h2><a class="btn br" href="import.html">SuSa aus Agenda einlesen</a></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">' + susa + '</div></div>' +
+      html: stamm + ustKarte() + persKarte() + '<div class="card" style="background:var(--navy)"><div class="hd"><h2 style="color:#fff">Summen- und Saldenlisten ' + Y0 + '</h2><a class="btn br" href="import.html">SuSa aus Agenda einlesen</a></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">' + susa + '</div></div>' +
         '<div class="card"><div class="hd"><h2>Datenquellen dieses Mandanten</h2><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-chk="buchungen"' + (m.buchungen ? ' checked' : '') + '> Demo: Einzelbuchungen und Kontoumsätze vorhanden</label></div><table class="t"><thead><tr><th class="l">Quelle</th><th class="l">Formate</th><th class="l">Rhythmus</th><th class="l">Status</th></tr></thead><tbody>' + quellen.map((q) => '<tr><td class="l"><b>' + q[0] + '</b></td><td class="l">' + q[1] + '</td><td class="l">' + q[2] + '</td><td class="l"><span class="badge ' + (q[3] ? 'gr' : 'gb') + '">' + q[4] + '</span></td></tr>').join('') + '</tbody></table><p class="small">Mit dem Schalter lässt sich zeigen, wie Delta reagiert, wenn nur die SuSa vorliegt: Alle Summen bleiben, der Klick auf einen Wert zeigt dann einen Hinweis statt der einzelnen Buchungen und Zahlungen.</p></div>' +
         '<div class="card"><div class="hd"><h2>Importvorlagen und Standardformate</h2><span class="small">Standardberichte werden direkt gelesen, alles andere über Excel-Vorlagen</span></div><table class="t"><thead><tr><th class="l">Bereich</th><th class="l">Direkt lesbar (Standard)</th><th class="l">Excel-Vorlage</th></tr></thead><tbody>' +
         [['Summen- und Saldenliste', 'Agenda SuSa (PDF, aktiv) · DATEV SuSa (CSV/EXTF)', ['Finanzdaten', 'Blatt SuSa']], ['Einzelbuchungen', 'DATEV-Buchungsstapel (EXTF) · Agenda-Buchungsjournal', ['Finanzdaten', 'Blatt Buchungen']], ['Bankumsätze', 'CAMT.053 · MT940', ['Finanzdaten', 'Blatt Kontoumsaetze']], ['Offene Posten', 'DATEV OPOS · Agenda OP-Liste', ['Finanzdaten', 'Blatt Offene_Posten']], ['Obligo (Bestellungen, Eingangsrechnungen)', 'Candis-Export (CSV/Excel) · Import unter <a href="#/obligo">Obligo</a>', ['Obligo', 'Blatt Obligo']], ['Planung, Personal, Investitionen, Darlehen', '–', ['Planung-Personal', '4 Blätter']], ['Fertigung, Lager, Vertrieb, Energie', 'CSV aus ERP-Abfragen im gleichen Spaltenformat', ['Betriebsdaten', 'Datenreihen, Werte, Kennungen']]]
@@ -4388,6 +4699,40 @@
       eig.forEach((mk) => { delete p.meta[mk]; }); pLogP(p, n + ' geänderte Werte auf den Stand beim Anlegen zurückgesetzt', { keys }); planGeaendert(); render(); return;
     }
     if (a === 'pzeile') { S.pz = S.pz === el.dataset.k ? '' : el.dataset.k; render(); return; }
+    if (a === 'perszu') { e.preventDefault(); S.plan = el.dataset.p; S.teil = 'pers'; closeDrawer(); if (location.hash !== '#/planung') location.hash = '#/planung'; else render(); return; }
+    if (a === 'pershk') return hkZeigen(() => persHk(el.dataset.p, el.dataset.e, el.dataset.id, el.dataset.j), !!el.closest('#drawer'));
+    if (a === 'persst') { e.preventDefault(); if (aktPlan().pers) persStelleDrawer(el.dataset.s || ''); return; }
+    if (a === 'perseinr') {
+      const p = aktPlan(); if (!planDarf(p) || p.pers) return;
+      const g = PLAENE().find((x) => x.grund && x.pers && x.jahr === p.jahr && x !== p) || PLAENE().find((x) => x.grund && x.pers && x.jahr === p.jahr - 1);
+      if (persEinrichten(S.mandant, p, g)) { pLogP(p, 'Teilplan Personal eingerichtet (' + p.pers.quelle + ')', { keys: ['pers:tarif'] }); protokoll('Plan „' + p.titel + '“: Teilplan Personal eingerichtet'); planGeaendert(); }
+      render(); return;
+    }
+    if (a === 'persstok' || a === 'persstweg') {
+      const p = aktPlan(); if (!planDarf(p) || !p.pers) return;
+      const sid = el.dataset.s, alt = p.pers.stellen.find((x) => x.id === sid);
+      if (a === 'persstweg') { if (!alt) return; p.pers.stellen = p.pers.stellen.filter((x) => x !== alt); pLogP(p, 'Personal: Stelle „' + alt.bez + '“ gelöscht', { keys: ['pers:' + sid] }); persRechnen(p); planGeaendert(); closeDrawer(); render(); return; }
+      const g = (id) => (document.getElementById(id) || {}).value, zahl = (id, def) => { const t = String(g(id) == null ? '' : g(id)).trim(); return t === '' ? def : zahlAus(t); };
+      const bez = String(g('ps-bez') || '').trim(), k1 = String(g('ps-k1') || '').replace(/\D/g, ''), konto = g('ps-konto') === PERS_LOHN ? PERS_LOHN : PERS_GEHALT;
+      const gehalt = document.getElementById('ps-gehalt') ? zahl('ps-gehalt', null) : alt.gehalt, kp = zahl('ps-koepfe', null), wg = zahl('ps-wg', 0), ug = zahl('ps-ug', 0);
+      if (!bez) { alertHint('Bitte eine Bezeichnung angeben.'); return; }
+      if (gehalt == null || gehalt < 0) { alertHint('Bitte ein Ø-Gehalt je Kopf angeben (0 oder mehr).'); return; }
+      if ((kp != null && (kp < 0 || kp > 9999)) || wg == null || ug == null || wg < 0 || ug < 0 || wg > 200 || ug > 200) { alertHint('Bitte Köpfe zwischen 0 und 9.999 und Sonderzahlungen zwischen 0 und 200 % angeben.'); return; }
+      const st = alt || { id: persNeuId(p), koepfe: Array(12).fill(1) }, vorher = alt ? JSON.stringify([alt.bez, alt.konto, alt.k1, alt.gehalt, alt.wg, alt.ug]) : '';
+      Object.assign(st, { bez, konto, k1, gehalt: cent(gehalt), wg: { m: +g('ps-wgm') || 0, p: Math.round(wg * 10) / 10 }, ug: { m: +g('ps-ugm') || 0, p: Math.round(ug * 10) / 10 } });
+      if (kp != null) st.koepfe = Array(12).fill(Math.round(kp * 10) / 10);
+      if (!alt) p.pers.stellen.push(st);
+      if (!alt || vorher !== JSON.stringify([st.bez, st.konto, st.k1, st.gehalt, st.wg, st.ug]) || kp != null) pLogP(p, 'Personal: Stelle „' + st.bez + '“ ' + (alt ? 'geändert' : 'angelegt') + (kp != null ? ', ' + persK(kp) + ' Köpfe je Monat' : ''), { keys: ['pers:' + st.id] });
+      persRechnen(p); planGeaendert(); closeDrawer(); render(); return;
+    }
+    if (a === 'persok' || a === 'persvor') {
+      if (permR('daten') !== 2) return;
+      const k = el.dataset.k, q = persSusa(S.mandant);
+      if (a === 'persvor') { if (q.satz == null) return; persSatzSetzen(k, q.satz, 'Vorschlag aus der SuSa ' + M[q.von].kurz + ' – ' + M[q.bis].kurz + ' übernommen'); render(); return; }
+      const inp = document.querySelector('[data-psatz="' + k + '"]'), gr = ((document.querySelector('[data-psatzg="' + k + '"]') || {}).value || '').trim(), v = inp ? zahlAus(inp.value.replace('%', '').trim() || 'x') : null;
+      if (v == null || v < 0 || v >= 100) { alertHint('Bitte einen Satz zwischen 0 und 99 % angeben.'); return; }
+      persSatzSetzen(k, Math.round(v * 10) / 10, gr); render(); return;
+    }
     if (a === 'wczu') { e.preventDefault(); S.plan = el.dataset.p; S.teil = 'wc'; closeDrawer(); if (location.hash !== '#/planung') location.hash = '#/planung'; else render(); return; }
     if (a === 'wctage' || a === 'wcsetz') {
       const p = aktPlan(), k = (S.pz || '').slice(2), art = WC_ARTEN.find((x) => x[0] === k); if (!planDarf(p) || !p.wc || !art || !/^w:/.test(S.pz)) return;
@@ -4485,6 +4830,22 @@
       pSammel = null; render(); return;
     }
     if (el.dataset.pgrund) { S.pGrund = el.value; S.pHinweis = ''; return; }
+    if (el.dataset.pk) {
+      const p = aktPlan(), st = p.pers && p.pers.stellen.find((x) => x.id === el.dataset.pk), j = +el.dataset.j; if (!planDarf(p) || !st) { render(); return; }
+      const v = zahlAus(el.value.trim() || 'x'); if (v == null || v < 0 || v > 9999) { render(); alertHint('Bitte Köpfe zwischen 0 und 9.999 angeben (eine Nachkommastelle).'); return; }
+      const neu = Math.round(v * 10) / 10, alt = +st.koepfe[j] || 0; if (neu === alt) { render(); return; }
+      const mk = 'pers:' + st.id + ':' + j; if (!p.meta[mk]) p.meta[mk] = { von: persK(alt) + ' Köpfe' }; Object.assign(p.meta[mk], { wer: ich().name, am: jetzt() });
+      st.koepfe[j] = neu; pLogP(p, 'Personal: ' + st.bez + ' · ' + M[pI0(p.jahr) + j].kurz + ': ' + persK(alt) + ' → ' + persK(neu) + ' Köpfe', { keys: ['pers:' + st.id] });
+      persRechnen(p); planGeaendert(); render(); return;
+    }
+    if (el.dataset.ptarif) {
+      const p = aktPlan(); if (!planDarf(p) || !p.pers) { render(); return; }
+      const t = p.pers.tarif = p.pers.tarif || { p: 0, ab: 3 }, alt = { p: +t.p || 0, ab: +t.ab || 0 };
+      if (el.dataset.ptarif === 'p') { const v = zahlAus(el.value.replace('%', '').trim() || '0'); if (v == null || v < -50 || v > 50) { render(); alertHint('Bitte eine Tariferhöhung zwischen −50 und 50 % angeben.'); return; } t.p = Math.round(v * 10) / 10; }
+      else t.ab = +el.value || 0;
+      if (t.p !== alt.p || t.ab !== alt.ab) { pLogP(p, 'Personal: Tariferhöhung ' + nf1.format(alt.p) + ' % ab ' + MLANG_(pI0(p.jahr) + alt.ab) + ' → ' + nf1.format(t.p) + ' % ab ' + MLANG_(pI0(p.jahr) + t.ab), { keys: ['pers:tarif'] }); persRechnen(p); planGeaendert(); }
+      render(); return;
+    }
     if (el.dataset.tw) {
       const p = aktPlan(), k = el.dataset.tw, j = +el.dataset.j, art = WC_ARTEN.find((x) => x[0] === k); if (!planDarf(p) || !p.wc || !art) { render(); return; }
       const t = el.value.trim(), v = t === '' ? null : zahlAus(t);
