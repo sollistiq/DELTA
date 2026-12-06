@@ -57,3 +57,20 @@ jobs:
           grep -q "Working Capital: alle Tests bestanden" ergebnis.txt
           grep -q "Präsentation: alle Tests bestanden" ergebnis.txt
           ! grep -q "FEHLER" ergebnis.txt
+      - name: Nachtrag für Supabase aktuell und aus jedem Zwischenstand lauffähig
+        run: |
+          bash datenbank/supabase/nachtrag.sh
+          git diff --exit-code datenbank/supabase/ || { echo "pruefen.sql/nachtrag.sql veraltet: datenbank/supabase/nachtrag.sh ausführen und übernehmen"; exit 1; }
+          cd datenbank
+          export PGPASSWORD=postgres
+          D="postgresql://postgres:postgres@localhost:5432"
+          mig=(migrations/*.sql); n=${#mig[@]}
+          for k in 0 $((n / 2)) $((n - 1)) $n; do
+            psql "$D/postgres" -qc "drop database if exists nachtrag" -qc "create database nachtrag"
+            psql "$D/nachtrag" -q -f tests/00_lokal_rollen.sql
+            for ((i = 0; i < k; i++)); do psql "$D/nachtrag" -q -v ON_ERROR_STOP=1 -f "${mig[$i]}" > /dev/null; done
+            psql "$D/nachtrag" -q -v ON_ERROR_STOP=1 -f supabase/nachtrag.sql > /dev/null
+            psql "$D/nachtrag" -q -v ON_ERROR_STOP=1 -f supabase/nachtrag.sql > /dev/null
+            offen=$(psql "$D/nachtrag" -At -f supabase/pruefen.sql | grep -c '|offen$' || true)
+            echo "Stand $k von $n: nach dem Nachtrag offen $offen"; [ "$offen" = 0 ]
+          done

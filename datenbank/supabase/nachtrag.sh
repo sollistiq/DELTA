@@ -1,28 +1,63 @@
 #!/usr/bin/env bash
-# Erzeugt eine Nachtragsdatei für eine bestehende Datenbank: alle Migrationen ab Nummer NN in einer Transaktion
-# (alles oder nichts), danach die Prüfabfrage. Aufruf: datenbank/supabase/nachtrag.sh 09
+# Erzeugt aus supabase/merkmale.txt und migrations/ zwei Dateien für den SQL Editor:
+#  supabase/pruefen.sql   – zeigt je Migration „eingespielt“ oder „offen“, ändert nichts
+#  supabase/nachtrag.sql  – spielt in einer Transaktion genau die fehlenden Migrationen ein (in der Reihenfolge
+#                           ihrer Nummern, jede nur, wenn ihr Merkmal fehlt); am Ende die Prüfabfrage
+# Aufruf: datenbank/supabase/nachtrag.sh
 set -euo pipefail
-ab="${1:?Nummer der ersten fehlenden Migration angeben, z. B. 09}"; ab=$(printf '%02d' "$((10#$ab))")
 cd "$(dirname "$0")/.."
-dateien=$(ls migrations/*.sql | while read -r f; do n=$(basename "$f" | sed -E 's/^[0-9]+_([0-9]+)_.*/\1/'); [ "$((10#$n))" -ge "$((10#$ab))" ] && echo "$f"; done)
-[ -n "$dateien" ] || { echo "keine Migration ab $ab"; exit 1; }
-bis=$(basename "$(echo "$dateien" | tail -1)" | sed -E 's/^[0-9]+_([0-9]+)_.*/\1/')
-ziel="supabase/nachtrag_${ab}_bis_${bis}.sql"
+merkmale=$(grep -v '^#' supabase/merkmale.txt | grep .)
+for f in migrations/*.sql; do n=$(basename "$f" | sed -E 's/^[0-9]+_([0-9]+)_.*/\1/'); echo "$merkmale" | grep -q "^$n|" || { echo "Merkmal für Migration $n fehlt in supabase/merkmale.txt"; exit 1; }; done
+abfrage() {
+  echo "select nr, inhalt, case when vorhanden then 'eingespielt' else 'offen' end as stand"
+  echo 'from (values'
+  echo "$merkmale" | awk -F'|' -v q="'" 'BEGIN{n=0} {z[++n]=sprintf("  (%s%s%s, %s%s%s, %s)", q,$1,q, q,$2,q, $3)} END{for(i=1;i<=n;i++) print z[i] (i<n?",":"")}'
+  echo ') as m(nr, inhalt, vorhanden)'
+  echo 'order by nr;'
+}
 {
   echo '-- ====================================================================='
-  echo "-- Delta · Nachtrag der Migrationen $ab bis $bis für eine bestehende Datenbank"
+  echo '-- Delta · Welche Migrationen sind in dieser Datenbank eingespielt?'
   echo '-- Im Supabase-Dashboard: SQL Editor → New query → diesen Inhalt einfügen → Run'
-  echo '-- Läuft in einer Transaktion: Bricht eine Anweisung ab, bleibt die Datenbank unverändert.'
-  echo '-- Am Ende zeigt die Prüfabfrage den Stand aller Migrationen (alle Zeilen „eingespielt“).'
-  echo '-- Erzeugt mit supabase/nachtrag.sh – dort ändern, nicht hier. Nur einmal ausführen.'
+  echo '-- Je Migration ein Merkmal, das erst sie anlegt (supabase/merkmale.txt). Ändert nichts.'
+  echo '-- Erzeugt mit supabase/nachtrag.sh – dort ändern, nicht hier.'
+  echo '-- ====================================================================='
+  abfrage
+} > supabase/pruefen.sql
+{
+  echo '-- ====================================================================='
+  echo '-- Delta · Nachtrag: spielt in eine bestehende Datenbank genau die fehlenden Migrationen ein'
+  echo '-- Im Supabase-Dashboard: SQL Editor → New query → diesen Inhalt einfügen → Run'
+  echo '-- Jede Migration läuft nur, wenn ihr Merkmal fehlt (supabase/merkmale.txt); vorhandene bleiben unberührt.'
+  echo '-- Alles in einer Transaktion: Bricht eine Anweisung ab, bleibt die Datenbank unverändert.'
+  echo '-- Mehrfach ausführen schadet nicht. Am Ende zeigt die Prüfabfrage den Stand aller Migrationen.'
+  echo '-- Erzeugt mit supabase/nachtrag.sh – dort ändern, nicht hier.'
   echo '-- ====================================================================='
   echo
   echo 'begin;'
+  for f in migrations/*.sql; do
+    n=$(basename "$f" | sed -E 's/^[0-9]+_([0-9]+)_.*/\1/'); m=$(echo "$merkmale" | grep "^$n|"); bed=${m#*|*|}
+    grep -q "\$m$n\$\|\$nachtrag\$" "$f" && { echo "Trennzeichen kommt in $f vor"; exit 1; }
+    echo
+    echo "-- >>> $(basename "$f")"
+    echo 'do $nachtrag$'
+    echo 'begin'
+    echo "  if $bed then"
+    echo "    raise notice 'Migration $n ist schon eingespielt';"
+    echo '  else'
+    echo "    raise notice 'Migration $n wird eingespielt';"
+    echo "    execute \$m$n\$"
+    cat "$f"
+    echo "\$m$n\$;"
+    echo '    set search_path = delta, public;'
+    echo '  end if;'
+    echo 'end'
+    echo '$nachtrag$;'
+  done
   echo
-  for f in $dateien; do echo "-- >>> $(basename "$f")"; cat "$f"; echo; done
   echo 'commit;'
   echo
   echo '-- >>> Prüfabfrage'
-  grep -v '^--' supabase/pruefen.sql
-} > "$ziel"
-echo "$ziel erzeugt"
+  abfrage
+} > supabase/nachtrag.sql
+echo "supabase/pruefen.sql und supabase/nachtrag.sql erzeugt"
