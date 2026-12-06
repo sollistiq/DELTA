@@ -66,3 +66,4 @@ Ausprobieren
 - Neue Rolle „Bereichsleitung“ (wie Fertigungsleitung, branchenneutral) mit Musterbenutzern je Mandant.
 - Pläne und Szenarien: Delta ist für die Planung führend. Ergebnisplan je BWA-Zeile, ▸ Konten, ▸ KOST-Zeilen; Zellen direkt ändern (bronze, mit Verlauf), Klick auf Jahreswert oder Summe zeigt die Herkunft. Neuer Plan aus Hochrechnung, Kopie, Excel-Vorlage (einmalig) oder leer; „Als Grundlage verwenden“; Planwerte exportieren (CSV/Excel) für DATEV oder Agenda.
 - Budget = Plan: Budgets sind die KOST-Zeilen der Grundlage; Budgetänderung im Budget-Detail schreibt in den Plan, nach Freigabe nur mit Grund.
+- Teilpläne Investitionen und Finanzierung (Pläne und Szenarien → Reiter): Zugänge, Darlehen, sonstige Zinsen; daraus Abschreibung, Zinsen, Investitionsbudgets, Liquidität und Bilanz. Im Ergebnisplan gesperrt, Abweichung über „Anpassung“ mit Grund.
