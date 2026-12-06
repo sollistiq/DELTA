@@ -20,6 +20,7 @@ from (values
   ('12', 'Teilpläne Investitionen und Finanzierung', to_regclass('delta.plan_anlagen') is not null),
   ('13', 'Teilplan Working Capital', to_regclass('delta.plan_laufzeiten') is not null),
   ('14', 'Mustermandanten und Präsentation', to_regclass('delta.rollen') is not null and exists (select 1 from delta.rollen where id = 'praes')),
-  ('15', 'Teilplan Personal', to_regclass('delta.plan_personal') is not null)
+  ('15', 'Teilplan Personal', to_regclass('delta.plan_personal') is not null),
+  ('16', 'Teilplan Leistung und Mengen, Formeln je Mandant', to_regclass('delta.plan_leistung') is not null)
 ) as m(nr, inhalt, vorhanden)
 order by nr;

@@ -1,6 +1,6 @@
 {
  "stand": "06.12.2026",
- "fassung": "e987bf4c",
+ "fassung": "55c8af27",
  "aenderungen": [
   [
    "05.12.2026",
@@ -41,6 +41,10 @@
   [
    "06.12.2026",
    "Teilplan Personal führt (Variante a): Stellen mit Köpfen je Monat und Ø-Gehalt führen Löhne, Gehälter und Arbeitgeber-Nebenkosten (PL-TEIL-PERS, F-PL-PERS-BRUTTO, F-PL-PERS-NK); Nettolöhne, Sozialabgaben und Lohnsteuer im Folgemonat folgen in der Liquidität (F-PL-PERS-LIQ, A-22). Sätze je Mandant mit Verlauf (PL-PERS-SATZ), Gehälter einzelner Personen nur mit Recht (PL-PERS-GEHALT), Musterpläne A-21."
+  ],
+  [
+   "06.12.2026",
+   "Teilplan Leistung und Mengen führt (Variante a): Leistungen mit Menge × Preis führen die Erlös- und Materialkonten, Material je Einheit oder in % vom Umsatz, Verkaufs- und Materialpreisänderung ab Monat (PL-TEIL-LEIST, F-PL-LEIST-UMS, F-PL-LEIST-MAT); KOST-Zeilen (Budgets) teilen die Summe, „ohne KOST“ ist der Rest (F-PL-LEIST-KOST). Betriebsdaten werden im Teilplan geplant, der Plan der Grundlage ist das Soll der Branchenkennzahlen (PL-LEIST-REIHEN, F-PL-LEIST-REIHE, F-PL-KZ-PLAN). Formeln der Branchenkennzahlen je Mandant anpassbar, mit Verlauf (KZ-FORMEL). Musterpläne A-23."
   ]
  ],
  "regeln": [
@@ -861,7 +865,7 @@
    "id": "PL-TEIL",
    "bereich": "Planung",
    "titel": "Teilpläne führen ihre Zeilen",
-   "bedingung": "Plan mit Teilplänen Investitionen und Finanzierung; für die Personalkosten ein Plan mit Teilplan Personal (PL-TEIL-PERS).",
+   "bedingung": "Plan mit Teilplänen Investitionen und Finanzierung; für die Personalkosten ein Plan mit Teilplan Personal (PL-TEIL-PERS), für Erlöse und Material ein Plan mit Teilplan Leistung und Mengen (PL-TEIL-LEIST).",
    "ergebnis": "Abschreibung (Sachanlagen, immaterielle Anlagen), Zugänge je Anlagekonto und KOST (Investitionsbudgets) und Zinsen rechnet Delta aus den Teilplänen. Diese Zeilen sind im Ergebnisplan gesperrt; die Herkunft führt bis zur einzelnen Anlage bzw. zum Darlehen. Abweichungen nur über eine Zeile „Anpassung“ je Konto, jede Änderung mit Grund im Verlauf. Ein Investitionsbudget ändern heißt, die Zugänge im Investitionsplan ändern. Löhne, Gehälter und Arbeitgeber-Nebenkosten sind nur in Plänen mit Teilplan Personal gesperrt; ohne ihn bleiben sie Eingaben.",
    "gilt": "alle Pakete",
    "einstellbar": "nein",
@@ -899,7 +903,7 @@
    "bereich": "Planung",
    "titel": "Teilplan Working Capital führt Bestände und Zahlungen",
    "bedingung": "Plan mit Laufzeiten je Monat (Debitorenlaufzeit, Lagerdauer, Kreditorenlaufzeit in Tagen).",
-   "ergebnis": "Forderungen, Vorräte und Verbindlichkeiten aus Lieferungen und Leistungen am Monatsende rechnet Delta aus den Laufzeiten, mit derselben Definition wie die Frühwarnung (F-PL-WC-BESTAND). Einzahlungen von Kunden und Auszahlungen an Lieferanten folgen aus Umsatz bzw. Einkauf und der Veränderung der Bestände. Die Grundlage eines Jahres steuert damit die Liquiditätsplanung (Plan und Prognose nach dem letzten Ist; das Ist bleibt aus den Kontoumsätzen) und die Bilanz nach dem letzten SuSa-Monat. Im Ergebnisplan sperrt der Teilplan keine Zeile; Umsatz und Material bleiben Eingaben. Anfangsbestand ist der Bestand laut Bilanz (Ist bzw. Prognose) am Ende des Vorjahres. Fehlt eine Laufzeit oder der Umsatzsteuersatz eines Kontos mit Wert, rechnet Delta den betroffenen Wert nicht, nennt die Lücke, und Liquidität und Bilanz rechnen diesen Monat ohne den Teilplan. Jede Änderung einer Laufzeit steht im Verlauf (alt → neu, wer, wann); ein freigegebener Plan bleibt gesperrt.",
+   "ergebnis": "Forderungen, Vorräte und Verbindlichkeiten aus Lieferungen und Leistungen am Monatsende rechnet Delta aus den Laufzeiten, mit derselben Definition wie die Frühwarnung (F-PL-WC-BESTAND). Einzahlungen von Kunden und Auszahlungen an Lieferanten folgen aus Umsatz bzw. Einkauf und der Veränderung der Bestände. Die Grundlage eines Jahres steuert damit die Liquiditätsplanung (Plan und Prognose nach dem letzten Ist; das Ist bleibt aus den Kontoumsätzen) und die Bilanz nach dem letzten SuSa-Monat. Im Ergebnisplan sperrt der Teilplan keine Zeile; Umsatz und Material bleiben Eingaben bzw. kommen aus dem Teilplan Leistung und Mengen (PL-TEIL-LEIST). Anfangsbestand ist der Bestand laut Bilanz (Ist bzw. Prognose) am Ende des Vorjahres. Fehlt eine Laufzeit oder der Umsatzsteuersatz eines Kontos mit Wert, rechnet Delta den betroffenen Wert nicht, nennt die Lücke, und Liquidität und Bilanz rechnen diesen Monat ohne den Teilplan. Jede Änderung einer Laufzeit steht im Verlauf (alt → neu, wer, wann); ein freigegebener Plan bleibt gesperrt.",
    "gilt": "alle Pakete",
    "einstellbar": "je Plan und Monat",
    "datenbank": "plan_laufzeiten, teilplan_verlauf; Bestandskonten über konten.working_capital; Rechnung plan_working_capital",
@@ -981,6 +985,52 @@
    "auto": false
   },
   {
+   "id": "PL-TEIL-LEIST",
+   "bereich": "Planung",
+   "titel": "Teilplan Leistung und Mengen führt Erlöse und Material",
+   "bedingung": "Plan mit Teilplan Leistung und Mengen (Leistungen mit Menge je Monat und Preis je Einheit, Erlöskonten mit Anteilen, Material je Konto).",
+   "ergebnis": "Umsatz je Leistung = Menge × Preis (F-PL-LEIST-UMS), aufgeteilt auf die Erlöskonten der Leistung; Material je Konto als Betrag je Einheit oder in % vom Umsatz (F-PL-LEIST-MAT). Verkaufs- und Materialpreisänderung gelten für den ganzen Plan ab einem Monat; die Materialpreisänderung wirkt auf Material je Einheit, Material in % vom Umsatz folgt dem Umsatz. Der Teilplan führt je Erlös- und Materialkonto die Summe: KOST-Zeilen (Budgets) bleiben Eingaben und teilen die Summe auf, „ohne KOST“ ist der Rest (F-PL-LEIST-KOST); übersteigen die KOST-Zeilen die Summe, nennt Delta das Konto. Im Ergebnisplan sind die Kontozeile und „ohne KOST“ gesperrt, Abweichungen nur über „Anpassung“ mit Grund. Konten ohne Bezug zu einer Leistung (z. B. Erlösschmälerungen, Energie) bleiben Eingaben; ein Konto, das keine Leistung mehr nutzt, behält seinen letzten Wert als Eingabe. Die Menge einer Leistung ist eine Eingabe je Monat oder kommt aus einer Datenreihe der Betriebsdaten im Plan (PL-LEIST-REIHEN). Liquidität und Bilanz folgen über das Working Capital (PL-TEIL-WC). Einrichten: aus der Grundlage (gleiches Jahr; Folgejahr mit den Mengen je Monat und den Preisen vom Dezember), sonst die Leistungen des Branchenpakets, auf die Planzeilen abgestimmt (A-23), sonst je Erlöskonto eine Leistung in Währung aus den Planzeilen.",
+   "gilt": "alle Pakete",
+   "einstellbar": "Leistungen, Preise, Mengen, Erlöskonten mit Anteilen und Material je Plan; Preisänderungen je Plan",
+   "datenbank": "plan_leistung, plan_leistungen, plan_leistung_mengen, plan_leistung_erloese, plan_leistung_material, teilplan_verlauf; Rechnung plan_leistung_monate; „ohne KOST“ mit herkunft = teilplan",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Planung",
+    "app:leistWerte",
+    "app:leistRechnen",
+    "app:leistEinrichten",
+    "app:leistAusGrundlage",
+    "app:leistAusPlan",
+    "db:plan_leistung_monate",
+    "db:teilplan_uebernehmen",
+    "db:planwert_pruefen",
+    "db:leistung_kost_nachrechnen",
+    "db:leistung_anteile_pruefen",
+    "db:leistung_konto_pruefen"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-LEIST-REIHEN",
+   "bereich": "Planung",
+   "titel": "Betriebsdaten im Plan sind das Soll der Branchenkennzahlen",
+   "bedingung": "Plan mit Teilplan Leistung und Mengen; Datenreihen des Branchenpakets.",
+   "ergebnis": "Im Teilplan werden die Datenreihen des Pakets geplant: Reihen ohne Quelle als Eingabe je Monat (und je Dimensionswert), abgeleitete Reihen als Faktor auf ihre Quelle, Reihen aus BWA-Zeilen oder Konten folgen dem Ergebnisplan (F-PL-LEIST-REIHE). Die Planwerte der Grundlage eines Jahres ersetzen in den Betriebsdaten den Plan der Paketdefinition; das Ist bleibt. Damit rechnen die Branchenkennzahlen ihren Plan (Soll) mit derselben Formel auf den Planwerten der Grundlage. Jeder Plan zeigt seine Kennzahlen als Jahreswert (F-PL-KZ-PLAN). Die Betriebsdaten der Grundlage sehen auch Rollen mit Recht Betriebskennzahlen oder Kennzahlen, die Leistungen nicht.",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Plan, Monat und Dimensionswert (Eingaben) bzw. je Dimensionswert (Faktoren)",
+   "datenbank": "plan_reihen, plan_reihen_faktor (Planwerte schreibt die Anwendung, Definitionen sind Paketdaten); Lesen über soll_lesbar",
+   "hinweis": "",
+   "quellen": [
+    "app:leistReihen",
+    "app:leistUeber",
+    "app:planUeber",
+    "app:leistKz",
+    "db:soll_lesbar",
+    "db:plan_reihen"
+   ],
+   "auto": false
+  },
+  {
    "id": "KZ-AMPEL",
    "bereich": "Kennzahlen",
    "titel": "Ampel einer Kennzahl gegen Plan",
@@ -1013,6 +1063,25 @@
     "db:steuersatz",
     "db:steuersatz_kontenrahmen",
     "db:konten_steuersatz"
+   ],
+   "auto": false
+  },
+  {
+   "id": "KZ-FORMEL",
+   "bereich": "Kennzahlen",
+   "titel": "Formeln der Branchenkennzahlen je Mandant",
+   "bedingung": "Branchenkennzahl des Pakets anpassen oder eigene Kennzahl anlegen (Betriebskennzahlen → Branchenkennzahlen als Formeln).",
+   "ergebnis": "Die Formel gilt nur für den Mandanten, das Branchenpaket bleibt unverändert. Erlaubt sind Datenreihen des Pakets, b_<BWA-Zeile>, k<Konto>, MONATE, TAGE, Zahlen, + − * / ( ) sowie max(a; b) und min(a; b); der Parser rechnet ohne Programmcode (nie eval). Unbekannte Namen oder unlesbare Formeln weist Delta mit Hinweis ab; eine Vorschau zeigt Ist und Plan. Ist und Plan rechnen mit derselben Formel. Jede Änderung braucht einen Grund und steht im Verlauf (nur fortschreibbar); zurück zur Formel des Pakets und Entfernen eigener Kennzahlen ebenso. Ändern dürfen Administrator und Berater.",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Mandant, mit Verlauf (Administrator, Berater)",
+   "datenbank": "kennzahl_formeln (nur fortschreibbar, Zeichen des Parsers, höchstens 400), gültig: kennzahl_formeln_gueltig",
+   "hinweis": "",
+   "quellen": [
+    "app:kzListe",
+    "app:formelPruefen",
+    "app:formelSpeichern",
+    "db:kennzahl_formeln",
+    "db:kennzahl_formeln_gueltig"
    ],
    "auto": false
   },
@@ -1966,6 +2035,64 @@
   },
   {
    "hinweis": "",
+   "id": "F-PL-LEIST-UMS",
+   "bereich": "Planung",
+   "name": "Umsatz je Leistung und Erlöskonto",
+   "formel": "Umsatz = Menge × Preis je Einheit × (1 + Verkaufspreisänderung ab dem Monat), Preis auf vier Nachkommastellen, Umsatz auf Cent; je Erlöskonto Umsatz × Anteil / Summe der Anteile, centgenau, Rest auf das letzte Konto",
+   "einheit": "Währung",
+   "quellen": [
+    "app:leistWerte",
+    "db:plan_leistung_monate"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-LEIST-MAT",
+   "bereich": "Planung",
+   "name": "Material je Leistung und Konto",
+   "formel": "je Einheit: Menge × Betrag je Einheit × (1 + Materialpreisänderung ab dem Monat); in % vom Umsatz: Umsatz der Leistung × Quote / 100; je Schritt auf Cent gerundet",
+   "einheit": "Währung",
+   "quellen": [
+    "app:leistWerte",
+    "db:plan_leistung_monate"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-LEIST-KOST",
+   "bereich": "Planung",
+   "name": "Konto aus dem Teilplan Leistung und Mengen",
+   "formel": "Konto = Summe der Leistungen + Anpassung; „ohne KOST“ = Summe der Leistungen − KOST-Zeilen (Budgets) des Kontos, je Monat",
+   "einheit": "Währung",
+   "quellen": [
+    "app:leistRechnen",
+    "db:teilplan_uebernehmen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-LEIST-REIHE",
+   "bereich": "Planung",
+   "name": "Datenreihe im Plan",
+   "formel": "Eingabe je Monat (und Dimensionswert); abgeleitet: Quelle (je Dimensionswert, sonst Summe × Anteil) × Faktor; aus BWA-Zeile oder Konten: Planwert × Anteil × Faktor, ohne Faktor centgenau mit Rest auf den letzten Dimensionswert; Summe = Summe der Dimensionswerte; Rundung wie in den Betriebsdaten",
+   "einheit": "Einheit der Datenreihe",
+   "quellen": [
+    "app:leistReihen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-KZ-PLAN",
+   "bereich": "Planung",
+   "name": "Branchenkennzahl auf einem Plan",
+   "formel": "Formel der Kennzahl mit Jahreswerten des Plans: Datenreihen als Summe der Monate (Bestände als Durchschnitt), BWA-Zeilen und Konten als Summe, MONATE = 12, TAGE = 12 × 30,4; fester Planwert des Pakets geht vor",
+   "einheit": "Einheit der Kennzahl",
+   "quellen": [
+    "app:leistKz"
+   ]
+  },
+  {
+   "hinweis": "",
    "id": "F-PL-HR",
    "bereich": "Planung",
    "name": "Ausgangswert aus Hochrechnung",
@@ -2284,6 +2411,17 @@
    "quellen": [
     "app:persLiq",
     "db:plan_personal_liquiditaet"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-23",
+   "wert": "Leistungen des Pakets · Preise auf den Plan abgestimmt",
+   "bedeutung": "Musterpläne Leistung und Mengen: Leistungen des Branchenpakets mit Anteil am Umsatz; Menge aus einer Datenreihe (z. B. Gutmenge je Fertigungsbereich) oder aus dem Umsatzverlauf; Preis = Umsatz der Leistung / Jahresmenge; Erlöskonten im Verhältnis laut Plan; Material je Konto = Jahreswert laut Plan, verteilt nach Gewicht × Umsatz der Leistung. Energie und Erlösschmälerungen bleiben Zeilen des Ergebnisplans.",
+   "wirkt": "Musterpläne und Einrichtung mit Leistungen des Pakets",
+   "quellen": [
+    "app:leistAusPaket",
+    "app:leistReihenNeu"
    ]
   },
   {
@@ -4030,6 +4168,16 @@
    "summe": "2f0532a40619"
   },
   {
+   "ref": "app:formelPruefen",
+   "ort": "app/assets/app.js · formelPruefen",
+   "summe": "2e87883a5760"
+  },
+  {
+   "ref": "app:formelSpeichern",
+   "ort": "app/assets/app.js · formelSpeichern",
+   "summe": "8b6551548d5c"
+  },
+  {
    "ref": "app:fruehwarnung",
    "ort": "app/assets/app.js · fruehwarnung",
    "summe": "510af2d90bd1"
@@ -4062,7 +4210,7 @@
   {
    "ref": "app:kennzahlen",
    "ort": "app/assets/app.js · kennzahlen",
-   "summe": "bd5ea6dbba7d"
+   "summe": "8c07b58a5c8f"
   },
   {
    "ref": "app:kkMonat",
@@ -4078,6 +4226,61 @@
    "ref": "app:krisenStreifen",
    "ort": "app/assets/app.js · krisenStreifen",
    "summe": "3a3ebe39a326"
+  },
+  {
+   "ref": "app:kzListe",
+   "ort": "app/assets/app.js · kzListe",
+   "summe": "fe1922e32ed9"
+  },
+  {
+   "ref": "app:leistAusGrundlage",
+   "ort": "app/assets/app.js · leistAusGrundlage",
+   "summe": "0dfd2a507a56"
+  },
+  {
+   "ref": "app:leistAusPaket",
+   "ort": "app/assets/app.js · leistAusPaket",
+   "summe": "10767347062a"
+  },
+  {
+   "ref": "app:leistAusPlan",
+   "ort": "app/assets/app.js · leistAusPlan",
+   "summe": "d9710eaee056"
+  },
+  {
+   "ref": "app:leistEinrichten",
+   "ort": "app/assets/app.js · leistEinrichten",
+   "summe": "9cc8e05d296b"
+  },
+  {
+   "ref": "app:leistKz",
+   "ort": "app/assets/app.js · leistKz",
+   "summe": "886eee162a31"
+  },
+  {
+   "ref": "app:leistRechnen",
+   "ort": "app/assets/app.js · leistRechnen",
+   "summe": "022a466e86df"
+  },
+  {
+   "ref": "app:leistReihen",
+   "ort": "app/assets/app.js · leistReihen",
+   "summe": "2ca02619ad3a"
+  },
+  {
+   "ref": "app:leistReihenNeu",
+   "ort": "app/assets/app.js · leistReihenNeu",
+   "summe": "5ba875ff79b0"
+  },
+  {
+   "ref": "app:leistUeber",
+   "ort": "app/assets/app.js · leistUeber",
+   "summe": "128480f9d3db"
+  },
+  {
+   "ref": "app:leistWerte",
+   "ort": "app/assets/app.js · leistWerte",
+   "summe": "4caafba5914f"
   },
   {
    "ref": "app:matW",
@@ -4182,7 +4385,7 @@
   {
    "ref": "app:planAnlegen",
    "ort": "app/assets/app.js · planAnlegen",
-   "summe": "334420c9cf0e"
+   "summe": "7cb4216827a0"
   },
   {
    "ref": "app:planExport",
@@ -4192,7 +4395,7 @@
   {
    "ref": "app:planUeber",
    "ort": "app/assets/app.js · planUeber",
-   "summe": "9163b839a971"
+   "summe": "ad8bd8d4ddbd"
   },
   {
    "ref": "app:pnExcelLesen",
@@ -4262,7 +4465,7 @@
   {
    "ref": "app:teilRechnen",
    "ort": "app/assets/app.js · teilRechnen",
-   "summe": "fa10a561d5d9"
+   "summe": "60423cb8be32"
   },
   {
    "ref": "app:topKunden",
@@ -4377,7 +4580,7 @@
   {
    "ref": "claude:Grundsatz Planung",
    "ort": "CLAUDE.md · Grundsatz Planung",
-   "summe": "bed16b510c1b"
+   "summe": "67e9784719be"
   },
   {
    "ref": "claude:Grundsatz Risikomodul",
@@ -4440,9 +4643,34 @@
    "summe": "23597eaeb93a"
   },
   {
+   "ref": "db:kennzahl_formeln",
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.kennzahl_formeln",
+   "summe": "69735ebf1488"
+  },
+  {
+   "ref": "db:kennzahl_formeln_gueltig",
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.kennzahl_formeln_gueltig",
+   "summe": "949941580ba1"
+  },
+  {
    "ref": "db:konten_steuersatz",
    "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.konten_steuersatz",
    "summe": "882926178b6e"
+  },
+  {
+   "ref": "db:leistung_anteile_pruefen",
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.leistung_anteile_pruefen",
+   "summe": "1cbe08eefae3"
+  },
+  {
+   "ref": "db:leistung_konto_pruefen",
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.leistung_konto_pruefen",
+   "summe": "7f0a9b14b397"
+  },
+  {
+   "ref": "db:leistung_kost_nachrechnen",
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.leistung_kost_nachrechnen",
+   "summe": "e6c1735340d9"
   },
   {
    "ref": "db:massnahme_in_basis",
@@ -4490,6 +4718,11 @@
    "summe": "e9b0ae779ceb"
   },
   {
+   "ref": "db:plan_leistung_monate",
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.plan_leistung_monate",
+   "summe": "ce02a7c3efbe"
+  },
+  {
    "ref": "db:plan_personal_liquiditaet",
    "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.plan_personal_liquiditaet",
    "summe": "876908910ffc"
@@ -4503,6 +4736,11 @@
    "ref": "db:plan_pruefen",
    "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.plan_pruefen",
    "summe": "39f3e546bc86"
+  },
+  {
+   "ref": "db:plan_reihen",
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.plan_reihen",
+   "summe": "40590b9ab63e"
   },
   {
    "ref": "db:plan_teilplan_liquiditaet",
@@ -4526,8 +4764,8 @@
   },
   {
    "ref": "db:planwert_pruefen",
-   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.planwert_pruefen",
-   "summe": "f53bba8b53a9"
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.planwert_pruefen",
+   "summe": "c73b58fe7cd0"
   },
   {
    "ref": "db:planwerte_verlauf",
@@ -4560,6 +4798,11 @@
    "summe": "6d4ab6480ebe"
   },
   {
+   "ref": "db:soll_lesbar",
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.soll_lesbar",
+   "summe": "75e2779cc8f0"
+  },
+  {
    "ref": "db:stelle_mehrere",
    "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.stelle_mehrere",
    "summe": "ce2d821e45bc"
@@ -4576,13 +4819,13 @@
   },
   {
    "ref": "db:teilplan_pruefen",
-   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.teilplan_pruefen",
-   "summe": "8dcc0b6fddb2"
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.teilplan_pruefen",
+   "summe": "59b15300d874"
   },
   {
    "ref": "db:teilplan_uebernehmen",
-   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.teilplan_uebernehmen",
-   "summe": "f727abc90c32"
+   "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.teilplan_uebernehmen",
+   "summe": "920f54d21b72"
   },
   {
    "ref": "db:verzugstage",
