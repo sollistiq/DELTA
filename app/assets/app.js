@@ -1338,55 +1338,56 @@
   }
   // Herkunft jeder Zahl des Teilplans
   function persHk(pid, e, id, jj) {
+    const hkP = (t, sub, o) => hkDrawer(t, sub, Object.assign({ formelUnten: true }, o));   // Formel unten, aufklappbar
     const p = PLAENE().find((x) => x.id === pid) || aktPlan(); if (!p.pers) return;
     const R = persWerte(p), ganz = jj === 'jahr', j = ganz ? null : +jj, i0 = pI0(p.jahr), sa = p.pers.saetze, mon = ganz ? 'Jahr ' + p.jahr : persMonatTxt(p, j), quelle = 'Teilplan Personal im Plan „' + esc(p.titel) + '“ (' + p.jahr + ')';
     const jahrZeilen = (arr, ee, iid) => { const g = ganzMitRest(arr, sum(arr)); return { zeilen: arr.map((v, x) => ({ zellen: [M[i0 + x].lang, eur(g[x])], act: persHkA(p, ee, iid, x) })), summe: sum(arr), formel: '<b>Jahreswert</b> = Summe der zwölf Monate (Rundungsrest im Dezember)' }; };
     const teileZeilen = (teile, total) => { const g = ganzMitRest(teile.map((t) => t.v), total); return teile.map((t, n) => ({ zellen: [t.label, eur(g[n])], act: t.act })); };
     if (e === 'satz') {
       const k = id, d = PERS_SAETZE.find((x) => x[0] === k), v = persVerlauf(k, S.mandant);
-      return hkDrawer(d[1], d[2], { kopf: ['Festlegung', 'Satz'], fmt: persSatzTxt,
+      return hkP(d[1], d[2], { kopf: ['Festlegung', 'Satz'], fmt: persSatzTxt,
         zeilen: v.map((x) => ({ zellen: [esc(x.am.slice(0, 10) + ' · ' + x.wer + (x.grund ? ' · ' + x.grund : '')) + (x.alt != null ? ' <span class="small">(vorher ' + persSatzTxt(x.alt) + ')</span>' : ''), persSatzTxt(x.satz)] })),
         formel: '<b>Im Plan</b>: ' + persSatzTxt(sa[k]) + (p.status === 'frei' ? ', Stand der Freigabe (' + esc(String(sa.am || '').slice(0, 10)) + ')' : ', jeweils der aktuelle Satz aus den Stammdaten'),
         nach: k === 'nk' ? '<p class="small">Verteilt auf 6110 (Sozialversicherung und Umlagen) und 6130 (Berufsgenossenschaft) im Verhältnis laut SuSa: Anteil BG ' + p1((sa.bg || 0) * 100) + '.</p>' : '', quelle: 'Stammdaten des Mandanten, mit Verlauf' });
     }
     if (e === 'b') {
       const st = p.pers.stellen.find((x) => x.id === id); if (!st) return; const w = R.stellen[st.id];
-      if (persVerdeckt(st)) return hkDrawer(esc(st.bez), mon, { formel: 'Weniger als drei Köpfe: Gehälter einzelner Personen sieht nur, wer das Recht „Gehälter“ hat.', zeilen: [], leer: 'Keine Berechtigung.' });
-      if (ganz) return hkDrawer(esc(st.bez) + ': Brutto', mon, Object.assign(jahrZeilen(w.brutto, 'b', st.id), { quelle }));
+      if (persVerdeckt(st)) return hkP(esc(st.bez), mon, { formel: 'Weniger als drei Köpfe: Gehälter einzelner Personen sieht nur, wer das Recht „Gehälter“ hat.', zeilen: [], leer: 'Keine Berechtigung.' });
+      if (ganz) return hkP(esc(st.bez) + ': Brutto', mon, Object.assign(jahrZeilen(w.brutto, 'b', st.id), { quelle }));
       const t = p.pers.tarif || {}, tar = +t.p && j >= +t.ab;
-      return hkDrawer(esc(st.bez) + ': Brutto', mon, { formel: '<b>Brutto</b> = Köpfe × Gehalt je Kopf + Sonderzahlung<br>' + persK(w.k[j]) + ' Köpfe × ' + nf2.format(w.g[j]) + ' ' + WS() + ' = ' + nf2.format(w.lauf[j]) + ' ' + WS() +
+      return hkP(esc(st.bez) + ': Brutto', mon, { formel: '<b>Brutto</b> = Köpfe × Gehalt je Kopf + Sonderzahlung<br>' + persK(w.k[j]) + ' Köpfe × ' + nf2.format(w.g[j]) + ' ' + WS() + ' = ' + nf2.format(w.lauf[j]) + ' ' + WS() +
           '<br>Gehalt je Kopf = Ø-Gehalt ' + nf2.format(st.gehalt) + ' ' + WS() + (tar ? ' × (1 + ' + nf1.format(t.p) + ' % Tariferhöhung ab ' + MLANG_(i0 + +t.ab) + ')' : '') + (w.sp[j] ? '<br>Sonderzahlung = ' + nf1.format(w.sp[j]) + ' % des laufenden Brutto' : ''),
         zeilen: [{ zellen: ['Laufendes Brutto', eur(w.lauf[j])] }, { zellen: ['Sonderzahlung', eur(w.sonder[j])] }], summe: w.brutto[j], summeLabel: '= Brutto', quelle: quelle + (p.meta['pers:' + st.id + ':' + j] ? '; Köpfe geändert ' + esc(p.meta['pers:' + st.id + ':' + j].wer + ', ' + p.meta['pers:' + st.id + ':' + j].am) : '') });
     }
     if (e === 'kt') {
       const ss = p.pers.stellen.filter((x) => x.konto === id), arr = Array.from({ length: 12 }, (_, x) => sum(ss.map((st) => R.stellen[st.id].brutto[x])));
       const titel = (id === PERS_LOHN ? 'Löhne' : 'Gehälter') + ' (Konto ' + id + ')';
-      if (ganz) return hkDrawer(titel, mon, Object.assign(jahrZeilen(arr, 'kt', id), { quelle }));
+      if (ganz) return hkP(titel, mon, Object.assign(jahrZeilen(arr, 'kt', id), { quelle }));
       const offen = ss.filter((st) => !persVerdeckt(st)), zu = ss.filter(persVerdeckt);
       const teile = offen.map((st) => ({ label: esc(st.bez) + (st.k1 ? ' <span class="small">KOST1 ' + esc(st.k1) + '</span>' : ''), v: R.stellen[st.id].brutto[j], act: persHkA(p, 'b', st.id, j) }))
         .concat(zu.length ? [{ label: zu.length + ' Stelle' + (zu.length > 1 ? 'n' : '') + ' mit weniger als drei Köpfen <span class="small">(einzeln nur mit Recht „Gehälter“)</span>', v: sum(zu.map((st) => R.stellen[st.id].brutto[j])) }] : []);
-      return hkDrawer(titel, mon, { formel: '<b>' + titel + '</b> = Brutto aller Stellen dieses Kontos', zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle });
+      return hkP(titel, mon, { formel: '<b>' + titel + '</b> = Brutto aller Stellen dieses Kontos', zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle });
     }
     if (e === 'nk') {
       const arr = id === 'sv' ? R.sv : id === 'bg' ? R.bg : R.nkSumme, titel = id === 'sv' ? 'Sozialversicherung und Umlagen (6110)' : id === 'bg' ? 'Berufsgenossenschaft (6130)' : 'Arbeitgeber-Nebenkosten';
-      if (ganz) return hkDrawer(titel, mon, Object.assign(jahrZeilen(arr, 'nk', id), { quelle }));
+      if (ganz) return hkP(titel, mon, Object.assign(jahrZeilen(arr, 'nk', id), { quelle }));
       const anteil = id === 'sv' ? '× (1 − Anteil BG ' + p1((sa.bg || 0) * 100) + ')' : id === 'bg' ? '× Anteil BG ' + p1((sa.bg || 0) * 100) + ' laut SuSa' : '';
       const teile = Object.values(R.nkGr).map((n) => ({ label: (n.k1 ? 'KOST1 ' + esc(n.k1) : 'ohne KOST') + ': Brutto ' + eur(n.brutto[j]) + ' × ' + persSatzTxt(sa.nk) + ' ' + anteil, v: (id === 'sv' ? n.sv : id === 'bg' ? n.bg : n.nk)[j] }));
-      return hkDrawer(titel, mon, { formel: '<b>' + titel + '</b> = Brutto × Satz der Arbeitgeber-Nebenkosten ' + anteil + ' <span class="click" ' + persHkA(p, 'satz', 'nk', 0) + '>Satz ' + persSatzTxt(sa.nk) + '</span>', zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle });
+      return hkP(titel, mon, { formel: '<b>' + titel + '</b> = Brutto × Satz der Arbeitgeber-Nebenkosten ' + anteil + ' <span class="click" ' + persHkA(p, 'satz', 'nk', 0) + '>Satz ' + persSatzTxt(sa.nk) + '</span>', zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle });
     }
     if (e === 'pk' || e === 'brutto') {
       const pk = e === 'pk', arr = pk ? R.brutto.map((v, x) => cent(v + R.nkSumme[x])) : R.brutto;
-      if (ganz) return hkDrawer(pk ? 'Personalkosten gesamt' : 'Brutto gesamt', mon, Object.assign(jahrZeilen(arr, e, id), { quelle }));
+      if (ganz) return hkP(pk ? 'Personalkosten gesamt' : 'Brutto gesamt', mon, Object.assign(jahrZeilen(arr, e, id), { quelle }));
       const kt = (nr) => sum(p.pers.stellen.filter((st) => st.konto === nr).map((st) => R.stellen[st.id].brutto[j]));
       const teile = [{ label: 'Löhne (6000)', v: kt(PERS_LOHN), act: persHkA(p, 'kt', PERS_LOHN, j) }, { label: 'Gehälter (6020)', v: kt(PERS_GEHALT), act: persHkA(p, 'kt', PERS_GEHALT, j) }]
         .concat(pk ? [{ label: 'Sozialversicherung und Umlagen (6110)', v: R.sv[j], act: persHkA(p, 'nk', 'sv', j) }, { label: 'Berufsgenossenschaft (6130)', v: R.bg[j], act: persHkA(p, 'nk', 'bg', j) }] : []);
-      return hkDrawer(pk ? 'Personalkosten gesamt' : 'Brutto gesamt', mon, { formel: pk ? '<b>Personalkosten</b> = Löhne + Gehälter + Arbeitgeber-Nebenkosten' : '<b>Brutto</b> = Löhne + Gehälter', zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle });
+      return hkP(pk ? 'Personalkosten gesamt' : 'Brutto gesamt', mon, { formel: pk ? '<b>Personalkosten</b> = Löhne + Gehälter + Arbeitgeber-Nebenkosten' : '<b>Brutto</b> = Löhne + Gehälter', zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle });
     }
     if (e === 'liq') {
       if (!R.abzug) return;
       const soz = persSozial(p, R), arr = id === 'netto' ? R.netto : id === 'lst' ? R.lst : soz;
       const titel = id === 'netto' ? 'Nettolöhne' : id === 'lst' ? 'Lohnsteuer des Monats' : 'Sozialversicherung und Lohnsteuer';
-      if (ganz) return hkDrawer(titel, mon, Object.assign(jahrZeilen(arr, 'liq', id), { quelle }));
+      if (ganz) return hkP(titel, mon, Object.assign(jahrZeilen(arr, 'liq', id), { quelle }));
       let teile, formel;
       if (id === 'netto') { formel = '<b>Nettolöhne</b> = Brutto − Sozialversicherung Arbeitnehmer − Lohnsteuer; gezahlt im Monat'; teile = [{ label: 'Brutto', v: R.brutto[j], act: persHkA(p, 'brutto', 'b', j) }, { label: '− Sozialversicherung Arbeitnehmer (' + persSatzTxt(sa.ansv) + ')', v: -R.ansv[j], act: persHkA(p, 'satz', 'ansv', 0) }, { label: '− Lohnsteuer (' + persSatzTxt(sa.lst) + ')', v: -R.lst[j], act: persHkA(p, 'satz', 'lst', 0) }]; }
       else if (id === 'lst') { formel = '<b>Lohnsteuer</b> = Brutto × ' + persSatzTxt(sa.lst) + '; fällig am 10. des Folgemonats, bis dahin in den sonstigen Verbindlichkeiten'; teile = [{ label: 'Brutto ' + eur(R.brutto[j]) + ' × ' + persSatzTxt(sa.lst), v: R.lst[j], act: persHkA(p, 'satz', 'lst', 0) }]; }
@@ -1396,7 +1397,7 @@
         teile = [{ label: 'Sozialversicherung Arbeitnehmer (' + persSatzTxt(sa.ansv) + ' vom Brutto)', v: R.ansv[j], act: persHkA(p, 'satz', 'ansv', 0) }, { label: 'Arbeitgeber-Nebenkosten', v: R.nkSumme[j], act: persHkA(p, 'nk', 'nk', j) },
           j ? { label: 'Lohnsteuer ' + MLANG_(i0 + j - 1), v: R.lst[j - 1], act: persHkA(p, 'liq', 'lst', j - 1) } : { label: 'Lohnsteuer ' + MLANG_(i0 - 1) + ' <span class="small">(' + esc(dz.quelle) + ')</span>', v: dz.v, act: dz.act }];
       }
-      return hkDrawer(titel, mon, { formel, zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle: quelle + (id === 'lst' ? '' : '; fließt in die Liquiditätsplanung, wenn der Plan Grundlage ist') });
+      return hkP(titel, mon, { formel, zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle: quelle + (id === 'lst' ? '' : '; fließt in die Liquiditätsplanung, wenn der Plan Grundlage ist') });
     }
   }
   // Stelle anlegen oder bearbeiten
@@ -2970,7 +2971,9 @@
         return '<td class="' + (links ? 'l' : '') + (n === 0 ? klick0 : klick) + '">' + c + '</td>';
       }).join('') + '</tr>').join('') +
       (o.summe != null ? '<tr class="s"><td class="l">' + (o.summeLabel || 'Summe') + '</td>' + '<td></td>'.repeat(Math.max(0, (o.kopf || ['', '']).length - 2)) + '<td>' + fmt(o.summe) + '</td></tr>' : '') + '</tbody></table>' : (o.leer ? '<p class="small">' + o.leer + '</p>' : '');
-    drawer(titel, sub, zurueck + (o.formel ? '<div class="hk-formel">' + o.formel + '</div>' : '') + (o.vor || '') + tab + (o.nach || '') + (o.quelle ? '<p class="hk-quelle"><b>Quelle:</b> ' + o.quelle + '</p>' : ''), o.breit);
+    // formelUnten: Formel unter den Bestandteilen, aufklappbar (Personal)
+    const formel = o.formel ? (o.formelUnten ? '<details class="fdet"><summary>Formel</summary><div class="hk-formel" style="margin:8px 0 0">' + o.formel + '</div></details>' : '<div class="hk-formel">' + o.formel + '</div>') : '';
+    drawer(titel, sub, zurueck + (o.formelUnten ? '' : formel) + (o.vor || '') + tab + (o.nach || '') + (o.formelUnten ? formel : '') + (o.quelle ? '<p class="hk-quelle"><b>Quelle:</b> ' + o.quelle + '</p>' : ''), o.breit);
   }
   const attr = (o) => Object.entries(o).map(([k, v]) => 'data-' + k + '="' + esc(String(v)) + '"').join(' ');
 
