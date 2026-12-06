@@ -26,6 +26,8 @@ insert into konten (mandant_id, nr, name, bwa_position, kostenart) values
   ('00000000-0000-0000-0000-0000000000a1', '4400', 'Erlöse 19 % USt', 'umsatz', null),
   ('00000000-0000-0000-0000-0000000000a1', '5100', 'Wareneingang', 'material', 'mat'),
   ('00000000-0000-0000-0000-0000000000a1', '4805', 'Reparatur und Instandhaltung', 'sonstige', 'inst'),
+  ('00000000-0000-0000-0000-0000000000a1', '6600', 'Werbekosten', 'sonstige', 'mark'),
+  ('00000000-0000-0000-0000-0000000000a1', '6495', 'Wartungskosten für Hard- und Software', 'sonstige', 'it'),
   ('00000000-0000-0000-0000-0000000000a2', '4400', 'Erlöse 19 % USt', 'umsatz', null);
 insert into salden values
   ('00000000-0000-0000-0000-0000000000a1', '4400', '2026-10-01', -1109000, null),
@@ -41,9 +43,9 @@ insert into bankumsaetze (mandant_id, bankkonto, datum, text, betrag, kategorie)
   ('00000000-0000-0000-0000-0000000000a2', 'Volksbank', '2026-11-27', 'Kunde X', 12000, 'kunden');
 insert into mitarbeiter (id, mandant_id, name, rolle) values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000a1', 'Jan Becker', 'Schichtleitung');
 insert into gehaelter values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000a1', 52000, 62400);
-insert into plaene (id, mandant_id, name, status) values
-  ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000a1', 'Budget 2026', 'freigegeben'),
-  ('00000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-0000000000a1', 'Forecast Q4', 'entwurf');
+insert into plaene (id, mandant_id, name, jahr, grundlage, status) values
+  ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000a1', 'Budget 2026', 2026, true, 'freigegeben'),
+  ('00000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-0000000000a1', 'Forecast Q4', 2026, false, 'entwurf');
 insert into planwerte (plan_id, mandant_id, zeile, monat, wert) values
   ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000a1', 'umsatz', '2026-12-01', 1150000),
   ('00000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-0000000000a1', 'umsatz', '2026-12-01', 1120000);
@@ -53,11 +55,11 @@ insert into budgets (id, mandant_id, jahr, art, code, name, verantwortlich) valu
   ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000a1', 2026, 'kst', 'KST 200', 'Schweißerei', '00000000-0000-0000-0000-000000000005'),
   ('00000000-0000-0000-0000-0000000000b5', '00000000-0000-0000-0000-0000000000a1', 2026, 'kst', 'KST 500', 'Vertrieb', '00000000-0000-0000-0000-000000000003'),
   ('00000000-0000-0000-0000-0000000000b6', '00000000-0000-0000-0000-0000000000a1', 2026, 'kst', 'KST 600', 'Verwaltung', '00000000-0000-0000-0000-000000000004');
-insert into budget_positionen values
-  ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000a1', 'mat', 620000),
-  ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000a1', 'mat', 540000),
-  ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000a1', 'inst', 58000),
-  ('00000000-0000-0000-0000-0000000000b5', '00000000-0000-0000-0000-0000000000a1', 'mark', 36000),
-  ('00000000-0000-0000-0000-0000000000b6', '00000000-0000-0000-0000-0000000000a1', 'it', 42000);
+-- Budget = Plan: Budgetbeträge stehen als KOST-Zeilen im Plan „Budget 2026“ (Grundlage), je Monat ein Zwölftel, Rest im Dezember
+insert into planwerte (plan_id, mandant_id, zeile, konto, kost1, kost2, monat, wert)
+select '00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000a1', z.zeile, z.konto, z.kost1, '', make_date(2026, m, 1),
+       case when m = 12 then z.betrag - 11 * round(z.betrag / 12, 2) else round(z.betrag / 12, 2) end
+from (values ('material', '5100', '100', 620000), ('material', '5100', '200', 540000), ('sonstige', '4805', '200', 58000),
+             ('sonstige', '6600', '500', 36000), ('sonstige', '6495', '600', 42000)) z(zeile, konto, kost1, betrag), generate_series(1, 12) m;
 insert into bestellungen (mandant_id, budget_id, kostenart, nr, lieferant, text, betrag) values
   ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b2', 'mat', 'B-26-1176', 'Blechcenter Ruhr GmbH', 'Bleche S355, 24 t', 41200);

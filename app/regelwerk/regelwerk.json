@@ -1,6 +1,6 @@
 {
  "stand": "06.12.2026",
- "fassung": "2efb7e88",
+ "fassung": "200ae82f",
  "aenderungen": [
   [
    "05.12.2026",
@@ -21,6 +21,10 @@
   [
    "06.12.2026",
    "Budgets je Mandant und Branchenpaket: Kostenarten mit Konten und die Bezeichnungen von KOST1/KOST2 kommen aus dem Paket (Handel: Warengruppe mit Einkaufslimit, Handwerk: Baustelle). Regeln je Mandant. Neue Rolle Bereichsleitung."
+  ],
+  [
+   "06.12.2026",
+   "Planung in Delta, Delta ist führend: Plan je BWA-Zeile, Konto und KOST mit Verlauf, Grundlage je Jahr, neuer Plan aus Hochrechnung, Kopie, Excel-Vorlage (einmalig) oder leer, Export für DATEV und Agenda (PL-FUEHRUNG, PL-AUFBAU, PL-GRUNDLAGE, PL-FREIGABE, PL-START). Budget = Plan (BU-PLAN): Budgets sind die KOST-Zeilen der Grundlage; Budgetänderungen nach Freigabe nur mit Grund. Kostenart IT auf Konto 6495, Reisen auf 6650 statt 6300."
   ]
  ],
  "regeln": [
@@ -753,6 +757,91 @@
    "auto": false
   },
   {
+   "id": "PL-FUEHRUNG",
+   "bereich": "Planung",
+   "titel": "Delta ist für die Planung führend",
+   "bedingung": "Mandant wird in Delta geplant.",
+   "ergebnis": "Der Plan entsteht in Delta. DATEV oder Agenda übernehmen ihn bei Bedarf aus dem Export (je Konto, KOST1, KOST2 und Monat, netto in der Währung des Mandanten). Kein laufender Plan-Import; die Excel-Vorlage dient nur dem ersten Plan.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Planung",
+    "app:planExport"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-AUFBAU",
+   "bereich": "Planung",
+   "titel": "Aufbau eines Plans",
+   "bedingung": "Planzeilen je Konto, optional je KOST1/KOST2, je zwölf Monate.",
+   "ergebnis": "BWA-Zeile = Summe ihrer Konten; Konto = Wert ohne KOST + Werte je KOST; Summenzeilen nach der BWA-Struktur. Ändern einer BWA-Zeile verteilt die Differenz anteilig auf ihre Konten (centgenau, Rest auf das letzte Konto). Ändern eines Kontos ändert seinen Wert ohne KOST. Ändern oder Anlegen einer KOST-Zeile ändert das Konto. Jede Änderung steht mit Ausgangswert, Person und Zeitpunkt im Verlauf.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "planwerte (BWA-Zeile, Konto, KOST1, KOST2, Monat), planwerte_verlauf (nur fortschreibbar)",
+   "hinweis": "",
+   "quellen": [
+    "app:pAendere",
+    "app:pBwa",
+    "app:pSetze",
+    "db:planwert_pruefen",
+    "db:planwerte_verlauf"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-GRUNDLAGE",
+   "bereich": "Planung",
+   "titel": "Grundlage je Jahr",
+   "bedingung": "Mehrere Pläne für ein Jahr (Budget, Forecast, Szenarien).",
+   "ergebnis": "Genau ein Plan im Hauptszenario ist Grundlage des Jahres. Er speist Soll-Ist (Cockpit, BWA, Kennzahlen), Prognose-BWA, Liquidität und die Budgets. Andere Pläne wirken erst, wenn sie Grundlage werden. Ein neuer Plan im Hauptszenario wird Grundlage, wenn das Jahr noch keine hat.",
+   "gilt": "alle Pakete",
+   "einstellbar": "ja, „Als Grundlage verwenden“ (Recht Planung bearbeiten)",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:planUeber",
+    "db:plan_pruefen"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-FREIGABE",
+   "bereich": "Planung",
+   "titel": "Freigabe und Budgetänderung nach Freigabe",
+   "bedingung": "Plan ist freigegeben.",
+   "ergebnis": "Ein freigegebener Plan bleibt freigegeben, gesperrt und lässt sich nicht löschen; Änderungen laufen über einen neuen Plan (Forecast). Ausnahme: KOST-Zeilen der Grundlage (Budgets) ändern Berechtigte mit „Alle Budgets sehen“ weiter, jede Änderung braucht einen Grund und steht als „nach Freigabe“ im Verlauf.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "db:plan_pruefen",
+    "db:planwert_aenderbar",
+    "db:planwert_pruefen"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-START",
+   "bereich": "Planung",
+   "titel": "Start eines neuen Plans",
+   "bedingung": "Neuer Plan aus Hochrechnung bzw. Ist, als Kopie, aus der Excel-Vorlage oder leer.",
+   "ergebnis": "Hochrechnung: je Konto und Monat das Ist, sonst die Grundlage des Basisjahres, wahlweise Erlöse und Kosten um x % verändert; KOST-Zeilen aus der Grundlage mit der Veränderung der Kosten. Kopie: Monate 1:1. Excel-Vorlage: Delta addiert alle Zeilen eines Kontos, BWA-Zeilen verteilt es anteilig wie in der Grundlage, sonst gleichmäßig; unbekannte Konten und Zeilen nennt es. Leer: alle Konten 0.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:planAnlegen",
+    "app:pnExcelLesen",
+    "app:kostAbgleich"
+   ],
+   "auto": false
+  },
+  {
    "id": "KZ-AMPEL",
    "bereich": "Kennzahlen",
    "titel": "Ampel einer Kennzahl gegen Plan",
@@ -847,6 +936,26 @@
    "quellen": [
     "app:bStatus",
     "db:budget_regeln"
+   ],
+   "auto": false
+  },
+  {
+   "id": "BU-PLAN",
+   "bereich": "Budgets",
+   "titel": "Budget = Plan",
+   "bedingung": "Budgets je Kostenstelle (KOST1) bzw. Projekt (KOST2) im Budgetjahr.",
+   "ergebnis": "Das Budget sind die KOST-Zeilen der Grundlage seines Jahres. Zuordnung wie bei Buchungen: mit KOST2 zum Projekt, sonst mit KOST1 zur Kostenstelle (nur Ziffern verglichen). Die Kostenart folgt aus dem Konto; KOST-Zeilen auf Konten ohne Kostenart zählen zu keinem Budget. Übersteigen die KOST-Zeilen den Plan des Kontos, wächst der Kontoplan auf ihre Summe. Eine Budgetänderung schreibt in den Plan.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "budget_planwerte, budget_positionen_plan (Sichten auf den Plan)",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Planung",
+    "app:bPlan",
+    "app:kostAbgleich",
+    "db:budget_planwerte",
+    "db:budget_positionen_plan",
+    "db:budget_stand"
    ],
    "auto": false
   },
@@ -1558,10 +1667,34 @@
    "id": "F-BU-PLAN",
    "bereich": "Budgets",
    "name": "Plan je Monat",
-   "formel": "Jahresbudget je Kostenart × Monatsgewicht (gleichmäßig oder je Budget festgelegt)",
+   "formel": "Summe der KOST-Zeilen der Grundlage je Kostenart und Monat (Budget = Plan); eine Budgetänderung verteilt den neuen Jahreswert im Verhältnis der bisherigen Monate",
    "einheit": "Währung",
    "quellen": [
-    "app:zelle"
+    "app:zelle",
+    "app:bPlan"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-VERTEIL",
+   "bereich": "Planung",
+   "name": "Verteilen auf Monate oder Konten",
+   "formel": "Betrag × Gewicht / Summe der Gewichte, centgenau, Rest auf die letzte Stelle; Gewichte: gleichmäßig, Saisonkurve des Pakets, bisherige Monatswerte bzw. bisherige Kontowerte",
+   "einheit": "Währung",
+   "quellen": [
+    "app:verteile",
+    "app:pAendere"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-HR",
+   "bereich": "Planung",
+   "name": "Ausgangswert aus Hochrechnung",
+   "formel": "je Konto und Monat: Ist aus der SuSa, sonst Grundlage des Basisjahres; × (1 + Veränderung Erlöse in %) bzw. × (1 + Veränderung Kosten in %)",
+   "einheit": "Währung",
+   "quellen": [
+    "app:planAnlegen"
    ]
   },
   {
@@ -3495,6 +3628,11 @@
    "summe": "f8fe22315aa8"
   },
   {
+   "ref": "app:bPlan",
+   "ort": "app/assets/app.js · bPlan",
+   "summe": "4fbd56d15239"
+  },
+  {
    "ref": "app:brutto",
    "ort": "app/assets/app.js · brutto",
    "summe": "79ca85b747b2"
@@ -3570,6 +3708,11 @@
    "summe": "424ddc4f6ff1"
   },
   {
+   "ref": "app:kostAbgleich",
+   "ort": "app/assets/app.js · kostAbgleich",
+   "summe": "d444b488c4cf"
+  },
+  {
    "ref": "app:krisenStreifen",
    "ort": "app/assets/app.js · krisenStreifen",
    "summe": "3a3ebe39a326"
@@ -3598,6 +3741,41 @@
    "ref": "app:oblPosten",
    "ort": "app/assets/app.js · oblPosten",
    "summe": "447755379bf7"
+  },
+  {
+   "ref": "app:pAendere",
+   "ort": "app/assets/app.js · pAendere",
+   "summe": "b27978d79f20"
+  },
+  {
+   "ref": "app:pBwa",
+   "ort": "app/assets/app.js · pBwa",
+   "summe": "a8ca73937738"
+  },
+  {
+   "ref": "app:planAnlegen",
+   "ort": "app/assets/app.js · planAnlegen",
+   "summe": "b958015dade9"
+  },
+  {
+   "ref": "app:planExport",
+   "ort": "app/assets/app.js · planExport",
+   "summe": "82cb30b91d04"
+  },
+  {
+   "ref": "app:planUeber",
+   "ort": "app/assets/app.js · planUeber",
+   "summe": "4efed730966f"
+  },
+  {
+   "ref": "app:pnExcelLesen",
+   "ort": "app/assets/app.js · pnExcelLesen",
+   "summe": "34b2dfb6cb68"
+  },
+  {
+   "ref": "app:pSetze",
+   "ort": "app/assets/app.js · pSetze",
+   "summe": "d82f213e913f"
   },
   {
    "ref": "app:REAKTION",
@@ -3680,6 +3858,11 @@
    "summe": "0c4916e4bc22"
   },
   {
+   "ref": "app:verteile",
+   "ort": "app/assets/app.js · verteile",
+   "summe": "bc1407d53b72"
+  },
+  {
    "ref": "app:verzugTage",
    "ort": "app/assets/app.js · verzugTage",
    "summe": "c4d993ee4613"
@@ -3712,12 +3895,17 @@
   {
    "ref": "app:zelle",
    "ort": "app/assets/app.js · zelle",
-   "summe": "254621df21aa"
+   "summe": "ad0394eded8e"
   },
   {
    "ref": "claude:Grundsatz Nachvollziehbarkeit",
    "ort": "CLAUDE.md · Grundsatz Nachvollziehbarkeit",
    "summe": "d4352567c3da"
+  },
+  {
+   "ref": "claude:Grundsatz Planung",
+   "ort": "CLAUDE.md · Grundsatz Planung",
+   "summe": "4012802c2264"
   },
   {
    "ref": "claude:Grundsatz Risikomodul",
@@ -3735,14 +3923,24 @@
    "summe": "8bdcf4891bff"
   },
   {
+   "ref": "db:budget_planwerte",
+   "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.budget_planwerte",
+   "summe": "8d2f609b8351"
+  },
+  {
+   "ref": "db:budget_positionen_plan",
+   "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.budget_positionen_plan",
+   "summe": "48c481443b31"
+  },
+  {
    "ref": "db:budget_regeln",
    "ort": "datenbank/migrations/20261203_01_mandanten_und_rechte.sql · delta.budget_regeln",
    "summe": "c21f1d731e2a"
   },
   {
    "ref": "db:budget_stand",
-   "ort": "datenbank/migrations/20261205_07_kost_zuordnung.sql · delta.budget_stand",
-   "summe": "494978fca05d"
+   "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.budget_stand",
+   "summe": "46242bc77276"
   },
   {
    "ref": "db:covenant_status",
@@ -3783,6 +3981,26 @@
    "ref": "db:obligo_budget",
    "ort": "datenbank/migrations/20261203_03_obligo.sql · delta.obligo_budget",
    "summe": "273fb4b169a4"
+  },
+  {
+   "ref": "db:plan_pruefen",
+   "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.plan_pruefen",
+   "summe": "39f3e546bc86"
+  },
+  {
+   "ref": "db:planwert_aenderbar",
+   "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.planwert_aenderbar",
+   "summe": "889134772d0b"
+  },
+  {
+   "ref": "db:planwert_pruefen",
+   "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.planwert_pruefen",
+   "summe": "e459eb57ec74"
+  },
+  {
+   "ref": "db:planwerte_verlauf",
+   "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.planwerte_verlauf",
+   "summe": "bc9e01101acd"
   },
   {
    "ref": "db:risiko_ampel",

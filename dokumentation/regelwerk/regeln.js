@@ -20,7 +20,8 @@ module.exports = {
     ['05.12.2026', 'Umsatzsteuer je Konto statt Mischsatz (Forderungs- und Kreditorenlaufzeit, Regel KZ-UST); Annahmen A-01 und A-02 entfallen.'],
     ['05.12.2026', 'Mindestliquidität je Mandant festzulegen, mit Verlauf und Vorschlag aus der Planung (LQ-MIND, F-LQ-VORSCHLAG); ohne Festlegung ist Gelb nicht bewertbar. Vergleich überall mit der freien Liquidität inklusive Linie, Grenzen einschließlich. Annahme A-04 entfällt.'],
     ['05.12.2026', 'Rückstände Finanzamt, SV, Löhne nach Verzugsdauer: gelb ab 1 Tag, rot ab 14 Tagen Verzug, bei zwei und mehr Fällen oder Ratenantrag, Teilzahlung, Vollstreckung; gleitend sechs Monate plus alle offenen Rückstände, in Oberfläche und Datenbank gleich. Je Mandant einstellbar. Annahme A-10 entfällt.'],
-    ['06.12.2026', 'Budgets je Mandant und Branchenpaket: Kostenarten mit Konten und die Bezeichnungen von KOST1/KOST2 kommen aus dem Paket (Handel: Warengruppe mit Einkaufslimit, Handwerk: Baustelle). Regeln je Mandant. Neue Rolle Bereichsleitung.']
+    ['06.12.2026', 'Budgets je Mandant und Branchenpaket: Kostenarten mit Konten und die Bezeichnungen von KOST1/KOST2 kommen aus dem Paket (Handel: Warengruppe mit Einkaufslimit, Handwerk: Baustelle). Regeln je Mandant. Neue Rolle Bereichsleitung.'],
+    ['06.12.2026', 'Planung in Delta, Delta ist führend: Plan je BWA-Zeile, Konto und KOST mit Verlauf, Grundlage je Jahr, neuer Plan aus Hochrechnung, Kopie, Excel-Vorlage (einmalig) oder leer, Export für DATEV und Agenda (PL-FUEHRUNG, PL-AUFBAU, PL-GRUNDLAGE, PL-FREIGABE, PL-START). Budget = Plan (BU-PLAN): Budgets sind die KOST-Zeilen der Grundlage; Budgetänderungen nach Freigabe nur mit Grund. Kostenart IT auf Konto 6495, Reisen auf 6650 statt 6300.']
   ],
 
   // -------------------------------------------------------------------------------------------------------------
@@ -113,6 +114,28 @@ module.exports = {
       ergebnis: 'rot ab drei erfüllten Prüfungen („Hockey-Stick: Annahmen prüfen“) · gelb bei zwei · sonst grün.',
       gilt: 'alle Pakete', einstellbar: 'nein', hinweis: 'Wer eine solche Planung ungeprüft in Bankunterlagen oder eine Fortbestehensprognose übernimmt, trägt ein Aussagerisiko.', quellen: ['app:hockey'] },
 
+    { id: 'PL-FUEHRUNG', bereich: 'Planung', titel: 'Delta ist für die Planung führend',
+      bedingung: 'Mandant wird in Delta geplant.',
+      ergebnis: 'Der Plan entsteht in Delta. DATEV oder Agenda übernehmen ihn bei Bedarf aus dem Export (je Konto, KOST1, KOST2 und Monat, netto in der Währung des Mandanten). Kein laufender Plan-Import; die Excel-Vorlage dient nur dem ersten Plan.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['claude:Grundsatz Planung', 'app:planExport'] },
+    { id: 'PL-AUFBAU', bereich: 'Planung', titel: 'Aufbau eines Plans',
+      bedingung: 'Planzeilen je Konto, optional je KOST1/KOST2, je zwölf Monate.',
+      ergebnis: 'BWA-Zeile = Summe ihrer Konten; Konto = Wert ohne KOST + Werte je KOST; Summenzeilen nach der BWA-Struktur. Ändern einer BWA-Zeile verteilt die Differenz anteilig auf ihre Konten (centgenau, Rest auf das letzte Konto). Ändern eines Kontos ändert seinen Wert ohne KOST. Ändern oder Anlegen einer KOST-Zeile ändert das Konto. Jede Änderung steht mit Ausgangswert, Person und Zeitpunkt im Verlauf.',
+      gilt: 'alle Pakete', einstellbar: 'nein', datenbank: 'planwerte (BWA-Zeile, Konto, KOST1, KOST2, Monat), planwerte_verlauf (nur fortschreibbar)',
+      quellen: ['app:pAendere', 'app:pBwa', 'app:pSetze', 'db:planwert_pruefen', 'db:planwerte_verlauf'] },
+    { id: 'PL-GRUNDLAGE', bereich: 'Planung', titel: 'Grundlage je Jahr',
+      bedingung: 'Mehrere Pläne für ein Jahr (Budget, Forecast, Szenarien).',
+      ergebnis: 'Genau ein Plan im Hauptszenario ist Grundlage des Jahres. Er speist Soll-Ist (Cockpit, BWA, Kennzahlen), Prognose-BWA, Liquidität und die Budgets. Andere Pläne wirken erst, wenn sie Grundlage werden. Ein neuer Plan im Hauptszenario wird Grundlage, wenn das Jahr noch keine hat.',
+      gilt: 'alle Pakete', einstellbar: 'ja, „Als Grundlage verwenden“ (Recht Planung bearbeiten)', quellen: ['app:planUeber', 'db:plan_pruefen'] },
+    { id: 'PL-FREIGABE', bereich: 'Planung', titel: 'Freigabe und Budgetänderung nach Freigabe',
+      bedingung: 'Plan ist freigegeben.',
+      ergebnis: 'Ein freigegebener Plan bleibt freigegeben, gesperrt und lässt sich nicht löschen; Änderungen laufen über einen neuen Plan (Forecast). Ausnahme: KOST-Zeilen der Grundlage (Budgets) ändern Berechtigte mit „Alle Budgets sehen“ weiter, jede Änderung braucht einen Grund und steht als „nach Freigabe“ im Verlauf.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['db:plan_pruefen', 'db:planwert_aenderbar', 'db:planwert_pruefen'] },
+    { id: 'PL-START', bereich: 'Planung', titel: 'Start eines neuen Plans',
+      bedingung: 'Neuer Plan aus Hochrechnung bzw. Ist, als Kopie, aus der Excel-Vorlage oder leer.',
+      ergebnis: 'Hochrechnung: je Konto und Monat das Ist, sonst die Grundlage des Basisjahres, wahlweise Erlöse und Kosten um x % verändert; KOST-Zeilen aus der Grundlage mit der Veränderung der Kosten. Kopie: Monate 1:1. Excel-Vorlage: Delta addiert alle Zeilen eines Kontos, BWA-Zeilen verteilt es anteilig wie in der Grundlage, sonst gleichmäßig; unbekannte Konten und Zeilen nennt es. Leer: alle Konten 0.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:planAnlegen', 'app:pnExcelLesen', 'app:kostAbgleich'] },
+
     // Kennzahlen
     { id: 'KZ-AMPEL', bereich: 'Kennzahlen', titel: 'Ampel einer Kennzahl gegen Plan',
       bedingung: 'Abweichung = (Ist − Plan) / |Plan| × 100 × Richtung (Richtung +1: höher ist besser, −1: niedriger ist besser).',
@@ -147,6 +170,11 @@ module.exports = {
       gilt: 'alle Pakete', einstellbar: 'ja, je Mandant unter „Regeln“ (Warnung ab, Grenze)',
       hinweis: 'Budgets je Mandant für KOST1 und KOST2; die Bezeichnungen kommen aus dem Branchenpaket (Fertigung: Kostenstelle/Projekt, Handel: Filiale/Warengruppe, E-Commerce: Bereich/Projekt, Handwerk: Kostenstelle/Baustelle).',
       quellen: ['app:bStatus', 'db:budget_regeln'] },
+    { id: 'BU-PLAN', bereich: 'Budgets', titel: 'Budget = Plan',
+      bedingung: 'Budgets je Kostenstelle (KOST1) bzw. Projekt (KOST2) im Budgetjahr.',
+      ergebnis: 'Das Budget sind die KOST-Zeilen der Grundlage seines Jahres. Zuordnung wie bei Buchungen: mit KOST2 zum Projekt, sonst mit KOST1 zur Kostenstelle (nur Ziffern verglichen). Die Kostenart folgt aus dem Konto; KOST-Zeilen auf Konten ohne Kostenart zählen zu keinem Budget. Übersteigen die KOST-Zeilen den Plan des Kontos, wächst der Kontoplan auf ihre Summe. Eine Budgetänderung schreibt in den Plan.',
+      gilt: 'alle Pakete', einstellbar: 'nein', datenbank: 'budget_planwerte, budget_positionen_plan (Sichten auf den Plan)',
+      quellen: ['claude:Grundsatz Planung', 'app:bPlan', 'app:kostAbgleich', 'db:budget_planwerte', 'db:budget_positionen_plan', 'db:budget_stand'] },
     { id: 'OB-PRUEF', bereich: 'Obligo', titel: 'Beleg prüfen (mögliche Doppelzählung)',
       bedingung: 'Belegdatum liegt im bereits gebuchten Zeitraum (bis zum letzten SuSa-Monat), der Beleg ist aber nicht als gebucht gemeldet und nicht geklärt.',
       ergebnis: 'Hinweis „Belege prüfen“. Bis zur Klärung zählt der Beleg im Obligo mit. Klärung: „ist schon gebucht“ (zählt im Ist) oder „noch nicht gebucht“.',
@@ -213,7 +241,9 @@ module.exports = {
     { id: 'F-KZ-POT-DIO', bereich: 'Kennzahlen', name: 'Liquiditätspotenzial Vorräte', formel: 'max(0, Lagerdauer − Branchenwert) / Tage × Materialaufwand', einheit: 'Währung', quellen: ['app:kennzahlen'] },
 
     // Budgets
-    { id: 'F-BU-PLAN', bereich: 'Budgets', name: 'Plan je Monat', formel: 'Jahresbudget je Kostenart × Monatsgewicht (gleichmäßig oder je Budget festgelegt)', einheit: 'Währung', quellen: ['app:zelle'] },
+    { id: 'F-BU-PLAN', bereich: 'Budgets', name: 'Plan je Monat', formel: 'Summe der KOST-Zeilen der Grundlage je Kostenart und Monat (Budget = Plan); eine Budgetänderung verteilt den neuen Jahreswert im Verhältnis der bisherigen Monate', einheit: 'Währung', quellen: ['app:zelle', 'app:bPlan'] },
+    { id: 'F-PL-VERTEIL', bereich: 'Planung', name: 'Verteilen auf Monate oder Konten', formel: 'Betrag × Gewicht / Summe der Gewichte, centgenau, Rest auf die letzte Stelle; Gewichte: gleichmäßig, Saisonkurve des Pakets, bisherige Monatswerte bzw. bisherige Kontowerte', einheit: 'Währung', quellen: ['app:verteile', 'app:pAendere'] },
+    { id: 'F-PL-HR', bereich: 'Planung', name: 'Ausgangswert aus Hochrechnung', formel: 'je Konto und Monat: Ist aus der SuSa, sonst Grundlage des Basisjahres; × (1 + Veränderung Erlöse in %) bzw. × (1 + Veränderung Kosten in %)', einheit: 'Währung', quellen: ['app:planAnlegen'] },
     { id: 'F-BU-AUS', bereich: 'Budgets', name: 'Ausgegeben', formel: 'Summe der Buchungen auf Konten mit Kostenart; mit KOST2 beim Budget der KOST2 (Projekt, Warengruppe, Baustelle), sonst mit KOST1 bei der Kostenstelle (nur Ziffern verglichen)', einheit: 'Währung', quellen: ['app:zelle', 'db:budget_stand', 'db:obligo_budget'] },
     { id: 'F-BU-ZU', bereich: 'Budgets', name: 'Zugesagt (Obligo)', formel: 'offene Bestellungen (Rest nach Rechnung) + freigegebene Anfragen (Anteil des Jahres, Rest nach Rechnung) + importierte Rechnungen und Bestellungen, die noch nicht in der SuSa stehen', einheit: 'Währung', quellen: ['app:zelle', 'db:budget_stand'] },
     { id: 'F-BU-FREI', bereich: 'Budgets', name: 'Verfügbar', formel: 'Jahresbudget − ausgegeben − zugesagt', einheit: 'Währung', hinweis: 'Handel: Das Budget einer Warengruppe ist das Einkaufslimit (Planwareneinsatz); verfügbar = freies Limit nach Wareneingang und offenen Bestellungen.', quellen: ['app:zelle'] },

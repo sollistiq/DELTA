@@ -23,6 +23,13 @@
 - Summen der Aufschlüsselung stimmen exakt mit dem angeklickten Wert überein (Rundungsrest auf die letzte Zeile).
 - Neue Ansichten werden erst übernommen, wenn diese Regel erfüllt ist. Werkzeug: `hkDrawer()` in `app/assets/app.js`.
 
+## Grundsatz Planung: Delta ist führend (06.12.2026, Vorgabe von Patrick)
+
+- Mandanten, die in Delta geplant werden, planen nicht zusätzlich in DATEV oder Agenda. Brauchen diese Planwerte, kommen sie aus dem Export von Delta (je Konto, KOST1, KOST2 und Monat). Es gibt keinen laufenden Plan-Import; die Excel-Vorlage dient nur dem ersten Plan.
+- Geplant wird je BWA-Zeile und Monat, darunter optional je Konto und KOST1/KOST2. BWA-Zeile = Summe ihrer Konten, Konto = Wert ohne KOST + KOST-Zeilen. Summen stimmen immer, Verteilungen centgenau mit Rest auf der letzten Zeile.
+- Budget = Plan: Das Budget einer Kostenstelle bzw. eines Projekts sind die KOST-Zeilen des Grundlage-Plans seines Jahres. Keine zweite Quelle für Budgets; ein Puffer ist eine eigene Planzeile.
+- Je Jahr genau eine Grundlage (Hauptszenario); sie speist Soll-Ist, Prognose, Liquidität und Budgets. Ein freigegebener Plan bleibt gesperrt; Budgetänderungen danach nur mit Grund und im Verlauf.
+
 ## Grundsatz Risikomodul: Prüfanlass statt Feststellung (05.12.2026)
 
 - Delta zeigt Warnsignale und Prüfanlässe. Ob ein Insolvenzgrund vorliegt, beurteilen Geschäftsführung und Rechtsanwalt, nicht Delta. Keine Wörter wie „zahlungsunfähig“ oder „überschuldet“ als Ergebnis einer Berechnung.

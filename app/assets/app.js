@@ -6,10 +6,10 @@
   const S = {
     mandant: 'mm', szen: 'haupt', liqRange: 'std', liqOpen: { ein: 1, aus: 1 }, bwaMonat: D.IST_ENDE, bwaModus: 'einzel', v1: 'vm', v2: 'vj', bwaOpen: {},
     cockTab: 'ueb', cockOpen: {}, kachel: '', kachOpen: {}, prgOpen: {}, kzBasis: 1, kzRef: 'plan', kzBer: 'fav', txMonat: D.BANK_ENDE, txKat: '', txKonto: '', txQ: '', txUnkat: false, txTab: 'liste',
-    erwTab: 'alle', budMonat: 'kum', bilMonat: D.IST_ENDE, plan: 'budget', teil: 'umsatz', manuell: {}, perTab: 'ma', berTyp: 'monat', prgJahr: 2026, posLine: 'ums',
+    erwTab: 'alle', budMonat: 'kum', bilMonat: D.IST_ENDE, plan: '', teil: 'erg', planOpen: {}, pneu: null, manuell: {}, perTab: 'ma', berTyp: 'monat', prgJahr: 2026, posLine: 'ums',
     favsPk: {}, erledigt: {}, eng: (() => { try { return localStorage.getItem('delta-menue') === 'eng'; } catch (e) { return false; } })(),
     erwRicht: 'ein', erwSicht: 'posten', erwOpen: {}, kuli: 'kunden', budTab: 'uebersicht', budDim: 'kst', budOpen: {}, anfF: 'mir',
-    man: {}, meta: {}, planLog: {}, frei: {}, pz: '', pab: 'jahr', abgl: {}, abglWahl: {}, abglOffen: false, seeded: false,
+    man: {}, meta: {}, pz: '', pab: 'jahr',
     oblTab: 'uebersicht', oblWoche: 1, oblF: 'alle'
   };
   const cache = {};
@@ -18,7 +18,7 @@
   const MST_KEY = 'delta-mandanten-1', MST = (() => { try { return JSON.parse(localStorage.getItem(MST_KEY) || '{}'); } catch (e) { return {}; } })();
   D.MANDANTEN.forEach((m) => { m.wkz = (MST[m.id] && MST[m.id].wkz) || m.wkz || 'EUR'; });
   const mstSpeichern = () => { try { localStorage.setItem(MST_KEY, JSON.stringify(MST)); } catch (e) { /* Speicher voll oder gesperrt */ } };
-  const data = () => cache[S.mandant] || (cache[S.mandant] = D.baue(md()));
+  const data = () => cache[S.mandant] || (cache[S.mandant] = D.baue(md(), planUeber(S.mandant)));
   // Branchenpaket (pakete.js) und Struktur des aktuellen Mandanten
   const PK = () => data().paket || {};
   const STR = () => data().struktur || D.struktur(md());
@@ -282,7 +282,7 @@
   V.mandanten = () => {
     const segOk = (m) => rechtFuer(ich(), 'risiko', m.id) >= 1 && rechtFuer(ich(), 'befunde', m.id) >= 1, segs = Object.fromEntries(meineMandanten().filter(segOk).map((m) => [m.id, fwFuer(m.id).seg]));
     const tiles = meineMandanten().map((m) => {
-      const d = cache[m.id] || (cache[m.id] = D.baue(m));
+      const d = cache[m.id] || (cache[m.id] = D.baue(m, planUeber(m.id)));
       const umsI = sum(M.map((mo, i) => (mo.y === 2026 && i <= iIst ? d.zeileWert('ums', i, 'ist') : 0)));
       const umsP = sum(M.map((mo, i) => (mo.y === 2026 && i <= iIst ? d.zeileWert('ums', i, 'plan') : 0)));
       const min = Math.min(...M.map((mo, i) => (i > iBank && i <= iBank + 6 ? d.liq.haupt.ende[i] : Infinity)));
@@ -390,7 +390,7 @@
     };
     let rows = '';
     D.KATEGORIEN.forEach((t) => { rows += line(t.id, t.name, 's'); t.kinder.forEach((g) => g.kinder.forEach((b) => { rows += line(b.id, b.name, '', 'ind1'); })); });
-    return { title: 'Budget-Ist-Vergleich', crumb: 'Zahlungen Ist gegen Budget aus dem Plan „Budget 2026“ · in ' + TW(), html: '<div class="card"><div class="hd"><h2>Juni bis November 2026</h2><span class="small">% = Ist in Prozent vom Budget, gelb bei mehr als 5 % Abweichung · Klick auf Ist zeigt die Bankumsätze</span></div><div class="tbox"><table class="t">' + head + rows + '</table></div></div>' };
+    return { title: 'Budget-Ist-Vergleich', crumb: 'Zahlungen Ist gegen Budget aus dem Plan „' + esc(gTitel(BUDJAHR)) + '“ · in ' + TW(), html: '<div class="card"><div class="hd"><h2>Juni bis November 2026</h2><span class="small">% = Ist in Prozent vom Budget, gelb bei mehr als 5 % Abweichung · Klick auf Ist zeigt die Bankumsätze</span></div><div class="tbox"><table class="t">' + head + rows + '</table></div></div>' };
   };
 
   V.transaktionen = () => {
@@ -487,8 +487,8 @@
   // ---------- Zahlenherkunft ----------
   const QUELLE = {
     ist: () => 'SuSa aus Agenda (PDF-Import) · Jan–' + M[iIst].kurz + ' · Import 12.11.2026',
-    plan: () => 'Plan „Budget 2026“ · Szenario Hauptszenario · erstellt 12.12.2025',
-    fc: () => 'Ist aus SuSa Jan–' + M[iIst].kurz + ' + Plan „Budget 2026“ ' + M[iIst + 1].kurz + '–Dez',
+    plan: () => { const g = grundPlan(BUDJAHR); return g ? 'Plan „' + esc(g.titel) + '“ in Delta · ' + esc(pStatusText(g)) + ' · angelegt ' + g.erstellt.am.slice(0, 10) : 'kein Plan ' + BUDJAHR; },
+    fc: () => 'Ist aus SuSa Jan–' + M[iIst].kurz + ' + Plan „' + esc(gTitel(BUDJAHR)) + '“ ' + M[iIst + 1].kurz + '–Dez',
     bank: () => 'Bankumsätze ' + data().bankkonten.map((b) => b.name).join(' und ') + ' · Abruf 30.11.2026 06:12',
     betr: () => (PK().quelle || 'Betriebsdaten aus ERP-Abfrage 12 und BDE') + ' · bis KW 47'
   };
@@ -594,7 +594,7 @@
         if (ms.length > 1) h += '<tr class="h"><td class="l" colspan="4">' + M[j].lang + '</td><td>' + eur2(sum(b.map((x) => x.betrag))) + '</td></tr>';
         h += b.map((x) => '<tr><td class="l">' + x.datum + '</td><td class="l">' + x.beleg + '</td><td class="l">' + esc(x.text) + '</td><td class="l">' + x.gegen + '</td><td>' + eur2(x.betrag) + '</td></tr>').join('');
       });
-      plan.forEach((j) => { h += '<tr class="h"><td class="l" colspan="4">' + M[j].lang + ' · Planwert „Budget 2026“, noch keine Buchungen</td><td>' + eur2(k.plan[j] || 0) + '</td></tr>'; });
+      plan.forEach((j) => { h += '<tr class="h"><td class="l" colspan="4">' + M[j].lang + ' · Planwert „' + esc(gTitel(BUDJAHR)) + '“, noch keine Buchungen</td><td>' + eur2(k.plan[j] || 0) + '</td></tr>'; });
       body = '<table class="t"><thead><tr><th class="l">Datum</th><th class="l">Beleg</th><th class="l">Buchungstext</th><th class="l">Gegenkonto</th><th>Betrag</th></tr></thead><tbody>' + h + '<tr class="s"><td class="l" colspan="4">Summe = angeklickter Wert</td><td>' + eur2(gesamt) + '</td></tr></tbody></table>';
       sub += ' · ' + alleB.length + ' Buchungen' + (plan.length ? ' + ' + plan.length + ' Planmonate' : '') + ' · Quelle ' + (plan.length ? 'Buchungsjournal und Plan' : 'Buchungsjournal');
     }
@@ -629,7 +629,7 @@
     const tcols = [{ art: 'plan', von: j0, bis: i, cls: 'small' }, { art: 'ist', von: j0, bis: i }, { diff: [1, 0] }, { art: 'fc', von: j0, bis: j1 }];
     const lines = S.cockTab === 'guv' ? ['ums', 'best', 'gl', 'mat', 'roh', 'sbe', 'pers', 'raum', 'inst', 'kfz', 'sonst', 'ebitda', 'afa', 'ebit', 'zins', 'steu', 'jue'] : ['gl', 'roh', 'ebitda', 'ebit', 'jue'];
     const rows = lines.map((key) => treeRows(key, S.cockTab + ':' + key, 0, tcols, 'cockOpen', '', D.SUMMEN[key] ? 's' : '')).join('');
-    const tbl = '<div class="card"><div class="hd">' + pills('cockTab', [['ueb', 'Überblick'], ['guv', 'GuV']], S.cockTab) + '<span class="small">Jan–' + M[i].kurz + ' kumuliert, in ' + TW() + ' · ▸ klappt Summen und Zeilen bis zu den Konten auf · Klick auf einen Kontowert zeigt die Buchungen</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Position</th><th>Plan<div style="font-weight:400;font-size:10px">Budget 2026</div></th><th>Ist<div style="font-weight:400;font-size:10px">SuSa Jan–' + M[i].kurz + '</div></th><th>Δ<div style="font-weight:400;font-size:10px">Ist − Plan</div></th><th>Forecast 2026<div style="font-weight:400;font-size:10px">Ist + Plan ' + M[i + 1].kurz + '–Dez</div></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    const tbl = '<div class="card"><div class="hd">' + pills('cockTab', [['ueb', 'Überblick'], ['guv', 'GuV']], S.cockTab) + '<span class="small">Jan–' + M[i].kurz + ' kumuliert, in ' + TW() + ' · ▸ klappt Summen und Zeilen bis zu den Konten auf · Klick auf einen Kontowert zeigt die Buchungen</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Position</th><th>Plan<div style="font-weight:400;font-size:10px">' + esc(gTitel(BUDJAHR)) + '</div></th><th>Ist<div style="font-weight:400;font-size:10px">SuSa Jan–' + M[i].kurz + '</div></th><th>Δ<div style="font-weight:400;font-size:10px">Ist − Plan</div></th><th>Forecast 2026<div style="font-weight:400;font-size:10px">Ist + Plan ' + M[i + 1].kurz + '–Dez</div></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
     // Empfehlungen aus Kennzahlen
     const k = kennzahlen(i, 3);
     const emp = [];
@@ -650,7 +650,7 @@
     const ent = '<div class="card"><div class="hd"><h2>Unterjährige Entwicklung · Ist 12 Monate zurück, Plan 12 voraus</h2>' + pills('posLine', [['ums', 'Umsatz'], ['roh', 'Rohertrag'], ['ebit', 'EBIT']], pos) + '</div><div style="display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;align-items:end;height:150px;border-bottom:1px solid var(--line)">' +
       rg.map((j) => { const v = j <= i ? bwaW(pos, j, 'ist') : bwaW(pos, j, 'plan'); const pl = bwaW(pos, j, 'plan'); return '<div style="position:relative;height:150px;display:flex;align-items:flex-end" title="' + M[j].kurz + ': ' + (j <= i ? 'Ist ' + eur(v) + ', ' : '') + 'Plan ' + eur(pl) + '"><div style="width:100%;height:' + Math.max(1, v / mx * 146) + 'px;border-radius:3px 3px 0 0;background:' + (j <= i ? (j === i ? '#17253F' : '#55688C') : '#D9C7B4') + '"></div>' + (j <= i ? '<div style="position:absolute;left:0;right:0;height:2px;background:#795B42;bottom:' + (pl / mx * 146) + 'px"></div>' : '') + '</div>'; }).join('') +
       '</div><div style="display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;font-size:9.5px;color:var(--mut);text-align:center">' + rg.map((j) => '<span>' + M[j].kurz.slice(0, 3) + '</span>').join('') + '</div></div>';
-    return { title: 'Cockpit', crumb: 'Stand SuSa ' + M[i].lang + ' · ' + md().branche, html: '<div class="card" style="padding:12px 16px"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:11.5px"><b style="color:var(--titel)">Datenherkunft</b>' + [['ist', 'SuSa Jan–' + M[i].kurz, 'Agenda-PDF, importiert 12.11.2026, abgestimmt'], ['plan', 'Budget 2026', 'Planung in Delta, Hauptszenario'], ['bank', 'Bank bis 30.11.2026', '2 Konten, ' + (md().buchungen ? 'Einzelumsätze vorhanden' : 'nur Salden')], ['betr', 'Betriebsdaten bis KW 47', 'ERP-Abfrage 12 und BDE']].map((q) => '<span style="display:flex;gap:6px;align-items:center">' + qBadge(q[0]) + '<span><b>' + q[1] + '</b> <span class="small">' + q[2] + '</span></span></span>').join('') + '<a href="#/daten" style="margin-left:auto">Daten und Import</a></div></div><div class="stats">' + kach + '</div>' + kachCard + ampelKarte() + partnerKarte() + '<div class="row">' + '<div style="flex:3 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px">' + tbl + ent + '</div><div style="flex:2 1 340px;min-width:0;display:flex;flex-direction:column;gap:18px">' + empH + potH + '</div></div>' };
+    return { title: 'Cockpit', crumb: 'Stand SuSa ' + M[i].lang + ' · ' + md().branche, html: '<div class="card" style="padding:12px 16px"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:11.5px"><b style="color:var(--titel)">Datenherkunft</b>' + [['ist', 'SuSa Jan–' + M[i].kurz, 'Agenda-PDF, importiert 12.11.2026, abgestimmt'], ['plan', gTitel(BUDJAHR), 'Planung in Delta (führend), ' + esc(pStatusText(grundPlan(BUDJAHR) || { status: '' }))], ['bank', 'Bank bis 30.11.2026', '2 Konten, ' + (md().buchungen ? 'Einzelumsätze vorhanden' : 'nur Salden')], ['betr', 'Betriebsdaten bis KW 47', 'ERP-Abfrage 12 und BDE']].map((q) => '<span style="display:flex;gap:6px;align-items:center">' + qBadge(q[0]) + '<span><b>' + q[1] + '</b> <span class="small">' + q[2] + '</span></span></span>').join('') + '<a href="#/daten" style="margin-left:auto">Daten und Import</a></div></div><div class="stats">' + kach + '</div>' + kachCard + ampelKarte() + partnerKarte() + '<div class="row">' + '<div style="flex:3 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px">' + tbl + ent + '</div><div style="flex:2 1 340px;min-width:0;display:flex;flex-direction:column;gap:18px">' + empH + potH + '</div></div>' };
   };
 
   V.bwa = () => {
@@ -858,12 +858,134 @@
       '<details class="fdet"><summary>Formeldetails</summary><table class="t"><tr><td class="l">Formel</td><td style="white-space:normal">' + k.formel + '</td></tr><tr><td class="l">Berechnungsbasis</td><td style="white-space:normal">' + ({ 1: 'aktueller Monat', 3: 'letzte 3 Monate', 6: 'letzte 6 Monate', 12: 'letzte 12 Monate' }[S.kzBasis] || S.kzBasis + ' Monate') + ', Stand ' + M[iIst].lang + '</td></tr><tr><td class="l">Datenquelle</td><td style="white-space:normal">' + (k.ber === 'fer' ? (k.quelle || 'Betriebsdaten (ERP/MES)') : 'Summen- und Saldenliste') + '</td></tr><tr><td class="l">Zielrichtung</td><td style="white-space:normal">' + (k.dir > 0 ? 'höher ist besser' : 'niedriger ist besser') + '</td></tr></table></details>');
   }
 
-  // ---------- Planung: manuelle Werte je Plan, Protokoll, Freigabe ----------
-  const MAN = () => S.man[S.plan] || (S.man[S.plan] = {});
-  const META = () => S.meta[S.plan] || (S.meta[S.plan] = {});
-  const PLOG = () => S.planLog[S.plan] || (S.planLog[S.plan] = []);
-  const PMON = () => M.filter((m) => m.y === 2027);
-  const gesperrt = () => !!S.frei[S.plan];
+  // ---------- Planung in Delta: Delta ist führend (Vorgabe 06.12.2026) ----------
+  // Der Plan entsteht in Delta. DATEV oder Agenda übernehmen ihn bei Bedarf über den Export; einen laufenden Plan-Import gibt es nicht.
+  // Aufbau: Zeilen je Konto, darunter optional je KOST1/KOST2. BWA-Zeile = Summe ihrer Konten, Konto = „ohne KOST“ + KOST-Zeilen.
+  // Budget = Plan: Das Budget einer Kostenstelle bzw. eines Projekts sind die KOST-Zeilen des Grundlage-Plans seines Jahres;
+  // die Kostenart folgt aus dem Konto. Grundlage = je Jahr ein Plan im Hauptszenario; er speist Soll-Ist, Prognose-BWA und Liquidität.
+  const PLAN_KEY = 'delta-plan-1', PJAHRE = [2026, 2027, 2028], BUDJAHR = 2026;
+  let PLS; try { PLS = JSON.parse(localStorage.getItem(PLAN_KEY)) || {}; } catch (e) { PLS = {}; }
+  const pI0 = (y) => D.idx(y + '-01');
+  const zk = (konto, k1, k2) => konto + '|' + (k1 || '') + '|' + (k2 || '');
+  const ziffern = (s) => String(s == null ? '' : s).replace(/\D/g, '');
+  const cent = (v) => Math.round(v * 100) / 100;
+  const nullen = () => Array(12).fill(0);
+  const mandObj = (m) => D.MANDANTEN.find((x) => x.id === m) || md();
+  const pkbM = (m) => (D.paket(mandObj(m)) || {}).budget || ((D.PAKETE || {}).metall || {}).budget || { ka: {} };
+  const rohCache = {};
+  const roh = (m) => rohCache[m] || (rohCache[m] = D.baue(mandObj(m)));  // Musterdaten ohne Plan aus Delta, nur zum Anlegen der Musterpläne
+  const GUV = D.BWA.filter((b) => b[2] === 'p').map((b) => b[0]);
+  const ERLOES = ['ums', 'best', 'sbe'];
+  // Betrag nach Gewichten auf Monate verteilen, centgenau, Rest im letzten Monat
+  function verteile(betrag, gew) {
+    const n = gew.length, sw = sum(gew.map(Math.abs)), c = Math.round(betrag * 100); let rest = c;
+    return gew.map((g, j) => { const v = j === n - 1 ? rest : Math.round(c * (sw ? Math.abs(g) / sw : 1 / n)); rest -= v; return v / 100; });
+  }
+  // Anzeige auf ganze Beträge: Rundungsrest auf die letzte Zeile, damit die Summe dem angeklickten Wert entspricht
+  const ganzMitRest = (vals, total) => { const r = vals.map((v) => Math.round(v)); if (r.length) r[r.length - 1] += Math.round(total) - sum(r); return r; };
+  function planNeu(o) {
+    return Object.assign({ id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), titel: '', jahr: BUDJAHR + 1, szen: 'haupt', status: 'entwurf', grund: false,
+      quelle: { art: 'leer', text: 'leerer Plan' }, erstellt: { wer: ich().name, am: jetzt() }, frei: null, z: {}, meta: {}, verlauf: [] }, o || {});
+  }
+  // „ohne KOST“ = Kontoplan minus KOST-Zeilen. Übersteigen die KOST-Zeilen den Kontoplan, wächst der Plan des Kontos auf ihre Summe.
+  function kostAbgleich(p) {
+    const konten = {}; Object.values(p.z).forEach((z) => { if ((z.k1 || z.k2) && !z.inv) konten[z.konto] = 1; });
+    Object.keys(konten).forEach((konto) => {
+      const o = p.z[zk(konto)] || (p.z[zk(konto)] = { konto, k1: '', k2: '', w: nullen() });
+      const V = sum(o.w), K = sum(Object.values(p.z).filter((z) => z.konto === konto && (z.k1 || z.k2)).map((z) => sum(z.w)));
+      o.w = V > 0 ? verteile(Math.max(0, V - K), o.w) : nullen();
+    });
+  }
+  // Musterbudgets als KOST-Zeilen in den Plan übernehmen (Budget = Plan)
+  function budgetsInPlan(m, p) {
+    const ka = pkbM(m).ka || {};
+    ((BDATEN[m] || {}).budgets || []).forEach((b) => {
+      const k1 = b.art === 'kst' ? ziffern(b.code) : ziffern(b.kost1), k2 = b.art === 'proj' ? ziffern(b.code) : '';
+      Object.entries(b.sub).forEach(([kart, jahr]) => {
+        const konto = (ka[kart] || [])[1] || '6300', key = zk(konto, k1, k2), w = verteile(jahr, b.w || Array(12).fill(1));
+        const z = p.z[key] || (p.z[key] = Object.assign({ konto, k1, k2, w: nullen() }, +konto < 1000 ? { inv: 1 } : {}));
+        w.forEach((v, j) => { z.w[j] = cent(z.w[j] + v); });
+      });
+    });
+    kostAbgleich(p);
+  }
+  function planMuster(m, y) {
+    const r = roh(m), i0 = pI0(y), alt = y === BUDJAHR;
+    const p = planNeu({ id: 'b' + y, titel: 'Budget ' + y, jahr: y, status: alt ? 'frei' : 'entwurf', grund: true,
+      quelle: { art: 'muster', text: alt ? 'Planung des Mandanten (Musterdaten)' : 'Hochrechnung ' + (y - 1) + ' mit Wachstum (Musterdaten)' },
+      erstellt: { wer: 'Patrick', am: alt ? '12.12.2025 10:02' : '14.11.2026 09:15' }, frei: alt ? { wer: 'Thomas Krämer', am: '15.12.2025 11:30' } : null });
+    Object.values(r.konten).forEach((k) => { if (GUV.includes(k.zeile)) p.z[zk(k.nr)] = { konto: k.nr, k1: '', k2: '', w: k.plan.slice(i0, i0 + 12).map(cent) }; });
+    if (alt && BDATEN[m]) budgetsInPlan(m, p);
+    p.verlauf.push({ am: p.erstellt.am, wer: p.erstellt.wer, text: 'Plan „' + p.titel + '“ angelegt: ' + p.quelle.text });
+    if (p.frei) p.verlauf.unshift({ am: p.frei.am, wer: p.frei.wer, text: 'Plan freigegeben und gesperrt' });
+    // Beispiel einer Änderung im Entwurf: Energie ab September +8 % (neuer Versorgervertrag)
+    const e = p.z[zk('5190')];
+    if (!alt && e) { const keys = []; [8, 9, 10, 11].forEach((j) => { const von = e.w[j]; e.w[j] = cent(von * 1.08); p.meta[zk('5190') + ':' + j] = { von, wer: 'Patrick', am: '28.11.2026 16:42' }; keys.push(zk('5190')); });
+      p.verlauf.unshift({ am: '28.11.2026 16:42', wer: 'Patrick', text: '5190 ' + (r.konten['5190'] || {}).name + ' Sep–Dez +8 % (neuer Versorgervertrag)', keys: [zk('5190')] }); }
+    return p;
+  }
+  function planStand(m) {
+    const k = m || S.mandant;
+    if (!PLS[k]) PLS[k] = { plaene: [BUDJAHR, BUDJAHR + 1].map((y) => planMuster(k, y)) };
+    return PLS[k];
+  }
+  const PLAENE = () => planStand().plaene;
+  const aktPlan = () => { const l = PLAENE(); return l.find((p) => p.id === S.plan) || l.find((p) => p.grund && p.jahr === BUDJAHR + 1) || l[0]; };
+  const grundPlan = (y, m) => planStand(m).plaene.find((p) => p.jahr === y && p.grund);
+  const gTitel = (y) => { const g = grundPlan(y || BUDJAHR); return g ? g.titel : 'ohne Plan'; };
+  const gesperrt = () => aktPlan().status === 'frei';
+  const planDarf = (p) => permR('planung') === 2 && p.status !== 'frei';
+  const pStatusText = (p) => (p.status === 'frei' ? 'freigegeben ' + p.frei.am.slice(0, 10) + ' von ' + p.frei.wer : 'Entwurf');
+  function planGeaendert(m) { try { localStorage.setItem(PLAN_KEY, JSON.stringify(PLS)); } catch (e) { /* Speicher voll oder gesperrt */ } delete cache[m || S.mandant]; }
+  const pLogP = (p, text, extra) => p.verlauf.unshift(Object.assign({ am: jetzt(), wer: ich().name, text }, extra || {}));
+  // Planwerte für data.js: je Konto und Monat die Summe aller Zeilen des Grundlage-Plans (ersetzt die Musterplanwerte)
+  function planUeber(m) {
+    const u = {};
+    planStand(m).plaene.filter((p) => p.grund && PJAHRE.includes(p.jahr)).forEach((g) => {
+      const i0 = pI0(g.jahr);
+      Object.values(g.z).forEach((z) => { if (z.inv) return; const o = u[z.konto] || (u[z.konto] = {}); z.w.forEach((v, j) => { o[i0 + j] = cent((o[i0 + j] || 0) + v); }); });
+    });
+    return { plan: u };
+  }
+  // Zeilen und Summen eines Plans
+  const pKonten = (key) => Object.values(data().konten).filter((k) => k.zeile === key).sort((a, b) => a.nr.localeCompare(b.nr));
+  const pZeilenKonto = (p, nr) => Object.entries(p.z).filter(([, z]) => z.konto === nr && !z.inv).sort(([a], [b]) => (a === zk(nr) ? 1 : b === zk(nr) ? -1 : a.localeCompare(b)));
+  const pKt = (p, nr, j) => sum(pZeilenKonto(p, nr).map(([, z]) => z.w[j]));
+  const pBwa = (p, key, j) => (D.SUMMEN[key] ? D.SUMMEN[key].reduce((a, t) => a + (t[0] === '-' ? -pBwa(p, t.slice(1), j) : pBwa(p, t, j)), 0) : sum(pKonten(key).map((k) => pKt(p, k.nr, j))));
+  const pJahr = (f) => sum(Array.from({ length: 12 }, (_, j) => f(j)));
+  const pWert = (p, e, id, j) => (e === 'r' ? (p.z[id] ? p.z[id].w[j] : 0) : e === 'k' ? pKt(p, id, j) : pBwa(p, id, j));
+  const kaExakt = (konto) => Object.keys(PKB().ka).find((x) => PKB().ka[x][1] === konto) || '';
+  const budgetFuerKost = (k1, k2) => (k2 ? BD().find((b) => b.art === 'proj' && ziffern(b.code) === k2) : k1 ? BD().find((b) => b.art === 'kst' && ziffern(b.code) === k1) : null) || null;
+  function zeilenText(z) {
+    if (!(z.k1 || z.k2)) return 'ohne KOST';
+    const b = budgetFuerKost(z.k1, z.k2), t = [z.k1 ? 'KOST1 ' + z.k1 : '', z.k2 ? 'KOST2 ' + z.k2 : ''].filter(Boolean).join(' · ');
+    return t + (b ? ' · ' + b.code + ' ' + b.name + (kaExakt(z.konto) ? '' : ' (zählt nicht zum Budget: Konto ohne Kostenart)') : ' · kein Budget angelegt');
+  }
+  const pName = (e, id) => (e === 's' || e === 'z' ? bwaName(id) : e === 'k' ? id + ' ' + ((data().konten[id] || {}).name || '') : id.split('|')[0] + ' · ' + zeilenText(aktPlan().z[id] || {}));
+  const pKeys = (p, e, id) => (e === 'r' ? [id] : e === 'k' ? pZeilenKonto(p, id).map(([k]) => k) : e === 'z' ? pKonten(id).flatMap((k) => pZeilenKonto(p, k.nr).map(([kk]) => kk)) : []);
+  const pGeaendert = (p, e, id, j) => pKeys(p, e, id).some((k) => p.meta[k + ':' + j]);
+  // Ändern: Zeile direkt; Konto über „ohne KOST“; BWA-Zeile anteilig auf ihre Konten (centgenau, Rest auf das letzte Konto)
+  let pSammel = null;
+  function pSetze(p, key, j, v) {
+    const z = p.z[key], alt = z.w[j], neu = cent(v); if (Math.round(alt * 100) === Math.round(neu * 100)) return 0;
+    const mk = key + ':' + j; if (!p.meta[mk]) p.meta[mk] = { von: alt }; Object.assign(p.meta[mk], { wer: ich().name, am: jetzt() });
+    z.w[j] = neu; if (pSammel && !pSammel.includes(key)) pSammel.push(key); return 1;
+  }
+  const pOhne = (p, nr) => p.z[zk(nr)] || (p.z[zk(nr)] = { konto: nr, k1: '', k2: '', w: nullen() });
+  function pAendere(p, e, id, j, v) {
+    if (e === 'r') return p.z[id] ? pSetze(p, id, j, v) : 0;
+    if (e === 'k') return pSetze(p, zk(id), j, pOhne(p, id).w[j] + v - pKt(p, id, j));
+    const ks = pKonten(id); if (!ks.length) return 0;
+    const alt = ks.map((k) => pKt(p, k.nr, j)), ges = sum(alt.map(Math.abs)), c = Math.round((v - sum(alt)) * 100); let rest = c, n = 0;
+    ks.forEach((k, x) => { const t = x === ks.length - 1 ? rest : Math.round(c * (ges ? Math.abs(alt[x]) / ges : 1 / ks.length)); rest -= t; if (t) n += pSetze(p, zk(k.nr), j, pOhne(p, k.nr).w[j] + t / 100); });
+    return n;
+  }
+  const PAB = { jahr: [0, 11, 'Jan–Dez'], h2: [6, 11, 'Jul–Dez'], q4: [9, 11, 'Okt–Dez'] };
+  const pab = (p) => (S.pab === 'rest' && M[iIst].y === p.jahr ? [iIst - pI0(p.jahr) + 1, 11, M[iIst + 1].kurz.slice(0, 3) + '–Dez'] : PAB[S.pab] || PAB.jahr);
+
+  // Teilpläne, die im Prototyp noch Musterwerte ohne Verbindung zu Ergebnisplan und Liquidität sind (Mengen, Working Capital, Investitionen, Finanzierung)
+  const MAN = () => S.man[aktPlan().id] || (S.man[aktPlan().id] = {});
+  const META = () => S.meta[aktPlan().id] || (S.meta[aktPlan().id] = {});
   const ZEILEN = {};
   const setzeZelle = (mk, nv, basis, name) => {
     const me = META();
@@ -871,74 +993,255 @@
     else me[mk] = { von: basis, wer: ich().name, zeit: jetzt(), name };
     MAN()[mk] = nv;
   };
-  const pLog = (txt) => PLOG().unshift([jetzt(), ich().name, txt]);
+  const pLog = (txt) => { pLogP(aktPlan(), txt); planGeaendert(); };
   const zellWert = (key, j) => { const mk = key + ':' + j; return MAN()[mk] != null ? MAN()[mk] : ZEILEN[key].werte[j]; };
-  const PAB = { jahr: [0, 11, 'Jan–Dez'], h2: [6, 11, 'Jul–Dez'], q4: [9, 11, 'Okt–Dez'] };
+  const PMON = () => M.slice(pI0(aktPlan().jahr), pI0(aktPlan().jahr) + 12);
+
+  function kostForm(nr, inv) {
+    const codes = (art) => BD().filter((b) => b.art === art).map((b) => '<option value="' + ziffern(b.code) + '">' + esc(b.code + ' ' + b.name) + '</option>').join('');
+    const id = 'pk-' + (inv ? 'inv' : nr);
+    return '<span class="pkost-neu"><span class="small">' + (inv ? 'Investitionsbudget hinzufügen:' : 'KOST-Zeile hinzufügen:') + '</span>' +
+      (inv ? '<select class="sel eingabe" id="' + id + '-konto" aria-label="Konto">' + Object.entries(PKB().ka).filter(([, v]) => +v[1] < 1000).map(([, v]) => '<option value="' + v[1] + '">' + v[1] + ' ' + esc(v[0]) + '</option>').join('') + '</select>' : '') +
+      '<input class="eingabe" id="' + id + '-k1" list="pk-kst" placeholder="KOST1" aria-label="KOST1" size="7"><input class="eingabe" id="' + id + '-k2" list="pk-proj" placeholder="KOST2" aria-label="KOST2" size="7">' +
+      '<button class="mini" ' + attr({ act: 'pkostneu', konto: inv ? '' : nr, f: id }) + '>hinzufügen</button></span>' +
+      '<datalist id="pk-kst">' + codes('kst') + '</datalist><datalist id="pk-proj">' + codes('proj') + '</datalist>';
+  }
+  function planGrid(p) {
+    const i0 = pI0(p.jahr), mo = M.slice(i0, i0 + 12), ed = planDarf(p), op = S.planOpen;
+    const zelle = (e, id, j, v, label) => {
+      const man = pGeaendert(p, e, id, j), me = e === 'r' ? p.meta[id + ':' + j] : null;
+      const tip = me ? me.wer + ', ' + me.am + ': ' + z0(me.von) + ' → ' + z0(v) : man ? 'enthält geänderte Werte, Details in den Zeilen darunter' : ed ? 'Wert eingeben' : '';
+      return '<td><input class="cell' + (man ? ' man' : '') + '" ' + attr({ pc: e, id, j }) + ' value="' + z0(v) + '" aria-label="' + esc(label + ' ' + mo[j].kurz) + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + (ed ? '' : ' readonly') + '></td>';
+    };
+    const jahrZ = (e, id, v, fett) => '<td class="click" ' + attr({ act: 'phk', e, id, j: 'jahr' }) + ' title="Herkunft anzeigen">' + (fett ? '<b>' + z0(v) + '</b>' : z0(v)) + '</td>';
+    const name = (e, id, label, offen, kinder, tiefe) => '<td class="l" style="padding-left:' + (8 + tiefe * 18 + (kinder ? 0 : 17)) + 'px">' + (kinder ? tog(offen, 'treetog" data-o="planOpen" data-p="' + esc(e + ':' + id)) : '') +
+      '<button class="pname" ' + attr({ act: 'pzeile', k: e + ':' + id }) + ' aria-pressed="' + (S.pz === e + ':' + id) + '" title="Zeile als Ganzes anpassen">' + label + '</button></td>';
+    let h = '';
+    D.BWA.forEach(([key, bez, art]) => {
+      if (art === 's') {
+        h += '<tr class="s"><td class="l">' + esc(bez) + '</td>' + mo.map((_, j) => '<td class="click" ' + attr({ act: 'phk', e: 's', id: key, j }) + ' title="Herkunft anzeigen">' + z0(pBwa(p, key, j)) + '</td>').join('') + jahrZ('s', key, pJahr((j) => pBwa(p, key, j)), true) + '</tr>';
+        return;
+      }
+      const ks = pKonten(key), o1 = !!op['z:' + key];
+      h += '<tr class="' + (S.pz === 'z:' + key ? 'psel' : '') + '">' + name('z', key, '<b>' + esc(bez) + '</b>', o1, ks.length, 0) + mo.map((_, j) => zelle('z', key, j, pBwa(p, key, j), bez)).join('') + jahrZ('z', key, pJahr((j) => pBwa(p, key, j)), true) + '</tr>';
+      if (!o1) return;
+      ks.forEach((k) => {
+        const rows = pZeilenKonto(p, k.nr), nKost = rows.filter(([, z]) => z.k1 || z.k2).length, o2 = !!op['k:' + k.nr];
+        h += '<tr class="pkonto' + (S.pz === 'k:' + k.nr ? ' psel' : '') + '">' + name('k', k.nr, k.nr + ' ' + esc(k.name) + (nKost ? ' <span class="small">· ' + nKost + ' KOST</span>' : ''), o2, 1, 1) + mo.map((_, j) => zelle('k', k.nr, j, pKt(p, k.nr, j), k.nr + ' ' + k.name)).join('') + jahrZ('k', k.nr, pJahr((j) => pKt(p, k.nr, j))) + '</tr>';
+        if (!o2) return;
+        rows.forEach(([kk, z]) => { h += '<tr class="pkost' + (S.pz === 'r:' + kk ? ' psel' : '') + '">' + name('r', kk, esc(zeilenText(z)), false, 0, 2) + mo.map((_, j) => zelle('r', kk, j, z.w[j], k.nr + ' ' + zeilenText(z))).join('') + jahrZ('r', kk, sum(z.w)) + '</tr>'; });
+        if (ed) h += '<tr class="pkost"><td class="l" colspan="14" style="padding-left:61px">' + kostForm(k.nr) + '</td></tr>';
+      });
+    });
+    // Investitionsbudgets: Zeilen auf Anlagekonten, nicht Teil der GuV
+    const inv = Object.entries(p.z).filter(([, z]) => z.inv).sort(([a], [b]) => a.localeCompare(b)), hatInv = Object.values(PKB().ka).some((v) => +v[1] < 1000);
+    if (inv.length || (ed && hatInv)) {
+      h += '<tr class="h"><td class="l" colspan="14"><b>Investitionsbudgets</b> <span class="small">· Anlagekonten, nicht Teil der GuV</span></td></tr>';
+      inv.forEach(([kk, z]) => { const lab = z.konto + ' · ' + zeilenText(z); h += '<tr class="pkost' + (S.pz === 'r:' + kk ? ' psel' : '') + '">' + name('r', kk, esc(lab), false, 0, 1) + mo.map((_, j) => zelle('r', kk, j, z.w[j], lab)).join('') + jahrZ('r', kk, sum(z.w)) + '</tr>'; });
+      if (ed && hatInv) h += '<tr class="pkost"><td class="l" colspan="14" style="padding-left:43px">' + kostForm('', true) + '</td></tr>';
+    }
+    return '<div class="tbox"><table class="t ptab"><thead><tr><th class="l">Position</th>' + mo.map((m) => '<th>' + m.kurz + '</th>').join('') + '<th>Jahr</th></tr></thead><tbody>' + h + '</tbody></table></div>';
+  }
+  function verlaufTabelle(p, e, id) {
+    if (e === 's') return '';
+    const keys = pKeys(p, e, id), l = p.verlauf.filter((v) => (v.keys || []).some((k) => keys.includes(k)));
+    return '<h2 style="font-size:13px;margin:18px 0 8px">Verlauf</h2>' + (l.length ? '<table class="t"><thead><tr><th class="l">Zeitpunkt</th><th class="l">Wer</th><th class="l">Änderung</th></tr></thead><tbody>' +
+      l.slice(0, 12).map((v) => '<tr><td class="l small">' + v.am + '</td><td class="l">' + esc(v.wer) + '</td><td class="l" style="white-space:normal">' + esc(v.text) + (v.grund ? '<div class="small">Grund: ' + esc(v.grund) + '</div>' : '') + '</td></tr>').join('') + '</tbody></table>'
+      : '<p class="small">Seit dem Anlegen des Plans unverändert.</p>');
+  }
+  // Herkunft eines Planwerts: Summenzeile → BWA-Zeile → Konto → Planzeile (KOST) → Monat
+  function planHk(e, id, jj, pid) {
+    const p = PLAENE().find((x) => x.id === pid) || aktPlan(), i0 = pI0(p.jahr), ganz = jj === 'jahr', j = ganz ? 0 : +jj, zeit = ganz ? 'Jahr ' + p.jahr : M[i0 + j].lang;
+    const wert = (ee, ii) => (ganz ? pJahr((x) => pWert(p, ee, ii, x)) : pWert(p, ee, ii, j));
+    const quelle = 'Plan „' + esc(p.titel) + '“ in Delta · ' + esc(pStatusText(p)) + ' · angelegt ' + p.erstellt.am + ' von ' + esc(p.erstellt.wer) + ' (' + esc(p.quelle.text) + ')' + (p.grund ? ' · Grundlage ' + p.jahr + ' für Soll-Ist und Liquidität' : '');
+    let teile = [], formel = '', titel = '';
+    if (e === 's') {
+      titel = esc(bwaName(id));
+      formel = '<b>' + esc(bwaName(id)) + '</b> = ' + D.SUMMEN[id].map((t, n) => (t[0] === '-' ? '− ' : n ? '+ ' : '') + esc(bwaName(t.replace('-', '')))).join(' ');
+      teile = D.SUMMEN[id].map((t) => { const k = t.replace('-', ''), s = t[0] === '-' ? -1 : 1, ee = D.SUMMEN[k] ? 's' : 'z'; return { label: (s < 0 ? '− ' : '') + esc(bwaName(k)), v: s * wert(ee, k), act: attr({ act: 'phk', p: p.id, e: ee, id: k, j: jj }) }; });
+    } else if (e === 'z') {
+      titel = esc(bwaName(id)); formel = '<b>' + esc(bwaName(id)) + '</b> = Summe ihrer Konten im Plan';
+      teile = pKonten(id).map((k) => ({ label: k.nr + ' ' + esc(k.name), v: wert('k', k.nr), act: attr({ act: 'phk', p: p.id, e: 'k', id: k.nr, j: jj }) }));
+    } else if (e === 'k') {
+      titel = 'Konto ' + id + ' ' + esc((data().konten[id] || {}).name || ''); formel = '<b>Konto ' + id + '</b> = Planwert ohne KOST + Planwerte je KOST1/KOST2';
+      teile = pZeilenKonto(p, id).map(([kk, z]) => ({ label: esc(zeilenText(z)), v: wert('r', kk), act: attr({ act: 'phk', p: p.id, e: 'r', id: kk, j: jj }) }));
+    } else {
+      const z = p.z[id]; if (!z) return;
+      titel = esc(z.konto + ' · ' + zeilenText(z));
+      if (ganz) { formel = '<b>Jahreswert</b> = Summe der zwölf Monate'; teile = z.w.map((v, x) => ({ label: M[i0 + x].lang, v, act: attr({ act: 'phk', p: p.id, e: 'r', id, j: x }) })); }
+      else { const me = p.meta[id + ':' + j]; formel = me ? '<b>Eingabe in Delta</b>, zuletzt ' + esc(me.wer) + ', ' + me.am + ' · Ausgangswert ' + eur(me.von) : '<b>Planwert</b> wie beim Anlegen des Plans übernommen'; }
+      const b = budgetFuerKost(z.k1, z.k2);
+      if (b && kaExakt(z.konto) && p.grund && p.jahr === BUDJAHR) formel += '<br>Budget = Plan: zählt zum Budget ' + esc(b.code + ' ' + b.name) + ', Kostenart ' + esc(KA()[kaExakt(z.konto)]) + '.';
+    }
+    const v0 = wert(e, id), vals = ganzMitRest(teile.map((t) => t.v), v0);
+    hkDrawer(titel, zeit + ' · Plan „' + esc(p.titel) + '“ · ' + eur(v0), { formel, zeilen: teile.map((t, n) => ({ zellen: [t.label, eur(vals[n])], act: t.act })), summe: teile.length ? v0 : null, summeLabel: 'Summe = angeklickter Wert', quelle, nach: verlaufTabelle(p, e, id) });
+  }
+
+  // Neuer Plan: aus Hochrechnung bzw. Ist, als Kopie, aus der Excel-Vorlage (einmalig) oder leer
+  function pnStand() {
+    const p = aktPlan();
+    return S.pneu || (S.pneu = { jahr: Math.max(...PLAENE().map((x) => x.jahr)) + (PLAENE().some((x) => x.jahr === BUDJAHR + 1) ? 0 : 1), szen: 'haupt', quelle: 'hr', kopie: p.id, ums: '0', kost: '0', titel: '', excel: null });
+  }
+  const pnBasisJahr = (y) => (y > M[iIst].y ? y - 1 : y);
+  const pnHrText = (y) => { const by = pnBasisJahr(y), g = grundPlan(by); return by === y ? 'Ist Jan–' + M[iIst].kurz + ', danach Plan „' + (g ? g.titel : '–') + '“' : 'Hochrechnung ' + by + ': Ist Jan–' + M[iIst].kurz + ', danach Plan „' + (g ? g.titel : '–') + '“'; };
+  function planNeuDrawer() {
+    const f = pnStand(), y = +f.jahr, opt = (k, v, l) => '<option value="' + v + '"' + (String(f[k]) === String(v) ? ' selected' : '') + '>' + l + '</option>';
+    const quellen = [['hr', 'Hochrechnung bzw. Ist', pnHrText(y)], ['kopie', 'Kopie eines Plans', 'Forecast oder Szenario aus einem bestehenden Plan'], ['excel', 'Excel-Vorlage, einmalig', 'Für den ersten Plan, wenn der Mandant schon in Excel plant'], ['leer', 'Leerer Plan', 'Alle Konten mit 0']];
+    const ex = f.excel;
+    const extra = f.quelle === 'hr' ? '<div class="pn-reihe"><label>Erlöse ändern um <input class="eingabe zahl" id="pn-ums" value="' + esc(f.ums) + '" size="5" aria-label="Veränderung Erlöse in Prozent"> %</label><label>Kosten ändern um <input class="eingabe zahl" id="pn-kost" value="' + esc(f.kost) + '" size="5" aria-label="Veränderung Kosten in Prozent"> %</label></div><p class="small">KOST-Zeilen (Budgets) übernimmt Delta aus dem Plan „' + esc(gTitel(pnBasisJahr(y))) + '“ mit der Veränderung der Kosten.</p>'
+      : f.quelle === 'kopie' ? '<label class="pn-feld">Plan <select class="sel eingabe" data-pnf="kopie">' + PLAENE().map((p) => opt('kopie', p.id, esc(p.titel) + ' (' + p.jahr + ', ' + pStatusText(p) + ')')).join('') + '</select></label><p class="small">Die Monate werden 1:1 übernommen (Januar auf Januar), auch in ein anderes Jahr.</p>'
+      : f.quelle === 'excel' ? '<div class="pn-reihe"><a href="vorlagen/Delta-Importvorlage-Planung-Personal.xlsx" download>Excel-Vorlage „Planung und Personal“</a><label class="btn gh" style="cursor:pointer">Datei auswählen<input type="file" accept=".xlsx" data-pnfile="1" style="display:none"></label></div>' +
+        (ex ? '<div class="hint' + (ex.fehler.length ? ' wn' : '') + '" style="margin-top:8px"><b>' + esc(ex.datei) + '</b>: ' + ex.zeilen.length + ' Zeilen erkannt' + (ex.jahr ? ', Jahr ' + ex.jahr : '') + (ex.fehler.length ? '<ul style="margin:6px 0 0 16px">' + ex.fehler.slice(0, 8).map((x) => '<li>' + esc(x) + '</li>').join('') + (ex.fehler.length > 8 ? '<li>… und ' + (ex.fehler.length - 8) + ' weitere</li>' : '') + '</ul>' : '') + '</div>' : '<p class="small">Blatt „Planung“: je Zeile ein Konto oder eine BWA-Zeile, optional KOST1 und KOST2, und zwölf Monatswerte. Delta addiert alle Zeilen eines Kontos. Danach wird nur noch in Delta geplant.</p>')
+      : '';
+    drawer('Neuer Plan', 'Delta ist führend: Der Plan entsteht hier und kann für DATEV oder Agenda exportiert werden',
+      '<div class="pn-form"><label class="pn-feld">Titel <input class="eingabe" id="pn-titel" value="' + esc(f.titel) + '" placeholder="' + esc(pnTitel(f)) + '"></label>' +
+      '<div class="pn-reihe"><label class="pn-feld">Jahr <select class="sel eingabe" data-pnf="jahr">' + PJAHRE.map((x) => opt('jahr', x, x)).join('') + '</select></label>' +
+      '<label class="pn-feld">Szenario <select class="sel eingabe" data-pnf="szen">' + opt('szen', 'haupt', 'Hauptszenario') + opt('szen', 'opt', 'Optimistisch') + opt('szen', 'pess', 'Pessimistisch') + '</select></label></div>' +
+      '<h2 style="font-size:13px;margin:16px 0 8px">Start</h2><div class="pn-quellen">' + quellen.map(([k, l, t]) => '<label class="pn-quelle' + (f.quelle === k ? ' on' : '') + '"><input type="radio" name="pnq" data-pnf="quelle" value="' + k + '"' + (f.quelle === k ? ' checked' : '') + '><b>' + l + '</b><span class="small">' + esc(t) + '</span></label>').join('') + '</div>' + extra +
+      (f.szen === 'haupt' && !grundPlan(y) ? '<p class="small">Für ' + y + ' gibt es noch keinen Plan. Der neue Plan wird Grundlage für Soll-Ist und Liquidität ' + y + '.</p>' : f.szen === 'haupt' ? '<p class="small">Grundlage ' + y + ' bleibt „' + esc(gTitel(y)) + '“; umstellen lässt sich das in der Planliste.</p>' : '') +
+      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn br" data-act="pnanlegen"' + (f.quelle === 'excel' && (!ex || !ex.zeilen.length) ? ' disabled' : '') + '>Plan anlegen</button></div></div>');
+  }
+  const pnTitel = (f) => {
+    const t = (f.quelle === 'excel' && f.excel && f.excel.titel) || (f.szen !== 'haupt' ? (f.szen === 'opt' ? 'Optimistisch ' : 'Pessimistisch ') + f.jahr : grundPlan(+f.jahr) ? 'Forecast ' + f.jahr : 'Budget ' + f.jahr);
+    let n = 1, x = t; while (PLAENE().some((p) => p.titel === x)) x = t + ' (' + ++n + ')'; return x;
+  };
+  // Excel-Vorlage lesen: Spalten nach Kopfzeile; Konto (Ziffern) oder BWA-Zeile (Schlüssel oder Bezeichnung), KOST1, KOST2, Jan–Dez
+  async function pnExcelLesen(file) {
+    const f = pnStand(), ex = { datei: file.name, zeilen: [], fehler: [], jahr: null, titel: '' };
+    try {
+      const r = await xlsxZeilen(await file.arrayBuffer(), /^planung$/i), z = r.zeilen;
+      const kopfI = z.findIndex((row) => row.some((c) => /konto_oder_bwa/i.test(String(c || ''))));
+      if (kopfI < 0) throw new Error('Kopfzeile mit „Konto_oder_BWA_Zeile“ nicht gefunden. Bitte die Vorlage „Planung und Personal“ verwenden.');
+      const kopf = z[kopfI].map((c) => String(c || '').replace(/\*/g, '').trim().toLowerCase());
+      const sp = (re) => kopf.findIndex((c) => re.test(c)), cKto = sp(/konto_oder_bwa/), cK1 = sp(/^kost1/), cK2 = sp(/^kost2/), cPlan = sp(/^plan$/), cJahr = sp(/^jahr$/);
+      const mon = ['jan', 'feb', 'm(ä|ae|r)', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'].map((m) => sp(new RegExp('^' + m)));
+      if (mon.some((c) => c < 0)) throw new Error('Nicht alle zwölf Monatsspalten gefunden.');
+      const jahre = {}, bwaNamen = Object.fromEntries(D.BWA.filter((b) => b[2] === 'p').flatMap((b) => [[b[0], b[0]], [b[1].toLowerCase(), b[0]]]));
+      z.slice(kopfI + 1).forEach((row, n) => {
+        const nr = kopfI + n + 2, roh2 = String(row[cKto] == null ? '' : row[cKto]).trim(); if (!roh2) return;
+        const werte = mon.map((c) => { const v = row[c]; return typeof v === 'number' ? v : v == null || v === '' ? 0 : zahlAus(String(v)); });
+        if (werte.some((v) => v == null || !isFinite(v))) { ex.fehler.push('Zeile ' + nr + ': Monatswert ist keine Zahl.'); return; }
+        const k1 = cK1 >= 0 ? ziffern(row[cK1]) : '', k2 = cK2 >= 0 ? ziffern(row[cK2]) : '';
+        let konto = '', zeile = '';
+        if (/^\d{3,5}$/.test(roh2)) { konto = roh2.padStart(4, '0'); const k = data().konten[konto], ka = Object.values(PKB().ka).find((v) => v[1] === konto); if (!k && !ka) { ex.fehler.push('Zeile ' + nr + ': Konto ' + konto + ' ist im Kontenplan des Mandanten nicht vorhanden.'); return; } if (!k && +konto >= 1000) { ex.fehler.push('Zeile ' + nr + ': Konto ' + konto + ' gehört zu keiner BWA-Zeile.'); return; } }
+        else { zeile = bwaNamen[roh2.toLowerCase()] || ''; if (!zeile) { ex.fehler.push('Zeile ' + nr + ': „' + roh2 + '“ ist weder Konto noch BWA-Zeile.'); return; } if (k1 || k2) { ex.fehler.push('Zeile ' + nr + ': KOST1/KOST2 nur zusammen mit einem Konto.'); return; } }
+        if (cJahr >= 0 && row[cJahr]) jahre[+row[cJahr]] = 1;
+        if (!ex.titel && cPlan >= 0 && row[cPlan]) ex.titel = String(row[cPlan]).trim();
+        ex.zeilen.push({ konto, zeile, k1, k2, w: werte.map(cent) });
+      });
+      const js = Object.keys(jahre).map(Number);
+      if (js.length > 1) ex.fehler.push('Die Datei enthält mehrere Jahre (' + js.join(', ') + '). Bitte je Plan ein Jahr.');
+      if (js.length === 1) { ex.jahr = js[0]; if (PJAHRE.includes(js[0])) f.jahr = js[0]; else ex.fehler.push('Jahr ' + js[0] + ' liegt außerhalb der Planjahre ' + PJAHRE.join(', ') + '.'); }
+      if (!ex.zeilen.length && !ex.fehler.length) ex.fehler.push('Keine Planzeilen gefunden.');
+      if (ex.fehler.length) ex.zeilen = ex.fehler.some((x) => /mehrere Jahre|außerhalb/.test(x)) ? [] : ex.zeilen;
+    } catch (err) { ex.fehler.push(err.message || String(err)); }
+    f.excel = ex; planNeuDrawer();
+  }
+  function planAnlegen() {
+    const f = pnStand(), y = +f.jahr, t = (document.getElementById('pn-titel') || {}).value;
+    ['ums', 'kost'].forEach((k) => { const el = document.getElementById('pn-' + k); if (el) f[k] = el.value; });
+    const p = planNeu({ titel: (t || '').trim() || pnTitel(f), jahr: y, szen: f.szen });
+    const konten = Object.values(data().konten).filter((k) => GUV.includes(k.zeile));
+    konten.forEach((k) => { p.z[zk(k.nr)] = { konto: k.nr, k1: '', k2: '', w: nullen() }; });
+    if (f.quelle === 'hr') {
+      const by = pnBasisJahr(y), g = grundPlan(by), i0 = pI0(by), fu = 1 + (zahlAus(String(f.ums)) || 0) / 100, fk = 1 + (zahlAus(String(f.kost)) || 0) / 100;
+      konten.forEach((k) => { const fx = ERLOES.includes(k.zeile) ? fu : fk; p.z[zk(k.nr)].w = Array.from({ length: 12 }, (_, j) => { const i = i0 + j; return cent((i <= iIst && k.ist[i] != null ? k.ist[i] : g ? pKt(g, k.nr, j) : k.plan[i]) * fx); }); });
+      if (g) { Object.entries(g.z).forEach(([kk, z]) => { if (z.k1 || z.k2) p.z[kk] = Object.assign({ konto: z.konto, k1: z.k1, k2: z.k2, w: z.w.map((v) => cent(v * fk)) }, z.inv ? { inv: 1 } : {}); }); kostAbgleich(p); }
+      p.quelle = { art: 'hr', text: pnHrText(y) + (fu !== 1 || fk !== 1 ? ', Erlöse ' + sg((fu - 1) * 100, nf1.format) + ' %, Kosten ' + sg((fk - 1) * 100, nf1.format) + ' %' : '') };
+    } else if (f.quelle === 'kopie') {
+      const q = PLAENE().find((x) => x.id === f.kopie) || aktPlan();
+      p.z = JSON.parse(JSON.stringify(q.z)); p.quelle = { art: 'kopie', text: 'Kopie von „' + q.titel + '“ (' + q.jahr + ')', von: q.id };
+    } else if (f.quelle === 'excel' && f.excel) {
+      const g = grundPlan(y);
+      f.excel.zeilen.forEach((r) => {
+        if (r.konto) { const key = zk(r.konto, r.k1, r.k2), z = p.z[key] || (p.z[key] = Object.assign({ konto: r.konto, k1: r.k1, k2: r.k2, w: nullen() }, +r.konto < 1000 ? { inv: 1 } : {})); r.w.forEach((v, j) => { z.w[j] = cent(z.w[j] + v); }); return; }
+        // BWA-Zeile: anteilig wie im Grundlage-Plan des Jahres auf die Konten verteilen, sonst gleichmäßig
+        const ks = pKonten(r.zeile); if (!ks.length) return;
+        r.w.forEach((v, j) => { const gew = ks.map((k) => (g ? pKt(g, k.nr, j) : 0)), teile = verteile(v, gew.some((x) => x) ? gew : ks.map(() => 1)); ks.forEach((k, x) => { const z = p.z[zk(k.nr)]; z.w[j] = cent(z.w[j] + teile[x]); }); });
+      });
+      p.quelle = { art: 'excel', text: 'Excel-Vorlage „' + f.excel.datei + '“, ' + f.excel.zeilen.length + ' Zeilen' };
+    } else p.quelle = { art: 'leer', text: 'leerer Plan' };
+    if (p.szen === 'haupt' && !grundPlan(y)) p.grund = true;
+    PLAENE().push(p); S.plan = p.id; S.pneu = null;
+    pLogP(p, 'Plan „' + p.titel + '“ angelegt: ' + p.quelle.text + (p.grund ? '; Grundlage ' + y : ''));
+    protokoll('Plan „' + p.titel + '“ angelegt (' + p.quelle.text + ')');
+    planGeaendert(); closeDrawer(); render();
+  }
+  // Export der Planwerte je Konto, KOST und Monat (für DATEV, Agenda oder Excel)
+  function planExport(art) {
+    const p = aktPlan(), i0 = pI0(p.jahr), kn = (nr) => (data().konten[nr] || {}).name || (Object.values(PKB().ka).find((v) => v[1] === nr) || [''])[0];
+    const zl = Object.values(p.z).filter((z) => z.w.some((v) => Math.abs(v) >= 0.005)).sort((a, b) => (a.konto + a.k1 + a.k2).localeCompare(b.konto + b.k1 + b.k2));
+    const bz = (z) => (z.inv ? 'Investition' : bwaName((data().konten[z.konto] || {}).zeile || 'sonst'));
+    const name = ('Delta-Plan ' + md().kurz + ' ' + p.jahr + ' ' + p.titel).replace(/[^\wäöüÄÖÜß\- ]+/g, '').replace(/\s+/g, '_');
+    if (art === 'csv') {
+      const z2 = (v) => v.toFixed(2).replace('.', ','), q = (s) => (/[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
+      const zeilen = [['Plan', 'Jahr', 'Konto', 'Kontobezeichnung', 'BWA-Zeile', 'KOST1', 'KOST2', 'Monat', 'Betrag', 'Währung'].join(';')];
+      zl.forEach((z) => z.w.forEach((v, j) => { if (Math.abs(v) >= 0.005) zeilen.push([p.titel, p.jahr, z.konto, kn(z.konto), bz(z), z.k1, z.k2, String(j + 1).padStart(2, '0') + '.' + p.jahr, z2(v), wkz()].map((s) => q(String(s))).join(';')); }));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + zeilen.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' })); a.download = name + '.csv';
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      protokoll('Planexport CSV: ' + p.titel);
+    } else {
+      const tb = document.createElement('table'), mo = M.slice(i0, i0 + 12);
+      tb.innerHTML = '<thead><tr><th>Konto</th><th>Kontobezeichnung</th><th>BWA-Zeile</th><th>KOST1</th><th>KOST2</th>' + mo.map((m) => '<th>' + m.kurz + '</th>').join('') + '<th>Jahr</th></tr></thead><tbody>' +
+        zl.map((z) => '<tr><td>' + z.konto + '</td><td>' + esc(kn(z.konto)) + '</td><td>' + esc(bz(z)) + '</td><td>' + z.k1 + '</td><td>' + z.k2 + '</td>' + z.w.map((v) => '<td>' + nf2.format(v) + '</td>').join('') + '<td>' + nf2.format(sum(z.w)) + '</td></tr>').join('') + '</tbody>';
+      excelExport(tb, 'Plan ' + p.titel + ' ' + p.jahr);
+    }
+  }
+  function planExportDrawer() {
+    const p = aktPlan();
+    drawer('Planwerte exportieren', 'Plan „' + esc(p.titel) + '“ · ' + p.jahr + ' · ' + esc(pStatusText(p)),
+      '<p class="small" style="line-height:1.55">Delta ist für die Planung führend. Soll DATEV oder Agenda die Planwerte zeigen, übernehmen sie diese aus dem Export. Beträge netto in ' + esc((WKZ[wkz()] || [wkz(), wkz()])[1]) + ', je Konto, KOST1, KOST2 und Monat; ohne KOST = Planwert des Kontos ohne Kostenstelle bzw. Projekt.</p>' +
+      '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn br" data-act="pexp" data-f="csv">CSV, eine Zeile je Monat</button><button class="btn gh" data-act="pexp" data-f="xlsx">Excel, Monate als Spalten</button></div>' +
+      '<p class="small" style="margin-top:12px">Das Einlesen in DATEV oder Agenda richtet sich nach deren Importformat; die Spalten lassen sich dort zuordnen.</p>');
+  }
 
   V.planung = () => {
-    const d = data(), saison = PK().saison || D.SAISON, s = saison.reduce((a, b) => a + b, 0), sz = PK().szen;
-    const plaene = [['budget', 'Budget 2026', 'Basis für Soll-Ist-Vergleich und Budget-Ist der Liquidität', 'Hauptszenario', '12.12.2025'], ['fc', 'Forecast Q4', 'Ist Jan–Okt, Rest neu geschätzt', 'Hauptszenario', '05.11.2026'], ['stahl', sz ? sz.pess.replace('Pessimistisch: ', '') : 'Stahlpreis +8 %', sz ? 'Annahmen des pessimistischen Szenarios ab Januar' : 'Material ab Januar 8 % teurer, Zahlungsziele +10 Tage', 'Pessimistisch', '18.11.2026'], ['auftrag', sz ? sz.opt.replace('Optimistisch: ', '') : 'Auftragseingang +5 %', sz ? 'Annahmen des optimistischen Szenarios ab Januar' : 'Zusatzaufträge Fördertechnik', 'Optimistisch', '18.11.2026']];
-    const teile = [['umsatz', 'Umsatz', 'ums'], ['menge', 'Leistung und Mengen'], ['kosten', 'Material und Kosten', 'mat'], ['personal', 'Personal', 'pers'], ['wc', 'Working Capital'], ['invest', 'Investitionen'], ['fin', 'Finanzierung'], ['manuell', 'Manuelle Anpassungen']];
-    const mon = M.filter((m) => m.y === 2027);
-    if (!S.seeded && d.konten['5190']) {
-      S.seeded = true;
-      const k = d.konten['5190'];
-      S.man.budget = {}; S.meta.budget = {};
-      [8, 9, 10, 11].forEach((j) => { const v = k.plan[D.idx(mon[j].key)]; S.man.budget['5190:' + j] = Math.round(v * 1.08); S.meta.budget['5190:' + j] = { von: v, wer: 'Patrick', zeit: '28.11.2026 16:42', name: '5190 ' + k.name }; });
-      S.planLog.budget = [['28.11.2026 16:42', 'Patrick', '5190 ' + k.name + ' Sep–Dez +8 % (neuer Versorgervertrag)'], ['14.11.2026 09:15', 'Patrick', 'Import Planungsdatei_2027_v1.csv, drei Teilpläne'], ['12.12.2025 10:02', 'Patrick', 'Plan „Budget 2026“ angelegt']];
-    }
+    const d = data(), p = aktPlan(), i0 = pI0(p.jahr), ed = planDarf(p), mon = M.slice(i0, i0 + 12);
+    const teile = [['erg', 'Ergebnisplan'], ['menge', 'Leistung und Mengen'], ['wc', 'Working Capital'], ['invest', 'Investitionen'], ['fin', 'Finanzierung']];
+    if (!teile.some((t) => t[0] === S.teil)) S.teil = 'erg';
     let grid = '';
-    const zeile = (name, werte, key, edit) => {
-      if (edit) ZEILEN[key] = { name, werte };
-      const ma = MAN(), me = META(), sel = edit && S.pz === key;
-      return '<tr' + (sel ? ' class="psel"' : '') + '><td class="l">' + (edit ? '<button class="pname" data-act="pzeile" data-k="' + key + '" aria-pressed="' + sel + '" title="Zeile als Ganzes anpassen">' + name + '</button>' : name) + '</td>' +
-        werte.map((v, j) => {
-          const mk = key + ':' + j, man = ma[mk] != null, info = me[mk];
-          return '<td>' + (edit ? '<input class="cell' + (man ? ' man' : '') + '" data-inp="cell" data-k="' + mk + '" value="' + z0(man ? ma[mk] : v) + '" aria-label="' + name + ' ' + mon[j].kurz + '" title="' + (man && info ? esc(info.wer + ', ' + info.zeit + ': ' + z0(info.von) + ' → ' + z0(ma[mk])) : 'Wert eingeben') + '"' + (gesperrt() ? ' readonly' : '') + '>' : z0(v)) + '</td>';
-        }).join('') + '<td><b>' + z0(sum(werte.map((v, j) => (ma[key + ':' + j] != null ? ma[key + ':' + j] : v)))) + '</b></td></tr>';
-    };
-    if (['umsatz', 'kosten', 'personal'].includes(S.teil)) {
-      const z = teile.find((t) => t[0] === S.teil)[2];
-      zeileKonten(z).forEach((k) => { grid += zeile(k.nr + ' ' + esc(k.name), mon.map((m) => k.plan[D.idx(m.key)]), k.nr, true); });
-      grid += '<tr class="s"><td class="l">Summe</td>' + mon.map((m) => '<td>' + z0(bwaW(z, D.idx(m.key), 'plan')) + '</td>').join('') + '<td>' + z0(sum(mon.map((m) => bwaW(z, D.idx(m.key), 'plan')))) + '</td></tr>';
-    } else if (S.teil === 'menge') {
-      // Planbare Datenreihen des Branchenpakets (ohne abgeleitete Reihen und Stammwerte)
-      d.betrieb.liste.filter((t) => !t.aus && t.art !== 'stamm').forEach((t, j) => { grid += zeile(t.name + ' (' + einh(t.einheit) + ')', mon.map((m) => d.betrieb.tr[t.key].plan[D.idx(m.key)]), 'menge' + j, true); });
-    } else if (S.teil === 'wc') {
-      [['Debitorenlaufzeit (Tage)', 55], ['Lagerdauer (Tage)', 70], ['Kreditorenlaufzeit (Tage)', 35]].forEach(([n, v], j) => { grid += zeile(n, mon.map(() => v), 'wc' + j, true); });
-    } else if (S.teil === 'invest') {
-      grid += zeile(STR().investName.charAt(0).toUpperCase() + STR().investName.slice(1) + ' (Zugang März, 10 Jahre)', mon.map((m) => (m.m === 2 ? STR().invest * md().faktor : 0)), 'inv0', true) + zeile('Ersatzinvestitionen', mon.map(() => STR().invLfd * md().faktor), 'inv1', true) + zeile('Abschreibung aus Neuinvestitionen', mon.map((m) => (m.m >= 2 ? STR().invest / 10 / 12 * md().faktor : 0)), 'inv2', false);
-    } else if (S.teil === 'fin') {
-      grid += zeile('Investitionsdarlehen ' + te(STR().kredit * md().faktor) + ' ' + TW() + ', 4,1 %, 8 Jahre', mon.map((m) => (m.m === 2 ? STR().kredit * md().faktor : 0)), 'fin0', true) + zeile('Tilgung', mon.map(() => STR().tilgung * md().faktor), 'fin1', true) + zeile('Zinsen', mon.map((m) => d.konten['7310'].plan[D.idx(m.key)]), 'fin2', false);
-    } else {
-      grid += zeile('Sonstige betriebliche Erträge ± Anpassung', mon.map(() => 0), 'man0', true) + zeile('Steuern ± Anpassung', mon.map(() => 0), 'man1', true);
+    if (S.teil === 'erg') grid = planGrid(p);
+    else {
+      const zeile = (name, werte, key, edit) => {
+        if (edit) ZEILEN[key] = { name, werte };
+        const ma = MAN(), me = META(), sel = edit && S.pz === key;
+        return '<tr' + (sel ? ' class="psel"' : '') + '><td class="l">' + (edit ? '<button class="pname" data-act="pzeile" data-k="' + key + '" aria-pressed="' + sel + '" title="Zeile als Ganzes anpassen">' + name + '</button>' : name) + '</td>' +
+          werte.map((v, j) => {
+            const mk = key + ':' + j, man = ma[mk] != null, info = me[mk];
+            return '<td>' + (edit ? '<input class="cell' + (man ? ' man' : '') + '" data-inp="cell" data-k="' + mk + '" value="' + z0(man ? ma[mk] : v) + '" aria-label="' + name + ' ' + mon[j].kurz + '" title="' + (man && info ? esc(info.wer + ', ' + info.zeit + ': ' + z0(info.von) + ' → ' + z0(ma[mk])) : 'Wert eingeben') + '"' + (ed ? '' : ' readonly') + '>' : z0(v)) + '</td>';
+          }).join('') + '<td><b>' + z0(sum(werte.map((v, j) => (ma[key + ':' + j] != null ? ma[key + ':' + j] : v)))) + '</b></td></tr>';
+      };
+      if (S.teil === 'menge') d.betrieb.liste.filter((t) => !t.aus && t.art !== 'stamm').forEach((t, j) => { grid += zeile(t.name + ' (' + einh(t.einheit) + ')', mon.map((m) => d.betrieb.tr[t.key].plan[D.idx(m.key)]), 'menge' + j, true); });
+      else if (S.teil === 'wc') [['Debitorenlaufzeit (Tage)', 55], ['Lagerdauer (Tage)', 70], ['Kreditorenlaufzeit (Tage)', 35]].forEach(([n, v], j) => { grid += zeile(n, mon.map(() => v), 'wc' + j, true); });
+      else if (S.teil === 'invest') grid += zeile(STR().investName.charAt(0).toUpperCase() + STR().investName.slice(1) + ' (Zugang März, 10 Jahre)', mon.map((m) => (m.m === 2 ? STR().invest * md().faktor : 0)), 'inv0', true) + zeile('Ersatzinvestitionen', mon.map(() => STR().invLfd * md().faktor), 'inv1', true) + zeile('Abschreibung aus Neuinvestitionen', mon.map((m) => (m.m >= 2 ? STR().invest / 10 / 12 * md().faktor : 0)), 'inv2', false);
+      else grid += zeile('Investitionsdarlehen ' + te(STR().kredit * md().faktor) + ' ' + TW() + ', 4,1 %, 8 Jahre', mon.map((m) => (m.m === 2 ? STR().kredit * md().faktor : 0)), 'fin0', true) + zeile('Tilgung', mon.map(() => STR().tilgung * md().faktor), 'fin1', true) + zeile('Zinsen', mon.map((m) => (d.konten['7310'] ? d.konten['7310'].plan[D.idx(m.key)] : 0)), 'fin2', false);
+      grid = '<div class="hint" style="margin-bottom:10px">Dieser Teilplan zeigt im Prototyp Musterwerte und ist noch nicht mit Ergebnisplan, Budgets und Liquidität verbunden.</div><div class="tbox"><table class="t"><thead><tr><th class="l">Position</th>' + mon.map((m) => '<th>' + m.kurz + '</th>').join('') + '<th>Jahr</th></tr></thead><tbody>' + grid + '</tbody></table></div>';
     }
-    const nMan = Object.keys(MAN()).length;
-    // Import-Abgleich: neue Planungsdatei gegen im System angepasste Zellen
-    const konf = Object.keys(MAN()).filter((mk) => META()[mk]).slice(0, 3);
-    const abglH = S.abgl[S.plan] ? '' : '<div class="hint abgl"><div class="abgl-kopf"><span><b>Neue Planungsdatei vom 28.11.2026</b> · 14 Zellen ändern sich, ' + konf.length + (konf.length === 1 ? ' davon wurde' : ' davon wurden') + ' im System angepasst.</span><button class="btn gh" data-act="abglauf" aria-expanded="' + S.abglOffen + '">' + (S.abglOffen ? 'Abgleich schließen' : 'Abgleich öffnen') + '</button></div>' +
-      (S.abglOffen ? '<div class="tbox"><table class="t"><thead><tr><th class="l">Position</th><th class="l">Monat</th><th>im System</th><th>neue Datei</th><th>übernehmen</th></tr></thead><tbody>' +
-        (konf.length ? konf.map((mk) => { const j = +mk.split(':')[1], me = META()[mk], w = S.abglWahl[mk] || 'sys';
-          return '<tr><td class="l">' + esc(me.name || mk) + '</td><td class="l">' + PMON()[j].kurz + '</td><td' + (w === 'sys' ? ' class="fett"' : '') + '>' + z0(MAN()[mk]) + ' <span class="small">' + me.wer + ', ' + me.zeit.slice(0, 10) + '</span></td><td' + (w === 'datei' ? ' class="fett"' : '') + '>' + z0(me.von) + '</td><td><button class="mini' + (w === 'sys' ? ' on' : '') + '" data-act="abglwahl" data-k="' + mk + '" data-v="sys" aria-pressed="' + (w === 'sys') + '">System behalten</button><button class="mini' + (w === 'datei' ? ' on' : '') + '" data-act="abglwahl" data-k="' + mk + '" data-v="datei" aria-pressed="' + (w === 'datei') + '">Datei übernehmen</button></td></tr>'; }).join('')
-        : '<tr><td class="l" colspan="5">Keine im System angepassten Zellen betroffen.</td></tr>') +
-        '</tbody></table></div><div class="abgl-fuss"><span class="small">Die übrigen Änderungen betreffen Zellen, die im System nicht angepasst wurden. Das Ergebnis wird im Protokoll des Plans festgehalten.</span><button class="btn" data-act="abglok"' + (gesperrt() ? ' disabled' : '') + '>Abgleich übernehmen</button></div>' : '') + '</div>';
-    // Zeile anpassen und Protokoll
-    const pz = S.pz && ZEILEN[S.pz] ? ZEILEN[S.pz] : null;
-    const dis = gesperrt() ? ' disabled' : '';
-    const panelH = '<div class="card"><span class="eyebrow">Zeile anpassen</span><h2 style="margin-top:3px">' + (pz ? pz.name : 'Keine Zeile gewählt') + '</h2>' +
-      (pz ? '<div class="small" style="margin:10px 0 6px">Zeitraum</div>' + pills('pab', [['jahr', 'ganzes Jahr'], ['h2', 'Jul–Dez'], ['q4', 'Okt–Dez']], S.pab) +
-        '<div class="small" style="margin:12px 0 6px">Prozentual verändern</div><div class="raster4">' + [-5, -2, 2, 5].map((p) => '<button class="btn gh" data-act="pproz" data-v="' + p + '"' + dis + '>' + (p > 0 ? '+' : '−') + Math.abs(p) + ' %</button>').join('') + '</div>' +
-        '<div class="small" style="margin:12px 0 6px">Jahreswert neu verteilen</div><div class="raster2"><button class="btn gh" data-act="pvert" data-v="gleich"' + dis + '>gleichmäßig</button><button class="btn gh" data-act="pvert" data-v="saison"' + dis + '>nach Saisonkurve</button></div>'
-        : '<p class="small" style="margin:8px 0 0;line-height:1.5">Klick auf den Namen einer Zeile in der Detailplanung, um sie als Ganzes prozentual anzupassen oder den Jahreswert neu zu verteilen.</p>') +
-      (gesperrt() ? '<div class="hint" style="margin-top:12px;padding:8px 10px">Der Plan ist freigegeben und gesperrt. Änderungen laufen über einen neuen Forecast.</div>' : '') + '</div>';
-    const logH = '<div class="card"><h2>Änderungen in diesem Plan</h2>' + (PLOG().length ? PLOG().slice(0, 8).map((l) => '<div class="logz"><span>' + esc(l[2]) + '</span><span class="small">' + esc(l[1]) + ', ' + l[0] + '</span></div>').join('') : '<p class="small">Noch keine Änderungen.</p>') + '</div>';
-    const ums = sum(mon.map((m) => bwaW('ums', D.idx(m.key), 'plan'))), ebit = sum(mon.map((m) => bwaW('ebit', D.idx(m.key), 'plan')));
-    const L = d.liq[S.plan === 'stahl' ? 'pess' : S.plan === 'auftrag' ? 'opt' : 'haupt'];
-    return { title: 'Pläne und Szenarien', crumb: 'Integrierte Planung: GuV, Bilanz, Liquidität und Mengen',
-      right: '<button class="btn gh">Plan als CSV importieren</button><button class="btn gh">Neuer Plan</button>' + (gesperrt() ? '<span class="badge gr" style="height:32px;padding:0 12px">Freigegeben ✓</span>' : '<button class="btn br" data-act="pfrei">Plan freigeben</button>'),
-      html: '<div class="card"><h2>Pläne</h2><table class="t" style="margin-top:8px"><thead><tr><th class="l">Aktiv</th><th class="l">Titel</th><th class="l">Beschreibung</th><th class="l">Szenario</th><th class="l">Erstellt</th><th class="l">Status</th></tr></thead><tbody>' + plaene.map((p) => '<tr class="' + (S.plan === p[0] ? 'open' : '') + '"><td class="l"><input type="radio" name="plan" data-act="set" data-k="plan" data-v="' + p[0] + '"' + (S.plan === p[0] ? ' checked' : '') + ' aria-label="Plan aktivieren"></td><td class="l"><b>' + p[1] + '</b></td><td class="l">' + p[2] + '</td><td class="l"><span class="badge">' + p[3] + '</span></td><td class="l small">' + p[4] + '</td><td class="l">' + (S.frei[p[0]] ? '<span class="badge gr">freigegeben</span>' : '<span class="badge gy">Entwurf</span>') + '</td></tr>').join('') + '</tbody></table></div>' + abglH +
-        '<div class="row"><div class="card" style="flex:999 1 640px"><div class="hd"><h2>Detailplanung 2027</h2>' + pills('teil', teile.map((t) => [t[0], t[1]]), S.teil) + '</div><div class="tbox"><table class="t"><thead><tr><th class="l">Position</th>' + mon.map((m) => '<th>' + m.kurz + '</th>').join('') + '<th>Jahr</th></tr></thead><tbody>' + grid + '</tbody></table></div><div class="hd" style="margin-top:10px"><span class="small"><span class="leg-feld"></span> bearbeitbar &nbsp; <span class="leg-feld man"></span> im System geändert (' + nMan + '), Mouseover zeigt wer, wann und den Wert vorher · Klick auf einen Zeilennamen öffnet „Zeile anpassen“</span><span style="display:flex;gap:8px"><button class="btn gh" data-act="reset"' + dis + '>Zurücksetzen</button><button class="btn"' + dis + '>Plan speichern</button></span></div></div>' +
-        '<div class="pspalte"><div class="card" style="background:var(--navy);color:#fff"><h2 style="color:#fff">Wirkung des Plans 2027</h2><table class="t" style="margin-top:8px;color:#fff">' + [['Umsatz', eur(ums)], ['EBIT', eur(ebit)], ['EBIT-Marge', p1(ebit / ums * 100)], ['Liquidität Dez 2027', eur(L.ende[D.idx('2027-12')])], ['Tiefster Stand 2027', eur(Math.min(...M.map((m, j) => (m.y === 2027 ? L.ende[j] : Infinity))))]].map((r) => '<tr><td class="l" style="color:#C8D0DE;border-color:#2E4168">' + r[0] + '</td><td style="border-color:#2E4168"><b>' + r[1] + '</b></td></tr>').join('') + '</table><p class="small" style="color:#AEB8CC">Plan „' + plaene.find((p) => p[0] === S.plan)[1] + '“ ist dem Szenario „' + L.name + '“ zugeordnet und steuert Liquiditätsplanung und Soll-Ist-Vergleich.</p></div>' + panelH + logH + '</div></div>' };
+    // Zeile anpassen und Verlauf
+    const neuSel = /^[zkr]:/.test(S.pz), pzName = neuSel ? (S.pz[0] === 'r' && !p.z[S.pz.slice(2)] ? '' : pName(S.pz[0], S.pz.slice(2))) : S.pz && ZEILEN[S.pz] ? ZEILEN[S.pz].name : '';
+    const dis = ed ? '' : ' disabled', zr = [['jahr', 'ganzes Jahr'], ['h2', 'Jul–Dez'], ['q4', 'Okt–Dez']].concat(M[iIst].y === p.jahr && iIst < pI0(p.jahr) + 11 ? [['rest', 'Rest ab ' + M[iIst + 1].kurz.slice(0, 3)]] : []);
+    const panelH = '<div class="card"><span class="eyebrow">Zeile anpassen</span><h2 style="margin-top:3px">' + (pzName ? esc(pzName) : 'Keine Zeile gewählt') + '</h2>' +
+      (pzName ? '<div class="small" style="margin:10px 0 6px">Zeitraum</div>' + pills('pab', zr, S.pab) +
+        '<div class="small" style="margin:12px 0 6px">Prozentual verändern</div><div class="raster4">' + [-5, -2, 2, 5].map((x) => '<button class="btn gh" data-act="pproz" data-v="' + x + '"' + dis + '>' + (x > 0 ? '+' : '−') + Math.abs(x) + ' %</button>').join('') + '</div>' +
+        '<div class="small" style="margin:12px 0 6px">Wert des Zeitraums neu verteilen</div><div class="raster2"><button class="btn gh" data-act="pvert" data-v="gleich"' + dis + '>gleichmäßig</button><button class="btn gh" data-act="pvert" data-v="saison"' + dis + '>nach Saisonkurve</button></div>' +
+        (neuSel && S.pz[0] === 'z' ? '<p class="small" style="margin:10px 0 0">Eine BWA-Zeile verteilt jede Änderung anteilig auf ihre Konten.</p>' : neuSel && S.pz[0] === 'k' ? '<p class="small" style="margin:10px 0 0">Ein Konto ändert seinen Wert ohne KOST; KOST-Zeilen bleiben.</p>' : '')
+        : '<p class="small" style="margin:8px 0 0;line-height:1.5">Klick auf den Namen einer Zeile, um sie als Ganzes prozentual anzupassen oder neu zu verteilen. Einzelwerte änderst du direkt in der Zelle.</p>') +
+      (p.status === 'frei' ? '<div class="hint" style="margin-top:12px;padding:8px 10px">Der Plan ist freigegeben und gesperrt. Änderungen laufen über einen neuen Plan (Forecast). ' + (p.grund && p.jahr === BUDJAHR ? 'Budgets lassen sich mit Grund im Budget-Detail ändern.' : '') + '</div>' : '') + '</div>';
+    const logH = '<div class="card"><h2>Änderungen in diesem Plan</h2>' + (p.verlauf.length ? p.verlauf.slice(0, 8).map((l) => '<div class="logz"><span>' + esc(l.text) + (l.grund ? ' <span class="small">· Grund: ' + esc(l.grund) + '</span>' : '') + '</span><span class="small">' + esc(l.wer) + ', ' + l.am + '</span></div>').join('') : '<p class="small">Noch keine Änderungen.</p>') + '</div>';
+    const ums = pJahr((j) => pBwa(p, 'ums', j)), ebit = pJahr((j) => pBwa(p, 'ebit', j)), L = d.liq[p.szen] || d.liq.haupt, iJ = (m) => D.idx(p.jahr + '-' + String(m).padStart(2, '0'));
+    const wirk = [['Umsatz', eur(ums)], ['EBIT', eur(ebit)], ['EBIT-Marge', ums ? p1(ebit / ums * 100) : '–']].concat(p.grund ? [['Liquidität Dez ' + p.jahr, eur(L.ende[iJ(12)])], ['Tiefster Stand ' + p.jahr, eur(Math.min(...M.map((m, j) => (m.y === p.jahr && j > iBank ? L.ende[j] : Infinity))))]] : []);
+    const nMan = Object.keys(p.meta).length;
+    const plH = '<div class="card"><div class="hd"><h2>Pläne</h2><span class="small">Grundlage = Plan des Jahres für Soll-Ist, Prognose-BWA, Liquidität und Budgets</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Aktiv</th><th class="l">Titel</th><th class="l">Jahr</th><th class="l">Szenario</th><th class="l">Herkunft</th><th class="l">Angelegt</th><th class="l">Status</th></tr></thead><tbody>' +
+      PLAENE().slice().sort((a, b) => a.jahr - b.jahr || (b.grund ? 1 : 0) - (a.grund ? 1 : 0)).map((x) => '<tr class="' + (x.id === p.id ? 'open' : '') + '"><td class="l"><input type="radio" name="plan" data-act="set" data-k="plan" data-v="' + x.id + '"' + (x.id === p.id ? ' checked' : '') + ' aria-label="Plan ' + esc(x.titel) + ' öffnen"></td><td class="l"><b>' + esc(x.titel) + '</b></td><td class="l">' + x.jahr + '</td><td class="l"><span class="badge">' + ({ haupt: 'Hauptszenario', opt: 'Optimistisch', pess: 'Pessimistisch' }[x.szen] || x.szen) + '</span></td><td class="l small" style="white-space:normal;max-width:280px">' + esc(x.quelle.text) + '</td><td class="l small">' + esc(x.erstellt.wer) + ', ' + x.erstellt.am.slice(0, 10) + '</td><td class="l">' + (x.status === 'frei' ? '<span class="badge gr">freigegeben</span>' : '<span class="badge gy">Entwurf</span>') + (x.grund ? ' <span class="badge br">Grundlage ' + x.jahr + '</span>' : '') + '</td></tr>').join('') + '</tbody></table></div></div>';
+    const kannGrund = permR('planung') === 2 && !p.grund && p.szen === 'haupt';
+    return { title: 'Pläne und Szenarien', crumb: 'Delta ist führend: Planung je BWA-Zeile, Konto und KOST · Budgets kommen aus dem Plan',
+      right: (flag('export') ? '<button class="btn gh" data-act="pexport">Planwerte exportieren</button>' : '') + (permR('planung') === 2 ? '<button class="btn gh" data-act="pneu">Neuer Plan</button>' : '') + (kannGrund ? '<button class="btn gh" data-act="pgrund">Als Grundlage verwenden</button>' : '') +
+        (p.status === 'frei' ? '<span class="badge gr" style="height:32px;padding:0 12px">Freigegeben ✓</span>' : permR('planung') === 2 ? '<button class="btn br" data-act="pfrei">Plan freigeben</button>' : ''),
+      html: plH +
+        '<div class="row"><div class="card" style="flex:999 1 640px"><div class="hd"><h2>Detailplanung ' + p.jahr + ' · ' + esc(p.titel) + '</h2>' + pills('teil', teile, S.teil) + '</div>' + grid +
+        '<div class="hd" style="margin-top:10px"><span class="small"><span class="leg-feld"></span> bearbeitbar &nbsp; <span class="leg-feld man"></span> in Delta geändert (' + nMan + ' Werte), Mouseover zeigt wer, wann und den Wert vorher · ▸ klappt Konten und KOST-Zeilen auf · Klick auf einen Jahreswert oder eine Summe zeigt die Herkunft · Speichern erfolgt automatisch</span>' +
+        (ed ? '<span style="display:flex;gap:8px"><button class="btn gh" data-act="reset">Änderungen zurücksetzen</button></span>' : '') + '</div></div>' +
+        '<div class="pspalte"><div class="card" style="background:var(--navy);color:#fff"><h2 style="color:#fff">Wirkung des Plans ' + p.jahr + '</h2><table class="t" style="margin-top:8px;color:#fff">' + wirk.map((r) => '<tr><td class="l" style="color:#C8D0DE;border-color:#2E4168">' + r[0] + '</td><td style="border-color:#2E4168"><b>' + r[1] + '</b></td></tr>').join('') + '</table><p class="small" style="color:#AEB8CC">' + (p.grund ? 'Plan „' + esc(p.titel) + '“ ist Grundlage ' + p.jahr + ' und steuert Soll-Ist, Prognose-BWA, Liquidität' + (p.jahr === BUDJAHR ? ' und Budgets' : '') + '.' : 'Grundlage ' + p.jahr + ' ist „' + esc(gTitel(p.jahr)) + '“. Dieser Plan wirkt erst, wenn er als Grundlage verwendet wird.') + '</p></div>' + panelH + logH + '</div></div>' };
   };
 
   V.personal = () => {
@@ -1311,7 +1614,16 @@
   const bIst = () => Math.min(11, iIst - BJ0);              // letzter Ist-Monat im Budgetjahr (0 = Januar)
   const gfNutzer = () => U.benutzer.find((b) => b.rolle === 'gf' && b.status === 'aktiv' && b.mandanten.includes(S.mandant));
   const uName = (id) => (U.benutzer.find((b) => b.id === id) || { name: '–' }).name;
-  const budget = (id) => { const d = BD().find((b) => b.id === id); const e = BS().edits[id] || {}; return Object.assign({}, d, { owner: e.owner || d.owner, sub: Object.assign({}, d.sub, e.sub || {}) }); };
+  // Budget = Plan: Monatswerte je Kostenart aus den KOST-Zeilen des Grundlage-Plans des Budgetjahres (Kostenart über das Konto)
+  function bPlan(bid) {
+    const g = grundPlan(BUDJAHR), r = {}; if (!g) return r;
+    Object.entries(g.z).forEach(([key, z]) => {
+      if (!(z.k1 || z.k2)) return; const b = budgetFuerKost(z.k1, z.k2), ka = kaExakt(z.konto); if (!b || b.id !== bid || !ka) return;
+      const x = r[ka] || (r[ka] = { w: nullen(), keys: [] }); z.w.forEach((v, j) => { x.w[j] = cent(x.w[j] + v); }); x.keys.push(key);
+    });
+    return r;
+  }
+  const budget = (id) => { const d = BD().find((b) => b.id === id); const e = BS().edits[id] || {}, bp = bPlan(id), sub = {}; Object.keys(d.sub).forEach((ka) => { sub[ka] = 0; }); Object.entries(bp).forEach(([ka, x]) => { sub[ka] = sum(x.w); }); return Object.assign({}, d, { owner: e.owner || d.owner, sub, planW: bp }); };
   const alleBudgets = () => BD().map((b) => budget(b.id));
   const sichtbar = () => alleBudgets().filter((b) => flag('allebud') || b.owner === ich().id);
   // Stufen und Status einer Anfrage
@@ -1328,9 +1640,10 @@
   const anteil2026 = (vert) => 1 / (+vert || 1);
   // Werte je Budget und Kostenart, Monate 0–11 des Jahres 2026
   function zelle(b, ka, ohne) {
-    const jahr = b.sub[ka] || 0, r = rnd(b.id + ka), w = b.w || Array(12).fill(1 / 12), sw = sum(w) || 1;
-    const plan = w.map((x) => jahr * x / sw * (b.w ? sw : 1));
-    const ist = plan.map((p, m) => (m <= bIst() ? Math.round(p * b.f * (b.w ? 1 : 0.85 + r() * 0.3)) : 0));
+    const pw = (b.planW || bPlan(b.id))[ka], plan = pw ? pw.w.slice() : nullen(), jahr = sum(plan);
+    // Ist aus den Musterbuchungen: unabhängig vom Plan, eine Planänderung ändert kein Ist
+    const d0 = BD().find((x) => x.id === b.id) || b, j0 = d0.sub[ka] || 0, r = rnd(b.id + ka), w = b.w || Array(12).fill(1 / 12), sw = sum(w) || 1;
+    const ist = w.map((x) => j0 * x / sw * (b.w ? sw : 1)).map((p, m) => (m <= bIst() ? Math.round(p * b.f * (b.w ? 1 : 0.85 + r() * 0.3)) : 0));
     const obligo = Array(12).fill(0), posten = [];
     const OB = oblPosten();
     // Bestellungen und Freigaben zählen nur noch mit dem Rest, der nicht schon durch eine Rechnung belegt ist
@@ -1375,7 +1688,7 @@
     if (!hatBudgets()) return { title: 'Budgets und Freigaben', crumb: esc(md().name), html: '<div class="card"><h2>Budgetmodul nicht eingerichtet</h2><p class="small" style="margin-top:6px">Für diesen Mandanten sind keine Budgets angelegt. Budgets entstehen aus der Planung je ' + BA('kst') + ' und ' + BA('proj') + '. Im Prototyp ist je Branchenpaket ein Mustermandant mit Budgets hinterlegt: Musterfirma Metallbau, Muster Profiltechnik, Muster Sport und Outdoor, Muster Heimtextil Online und Muster Haustechnik.</p></div>' };
     const vis = sichtbar(), offenMir = BS().anfragen.filter((a) => darfEntscheiden(a) && (naechster(a).wer === ich().id || istAdmin()));
     const tabs = pills('budTab', [['uebersicht', 'Übersicht'], ['anfragen', 'Anfragen und Freigaben' + (offenMir.length ? ' (' + offenMir.length + ')' : '')], ['regeln', 'Regeln']], S.budTab);
-    const crumb = 'Budget 2026 · Ist bis ' + M[iIst].kurz + ' aus Buchungen mit KOST1/KOST2 · zugesagt aus Bestellungen, Freigaben und Eingangsrechnungen' + (flag('allebud') ? '' : ' · Sie sehen nur Ihre eigenen Budgets');
+    const crumb = 'Budget ' + BUDJAHR + ' = Plan „' + esc(gTitel(BUDJAHR)) + '“ · Ist bis ' + M[iIst].kurz + ' aus Buchungen mit KOST1/KOST2 · zugesagt aus Bestellungen, Freigaben und Eingangsrechnungen' + (flag('allebud') ? '' : ' · Sie sehen nur Ihre eigenen Budgets');
     if (!vis.length) return { title: 'Budgets und Freigaben', crumb, right: tabs, html: '<div class="card"><h2>Keine Budgets zugeordnet</h2><p class="small" style="margin-top:6px">Ihnen ist noch kein Budget als Verantwortliche/r zugeordnet.</p></div>' };
     let html = '';
     if (S.budTab === 'anfragen') html = budAnfragen(vis);
@@ -1383,12 +1696,12 @@
     else {
       const dim = S.budDim, gesamt = summe(vis.filter((b) => dim === 'proj' ? b.art === 'proj' : b.art === 'kst').map((b) => budZ(b)));
       const warnungen = vis.map((b) => [b, budZ(b)]).filter(([, z]) => z.hr / z.jahr * 100 >= BS().regeln.warn);
-      html = '<div class="stats"><div class="card stat"><span class="small">Budget 2026 · ' + BA(dim, true) + '</span><span class="v">' + eur(gesamt.jahr) + '</span><span class="small">' + vis.filter((b) => (dim === 'proj') === (b.art === 'proj')).length + ' Budgets</span></div>' +
+      html = '<div class="stats"><div class="card stat"><span class="small">Budget ' + BUDJAHR + ' · ' + BA(dim, true) + '</span><span class="v">' + eur(gesamt.jahr) + '</span><span class="small">' + vis.filter((b) => (dim === 'proj') === (b.art === 'proj')).length + ' Budgets</span></div>' +
         '<div class="card stat"><span class="small">Ausgegeben Jan–' + M[iIst].kurz + '</span><span class="v">' + eur(gesamt.aus) + '</span><span class="small">' + p1(gesamt.aus / gesamt.jahr * 100) + ' des Budgets</span></div>' +
         '<div class="card stat"><span class="small">Zugesagt, noch nicht gebucht</span><span class="v">' + eur(gesamt.zu) + '</span><span class="small"><a href="#/obligo">Bestellungen, Freigaben, Rechnungen</a></span></div>' +
         '<div class="card stat"><span class="small">Verfügbar</span><span class="v' + (gesamt.frei < 0 ? ' wn' : '') + '">' + eur(gesamt.frei) + '</span><span class="small">Hochrechnung ' + p1(gesamt.hr / gesamt.jahr * 100) + '</span></div></div>' +
         (warnungen.length ? '<div class="card"><div class="hd"><h2>Warnungen</h2><span class="small">Hochrechnung ab ' + BS().regeln.warn + ' % des Budgets · Benachrichtigung an die Verantwortlichen</span></div>' + warnungen.map(([b, z]) => { const q = z.hr / z.jahr * 100, s = bStatus(z); return '<div class="bwarn"><span class="badge ' + s[0] + '">' + s[1] + '</span> <b class="click" data-act="budget" data-id="' + b.id + '">' + b.code + ' ' + esc(b.name) + '</b> <span class="small">Hochrechnung ' + p1(q) + ' · verfügbar ' + eur(z.frei) + ' · ' + esc(uName(b.owner)) + '</span></div>'; }).join('') + '</div>' : '') +
-        '<div class="card"><div class="hd">' + pills('budDim', [['kst', BA('kst', true)], ['proj', BA('proj', true)], ['art', 'Kostenarten']], dim) + '<span class="small">▸ klappt Unterbudgets auf · Klick auf den Namen zeigt Monate, Bestellungen und Freigaben · Linie im Balken = 100 %, Strich = Hochrechnung</span></div><div class="tbox"><table class="t budt"><thead><tr><th class="l">' + (dim === 'art' ? 'Kostenart' : 'Budget') + '</th><th class="l">' + (dim === 'art' ? '' : 'Verantwortlich') + '</th><th>Budget 2026</th><th>Ausgegeben</th><th>Zugesagt</th><th>Verfügbar</th><th class="l">Auslastung</th><th>Hochrechnung</th><th class="l">Status</th></tr></thead><tbody>';
+        '<div class="card"><div class="hd">' + pills('budDim', [['kst', BA('kst', true)], ['proj', BA('proj', true)], ['art', 'Kostenarten']], dim) + '<span class="small">▸ klappt Unterbudgets auf · Klick auf den Namen zeigt Monate, Bestellungen und Freigaben · Linie im Balken = 100 %, Strich = Hochrechnung</span></div><div class="tbox"><table class="t budt"><thead><tr><th class="l">' + (dim === 'art' ? 'Kostenart' : 'Budget') + '</th><th class="l">' + (dim === 'art' ? '' : 'Verantwortlich') + '</th><th>Budget ' + BUDJAHR + '</th><th>Ausgegeben</th><th>Zugesagt</th><th>Verfügbar</th><th class="l">Auslastung</th><th>Hochrechnung</th><th class="l">Status</th></tr></thead><tbody>';
       if (dim === 'art') {
         const kst = vis.filter((b) => b.art === 'kst');
         Object.keys(KA()).forEach((ka) => { const bs = kst.filter((b) => b.sub[ka]); if (!bs.length) return; const o = !!S.budOpen['art:' + ka];
@@ -1461,16 +1774,18 @@
       '</tbody></table><p class="small" style="margin-top:10px">Budgetverantwortliche sehen nur ihre eigenen Budgets. Wer alle Budgets sieht, steuert das Recht „Alle Budgets sehen“ je Rolle oder je Benutzer unter <a href="#/zugriffe">Zugriffe im Mandanten</a>. Benachrichtigungen per E-Mail folgen mit der Datenbank-Anbindung.</p></div>';
   }
 
-  function budgetDrawer(id) {
-    const b = budget(id), z = budZ(b), s = bStatus(z), darfEdit = permR('budgets') === 2 && flag('allebud');
+  function budgetDrawer(id, meldung) {
+    const b = budget(id), z = budZ(b), s = bStatus(z), darfEdit = permR('budgets') === 2 && flag('allebud'), g = grundPlan(BUDJAHR);
     const mx = Math.max(...z.plan.map((p, m) => Math.max(p, z.ist[m] + z.obligo[m])), 1);
     const bars = '<div class="mbalken bud">' + z.plan.map((p, m) => '<div class="mb' + (m <= bIst() ? ' click" ' + attr({ act: 'bhk', f: 'buch', b: b.id, ka: '', m }) + ' ' : '" ') + 'title="' + M[BJ0 + m].lang + ': Plan ' + eur(p) + (m <= bIst() ? ' · Ist ' + eur(z.ist[m]) + ' · Klick zeigt die Buchungen' : '') + (z.obligo[m] ? ' · zugesagt ' + eur(z.obligo[m]) : '') + '"><em style="bottom:' + (p / mx * 70 + 15) + 'px"></em><i style="height:' + Math.max(m <= bIst() ? 2 : 0, z.ist[m] / mx * 70) + 'px"></i>' + (z.obligo[m] ? '<i class="ob" style="height:' + (z.obligo[m] / mx * 70) + 'px"></i>' : '') + '<span>' + M[BJ0 + m].kurz.slice(0, 3) + '</span></div>').join('') + '</div>';
     const ownerSel = darfEdit ? '<select class="sel eingabe" data-bown="' + b.id + '" aria-label="Verantwortlich" style="min-width:200px">' + U.benutzer.filter((u) => u.status === 'aktiv' && (u.mandanten.includes('*') || u.mandanten.includes(S.mandant))).map((u) => '<option value="' + u.id + '"' + (u.id === b.owner ? ' selected' : '') + '>' + esc(u.name) + '</option>').join('') + '</select>' : esc(uName(b.owner));
-    const geaendert = (ka) => BS().edits[b.id] && BS().edits[b.id].sub && BS().edits[b.id].sub[ka] != null;
-    drawer(b.code + ' · ' + esc(b.name), BA(b.art) + (b.art === 'proj' ? ' (KOST2)' : ' (KOST1)') + ' · Budget 2026 ' + eur(z.jahr) + ' · <span class="badge ' + s[0] + '">' + s[1] + '</span>',
+    const geaendert = (ka) => { const x = (b.planW || {})[ka]; return !!(x && g) && x.keys.some((k) => Object.keys(g.meta).some((mk) => mk.startsWith(k + ':'))); };
+    drawer(b.code + ' · ' + esc(b.name), BA(b.art) + (b.art === 'proj' ? ' (KOST2)' : ' (KOST1)') + ' · Budget ' + BUDJAHR + ' ' + eur(z.jahr) + ' · <span class="badge ' + s[0] + '">' + s[1] + '</span>',
       '<table class="t"><tr><td class="l">Verantwortlich</td><td class="l">' + ownerSel + '</td></tr><tr><td class="l">Ausgegeben Jan–' + M[iIst].kurz + '</td>' + bz('aus', { b: b.id }, eur(z.aus)) + '</tr><tr><td class="l">Zugesagt (Bestellungen, Freigaben, Rechnungen)</td>' + bz('zu', { b: b.id }, eur(z.zu)) + '</tr><tr><td class="l">Verfügbar</td>' + bz('frei', { b: b.id }, '<b>' + eur(z.frei) + '</b>', z.frei < 0 ? 'neg' : '') + '</tr><tr><td class="l">Hochrechnung Jahresende</td>' + bz('hr', { b: b.id }, eur(z.hr) + ' · ' + p1(z.hr / z.jahr * 100)) + '</tr></table>' +
       '<h2 style="font-size:13px;margin:18px 0 8px">Monate 2026 <span class="small" style="font-weight:400">· Säule Ist, bronze zugesagt, Strich Plan · Klick auf einen Monat zeigt die Buchungen</span></h2>' + bars +
-      '<h2 style="font-size:13px;margin:18px 0 8px">Unterbudgets je Kostenart</h2><table class="t"><thead><tr><th class="l">Kostenart</th><th>Budget 2026</th><th>Ausgegeben</th><th>Zugesagt</th><th>Verfügbar</th><th>Hochrechnung</th></tr></thead><tbody>' +
+      '<h2 style="font-size:13px;margin:18px 0 8px">Unterbudgets je Kostenart <span class="small" style="font-weight:400">· Budget = Plan „' + esc(gTitel(BUDJAHR)) + '“</span></h2>' +
+      (darfEdit ? '<div class="bud-grund"><label class="small">Grund der Änderung' + (g && g.status === 'frei' ? ' (Pflicht, der Plan ist freigegeben)' : '') + ' <input class="eingabe" id="bud-grund" placeholder="z. B. Umschichtung aus einer anderen Kostenstelle" style="min-width:280px"></label></div>' : '') +
+      (meldung ? '<div class="hint wn" style="margin-bottom:8px">' + esc(meldung) + '</div>' : '') + '<table class="t"><thead><tr><th class="l">Kostenart</th><th>Budget ' + BUDJAHR + '</th><th>Ausgegeben</th><th>Zugesagt</th><th>Verfügbar</th><th>Hochrechnung</th></tr></thead><tbody>' +
       Object.keys(b.sub).map((ka) => { const c = zelle(b, ka); return '<tr><td class="l">' + KA()[ka] + '</td><td>' + (darfEdit ? '<input class="eingabe zahl' + (geaendert(ka) ? ' man' : '') + '" data-bsub="' + b.id + '" data-ka="' + ka + '" value="' + nf0.format(c.jahr) + '" aria-label="Budget ' + KA()[ka] + '" style="width:110px;text-align:right">' : eur(c.jahr)) + '</td>' + bz('aus', { b: b.id, ka }, eur(c.aus)) + bz('zu', { b: b.id, ka }, c.zu ? eur(c.zu) : '–') + bz('frei', { b: b.id, ka }, eur(c.frei), c.frei < 0 ? 'neg' : '') + bz('hr', { b: b.id, ka }, p1(c.jahr ? c.hr / c.jahr * 100 : 0)) + '</tr>'; }).join('') + '</tbody></table>' +
       '<h2 style="font-size:13px;margin:18px 0 8px">Zugesagt, noch nicht gebucht</h2>' + (z.posten.length ? '<table class="t"><thead><tr><th class="l">Nr.</th><th class="l">Bezeichnung</th><th class="l">Quelle</th><th>Betrag</th></tr></thead><tbody>' + z.posten.map((p) => '<tr><td class="l">' + p.nr + '</td><td class="l">' + esc(p.text) + '<div class="small">' + esc(p.lieferant) + '</div></td><td class="l small">' + p.quelle + '</td><td>' + eur(p.betrag) + '</td></tr>').join('') + '</tbody></table>' : '<p class="small">Keine offenen Bestellungen, Freigaben oder Rechnungen.</p>') +
       '<h2 style="font-size:13px;margin:18px 0 8px">Anfragen</h2>' + (BS().anfragen.filter((a) => a.budget === b.id).length ? '<table class="t"><tbody>' + BS().anfragen.filter((a) => a.budget === b.id).map((a) => '<tr><td class="l">' + a.id + '</td><td class="l">' + esc(a.text) + '</td><td>' + eur(a.betrag) + '</td><td class="l"><span class="badge ' + { offen: 'gb', freigegeben: 'gr', abgelehnt: 'rt' }[status(a)] + '">' + status(a) + '</span></td></tr>').join('') + '</tbody></table>' : '<p class="small">Keine Anfragen.</p>') +
@@ -1660,12 +1975,12 @@
     };
     return { dateien, lies };
   }
-  async function xlsxZeilen(buf) {
+  async function xlsxZeilen(buf, blattMuster) {
     const z = await zipLesen(buf), xml = (t) => new DOMParser().parseFromString(t || '<x/>', 'application/xml');
     const wb = xml(await z.lies('xl/workbook.xml')), rels = xml(await z.lies('xl/_rels/workbook.xml.rels'));
     const blaetter = [...wb.getElementsByTagName('sheet')];
     if (!blaetter.length) throw new Error('In der Datei wurde kein Tabellenblatt gefunden.');
-    const bl = blaetter.find((s) => /^obligo$/i.test(s.getAttribute('name'))) || blaetter.find((s) => !/anleitung|hinweis|liste/i.test(s.getAttribute('name'))) || blaetter[0];
+    const bl = blaetter.find((s) => (blattMuster || /^obligo$/i).test(s.getAttribute('name'))) || blaetter.find((s) => !/anleitung|hinweis|liste/i.test(s.getAttribute('name'))) || blaetter[0];
     const rid = bl.getAttribute('r:id') || bl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
     const rel = [...rels.getElementsByTagName('Relationship')].find((r) => r.getAttribute('Id') === rid);
     const ziel = rel ? rel.getAttribute('Target').replace(/^\/?xl\//, '').replace(/^\//, '') : 'worksheets/sheet1.xml';
@@ -1871,10 +2186,6 @@
   }
 
   // ---------- Budgets ----------
-  function budHist(id, ka, alt, neu) {
-    BS().hist = BS().hist || [];
-    BS().hist.push({ zeit: jetzt(), wer: (LIVE() || ich()).name, id, ka, alt, neu });
-  }
   function bhkDrawer(ids, ka, f, mm) {
     const bs = ids.split(',').filter(Boolean).map(budget), zs = bs.map((b) => (ka ? zelle(b, ka) : budZ(b))), z = summe(zs);
     const name = bs.length === 1 ? bs[0].code + ' · ' + esc(bs[0].name) : bs.length + ' Budgets';
@@ -1887,17 +2198,19 @@
       return null;
     };
     if (f === 'jahr') {
-      const z1 = teil('jahr');
-      let vor = '', nach = '';
-      if (!z1) {
-        const b = bs[0], start = BD().find((x) => x.id === b.id).sub[ka] || 0, hist = (BS().hist || []).filter((h) => h.id === b.id && h.ka === ka);
-        nach = '<h2 style="font-size:13px;margin:18px 0 8px">Verlauf</h2><table class="t"><thead><tr><th class="l">Zeitpunkt</th><th class="l">Wer</th><th class="l">Vorgang</th><th>Budget</th></tr></thead><tbody>' +
-          '<tr><td class="l">15.12.2025</td><td class="l">Thomas Krämer</td><td class="l">Übernommen aus Plan „Budget 2026“ (freigegeben)</td><td>' + eur(start) + '</td></tr>' +
-          hist.map((h) => '<tr><td class="l">' + h.zeit + '</td><td class="l">' + esc(h.wer) + '</td><td class="l">geändert von ' + eur(h.alt) + '</td><td>' + eur(h.neu) + '</td></tr>').join('') + '</tbody></table>' +
+      const z1 = teil('jahr'), g = grundPlan(BUDJAHR);
+      let zeilen = z1, nach = '';
+      if (!z1 && g) {
+        const b = bs[0], x = (b.planW || {})[ka] || { keys: [] }, vals = ganzMitRest(x.keys.map((k) => sum(g.z[k].w)), z.jahr);
+        zeilen = x.keys.map((k, n) => ({ zellen: ['Konto ' + g.z[k].konto + ' · ' + esc(zeilenText(g.z[k])), eur(vals[n])], act: attr({ act: 'phk', p: g.id, e: 'r', id: k, j: 'jahr' }) }));
+        const l = g.verlauf.filter((v) => (v.bud && v.bud.b === b.id && v.bud.ka === ka) || (v.keys || []).some((k) => x.keys.includes(k)));
+        nach = '<h2 style="font-size:13px;margin:18px 0 8px">Verlauf</h2>' + (l.length ? '<table class="t"><thead><tr><th class="l">Zeitpunkt</th><th class="l">Wer</th><th class="l">Vorgang</th></tr></thead><tbody>' +
+          l.map((v) => '<tr><td class="l small">' + v.am + '</td><td class="l">' + esc(v.wer) + '</td><td class="l" style="white-space:normal">' + esc(v.text) + (v.grund ? '<div class="small">Grund: ' + esc(v.grund) + '</div>' : '') + '</td></tr>').join('') + '</tbody></table>'
+          : '<p class="small">Unverändert seit dem Anlegen des Plans „' + esc(g.titel) + '“ (' + esc(g.erstellt.am.slice(0, 10)) + (g.frei ? ', freigegeben ' + esc(g.frei.am.slice(0, 10)) + ' von ' + esc(g.frei.wer) : '') + ').</p>') +
           '<h2 style="font-size:13px;margin:18px 0 8px">Verteilung auf die Monate</h2><table class="t"><thead><tr><th class="l">Monat</th><th>Plan</th></tr></thead><tbody>' + z.plan.map((p, m) => '<tr><td class="l">' + mon(m) + '</td><td>' + eur(p) + '</td></tr>').join('') + '</tbody></table>';
       }
-      return hkDrawer('Budget 2026', sub, { formel: '<b>Budget 2026</b> = ' + (z1 ? 'Summe der ' + (bs.length > 1 ? 'Budgets' : 'Unterbudgets je Kostenart') : 'Wert aus dem freigegebenen Plan, ggf. geändert'), zeilen: z1, summe: z.jahr, summeLabel: 'Budget 2026', nach,
-        quelle: 'Plan „Budget 2026“ je ' + BA('kst') + ' bzw. ' + BA('proj') + ' und Kostenart; Änderungen im Budget-Detail werden mit Zeitpunkt und Person festgehalten.' });
+      return hkDrawer('Budget ' + BUDJAHR, sub, { formel: '<b>Budget ' + BUDJAHR + '</b> = ' + (z1 ? 'Summe der ' + (bs.length > 1 ? 'Budgets' : 'Unterbudgets je Kostenart') : 'Planwerte der KOST-Zeilen im Plan „' + esc(gTitel(BUDJAHR)) + '“ (Budget = Plan)'), zeilen, summe: z.jahr, summeLabel: 'Budget ' + BUDJAHR, nach, leer: 'Im Plan gibt es für diese Kostenart keine KOST-Zeile.',
+        quelle: 'Plan „' + esc(gTitel(BUDJAHR)) + '“ in Delta' + (g ? ' · ' + esc(pStatusText(g)) : '') + ' · KOST-Zeilen je ' + BA('kst') + ' bzw. ' + BA('proj') + ', Kostenart über das Konto. Budgetänderungen schreiben in den Plan und stehen in dessen Verlauf.' });
     }
     if (f === 'buch') {
       const m = +mm, ist = z.ist[m], titel = 'Buchungen ' + mon(m);
@@ -1927,8 +2240,8 @@
     }
     if (f === 'frei') {
       const a = (feld) => attr({ act: 'bhk', f: feld, b: ids, ka: ka || '' });
-      return hkDrawer('Verfügbar', sub, { formel: '<b>Verfügbar</b> = Budget 2026 − Ausgegeben − Zugesagt',
-        zeilen: [{ zellen: ['Budget 2026', eur(z.jahr)], act: a('jahr') }, { zellen: ['− Ausgegeben', eur(-z.aus)], act: a('aus') }, { zellen: ['− Zugesagt', eur(-z.zu)], act: a('zu') }],
+      return hkDrawer('Verfügbar', sub, { formel: '<b>Verfügbar</b> = Budget ' + BUDJAHR + ' − Ausgegeben − Zugesagt',
+        zeilen: [{ zellen: ['Budget ' + BUDJAHR, eur(z.jahr)], act: a('jahr') }, { zellen: ['− Ausgegeben', eur(-z.aus)], act: a('aus') }, { zellen: ['− Zugesagt', eur(-z.zu)], act: a('zu') }],
         summe: z.frei, summeLabel: '= Verfügbar', quelle: 'Rechnung aus den drei Werten darüber; jeder lässt sich weiter aufklappen.' });
     }
     if (f === 'hr') {
@@ -1939,7 +2252,7 @@
       });
       return hkDrawer('Hochrechnung Jahresende', sub, { formel: '<b>Hochrechnung</b> = Ausgegeben + für jeden Restmonat der höhere Wert aus Plan und Zusagen · ' + eur(z.hr) + ' = ' + p1(z.jahr ? z.hr / z.jahr * 100 : 0) + ' des Budgets (' + eur(z.jahr) + ')',
         kopf: ['Bestandteil', 'Plan', 'Zusagen', 'angesetzt'], zeilen, summe: z.hr, summeLabel: 'Hochrechnung',
-        quelle: 'Ausgegeben aus der SuSa, Plan aus „Budget 2026“, Zusagen aus Bestellungen, Freigaben und Obligo. Status: unter ' + BS().regeln.warn + ' % im Rahmen, ab ' + BS().regeln.warn + ' % knapp, über ' + BS().regeln.grenze + ' % überschreitet.' });
+        quelle: 'Ausgegeben aus der SuSa, Plan aus „' + esc(gTitel(BUDJAHR)) + '“, Zusagen aus Bestellungen, Freigaben und Obligo. Status: unter ' + BS().regeln.warn + ' % im Rahmen, ab ' + BS().regeln.warn + ' % knapp, über ' + BS().regeln.grenze + ' % überschreitet.' });
     }
   }
 
@@ -2973,7 +3286,7 @@
     else if (id === 'roh' || id === 'mat') { const r = id === 'roh', zeilen = [];
       (r ? [[i, 'ist', mo(i)], [i - 12, 'ist', mo(i - 12)]] : [[i, 'ist', 'Ist'], [i, 'plan', 'Plan']]).forEach(([j, art, l]) => { zeilen.push({ zellen: [(r ? 'Rohertrag ' : 'Materialaufwand ') + mo(j - 2) + ' – ' + mo(j) + ' ' + (r ? '' : l), eur(W3(r ? 'roh' : 'mat', j, art))] }, { zellen: ['Gesamtleistung ' + mo(j - 2) + ' – ' + mo(j) + ' ' + (r ? '' : l), eur(W3('gl', j, art))] }, { zellen: ['= ' + (r ? 'Rohertragsmarge ' + l : 'Materialquote ' + l), p1(r ? rohW(j) : matW(j, art))], cls: 's' }); });
       zeilen.push({ zellen: ['Veränderung', sg(k.wert, nf1.format) + ' Prozentpunkte'], cls: 'k' });
-      o = { formel: r ? '<b>Rohertragsmarge</b> = Rohertrag / Gesamtleistung × 100, letzte drei Monate gegen denselben Zeitraum im Vorjahr' : '<b>Materialquote</b> = Materialaufwand / Gesamtleistung × 100, letzte drei Monate gegen Plan', zeilen, quelle: 'BWA aus der Summen- und Saldenliste' + (r ? '' : ', Plan aus „Budget 2026“') + '.' }; link = '#/bwa'; }
+      o = { formel: r ? '<b>Rohertragsmarge</b> = Rohertrag / Gesamtleistung × 100, letzte drei Monate gegen denselben Zeitraum im Vorjahr' : '<b>Materialquote</b> = Materialaufwand / Gesamtleistung × 100, letzte drei Monate gegen Plan', zeilen, quelle: 'BWA aus der Summen- und Saldenliste' + (r ? '' : ', Plan aus „' + esc(gTitel(BUDJAHR)) + '“') + '.' }; link = '#/bwa'; }
     else if (id === 'erg') { const ms = []; for (let j = i - 11; j <= i; j++) ms.push(j); o = { formel: '<b>Ergebnis der letzten 12 Monate</b> = Summe der Monatsergebnisse nach Steuern (rollierend, glättet die Saison). Rot, wenn negativ und schlechter als vor drei Monaten (' + eur(W12('jue', i - 3)) + ').', zeilen: ms.map((j) => ({ zellen: [M[j].lang, eur(bwaW('jue', j, 'ist'))] })), summe: W12('jue', i), summeLabel: '= Ergebnis 12 Monate', quelle: 'BWA aus der Summen- und Saldenliste.' }; link = '#/bwa'; }
     else if (id === 'top1') { const tk = topKunden(); o = tk ? { formel: '<b>Anteil größter Kunde</b> = Umsatz des größten Kunden / Umsatz gesamt, Januar bis ' + M[i].lang + (tk.alle.some((x) => x.sammel) ? '. Sammelkonten (Kasse, Karten, Zahlungsdienste, „Sammel“) zählen zum Umsatz, aber nicht als einzelner Kunde.' : ''), kopf: ['Kunde', 'Anteil', 'Umsatz'], zeilen: tk.alle.map((x, n) => ({ zellen: [esc(x.p) + (x.sammel ? '<div class="small">Sammelkonto, kein einzelner Kunde</div>' : ''), p1(x.a), eur(tk.gerundet[n])], act: 'data-act="partner" data-p="' + esc(x.p) + '"' })), summe: Math.round(tk.ges), summeLabel: 'Umsatz gesamt', fmt: eur, quelle: 'Einzelbuchungen der Erlöskonten.' } : { formel: 'Nicht verfügbar: Für diesen Mandanten sind keine Einzelbuchungen importiert. Delta schätzt den Wert nicht.', zeilen: [] }; }
     else if (id === 'reich') { const ab = auftragsbestand(), mu = W3('ums', i) / 3; o = { formel: '<b>Auftragsreichweite</b> = offener Auftragsbestand / Umsatz je Woche (Durchschnitt der letzten drei Monate: ' + eur(mu / 4.33) + ')', kopf: ['Kunde', 'Auftragsbestand'], zeilen: ab.liste.map(([p, v]) => ({ zellen: [esc(p), eur(v)] })), summe: ab.summe, summeLabel: '= Auftragsbestand (' + nf1.format(k.wert) + ' Wochen)', quelle: 'Auftragsbestand aus der ERP-Vorlage (Musterdaten), Umsatz aus der BWA.' }; }
@@ -3100,7 +3413,7 @@
   }
   function hockeyDrawer() {
     const h = hockey();
-    hkDrawer('EBITDA je Quartal', 'Ist und Plan', { kopf: ['Quartal', 'EBITDA', 'Gesamtleistung', 'Marge'], zeilen: h.ist.map((x) => ({ zellen: [x.l + ' Ist', eur(x.e), eur(x.g), p1(x.e / x.g * 100)] })).concat(h.plan.map((x) => ({ zellen: [x.l + ' Plan', eur(x.e), eur(x.g), p1(x.e / x.g * 100)], cls: 'fc' }))), quelle: 'Ist aus der BWA, Plan aus „Budget 2026“ bzw. Planung 2027. Plausibilitätscheck: Was dreht die Kurve, und ist es belegt?' });
+    hkDrawer('EBITDA je Quartal', 'Ist und Plan', { kopf: ['Quartal', 'EBITDA', 'Gesamtleistung', 'Marge'], zeilen: h.ist.map((x) => ({ zellen: [x.l + ' Ist', eur(x.e), eur(x.g), p1(x.e / x.g * 100)] })).concat(h.plan.map((x) => ({ zellen: [x.l + ' Plan', eur(x.e), eur(x.g), p1(x.e / x.g * 100)], cls: 'fc' }))), quelle: 'Ist aus der BWA, Plan aus „' + esc(gTitel(BUDJAHR)) + '“ bzw. Planung 2027. Plausibilitätscheck: Was dreht die Kurve, und ist es belegt?' });
   }
   function rhkDrawer(ds) {
     const t = ds.t;
@@ -3482,29 +3795,56 @@
     if (a === 'fav') { e.stopPropagation(); favs()[el.dataset.id] = !favs()[el.dataset.id]; render(); return; }
     if (a === 'erledigt') { S.erledigt[el.dataset.v] = true; render(); return; }
     if (a === 'kat') { const t = data().transaktionen.find((x) => x.id === el.dataset.id); t.unkat = false; render(); return; }
-    if (a === 'reset') { if (gesperrt()) return; S.man[S.plan] = {}; S.meta[S.plan] = {}; pLog('Alle manuellen Änderungen zurückgesetzt'); render(); return; }
+    if (a === 'reset') {
+      const p = aktPlan(); if (!planDarf(p)) return;
+      if (S.teil !== 'erg') { S.man[p.id] = {}; S.meta[p.id] = {}; pLog('Teilplan zurückgesetzt'); render(); return; }
+      const n = Object.keys(p.meta).length; if (!n) return;
+      Object.entries(p.meta).forEach(([mk, me]) => { const x = mk.lastIndexOf(':'), key = mk.slice(0, x); if (p.z[key]) p.z[key].w[+mk.slice(x + 1)] = me.von; });
+      const keys = [...new Set(Object.keys(p.meta).map((mk) => mk.slice(0, mk.lastIndexOf(':'))))];
+      p.meta = {}; pLogP(p, n + ' geänderte Werte auf den Stand beim Anlegen zurückgesetzt', { keys }); planGeaendert(); render(); return;
+    }
     if (a === 'pzeile') { S.pz = S.pz === el.dataset.k ? '' : el.dataset.k; render(); return; }
+    if ((a === 'pproz' || a === 'pvert') && /^[zkr]:/.test(S.pz)) {
+      const p = aktPlan(); if (!planDarf(p)) return;
+      const e2 = S.pz[0], id = S.pz.slice(2), [von, bis, txt] = pab(p), alt = Array.from({ length: 12 }, (_, j) => pWert(p, e2, id, j));
+      pSammel = [];
+      if (a === 'pproz') { const x = +el.dataset.v; for (let j = von; j <= bis; j++) pAendere(p, e2, id, j, alt[j] * (1 + x / 100)); if (pSammel.length) pLogP(p, pName(e2, id) + ' ' + txt + ' ' + (x > 0 ? '+' : '−') + Math.abs(x) + ' %', { keys: pSammel }); }
+      else {
+        const sai = PK().saison || D.SAISON, gew = el.dataset.v === 'gleich' ? alt.slice(von, bis + 1).map(() => 1) : sai.slice(von, bis + 1);
+        verteile(sum(alt.slice(von, bis + 1)), gew).forEach((v, x) => pAendere(p, e2, id, von + x, v));
+        if (pSammel.length) pLogP(p, pName(e2, id) + ' ' + txt + ': ' + (el.dataset.v === 'gleich' ? 'gleichmäßig' : 'nach Saisonkurve') + ' verteilt', { keys: pSammel });
+      }
+      pSammel = null; planGeaendert(); render(); return;
+    }
     if (a === 'pproz' || a === 'pvert') {
       if (gesperrt() || !S.pz || !ZEILEN[S.pz]) return;
-      const z = ZEILEN[S.pz], [von, bis, txt] = PAB[S.pab], key = S.pz;
+      const z = ZEILEN[S.pz], [von, bis, txt] = pab(aktPlan()), key = S.pz;
       const alt = z.werte.map((v, j) => zellWert(key, j));
       let neu;
-      if (a === 'pproz') { const p = +el.dataset.v; neu = alt.map((v, j) => (j >= von && j <= bis ? Math.round(v * (1 + p / 100)) : v)); pLog(z.name + ' ' + txt + ' ' + (p > 0 ? '+' : '−') + Math.abs(p) + ' %'); }
-      else { const ges = sum(alt), ss = sum(D.SAISON); neu = alt.map((v, j) => Math.round(el.dataset.v === 'gleich' ? ges / 12 : ges * D.SAISON[j] / ss)); pLog(z.name + ': Jahreswert ' + (el.dataset.v === 'gleich' ? 'gleichmäßig' : 'nach Saisonkurve') + ' verteilt'); }
+      if (a === 'pproz') { const x = +el.dataset.v; neu = alt.map((v, j) => (j >= von && j <= bis ? Math.round(v * (1 + x / 100)) : v)); pLog(z.name + ' ' + txt + ' ' + (x > 0 ? '+' : '−') + Math.abs(x) + ' %'); }
+      else { const ges = sum(alt.slice(von, bis + 1)), w = verteile(ges, el.dataset.v === 'gleich' ? alt.slice(von, bis + 1).map(() => 1) : D.SAISON.slice(von, bis + 1)); neu = alt.map((v, j) => (j >= von && j <= bis ? w[j - von] : v)); pLog(z.name + ' ' + txt + ': ' + (el.dataset.v === 'gleich' ? 'gleichmäßig' : 'nach Saisonkurve') + ' verteilt'); }
       neu.forEach((v, j) => { if (Math.round(v) !== Math.round(alt[j])) setzeZelle(key + ':' + j, v, z.werte[j], z.name); });
       render(); return;
     }
-    if (a === 'pfrei') { S.frei[S.plan] = true; pLog('Plan freigegeben und gesperrt'); render(); return; }
-    if (a === 'abglauf') { S.abglOffen = !S.abglOffen; render(); return; }
-    if (a === 'abglwahl') { S.abglWahl[el.dataset.k] = el.dataset.v; render(); return; }
-    if (a === 'abglok') {
-      if (gesperrt()) return;
-      const konf = Object.keys(MAN()).filter((mk) => META()[mk]).slice(0, 3);
-      const datei = konf.filter((mk) => S.abglWahl[mk] === 'datei');
-      datei.forEach((mk) => { delete MAN()[mk]; delete META()[mk]; });
-      S.abgl[S.plan] = true; S.abglOffen = false;
-      pLog('Abgleich Planungsdatei vom 28.11.2026: 11 Zellen übernommen, ' + datei.length + ' von ' + konf.length + ' angepassten Zellen aus der Datei');
-      render(); return;
+    if (a === 'pfrei') { const p = aktPlan(); if (permR('planung') !== 2 || p.status === 'frei') return; p.status = 'frei'; p.frei = { wer: ich().name, am: jetzt() }; pLogP(p, 'Plan freigegeben und gesperrt'); protokoll('Plan „' + p.titel + '“ freigegeben'); planGeaendert(); render(); return; }
+    if (a === 'pgrund') {
+      const p = aktPlan(); if (permR('planung') !== 2 || p.szen !== 'haupt' || p.grund) return;
+      PLAENE().filter((x) => x.jahr === p.jahr && x.grund).forEach((x) => { x.grund = false; pLogP(x, 'Nicht mehr Grundlage ' + p.jahr + ', ersetzt durch „' + p.titel + '“'); });
+      p.grund = true; pLogP(p, 'Als Grundlage ' + p.jahr + ' verwendet'); protokoll('Plan „' + p.titel + '“ ist Grundlage ' + p.jahr); planGeaendert(); render(); return;
+    }
+    if (a === 'pneu') { S.pneu = null; return planNeuDrawer(); }
+    if (a === 'pnanlegen') return planAnlegen();
+    if (a === 'pexport') return planExportDrawer();
+    if (a === 'pexp') return planExport(el.dataset.f);
+    if (a === 'phk') return hkZeigen(() => planHk(el.dataset.e, el.dataset.id, el.dataset.j, el.dataset.p), !!el.closest('#drawer'));
+    if (a === 'pkostneu') {
+      const p = aktPlan(); if (!planDarf(p)) return;
+      const f = el.dataset.f, wert = (x) => (document.getElementById(f + '-' + x) || {}).value || '';
+      const k1 = ziffern(wert('k1')), k2 = ziffern(wert('k2')), konto = el.dataset.konto || wert('konto');
+      if (!konto || !(k1 || k2)) { const x = document.getElementById(f + '-k1'); if (x) { x.focus(); x.classList.add('fehlt'); } return; }
+      const key = zk(konto, k1, k2);
+      if (!p.z[key]) { p.z[key] = Object.assign({ konto, k1, k2, w: nullen() }, +konto < 1000 ? { inv: 1 } : {}); pLogP(p, konto + ' · ' + zeilenText(p.z[key]) + ': Zeile angelegt', { keys: [key] }); planGeaendert(); }
+      S.planOpen['k:' + konto] = true; S.pz = 'r:' + key; render(); return;
     }
     if (a === 'kommentar') {
       const t = (document.getElementById('kom-txt').value || '').trim(); if (!t) return;
@@ -3516,9 +3856,31 @@
   document.addEventListener('change', (e) => {
     const el = e.target;
     if (el.dataset.oblfile) { if (el.files && el.files[0]) oblDateiLesen(el.files[0]); return; }
+    if (el.dataset.pc) {
+      const p = aktPlan(); if (!planDarf(p)) { render(); return; }
+      const v = zahlAus(el.value), e2 = el.dataset.pc, id = el.dataset.id, j = +el.dataset.j; if (v == null) { render(); return; }
+      const alt = pWert(p, e2, id, j); pSammel = []; pAendere(p, e2, id, j, v);
+      if (pSammel.length) { pLogP(p, pName(e2, id) + ' · ' + M[pI0(p.jahr) + j].kurz + ': ' + z0(alt) + ' → ' + z0(v), { keys: pSammel }); planGeaendert(); }
+      pSammel = null; render(); return;
+    }
+    if (el.dataset.pnf) { const f = pnStand(), t = document.getElementById('pn-titel'); if (t) f.titel = t.value; ['ums', 'kost'].forEach((k) => { const x = document.getElementById('pn-' + k); if (x) f[k] = x.value; }); f[el.dataset.pnf] = el.value; return planNeuDrawer(); }
+    if (el.dataset.pnfile) { if (el.files && el.files[0]) pnExcelLesen(el.files[0]); return; }
     if (el.dataset.brchg) { BS().regeln[el.dataset.brchg] = isNaN(+el.value) ? el.value : +el.value; budSpeichern(); protokoll('Budgetregel ' + el.dataset.brchg + ' → ' + el.options[el.selectedIndex].text); render(); return; }
     if (el.dataset.bown) { const id = el.dataset.bown; (BS().edits[id] = BS().edits[id] || {}).owner = el.value; budSpeichern(); protokoll('Budget ' + budget(id).code + ': Verantwortlich → ' + uName(el.value)); render(); budgetDrawer(id); return; }
-    if (el.dataset.bsub) { const id = el.dataset.bsub, v = zahlAus(el.value); if (v == null) return; budHist(id, el.dataset.ka, zelle(budget(id), el.dataset.ka).jahr, v); const e2 = (BS().edits[id] = BS().edits[id] || {}); (e2.sub = e2.sub || {})[el.dataset.ka] = v; budSpeichern(); protokoll('Budget ' + budget(id).code + ' ' + KA()[el.dataset.ka] + ' → ' + eur(v)); render(); budgetDrawer(id); return; }
+    if (el.dataset.bsub) {
+      const id = el.dataset.bsub, ka = el.dataset.ka, v = zahlAus(el.value), g = grundPlan(BUDJAHR), grund = ((document.getElementById('bud-grund') || {}).value || '').trim();
+      if (v == null || v < 0 || !g) { budgetDrawer(id); return; }
+      if (g.status === 'frei' && !grund) { budgetDrawer(id, 'Der Plan „' + g.titel + '“ ist freigegeben. Bitte zuerst den Grund der Budgetänderung eintragen, dann den Betrag.'); return; }
+      const b = budget(id), alt = zelle(b, ka).jahr; if (Math.round(alt * 100) === Math.round(v * 100)) return;
+      let keys = ((b.planW || {})[ka] || {}).keys || [];
+      if (!keys.length) { const konto = kaKonto(ka), k1 = b.art === 'kst' ? ziffern(b.code) : ziffern(b.kost1), k2 = b.art === 'proj' ? ziffern(b.code) : '', key = zk(konto, k1, k2); g.z[key] = g.z[key] || Object.assign({ konto, k1, k2, w: nullen() }, +konto < 1000 ? { inv: 1 } : {}); keys = [key]; }
+      // Budget = Plan: neuer Jahreswert auf die KOST-Zeilen im Verhältnis ihrer Jahreswerte, je Zeile im Verhältnis ihrer Monate
+      const jw = keys.map((k) => sum(g.z[k].w)), teile = verteile(v, jw.some((x) => x) ? jw : keys.map(() => 1));
+      pSammel = [];
+      keys.forEach((k, n) => { const z = g.z[k]; verteile(teile[n], z.w.some((x) => x) ? z.w : b.w || Array(12).fill(1)).forEach((x, j) => pSetze(g, k, j, x)); });
+      pLogP(g, 'Budget ' + b.code + ' · ' + KA()[ka] + ': ' + eur(alt) + ' → ' + eur(v) + (g.status === 'frei' ? ' (nach Freigabe)' : ''), Object.assign({ keys: pSammel, bud: { b: id, ka } }, grund ? { grund } : {}));
+      pSammel = null; planGeaendert(); protokoll('Budget ' + b.code + ' ' + KA()[ka] + ' → ' + eur(v) + (grund ? ' (' + grund + ')' : '')); render(); budgetDrawer(id); return;
+    }
     if (el.dataset.zchg || el.dataset.zfchg) {
       const m = S.mandant, u = el.dataset.u, b = U.benutzer.find((x) => x.id === u), flagArt = !!el.dataset.zfchg, f = el.dataset.zchg || el.dataset.zfchg;
       const ziel = flagArt ? (U.zflags = U.zflags || {}) : (U.zugriff = U.zugriff || {});

@@ -64,3 +64,5 @@ Ausprobieren
 - Frühwarnung → Rückstände: Verzug in Tagen je Fall (fällig, bezahlt, offen); Schwellen je Mandant einstellbar.
 - Budgets und Freigaben je Branchenpaket: Musterbudgets für Metallbau, Profiltechnik, Sport und Outdoor (Einkaufslimit je Warengruppe), Heimtextil Online und Haustechnik (Baustellen); Kostenarten und Bezeichnungen von KOST1/KOST2 aus dem Paket, Daten in assets/budgetdaten.js.
 - Neue Rolle „Bereichsleitung“ (wie Fertigungsleitung, branchenneutral) mit Musterbenutzern je Mandant.
+- Pläne und Szenarien: Delta ist für die Planung führend. Ergebnisplan je BWA-Zeile, ▸ Konten, ▸ KOST-Zeilen; Zellen direkt ändern (bronze, mit Verlauf), Klick auf Jahreswert oder Summe zeigt die Herkunft. Neuer Plan aus Hochrechnung, Kopie, Excel-Vorlage (einmalig) oder leer; „Als Grundlage verwenden“; Planwerte exportieren (CSV/Excel) für DATEV oder Agenda.
+- Budget = Plan: Budgets sind die KOST-Zeilen der Grundlage; Budgetänderung im Budget-Detail schreibt in den Plan, nach Freigabe nur mit Grund.

@@ -5,7 +5,8 @@ set client_min_messages = notice;
 insert into delta.konten (mandant_id, nr, name, bwa_position, kostenart) values
   ('00000000-0000-0000-0000-0000000000a1', '6000', 'Löhne', 'personal', null),
   ('00000000-0000-0000-0000-0000000000a1', '6325', 'Gas, Strom, Wasser', 'sonstige', 'energie'),
-  ('00000000-0000-0000-0000-0000000000a1', '6600', 'Werbekosten', 'sonstige', 'mark');
+  ('00000000-0000-0000-0000-0000000000a1', '6600', 'Werbekosten', 'sonstige', 'mark')
+on conflict do nothing;                                -- 6600 steht seit der Planung in Delta schon in den Musterdaten
 insert into delta.buchungen (mandant_id, datum, beleg, konto, gegenkonto, text, partner, kost1, kost2, betrag) values
   ('00000000-0000-0000-0000-0000000000a1', '2026-10-31', 'LO-10', '6000', '3720', 'Löhne Oktober Dreherei', null, '100', null, 61000),
   ('00000000-0000-0000-0000-0000000000a1', '2026-10-15', 'ER-26-4414', '6325', '75758', 'Strom Abschlag', 'Stadtwerke Lennestadt', '100', null, 2370.09),

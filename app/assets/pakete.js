@@ -96,7 +96,7 @@
     name: 'Fertigung Metall', kurz: 'Fertigung',
     // Budgets: Bezeichnungen von KOST1/KOST2, Kostenarten [Name, Sachkonto, Kategorie der Liquiditätsplanung]
     budget: { kst: ['Kostenstelle', 'Kostenstellen'], proj: ['Projekt', 'Projekte'],
-      ka: { mat: ['Material und Zukaufteile', '5100', 'lieferanten'], fremd: ['Fremdleistungen', '5900', 'lieferanten'], inst: ['Instandhaltung und Werkzeuge', '6450'], energie: ['Energie', '5190'], it: ['IT und Software', '6300'], reise: ['Reisen und Fahrzeuge', '6300'], mark: ['Marketing und Messen', '6600'], sonst: ['Sonstige Sachkosten', '6300'], invest: ['Investitionen', '0440', 'invest'] } },
+      ka: { mat: ['Material und Zukaufteile', '5100', 'lieferanten'], fremd: ['Fremdleistungen', '5900', 'lieferanten'], inst: ['Instandhaltung und Werkzeuge', '6450'], energie: ['Energie', '5190'], it: ['IT und Software', '6495'], reise: ['Reisen und Fahrzeuge', '6650'], mark: ['Marketing und Messen', '6600'], sonst: ['Sonstige Sachkosten', '6300'], invest: ['Investitionen', '0440', 'invest'] } },
     gruppe: ['Fertigung', 'Wo begrenzt der Betrieb Ergebnis und Lieferfähigkeit?'],
     quelle: 'Betriebsdaten aus ERP-Abfrage 12 und BDE', vorlage: 'Delta-Importvorlage-Betriebsdaten.xlsx',
     dimensionen: { fb: { name: 'Fertigungsbereich', werte: ['Laserzuschnitt', 'Stanzen und Biegen', 'Schweißerei', 'Montage'] } },
@@ -143,7 +143,7 @@
   PAKETE.weiter = {
     name: 'Weiterverarbeitung', kurz: 'Weiterverarbeitung',
     budget: { kst: ['Kostenstelle', 'Kostenstellen'], proj: ['Projekt', 'Projekte'],
-      ka: { vormat: ['Vormaterial', '5100', 'lieferanten'], fremd: ['Fremdbearbeitung (Eloxal, Pulver)', '5900', 'lieferanten'], bezug: ['Bezugsnebenkosten', '5800', 'lieferanten'], energie: ['Energie', '5190'], inst: ['Instandhaltung und Werkzeuge', '6450'], fracht: ['Ausgangsfrachten', '6740'], mark: ['Marketing und Messen', '6600'], reise: ['Reisen und Fahrzeuge', '6500'], it: ['IT und Software', '6300'], beratung: ['Beratung und Zertifizierung', '6825'], sonst: ['Sonstige Sachkosten', '6300'], invest: ['Investitionen', '0440', 'invest'] } },
+      ka: { vormat: ['Vormaterial', '5100', 'lieferanten'], fremd: ['Fremdbearbeitung (Eloxal, Pulver)', '5900', 'lieferanten'], bezug: ['Bezugsnebenkosten', '5800', 'lieferanten'], energie: ['Energie', '5190'], inst: ['Instandhaltung und Werkzeuge', '6450'], fracht: ['Ausgangsfrachten', '6740'], mark: ['Marketing und Messen', '6600'], reise: ['Reisen und Fahrzeuge', '6500'], it: ['IT und Software', '6495'], beratung: ['Beratung und Zertifizierung', '6825'], sonst: ['Sonstige Sachkosten', '6300'], invest: ['Investitionen', '0440', 'invest'] } },
     gruppe: ['Bearbeitung und Einkauf', 'Bleibt genug Wertschöpfung zwischen Einkaufspreis und Verkaufspreis?'],
     quelle: 'Einkaufs-, Bestands- und Auftragsdaten aus dem ERP', vorlage: 'Delta-Importvorlage-Betriebsdaten.xlsx',
     dimensionen: { mg: { name: 'Materialgruppe', werte: ['Aluminiumprofile', 'Stahlrohre', 'Bleche', 'Zukaufteile'] } },
@@ -248,7 +248,7 @@
     // Budgets: KOST1 = Filialen und Zentrale, KOST2 = Warengruppe; das Budget einer Warengruppe ist das Einkaufslimit
     // (Planwareneinsatz des Jahres; frei = Limit abzüglich Wareneingang und offener Bestellungen)
     budget: { kst: ['Kostenstelle', 'Filialen und Zentrale'], proj: ['Warengruppe', 'Einkaufslimits je Warengruppe'],
-      ka: { ware: ['Wareneinkauf', '5200', 'lieferanten'], bezug: ['Bezugsnebenkosten', '5800', 'lieferanten'], mark: ['Werbung und Prospekte', '6600'], inst: ['Ladenbau und Instandhaltung', '6450'], energie: ['Strom, Gas, Wasser', '6325'], it: ['Kasse und IT', '6300'], sonst: ['Sonstige Sachkosten', '6300'] } },
+      ka: { ware: ['Wareneinkauf', '5200', 'lieferanten'], bezug: ['Bezugsnebenkosten', '5800', 'lieferanten'], mark: ['Werbung und Prospekte', '6600'], inst: ['Ladenbau und Instandhaltung', '6450'], energie: ['Strom, Gas, Wasser', '6325'], it: ['Kasse und IT', '6495'], sonst: ['Sonstige Sachkosten', '6300'] } },
     // Frühwarnung: welche Kennzahlen für die Branche gelten (Daten, kein Code je Mandant)
     risiko: {
       nichtAnwendbar: {
@@ -359,7 +359,7 @@
   PAKETE.ecom = {
     name: 'Handel E-Commerce', kurz: 'E-Commerce',
     budget: { kst: ['Bereich', 'Bereiche'], proj: ['Projekt', 'Projekte und Kampagnen'],
-      ka: { ware: ['Wareneinkauf', '5200', 'lieferanten'], bezug: ['Fracht und Zoll Einkauf', '5800', 'lieferanten'], werb: ['Werbung (Suchmaschinen, Social Media)', '6600'], markt: ['Marktplatzgebühren', '6770'], fracht: ['Versand', '6740'], retoure: ['Retouren', '6745'], verp: ['Verpackung', '6710'], it: ['Shop-Software und IT', '6300'], sonst: ['Sonstige Sachkosten', '6300'], software: ['Software (Investition)', '0135', 'invest'] } },
+      ka: { ware: ['Wareneinkauf', '5200', 'lieferanten'], bezug: ['Fracht und Zoll Einkauf', '5800', 'lieferanten'], werb: ['Werbung (Suchmaschinen, Social Media)', '6600'], markt: ['Marktplatzgebühren', '6770'], fracht: ['Versand', '6740'], retoure: ['Retouren', '6745'], verp: ['Verpackung', '6710'], it: ['Shop-Software und IT', '6495'], sonst: ['Sonstige Sachkosten', '6300'], software: ['Software (Investition)', '0135', 'invest'] } },
     risiko: {
       nichtAnwendbar: {
         top1: 'Im Onlinehandel bestellen viele einzelne Kunden. Zahlungsdienste (PayPal, Klarna, Kreditkarte) und Marktplatzauszahlungen sind keine Kunden; die Abhängigkeit von Marktplätzen steht im Risikoinventar.',
@@ -481,7 +481,7 @@
     name: 'Handwerk', kurz: 'Handwerk',
     // Budgets: KOST2 = Baustelle bzw. Auftrag; Subunternehmer rechnen bei Bauleistungen ohne Umsatzsteuer ab (§ 13b UStG)
     budget: { kst: ['Kostenstelle', 'Kostenstellen'], proj: ['Baustelle', 'Baustellen'],
-      ka: { mat: ['Material', '5100', 'lieferanten'], sub: ['Subunternehmer', '5900', 'lieferanten'], werkz: ['Werkzeuge und Geräte', '6450'], kfz: ['Fahrzeuge', '6500'], mark: ['Werbung', '6600'], it: ['IT und Software', '6300'], sonst: ['Sonstige Sachkosten', '6300'] } },
+      ka: { mat: ['Material', '5100', 'lieferanten'], sub: ['Subunternehmer', '5900', 'lieferanten'], werkz: ['Werkzeuge und Geräte', '6450'], kfz: ['Fahrzeuge', '6500'], mark: ['Werbung', '6600'], it: ['IT und Software', '6495'], sonst: ['Sonstige Sachkosten', '6300'] } },
     risiko: { sammel: ['(Sammel)'] },
     gruppe: ['Handwerk', 'Deckt die produktive Stunde ihre Kosten, und bleibt je Auftrag etwas übrig?'],
     quelle: 'Zeiterfassung und Auftragsdaten der Handwerkersoftware', vorlage: 'Delta-Importvorlage-Betriebsdaten.xlsx',
