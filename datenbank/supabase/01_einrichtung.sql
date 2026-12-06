@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Delta · Einrichtung auf Supabase (alles in einem Schritt)
 -- Im Supabase-Dashboard: SQL Editor → New query → diesen Inhalt einfügen → Run
--- Enthält: 1 mandanten und rechte, 2 grunddaten, 3 obligo, 4 anlagen, 5 risiko, 6 waehrung, 7 kost zuordnung, 8 budget buchungen, 9 ust liquiditaet rueckstaende. Keine Testdaten.
+-- Enthält: 1 mandanten und rechte, 2 grunddaten, 3 obligo, 4 anlagen, 5 risiko, 6 waehrung, 7 kost zuordnung, 8 budget buchungen, 9 ust liquiditaet rueckstaende, 10 rolle bereichsleitung. Keine Testdaten.
 -- Erzeugt aus datenbank/migrations/ mit supabase/erzeugen.sh – dort ändern, nicht hier.
 -- =====================================================================
 
@@ -1778,4 +1778,19 @@ do $$ declare r text; begin
     end if;
   end loop;
 end $$;
+
+-- >>> 20261206_10_rolle_bereichsleitung.sql
+-- Delta · Rolle „Bereichsleitung“ (06.12.2026)
+--
+-- Mit den Branchenpaketen verantworten nicht nur Fertigungsleitungen Budgets, sondern auch Filialleitung, Einkauf,
+-- Marketing, Logistik oder Bauleitung. Die neue Standardrolle hat dieselben Rechte wie die Fertigungsleitung
+-- (eigene Budgets bearbeiten, Obligo lesen, Betriebsdaten pflegen, keine Liquidität) und ist branchenneutral benannt.
+-- Rechte werden aus der Rolle „fert“ übernommen, damit spätere Funktionen (Risiko, Obligo …) dort schon gesetzt sind.
+
+insert into delta.rollen (id, name, beschreibung, rechte, flags, fest)
+select 'bereich', 'Bereichsleitung',
+       'Verantwortet die Budgets eines Bereichs (z. B. Filiale, Einkauf, Marketing, Bauleitung), sieht keine Liquidität',
+       r.rechte, r.flags, false
+from delta.rollen r where r.id = 'fert'
+on conflict (id) do nothing;  -- angepasste Rolle nicht überschreiben
 

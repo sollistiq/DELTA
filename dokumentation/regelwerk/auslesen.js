@@ -100,7 +100,7 @@ const ANSATZ = literal(rechteSeite('ANSATZ'));
 const ANSATZ_A = literal(rechteSeite('ANSATZ_A')), ANSATZ_P = literal(rechteSeite('ANSATZ_P'));
 const AUSSAGE = literal(rechteSeite('AUSSAGE'));
 const bew = ausschnittApp('bewerte').match(/abw < -(\d+(?:\.\d+)?) \? 'krit' : abw < -(\d+(?:\.\d+)?) \? 'warn'/);
-const budRegeln = APP.match(/regeln: \{ warn: (\d+), grenze: (\d+), stufe2: (\d+), ueber: '(\w+)', eskal: (\d+) \}/);
+const budRegeln = APP.match(/regeln: \{ warn: (\d+), grenze: (\d+), stufe2: (\d+), ueber: '(\w+)', eskal: (\d+)(?:, angebot: \d+)? \}/);
 if (!bew) fehler.push('Grenzen der Kennzahlen-Ampel (bewerte) nicht gefunden');
 if (!budRegeln) fehler.push('Vorgaben der Budgetregeln nicht gefunden');
 

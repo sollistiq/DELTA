@@ -93,6 +93,7 @@
       gf: rolle('Geschäftsführung Mandant', 'Sieht alles, plant mit, importiert nicht', [1, 1, 2, 1, 1, 1, 0, 0, 1], [1, 1, 0, 1, 1], false, { zugriffe: 1, finanzstatus: 2, vorschau: 2, risikoinventar: 2, befunde: 0 }),
       buha: rolle('Buchhaltung Mandant', 'Liefert Daten, pflegt Bankkategorien', [2, 1, 0, 0, 0, 1, 2, 0, 0], [1, 0, 0, 1, 0], false, { budgets: 2, obligo: 2, finanzstatus: 2, vorschau: 1 }),
       fert: rolle('Fertigungsleitung', 'Pflegt Betriebsdaten, sieht keine Liquidität', [0, 0, 0, 0, 2, 1, 0, 0, 0], [0, 0, 0, 0, 0], false, { dashboards: 0, budgets: 2, obligo: 1 }),
+      bereich: rolle('Bereichsleitung', 'Verantwortet die Budgets eines Bereichs (z. B. Filiale, Einkauf, Marketing, Bauleitung), sieht keine Liquidität', [0, 0, 0, 0, 2, 1, 0, 0, 0], [0, 0, 0, 0, 0], false, { dashboards: 0, budgets: 2, obligo: 1 }),
       bank: rolle('Bank (Firmenkundenberater)', 'Liest Berichte und Kennzahlen, keine Einzelbuchungen', [1, 1, 0, 0, 0, 1, 0, 0, 1], [0, 0, 0, 1, 0], false, { transaktionen: 0, erwartet: 0, budgets: 0, obligo: 0, finanzstatus: 0, risikoinventar: 0, befunde: 0 })
     },
     benutzer: [
@@ -102,7 +103,18 @@
       { id: 'u4', name: 'Sabine Hesse', mail: 'buchhaltung@musterfirma-metallbau.de', rolle: 'buha', mandanten: ['mm'], status: 'aktiv', mfa: false, zuletzt: '27.11.2026 10:33' },
       { id: 'u5', name: 'Marco Schulte', mail: 'fertigung@musterfirma-metallbau.de', rolle: 'fert', mandanten: ['mm'], status: 'aktiv', mfa: false, zuletzt: '24.11.2026 06:58' },
       { id: 'u6', name: 'Firmenkundenberater Sparkasse', mail: 'firmenkunden@sparkasse-muster.de', rolle: 'bank', mandanten: ['mm'], status: 'eingeladen', mfa: false, zuletzt: '–' },
-      { id: 'u7', name: 'Nadine Arndt', mail: 'n.arndt@stanztechnik-muster.de', rolle: 'gf', mandanten: ['ms'], status: 'deaktiviert', mfa: false, zuletzt: '02.09.2026 11:20' }
+      { id: 'u7', name: 'Nadine Arndt', mail: 'n.arndt@stanztechnik-muster.de', rolle: 'gf', mandanten: ['ms'], status: 'deaktiviert', mfa: false, zuletzt: '02.09.2026 11:20' },
+      { id: 'u8', name: 'Andreas Brüggemann', mail: 'gf@muster-profiltechnik.de', rolle: 'gf', mandanten: ['mp'], status: 'aktiv', mfa: true, zuletzt: '01.12.2026 18:20' },
+      { id: 'u9', name: 'Kerstin Hoffmann', mail: 'einkauf@muster-profiltechnik.de', rolle: 'bereich', mandanten: ['mp'], status: 'aktiv', mfa: false, zuletzt: '02.12.2026 09:21' },
+      { id: 'u10', name: 'Ralf Steinhoff', mail: 'fertigung@muster-profiltechnik.de', rolle: 'fert', mandanten: ['mp'], status: 'aktiv', mfa: false, zuletzt: '01.12.2026 15:12' },
+      { id: 'u11', name: 'Martina Schnettler', mail: 'gf@muster-sport-outdoor.de', rolle: 'gf', mandanten: ['mh'], status: 'aktiv', mfa: true, zuletzt: '02.12.2026 08:47' },
+      { id: 'u12', name: 'Jonas Kemper', mail: 'einkauf@muster-sport-outdoor.de', rolle: 'bereich', mandanten: ['mh'], status: 'aktiv', mfa: false, zuletzt: '01.12.2026 10:16' },
+      { id: 'u13', name: 'Melanie Kaiser', mail: 'verkauf@muster-sport-outdoor.de', rolle: 'bereich', mandanten: ['mh'], status: 'aktiv', mfa: false, zuletzt: '28.11.2026 13:21' },
+      { id: 'u14', name: 'Daniel Özdemir', mail: 'gf@muster-heimtextil.de', rolle: 'gf', mandanten: ['me'], status: 'aktiv', mfa: true, zuletzt: '02.12.2026 19:02' },
+      { id: 'u15', name: 'Sophie Lange', mail: 'marketing@muster-heimtextil.de', rolle: 'bereich', mandanten: ['me'], status: 'aktiv', mfa: false, zuletzt: '02.12.2026 13:12' },
+      { id: 'u16', name: 'Kevin Brandt', mail: 'versand@muster-heimtextil.de', rolle: 'bereich', mandanten: ['me'], status: 'aktiv', mfa: false, zuletzt: '30.11.2026 07:56' },
+      { id: 'u17', name: 'Stefan Rameil', mail: 'gf@muster-haustechnik.de', rolle: 'gf', mandanten: ['mw'], status: 'aktiv', mfa: false, zuletzt: '01.12.2026 20:14' },
+      { id: 'u18', name: 'Tobias Kordes', mail: 'bauleitung@muster-haustechnik.de', rolle: 'bereich', mandanten: ['mw'], status: 'aktiv', mfa: false, zuletzt: '01.12.2026 17:31' }
     ],
     log: [['30.11.2026 15:40', 'Patrick', 'Anmeldung'], ['28.11.2026 14:02', 'Patrick', 'Firmenkundenberater Sparkasse eingeladen (Rolle Bank, Musterfirma Metallbau)'], ['02.09.2026 11:25', 'Patrick', 'Nadine Arndt deaktiviert']],
     aktiv: 'u1',
@@ -116,7 +128,9 @@
   (() => { const st = STANDARD(); Object.entries(U.rollen).forEach(([k, r]) => { if (!r.rechte) return; FUNKTIONEN.filter(([rt]) => ROUTE_MOD[rt] === 'risk').forEach(([rt]) => { if (r.rechte[rt] == null) r.rechte[rt] = st.rollen[k] ? st.rollen[k].rechte[rt] : r.fest ? 2 : 0; }); });
     if (!U.migMg) { const l = U.benutzer.find((b) => b.id === 'u2'); if (l && !l.mandanten.includes('mg') && !l.mandanten.includes('*')) l.mandanten.push('mg'); U.migMg = true; }
     // Mustermandanten der Branchenpakete (05.12.2026): Beraterin erhält Zugriff
-    if (!U.migPk) { const l = U.benutzer.find((b) => b.id === 'u2'); if (l && !l.mandanten.includes('*')) ['mp', 'mh', 'me', 'mw'].forEach((m) => { if (!l.mandanten.includes(m)) l.mandanten.push(m); }); U.migPk = true; } })();
+    if (!U.migPk) { const l = U.benutzer.find((b) => b.id === 'u2'); if (l && !l.mandanten.includes('*')) ['mp', 'mh', 'me', 'mw'].forEach((m) => { if (!l.mandanten.includes(m)) l.mandanten.push(m); }); U.migPk = true; }
+    // Budgets je Branchenpaket (06.12.2026): Rolle Bereichsleitung und Musterbenutzer der Paket-Mandanten (Geschäftsführung, Bereichsleitungen)
+    if (!U.migBud) { if (!U.rollen.bereich) U.rollen.bereich = st.rollen.bereich; st.benutzer.filter((b) => +b.id.slice(1) >= 8).forEach((b) => { if (!U.benutzer.some((x) => x.id === b.id)) U.benutzer.push(b); }); U.migBud = true; } })();
   const speichern = () => { try { localStorage.setItem('delta-benutzer-v3', JSON.stringify(U)); } catch (e) {} };
   const jetzt = () => { const d = new Date(); return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
   const ich = () => U.benutzer.find((b) => b.id === U.aktiv) || U.benutzer[0];
@@ -404,7 +418,7 @@
     const fenster = [D.idx('2026-12'), D.idx('2027-01'), D.idx('2027-02')];
     d.erwartet.forEach((e) => out.push(Object.assign({}, e, { richtung: e.betrag > 0 ? 'ein' : 'aus', partner: e.partner || e.text.split(' · ')[0], sicherheit: e.sicher ? 'sicher' : 'unsicher' })));
     // Obligo: Rechnungen und Bestellungen, die noch nicht in der SuSa (und damit nicht in der OP-Liste) stehen
-    oblPosten().posten.filter((p) => p.inLiqu).forEach((p) => out.push({ id: 'O' + p.key, text: (p.text || p.art) + ' · ' + p.nr, partner: p.lieferant, betrag: -p.brutto, faellig: p.faelligEff, kat: KA_LIQ[p.kaEff] || 'betrieb', richtung: p.brutto < 0 ? 'ein' : 'aus', sicherheit: p.status === 'bestellt' || p.geschaetzt ? 'geschätzt' : p.status === 'freigabe' ? 'unsicher' : 'sicher', quelle: 'Obligo · ' + OBL_ST[p.status][0] + (p.quelle ? ' (' + p.quelle + ')' : ''), ueberfaellig: p.ueberfaellig }));
+    oblPosten().posten.filter((p) => p.inLiqu).forEach((p) => out.push({ id: 'O' + p.key, text: (p.text || p.art) + ' · ' + p.nr, partner: p.lieferant, betrag: -p.brutto, faellig: p.faelligEff, kat: kaLiq(p.kaEff), richtung: p.brutto < 0 ? 'ein' : 'aus', sicherheit: p.status === 'bestellt' || p.geschaetzt ? 'geschätzt' : p.status === 'freigabe' ? 'unsicher' : 'sicher', quelle: 'Obligo · ' + OBL_ST[p.status][0] + (p.quelle ? ' (' + p.quelle + ')' : ''), ueberfaellig: p.ueberfaellig }));
     const wdhKat = {};
     d.wiederholungen.forEach((w) => {
       wdhKat[w.kat] = true;
@@ -1125,41 +1139,25 @@
 
 
   // ---------- Budgets und Freigaben ----------
-  // Struktur: Budgets je Kostenstelle (KOST1) und Projekt (KOST2), darunter Kostenarten. Ist aus Buchungen mit Kostenstelle,
-  // Zugesagt = offene Bestellungen aus dem ERP plus in Delta freigegebene Anfragen. Prototyp: Musterdaten für Musterfirma Metallbau.
-  const KA = { mat: 'Material und Zukaufteile', fremd: 'Fremdleistungen', inst: 'Instandhaltung und Werkzeuge', energie: 'Energie', it: 'IT und Software', reise: 'Reisen und Fahrzeuge', mark: 'Marketing und Messen', sonst: 'Sonstige Sachkosten', invest: 'Investitionen' };
-  const BUD_DEF = [
-    { id: 'k100', art: 'kst', code: 'KST 100', name: 'Dreherei', owner: 'u5', sub: { mat: 620000, fremd: 85000, inst: 96000, energie: 74000, sonst: 18000 }, f: 0.82 },
-    { id: 'k200', art: 'kst', code: 'KST 200', name: 'Schweißerei', owner: 'u5', sub: { mat: 540000, fremd: 120000, inst: 58000, energie: 61000, sonst: 22000 }, f: 0.91 },
-    { id: 'k300', art: 'kst', code: 'KST 300', name: 'Montage und Oberfläche', owner: 'u5', sub: { mat: 210000, fremd: 165000, inst: 24000, energie: 28000 }, f: 0.83 },
-    { id: 'k400', art: 'kst', code: 'KST 400', name: 'Instandhaltung und Technik', owner: 'u5', sub: { inst: 145000, fremd: 38000, energie: 12000, sonst: 9000 }, f: 1.09 },
-    { id: 'k500', art: 'kst', code: 'KST 500', name: 'Vertrieb', owner: 'u3', sub: { reise: 48000, mark: 36000, it: 8000, sonst: 14000 }, f: 0.81 },
-    { id: 'k600', art: 'kst', code: 'KST 600', name: 'Verwaltung', owner: 'u4', sub: { it: 42000, fremd: 31000, reise: 6000, sonst: 56000 }, f: 0.86 },
-    { id: 'p2602', art: 'proj', code: 'P-2602', name: 'Laserschneidanlage (Investition)', owner: 'u5', sub: { invest: 480000, fremd: 25000 }, w: [0, 0, 0, 0, 0, 0.33, 0, 0, 0.3, 0, 0, 0.25], f: 1 },
-    { id: 'p2604', art: 'proj', code: 'P-2604', name: 'Messe EuroBLECH Hannover', owner: 'u3', sub: { mark: 64000, reise: 12000 }, w: [0, 0, 0.25, 0, 0, 0, 0.15, 0, 0.28, 0.32, 0, 0], f: 1.04 },
-    { id: 'p2608', art: 'proj', code: 'P-2608', name: 'ERP-Einführung', owner: 'u4', sub: { it: 95000, fremd: 70000 }, w: [0, 0, 0, 0.08, 0.08, 0.08, 0.08, 0.08, 0.1, 0.1, 0.1, 0.3], f: 0.85 },
-    { id: 'p2611', art: 'proj', code: 'P-2611', name: 'Großauftrag Nordic Crane', owner: 'u3', sub: { mat: 310000, fremd: 95000, reise: 9000 }, w: [0, 0, 0, 0, 0, 0.12, 0.16, 0.18, 0.2, 0.2, 0.08, 0.06], f: 0.84 }
-  ];
-  const BESTELL = [
-    ['B-26-1187', 'k100', 'mat', 'Stahlhandel Westfalen GmbH', 'Rundstahl 42CrMo4, 18 t', 38600],
-    ['B-26-1191', 'k100', 'inst', 'Werkzeugbau Kessler', 'Werkzeughalter und Wendeplatten', 12400],
-    ['B-26-1176', 'k200', 'mat', 'Blechcenter Ruhr GmbH', 'Bleche S355, 24 t', 41200],
-    ['B-26-1180', 'k200', 'fremd', 'Verzinkerei Lennetal GmbH', 'Feuerverzinken Kranbahnträger', 18900],
-    ['B-26-1194', 'k200', 'mat', 'Schweißtechnik Bode GmbH', 'Schweißdraht und Mischgas', 9800],
-    ['B-26-1183', 'k300', 'fremd', 'Pulverbeschichtung Sauer KG', 'Pulverbeschichtung Geländersysteme', 21500],
-    ['B-26-1168', 'k400', 'inst', 'Werkzeugbau Kessler', 'Generalüberholung Drehmaschine', 28500],
-    ['B-26-1199', 'k500', 'mark', 'Druckerei Lennetal', 'Imagebroschüre, 2.000 Stück', 6800],
-    ['B-26-1201', 'k600', 'it', 'IT-Service Olpe', 'Microsoft-365-Lizenzen Verlängerung', 7900],
-    ['B-26-1102', 'p2602', 'invest', 'Lasertechnik Bergmann GmbH', 'Schlussrate Laserschneidanlage', 120000],
-    ['B-26-1190', 'p2608', 'it', 'Softwarehaus Sieger GmbH', 'ERP-Lizenzen Jahresgebühr', 19000],
-    ['B-26-1185', 'p2611', 'mat', 'Stahlhandel Westfalen GmbH', 'Profile HEB 300 für Kranbahn', 52000]
-  ];
+  // Struktur: Budgets je KOST1 (Kostenstelle, Filiale, Bereich) und KOST2 (Projekt, Warengruppe, Baustelle), darunter Kostenarten.
+  // Ist aus Buchungen mit KOST1/KOST2, zugesagt = offene Bestellungen aus dem ERP plus in Delta freigegebene Anfragen.
+  // Kostenarten und Bezeichnungen kommen aus dem Branchenpaket (pakete.js, budget), die Musterbudgets je Mandant aus budgetdaten.js.
+  const BDATEN = window.DELTA_BUDGETS || {};
+  const BM = (m) => BDATEN[m || S.mandant] || null;
+  const hatBudgets = (m) => !!BM(m);
+  const PKB = () => PK().budget || (((window.DELTA_PAKETE || {}).PAKETE || {}).metall || {}).budget || { kst: ['Kostenstelle', 'Kostenstellen'], proj: ['Projekt', 'Projekte'], ka: {} };
+  const KA = () => Object.fromEntries(Object.entries(PKB().ka).map(([k, v]) => [k, v[0]]));
+  const kaKonto = (ka) => (PKB().ka[ka] || [])[1] || '6300';
+  const kaLiq = (ka) => (PKB().ka[ka] || [])[2] || 'betrieb';
+  const BA = (art, mehr) => (PKB()[art === 'proj' ? 'proj' : 'kst'] || [])[mehr ? 1 : 0];
+  const BD = (m) => (BM(m) || {}).budgets || [];
+  const BEST = (m) => (BM(m) || {}).bestell || [];
   // ---------- Anlagen zu Anfragen (Angebote, Kostenvoranschläge) ----------
   // Dateien über die Datenschicht (DeltaDaten.anlagen), Beschreibung bei der Anfrage. Löschen nur bis zur ersten Entscheidung.
   const ANL_ART = { angebot: 'Angebot', kostenvoranschlag: 'Kostenvoranschlag', sonstiges: 'Sonstiges' };
   const ANL_ACCEPT = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
   const kb = (n) => (n >= 1048576 ? nf1.format(n / 1048576) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
-  const angebotNoetig = (a) => BUDS.regeln.angebot >= 0 && a.betrag >= BUDS.regeln.angebot;
+  const angebotNoetig = (a) => BS().regeln.angebot >= 0 && a.betrag >= BS().regeln.angebot;
   const hatAngebot = (a) => (a.anlagen || []).some((x) => x.art !== 'sonstiges');
   const darfAnlage = () => permR('budgets') === 2;
   const darfAnlageLoeschen = (a, x) => darfAnlage() && !a.schritte.length && (x.vonId === ich().id || istAdmin());
@@ -1181,30 +1179,27 @@
     const x = pdf.length;
     return pdf + 'xref\n0 ' + (obj.length + 1) + '\n0000000000 65535 f \n' + off.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size ' + (obj.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF\n';
   }
-  const angebotZeilen = (firma, nr, datum, an, pos, lieferung) => {
+  const angebotZeilen = (firma, nr, datum, an, pos, lieferung, ust) => {
     const z = [{ t: firma, f: 2, gr: 15, y: 785 }, { t: 'Angebot ' + nr, f: 2, gr: 12, y: 735 }, { t: datum, y: 735, x: 539, r: 1 },
       { t: 'An: ' + an, y: 712 }, { t: 'Pos.', f: 2, y: 672 }, { t: 'Bezeichnung', f: 2, y: 672, x: 90 }, { t: 'Betrag netto', f: 2, y: 672, x: 539, r: 1 }];
     const e2 = (v) => nf2.format(v) + ' €';
     let y = 652, s = 0;
     pos.forEach(([txt, v], i) => { z.push({ t: String(i + 1), y }, { t: txt, y, x: 90 }, { t: e2(v), y, x: 539, r: 1 }); s += v; y -= 18; });
     y -= 8;
-    [['Summe netto', s, 2], ['zzgl. 19 % USt', s * 0.19, 1], ['Gesamt brutto', s * 1.19, 2]].forEach(([t, v, f]) => { z.push({ t, y, x: 330, f }, { t: e2(v), y, x: 539, r: 1, f }); y -= 18; });
+    const u = ust == null ? 19 : ust;
+    (u ? [['Summe netto', s, 2], ['zzgl. ' + u + ' % USt', s * u / 100, 1], ['Gesamt brutto', s * (1 + u / 100), 2]] : [['Summe netto', s, 2], ['Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)', 0, 1], ['Rechnungsbetrag', s, 2]]).forEach(([t, v, f]) => { z.push({ t, y, x: 330, f }, { t: e2(v), y, x: 539, r: 1, f }); y -= 18; });
     z.push({ t: lieferung, y: y - 20 }, { t: 'Gültig 30 Tage. Es gelten unsere Liefer- und Zahlungsbedingungen.', y: y - 38 },
       { t: 'Musterdatei für den Delta-Prototyp. Firma und Angaben sind fiktiv.', gr: 8, y: 60 });
     return z;
   };
-  const ANL_MUSTER = [
-    { anfrage: 'A-0103', id: 'M-A0103-1', name: 'Angebot AN-26-0418 Werkzeugbau Kessler.pdf', typ: 'application/pdf', art: 'angebot', von: 'Dirk Hanses (Instandhaltung)', vonId: '', am: '27.11.2026 07:44', muster: true,
-      zeilen: angebotZeilen('Werkzeugbau Kessler', 'AN-26-0418', 'Kirchhundem, 26.11.2026', 'Musterfirma Metallbau GmbH, Instandhaltung', [['Motorspindel komplett, Austauschteil', 18900], ['Ein- und Ausbau, Inbetriebnahme', 2600], ['Spindelvermessung mit Protokoll', 900]], 'Lieferzeit: 3 Wochen nach Auftrag · Zahlungsziel 30 Tage netto') },
-    { anfrage: 'A-0104', id: 'M-A0104-1', name: 'Angebot 2026-1187 Schweißtechnik Bode.pdf', typ: 'application/pdf', art: 'angebot', von: 'Jan Becker (Schichtleitung Schweißerei)', vonId: '', am: '01.12.2026 10:28', muster: true,
-      zeilen: angebotZeilen('Schweißtechnik Bode GmbH', '2026-1187', 'Arnsberg, 30.11.2026', 'Musterfirma Metallbau GmbH, Schweißerei', [['MIG/MAG-Schweißgerät 500 A, wassergekühlt', 12950], ['Drahtvorschubkoffer mit 10 m Schlauchpaket', 1450], ['Einweisung vor Ort, 4 Stunden', 400]], 'Lieferzeit: ab Lager, 5 Werktage · Zahlungsziel 14 Tage netto') }
-  ];
+  const ANL_MUSTER = Object.entries(BDATEN).flatMap(([m, x]) => (x.anlagen || []).map((y) => ({ m, anfrage: y.anfrage, id: y.id, name: y.name, typ: 'application/pdf', art: y.art, von: y.von, vonId: '', am: y.am, muster: true,
+    zeilen: angebotZeilen(y.firma, y.nr, y.ort, y.an, y.pos, y.lieferung, y.ust) })));
   ANL_MUSTER.forEach((x) => { x.groesse = musterPdf(x.zeilen).length; });
 
   function anlagenListe(a) {
     const xs = a.anlagen || [], fehlt = angebotNoetig(a) && !hatAngebot(a);
     return '<div class="anl-liste">' + xs.map((x) => '<button class="anl" data-act="anlzeig" data-a="' + a.id + '" data-id="' + esc(x.id) + '" title="' + ANL_ART[x.art] + ' · ' + anlTyp(x.typ) + ', ' + kb(x.groesse) + ' · ' + esc(x.von) + ', ' + x.am + '"><b>' + anlTyp(x.typ) + '</b><span>' + esc(x.name) + '</span></button>').join('') +
-      (fehlt ? '<span class="badge gb" title="Regel: Angebot oder Kostenvoranschlag ab ' + eur(BUDS.regeln.angebot) + '">Angebot fehlt</span>' : '') +
+      (fehlt ? '<span class="badge gb" title="Regel: Angebot oder Kostenvoranschlag ab ' + eur(BS().regeln.angebot) + '">Angebot fehlt</span>' : '') +
       (darfAnlage() ? '<button class="anl neu" data-act="anlneu" data-a="' + a.id + '">+ Anlage</button>' : '') + '</div>';
   }
   function anlNeuZeigen() {
@@ -1223,7 +1218,7 @@
   async function anfrageMitAnlagen(an) {
     try { an.anlagen = await anlagenAblegen(ANL_NEU); } catch (e) { alertHint(esc(e.message)); return; }
     ANL_NEU = [];
-    BUDS.anfragen.push(an); budSpeichern();
+    BS().anfragen.push(an); budSpeichern();
     protokoll('Anfrage ' + an.id + ' angelegt: ' + an.text + ', ' + eur(an.betrag) + (an.anlagen.length ? ', ' + an.anlagen.length + (an.anlagen.length === 1 ? ' Anlage' : ' Anlagen') : ''));
     S.anfF = 'offen'; render(); alertHint('Anfrage ' + an.id + ' abgesendet an ' + uName(naechster(an).wer) + '.');
   }
@@ -1232,7 +1227,7 @@
     for (const f of files) { try { ok.push({ name: f.name.replace(/[\u0000-\u001F]/g, '').slice(0, 200), art, info: await window.DeltaDaten.anlagen.pruefen(f) }); } catch (e) { fehler.push(esc(f.name) + ': ' + esc(e.message)); } }
     return { ok, fehler };
   }
-  const anfrage = (id) => BUDS.anfragen.find((x) => x.id === id);
+  const anfrage = (id) => BS().anfragen.find((x) => x.id === id);
 
   function anlageNeuDrawer(aid) {
     const a = anfrage(aid); if (!a || !darfAnlage()) return;
@@ -1295,37 +1290,36 @@
   });
 
   const VERTEILUNG = [['1', 'einmalig im Dezember 2026'], ['3', 'gleichmäßig Dez 2026 – Feb 2027'], ['12', 'gleichmäßig über 12 Monate ab Dez 2026']];
-  let BUDS; try { BUDS = JSON.parse(localStorage.getItem('delta-budgets-1')) || null; } catch (e) { BUDS = null; }
-  if (!BUDS) BUDS = {
-    regeln: { warn: 90, grenze: 100, stufe2: 10000, ueber: 'gf', eskal: 3 },
-    edits: {},
-    anfragen: [
-      { id: 'A-0101', status: 'freigegeben', budget: 'k100', ka: 'mat', text: 'Sonderwerkstoff 1.4404 für Auftrag Kowalski', lieferant: 'Stahlhandel Westfalen GmbH', betrag: 8700, vert: '1', von: 'Jan Becker (Schichtleitung Dreherei)', am: '24.11.2026 09:12', schritte: [{ wer: 'u5', am: '24.11.2026 13:40', ok: true }] },
-      { id: 'A-0102', status: 'abgelehnt', budget: 'k500', ka: 'reise', text: 'Messebesuch Blechexpo Stuttgart, 2 Personen', lieferant: 'Reisebüro Kirchhundem', betrag: 2100, vert: '1', von: 'Ina Wolf (Vertrieb Innendienst)', am: '25.11.2026 11:05', schritte: [{ wer: 'u3', am: '26.11.2026 08:20', ok: false, grund: 'Kein Besuch 2026, Budget für EuroBLECH genutzt.' }] },
-      { id: 'A-0103', status: 'offen', budget: 'k400', ka: 'inst', text: 'Ersatzspindel Bearbeitungszentrum', lieferant: 'Werkzeugbau Kessler', betrag: 22400, vert: '1', von: 'Dirk Hanses (Instandhaltung)', am: '27.11.2026 07:45', schritte: [{ wer: 'u5', am: '28.11.2026 06:58', ok: true }] },
-      { id: 'A-0104', status: 'offen', budget: 'k200', ka: 'inst', text: 'Schweißgerät MIG/MAG 500 A mit Drahtvorschub', lieferant: 'Schweißtechnik Bode GmbH', betrag: 14800, vert: '1', von: 'Jan Becker (Schichtleitung Schweißerei)', am: '01.12.2026 10:30', schritte: [] },
-      { id: 'A-0105', status: 'offen', budget: 'k500', ka: 'mark', text: 'Anzeige Fachzeitschrift Stahlbau, 2 Ausgaben', lieferant: 'Fachverlag Stahlbau', betrag: 3900, vert: '1', von: 'Ina Wolf (Vertrieb Innendienst)', am: '02.12.2026 14:12', schritte: [] },
-      { id: 'A-0106', status: 'offen', budget: 'k600', ka: 'it', text: 'Notebooks für zwei Auszubildende', lieferant: 'IT-Service Olpe', betrag: 2600, vert: '1', von: 'Kai Lorenz (IT-Betreuung)', am: '02.12.2026 16:40', schritte: [] }
-    ]
-  };
-  const budSpeichern = () => { try { localStorage.setItem('delta-budgets-1', JSON.stringify(BUDS)); } catch (e) {} };
-  // Anlagen zu Anfragen (05.12.2026): Regel „Angebot erforderlich ab“ und Musteranlagen auch für gespeicherte Stände
-  if (BUDS.regeln.angebot == null) BUDS.regeln.angebot = 10000;
-  if (!BUDS.anlagenMuster) { BUDS.anlagenMuster = true; ANL_MUSTER.forEach((x) => { const a = BUDS.anfragen.find((y) => y.id === x.anfrage); if (a && !(a.anlagen || []).length) a.anlagen = [Object.assign({}, x)]; }); }
+  // Budgetstand je Mandant: Regeln, geänderte Budgets, Anfragen, Verlauf. Bis 06.12.2026 gab es nur den Stand der Musterfirma Metallbau.
+  let BUDA; try { BUDA = JSON.parse(localStorage.getItem('delta-budgets-2')) || null; } catch (e) { BUDA = null; }
+  if (!BUDA) { BUDA = {}; try { const alt = JSON.parse(localStorage.getItem('delta-budgets-1')); if (alt) BUDA.mm = alt; } catch (e) {} }
+  const budSpeichern = () => { try { localStorage.setItem('delta-budgets-2', JSON.stringify(BUDA)); } catch (e) {} };
+  const BUD_LEER = { regeln: { warn: 90, grenze: 100, stufe2: 10000, ueber: 'gf', eskal: 3, angebot: 10000 }, edits: {}, anfragen: [] };
+  function BS(m) {
+    const k = m || S.mandant, x = BM(k); if (!x) return BUD_LEER;
+    let neu = false;
+    if (!BUDA[k]) { BUDA[k] = { regeln: Object.assign({}, x.regeln), edits: {}, anfragen: JSON.parse(JSON.stringify(x.anfragen || [])) }; neu = true; }
+    const st = BUDA[k];
+    // Regel „Angebot erforderlich ab“ und Musteranlagen auch für gespeicherte Stände (05.12.2026)
+    if (st.regeln.angebot == null) { st.regeln.angebot = x.regeln.angebot != null ? x.regeln.angebot : 10000; neu = true; }
+    if (!st.anlagenMuster) { st.anlagenMuster = true; neu = true; ANL_MUSTER.filter((y) => y.m === k).forEach((y) => { const an = st.anfragen.find((z) => z.id === y.anfrage); if (an && !(an.anlagen || []).length) an.anlagen = [Object.assign({}, y, { zeilen: undefined, m: undefined })]; }); }
+    if (neu) budSpeichern();
+    return st;
+  }
   const rnd = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const BJ0 = D.idx('2026-01');
   const bIst = () => Math.min(11, iIst - BJ0);              // letzter Ist-Monat im Budgetjahr (0 = Januar)
   const gfNutzer = () => U.benutzer.find((b) => b.rolle === 'gf' && b.status === 'aktiv' && b.mandanten.includes(S.mandant));
   const uName = (id) => (U.benutzer.find((b) => b.id === id) || { name: '–' }).name;
-  const budget = (id) => { const d = BUD_DEF.find((b) => b.id === id); const e = BUDS.edits[id] || {}; return Object.assign({}, d, { owner: e.owner || d.owner, sub: Object.assign({}, d.sub, e.sub || {}) }); };
-  const alleBudgets = () => BUD_DEF.map((b) => budget(b.id));
+  const budget = (id) => { const d = BD().find((b) => b.id === id); const e = BS().edits[id] || {}; return Object.assign({}, d, { owner: e.owner || d.owner, sub: Object.assign({}, d.sub, e.sub || {}) }); };
+  const alleBudgets = () => BD().map((b) => budget(b.id));
   const sichtbar = () => alleBudgets().filter((b) => flag('allebud') || b.owner === ich().id);
   // Stufen und Status einer Anfrage
   function weg(a) {
     const b = budget(a.budget), gf = gfNutzer(), st = [{ wer: b.owner, typ: 'Budgetverantwortung' }];
     const wirk = wirkung(a);
-    const braucht2 = a.betrag > BUDS.regeln.stufe2 || (BUDS.regeln.ueber === 'gf' && wirk.hrNach > BUDS.regeln.grenze);
-    if (gf && braucht2 && gf.id !== b.owner) st.push({ wer: gf.id, typ: 'Geschäftsführung' + (a.betrag > BUDS.regeln.stufe2 ? ' (über ' + eur(BUDS.regeln.stufe2) + ')' : ' (Budget überschritten)') });
+    const braucht2 = a.betrag > BS().regeln.stufe2 || (BS().regeln.ueber === 'gf' && wirk.hrNach > BS().regeln.grenze);
+    if (gf && braucht2 && gf.id !== b.owner) st.push({ wer: gf.id, typ: 'Geschäftsführung' + (a.betrag > BS().regeln.stufe2 ? ' (über ' + eur(BS().regeln.stufe2) + ')' : ' (Budget überschritten)') });
     return st;
   }
   const status = (a) => a.status;
@@ -1340,8 +1334,8 @@
     const obligo = Array(12).fill(0), posten = [];
     const OB = oblPosten();
     // Bestellungen und Freigaben zählen nur noch mit dem Rest, der nicht schon durch eine Rechnung belegt ist
-    BESTELL.filter((x) => x[1] === b.id && x[2] === ka).forEach((x) => { const rest = Math.max(0, x[5] - (OB.berechnet[x[0]] || 0)); if (rest < 0.5) return; obligo[11] += rest; posten.push({ nr: x[0], text: x[4], lieferant: x[3], betrag: rest, quelle: 'Bestellung (ERP)' + (rest < x[5] ? ' · Rest nach Rechnung' : '') }); });
-    BUDS.anfragen.filter((a) => a.budget === b.id && a.ka === ka && a !== ohne && status(a) === 'freigegeben').forEach((a) => { const v0 = a.betrag * anteil2026(a.vert), v = Math.max(0, v0 - (OB.berechnet[a.id] || 0)); if (v < 0.5) return; obligo[11] += v; posten.push({ nr: a.id, text: a.text, lieferant: a.lieferant, betrag: v, quelle: 'Freigabe in Delta' + (a.vert !== '1' ? ' · Anteil 2026' : '') + (v < v0 ? ' · Rest nach Rechnung' : '') }); });
+    BEST().filter((x) => x[1] === b.id && x[2] === ka).forEach((x) => { const rest = Math.max(0, x[5] - (OB.berechnet[x[0]] || 0)); if (rest < 0.5) return; obligo[11] += rest; posten.push({ nr: x[0], text: x[4], lieferant: x[3], betrag: rest, quelle: 'Bestellung (ERP)' + (rest < x[5] ? ' · Rest nach Rechnung' : '') }); });
+    BS().anfragen.filter((a) => a.budget === b.id && a.ka === ka && a !== ohne && status(a) === 'freigegeben').forEach((a) => { const v0 = a.betrag * anteil2026(a.vert), v = Math.max(0, v0 - (OB.berechnet[a.id] || 0)); if (v < 0.5) return; obligo[11] += v; posten.push({ nr: a.id, text: a.text, lieferant: a.lieferant, betrag: v, quelle: 'Freigabe in Delta' + (a.vert !== '1' ? ' · Anteil 2026' : '') + (v < v0 ? ' · Rest nach Rechnung' : '') }); });
     // Obligo aus dem Import: Rechnungen und Bestellungen, die noch nicht in der SuSa stehen
     OB.posten.filter((p) => p.imObligo && p.bid === b.id && p.kaEff === ka).forEach((p) => { const mo = p.datum.startsWith('2026') ? +p.datum.slice(5, 7) - 1 : 11; obligo[Math.max(0, mo)] += p.netto; posten.push({ nr: p.nr, text: oblText(p), lieferant: p.lieferant, betrag: p.netto, quelle: oblQuelle(p) }); });
     const aus = sum(ist), zu = sum(obligo);
@@ -1352,23 +1346,10 @@
   const budZ = (b, ohne) => summe(Object.keys(b.sub).map((ka) => zelle(b, ka, ohne)));
   // Musterbuchungen mit Kostenstelle (KOST1) und Kostenträger (KOST2), wie im DATEV-Buchungsjournal: je Budget, Kostenart und Monat,
   // Summe auf den Cent gleich dem Ist des Monats. Kostenstellen enthalten Buchungen ohne Projekt, Projekte die Buchungen mit KOST2.
-  const KA_KONTO = { mat: '5100', fremd: '5900', inst: '6450', energie: '5190', it: '6300', reise: '6300', mark: '6600', sonst: '6300', invest: '0440' };
-  const KA_LIEF = {
-    mat: [['Stahlhandel Westfalen GmbH', 'Rundstahl und Profile'], ['Blechcenter Ruhr GmbH', 'Bleche S355'], ['Schrauben Lange KG', 'Normteile'], ['Schweißtechnik Bode GmbH', 'Schweißdraht und Mischgas']],
-    fremd: [['Verzinkerei Lennetal GmbH', 'Feuerverzinken'], ['Pulverbeschichtung Sauer KG', 'Pulverbeschichtung'], ['Laserzuschnitt Hoppe GmbH', 'Laserzuschnitt']],
-    inst: [['Hydraulik Service Peters', 'Wartung Hydraulik'], ['Elektro Schmelzer GmbH', 'Elektroinstandsetzung'], ['Werkzeugbau Kessler', 'Werkzeuge und Wendeplatten'], ['Kran-Service Arndt', 'Prüfung Krananlage']],
-    energie: [['Stadtwerke Lennestadt', 'Strom, Abschlag'], ['Gasversorgung Südwestfalen', 'Erdgas, Abschlag']],
-    it: [['IT-Service Olpe', 'IT-Betreuung'], ['Softwarehaus Sieger GmbH', 'Softwarepflege'], ['Telekom Deutschland', 'Telefon und Internet']],
-    reise: [['Reisekostenabrechnung', 'Reisekosten Mitarbeiter'], ['DB Fernverkehr AG', 'Bahnfahrten'], ['Hotel Lindenhof Hannover', 'Übernachtungen']],
-    mark: [['Druckerei Linnepe', 'Drucksachen'], ['Deutsche Messe AG', 'Standmiete und Nebenkosten'], ['Agentur Brinkmann', 'Anzeigen und Gestaltung']],
-    sonst: [['Bürobedarf Thiele', 'Büromaterial'], ['Arbeitsschutz Becker GmbH', 'Arbeitsschutzkleidung'], ['Versicherungskammer', 'Versicherungsbeiträge']],
-    invest: [['Lasertechnik Bergmann GmbH', 'Laserschneidanlage, Abschlagsrechnung']]
-  };
-  const PROJ_KST = { p2602: '100', p2604: '500', p2608: '600', p2611: '200' };
   const kreditor = (n) => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 9000; return String(70000 + h); };
   function budBuchungen(b, ka, m) {
     const cent = Math.round((zelle(b, ka).ist[m] || 0) * 100); if (cent <= 0) return [];
-    const r = rnd(b.id + ka + 'buch' + m), lief = KA_LIEF[ka] || [['Diverse Lieferanten', KA[ka]]], mo = M[BJ0 + m];
+    const r = rnd(b.id + ka + 'buch' + m), lief = (b.lief || {})[ka] || (BM().lief || {})[ka] || [['Diverse Lieferanten', KA()[ka]]], mo = M[BJ0 + m];
     const n = ka === 'invest' ? 1 : ka === 'energie' ? lief.length : Math.max(1, Math.min(8, Math.round(cent / 1100000)));
     const w = Array.from({ length: n }, () => 0.4 + r()), sw = sum(w), tage = new Date(mo.y, mo.m + 1, 0).getDate();
     let rest = cent;
@@ -1377,50 +1358,50 @@
       let t = 2 + Math.floor(r() * (tage - 2)); const wd = new Date(mo.y, mo.m, t).getDay(); if (wd === 0) t -= 2; else if (wd === 6) t -= 1; t = Math.max(1, t);
       const [l, txt] = lief[(j + Math.floor(r() * lief.length)) % lief.length];
       return { b: b.id, ka, tag: t, datum: String(t).padStart(2, '0') + '.' + String(mo.m + 1).padStart(2, '0') + '.' + mo.y, beleg: 'ER-' + String(mo.y).slice(2) + '-' + String(1000 + Math.floor(r() * 8999)),
-        text: l + ', ' + txt, konto: KA_KONTO[ka] || '6300', gegen: kreditor(l), kost1: b.art === 'kst' ? b.code.replace(/\D/g, '') : PROJ_KST[b.id] || '', kost2: b.art === 'proj' ? b.code.replace(/\D/g, '') : '', betrag: c / 100 };
+        text: l + ', ' + txt, konto: kaKonto(ka), gegen: kreditor(l), kost1: b.art === 'kst' ? b.code.replace(/\D/g, '') : b.kost1 || '', kost2: b.art === 'proj' ? b.code.replace(/\D/g, '') : '', betrag: c / 100 };
     }).sort((x, y) => x.tag - y.tag);
   }
   function wirkung(a) {
     const b = budget(a.budget), vor = budZ(b, a), v = a.betrag * anteil2026(a.vert);
     return { vorFrei: vor.frei, nachFrei: vor.frei - v, hrVor: vor.hr / vor.jahr * 100, hrNach: (vor.hr + Math.max(0, v - Math.max(0, vor.plan[11] - vor.obligo[11]))) / vor.jahr * 100, v };
   }
-  const bStatus = (z) => { const q = z.jahr ? z.hr / z.jahr * 100 : 0; return q > BUDS.regeln.grenze ? ['rt', 'überschreitet'] : q >= BUDS.regeln.warn ? ['gb', 'knapp'] : ['gr', 'im Rahmen']; };
+  const bStatus = (z) => { const q = z.jahr ? z.hr / z.jahr * 100 : 0; return q > BS().regeln.grenze ? ['rt', 'überschreitet'] : q >= BS().regeln.warn ? ['gb', 'knapp'] : ['gr', 'im Rahmen']; };
   const balken = (z) => { const sk = Math.max(110, z.jahr ? z.hr / z.jahr * 100 + 2 : 0); const a = z.jahr ? z.aus / z.jahr * 100 : 0, c = z.jahr ? z.zu / z.jahr * 100 : 0, h = z.jahr ? z.hr / z.jahr * 100 : 0;
     return '<div class="bbar" title="Ausgegeben ' + p1(a) + ' · zugesagt ' + p1(c) + ' · Hochrechnung ' + p1(h) + '"><i class="a" style="width:' + (a / sk * 100) + '%"></i><i class="z" style="width:' + (c / sk * 100) + '%"></i><b class="hr" style="left:' + (h / sk * 100) + '%"></b><b class="g" style="left:' + (100 / sk * 100) + '%"></b></div>'; };
   const bz = (f, ref, inhalt, cls) => '<td class="click' + (cls ? ' ' + cls : '') + '" data-act="bhk" data-f="' + f + '" data-b="' + ref.b + '" data-ka="' + (ref.ka || '') + '" title="Herkunft anzeigen">' + inhalt + '</td>';
   const zeileB = (label, z, wer, cls2, ref) => { const s = bStatus(z); return '<tr class="' + (cls2 || '') + '"><td class="l">' + label + '</td><td class="l small">' + (wer || '') + '</td>' + bz('jahr', ref, eur(z.jahr)) + bz('aus', ref, eur(z.aus)) + bz('zu', ref, z.zu ? eur(z.zu) : '–') + bz('frei', ref, eur(z.frei), z.frei < 0 ? 'neg' : '') + '<td style="min-width:150px">' + balken(z) + '</td>' + bz('hr', ref, p1(z.jahr ? z.hr / z.jahr * 100 : 0)) + '<td class="l"><span class="badge ' + s[0] + '">' + s[1] + '</span></td></tr>'; };
 
   V.budgets = () => {
-    if (S.mandant !== 'mm') return { title: 'Budgets und Freigaben', crumb: esc(md().name), html: '<div class="card"><h2>Noch keine Budgets angelegt</h2><p class="small" style="margin-top:6px">Budgets entstehen aus der Planung je Kostenstelle und Projekt. Im Prototyp sind sie für die Musterfirma Metallbau hinterlegt.</p></div>' };
-    const vis = sichtbar(), offenMir = BUDS.anfragen.filter((a) => darfEntscheiden(a) && (naechster(a).wer === ich().id || istAdmin()));
+    if (!hatBudgets()) return { title: 'Budgets und Freigaben', crumb: esc(md().name), html: '<div class="card"><h2>Budgetmodul nicht eingerichtet</h2><p class="small" style="margin-top:6px">Für diesen Mandanten sind keine Budgets angelegt. Budgets entstehen aus der Planung je ' + BA('kst') + ' und ' + BA('proj') + '. Im Prototyp ist je Branchenpaket ein Mustermandant mit Budgets hinterlegt: Musterfirma Metallbau, Muster Profiltechnik, Muster Sport und Outdoor, Muster Heimtextil Online und Muster Haustechnik.</p></div>' };
+    const vis = sichtbar(), offenMir = BS().anfragen.filter((a) => darfEntscheiden(a) && (naechster(a).wer === ich().id || istAdmin()));
     const tabs = pills('budTab', [['uebersicht', 'Übersicht'], ['anfragen', 'Anfragen und Freigaben' + (offenMir.length ? ' (' + offenMir.length + ')' : '')], ['regeln', 'Regeln']], S.budTab);
-    const crumb = 'Budget 2026 · Ist bis ' + M[iIst].kurz + ' aus Buchungen mit Kostenstelle · zugesagt aus Bestellungen, Freigaben und Eingangsrechnungen' + (flag('allebud') ? '' : ' · Sie sehen nur Ihre eigenen Budgets');
+    const crumb = 'Budget 2026 · Ist bis ' + M[iIst].kurz + ' aus Buchungen mit KOST1/KOST2 · zugesagt aus Bestellungen, Freigaben und Eingangsrechnungen' + (flag('allebud') ? '' : ' · Sie sehen nur Ihre eigenen Budgets');
     if (!vis.length) return { title: 'Budgets und Freigaben', crumb, right: tabs, html: '<div class="card"><h2>Keine Budgets zugeordnet</h2><p class="small" style="margin-top:6px">Ihnen ist noch kein Budget als Verantwortliche/r zugeordnet.</p></div>' };
     let html = '';
     if (S.budTab === 'anfragen') html = budAnfragen(vis);
     else if (S.budTab === 'regeln') html = budRegeln();
     else {
       const dim = S.budDim, gesamt = summe(vis.filter((b) => dim === 'proj' ? b.art === 'proj' : b.art === 'kst').map((b) => budZ(b)));
-      const warnungen = vis.map((b) => [b, budZ(b)]).filter(([, z]) => z.hr / z.jahr * 100 >= BUDS.regeln.warn);
-      html = '<div class="stats"><div class="card stat"><span class="small">Budget 2026 · ' + (dim === 'proj' ? 'Projekte' : 'Kostenstellen') + '</span><span class="v">' + eur(gesamt.jahr) + '</span><span class="small">' + vis.filter((b) => (dim === 'proj') === (b.art === 'proj')).length + ' Budgets</span></div>' +
+      const warnungen = vis.map((b) => [b, budZ(b)]).filter(([, z]) => z.hr / z.jahr * 100 >= BS().regeln.warn);
+      html = '<div class="stats"><div class="card stat"><span class="small">Budget 2026 · ' + BA(dim, true) + '</span><span class="v">' + eur(gesamt.jahr) + '</span><span class="small">' + vis.filter((b) => (dim === 'proj') === (b.art === 'proj')).length + ' Budgets</span></div>' +
         '<div class="card stat"><span class="small">Ausgegeben Jan–' + M[iIst].kurz + '</span><span class="v">' + eur(gesamt.aus) + '</span><span class="small">' + p1(gesamt.aus / gesamt.jahr * 100) + ' des Budgets</span></div>' +
         '<div class="card stat"><span class="small">Zugesagt, noch nicht gebucht</span><span class="v">' + eur(gesamt.zu) + '</span><span class="small"><a href="#/obligo">Bestellungen, Freigaben, Rechnungen</a></span></div>' +
         '<div class="card stat"><span class="small">Verfügbar</span><span class="v' + (gesamt.frei < 0 ? ' wn' : '') + '">' + eur(gesamt.frei) + '</span><span class="small">Hochrechnung ' + p1(gesamt.hr / gesamt.jahr * 100) + '</span></div></div>' +
-        (warnungen.length ? '<div class="card"><div class="hd"><h2>Warnungen</h2><span class="small">Hochrechnung ab ' + BUDS.regeln.warn + ' % des Budgets · Benachrichtigung an die Verantwortlichen</span></div>' + warnungen.map(([b, z]) => { const q = z.hr / z.jahr * 100, s = bStatus(z); return '<div class="bwarn"><span class="badge ' + s[0] + '">' + s[1] + '</span> <b class="click" data-act="budget" data-id="' + b.id + '">' + b.code + ' ' + esc(b.name) + '</b> <span class="small">Hochrechnung ' + p1(q) + ' · verfügbar ' + eur(z.frei) + ' · ' + esc(uName(b.owner)) + '</span></div>'; }).join('') + '</div>' : '') +
-        '<div class="card"><div class="hd">' + pills('budDim', [['kst', 'Kostenstellen'], ['proj', 'Projekte'], ['art', 'Kostenarten']], dim) + '<span class="small">▸ klappt Unterbudgets auf · Klick auf den Namen zeigt Monate, Bestellungen und Freigaben · Linie im Balken = 100 %, Strich = Hochrechnung</span></div><div class="tbox"><table class="t budt"><thead><tr><th class="l">' + (dim === 'art' ? 'Kostenart' : 'Budget') + '</th><th class="l">' + (dim === 'art' ? '' : 'Verantwortlich') + '</th><th>Budget 2026</th><th>Ausgegeben</th><th>Zugesagt</th><th>Verfügbar</th><th class="l">Auslastung</th><th>Hochrechnung</th><th class="l">Status</th></tr></thead><tbody>';
+        (warnungen.length ? '<div class="card"><div class="hd"><h2>Warnungen</h2><span class="small">Hochrechnung ab ' + BS().regeln.warn + ' % des Budgets · Benachrichtigung an die Verantwortlichen</span></div>' + warnungen.map(([b, z]) => { const q = z.hr / z.jahr * 100, s = bStatus(z); return '<div class="bwarn"><span class="badge ' + s[0] + '">' + s[1] + '</span> <b class="click" data-act="budget" data-id="' + b.id + '">' + b.code + ' ' + esc(b.name) + '</b> <span class="small">Hochrechnung ' + p1(q) + ' · verfügbar ' + eur(z.frei) + ' · ' + esc(uName(b.owner)) + '</span></div>'; }).join('') + '</div>' : '') +
+        '<div class="card"><div class="hd">' + pills('budDim', [['kst', BA('kst', true)], ['proj', BA('proj', true)], ['art', 'Kostenarten']], dim) + '<span class="small">▸ klappt Unterbudgets auf · Klick auf den Namen zeigt Monate, Bestellungen und Freigaben · Linie im Balken = 100 %, Strich = Hochrechnung</span></div><div class="tbox"><table class="t budt"><thead><tr><th class="l">' + (dim === 'art' ? 'Kostenart' : 'Budget') + '</th><th class="l">' + (dim === 'art' ? '' : 'Verantwortlich') + '</th><th>Budget 2026</th><th>Ausgegeben</th><th>Zugesagt</th><th>Verfügbar</th><th class="l">Auslastung</th><th>Hochrechnung</th><th class="l">Status</th></tr></thead><tbody>';
       if (dim === 'art') {
         const kst = vis.filter((b) => b.art === 'kst');
-        Object.keys(KA).forEach((ka) => { const bs = kst.filter((b) => b.sub[ka]); if (!bs.length) return; const o = !!S.budOpen['art:' + ka];
-          html += zeileB(tog(o, 'budtog" data-k="art:' + ka) + ' <b>' + KA[ka] + '</b>', summe(bs.map((b) => zelle(b, ka))), bs.length + ' Kostenstellen', o ? 'o' : '', { b: bs.map((b) => b.id).join(','), ka });
+        Object.keys(KA()).forEach((ka) => { const bs = kst.filter((b) => b.sub[ka]); if (!bs.length) return; const o = !!S.budOpen['art:' + ka];
+          html += zeileB(tog(o, 'budtog" data-k="art:' + ka) + ' <b>' + KA()[ka] + '</b>', summe(bs.map((b) => zelle(b, ka))), bs.length + ' ' + BA('kst', true), o ? 'o' : '', { b: bs.map((b) => b.id).join(','), ka });
           if (o) bs.forEach((b) => { html += zeileB('<span style="padding-left:24px" class="click" data-act="budget" data-id="' + b.id + '">' + b.code + ' ' + esc(b.name) + '</span>', zelle(b, ka), esc(uName(b.owner)), 'sub', { b: b.id, ka }); }); });
       } else {
         vis.filter((b) => (dim === 'proj') === (b.art === 'proj')).forEach((b) => { const o = !!S.budOpen[b.id];
           html += zeileB(tog(o, 'budtog" data-k="' + b.id) + ' <b class="click" data-act="budget" data-id="' + b.id + '">' + b.code + ' · ' + esc(b.name) + '</b>', budZ(b), esc(uName(b.owner)), o ? 'o' : '', { b: b.id });
-          if (o) Object.keys(b.sub).forEach((ka) => { html += zeileB('<span style="padding-left:24px">' + KA[ka] + '</span>', zelle(b, ka), '', 'sub', { b: b.id, ka }); }); });
+          if (o) Object.keys(b.sub).forEach((ka) => { html += zeileB('<span style="padding-left:24px">' + KA()[ka] + '</span>', zelle(b, ka), '', 'sub', { b: b.id, ka }); }); });
       }
       const gref = { b: vis.filter((b) => dim === 'proj' ? b.art === 'proj' : b.art === 'kst').map((b) => b.id).join(',') };
       html += '<tr class="s"><td class="l">Summe</td><td></td>' + bz('jahr', gref, eur(gesamt.jahr)) + bz('aus', gref, eur(gesamt.aus)) + bz('zu', gref, eur(gesamt.zu)) + bz('frei', gref, eur(gesamt.frei)) + '<td>' + balken(gesamt) + '</td>' + bz('hr', gref, p1(gesamt.hr / gesamt.jahr * 100)) + '<td></td></tr></tbody></table></div>' +
-        (dim === 'art' ? '<p class="small" style="margin-top:8px">Kostenarten summieren die Kostenstellen. Projekte (KOST2) sind eigene Budgets: Eine Buchung mit KOST2 zählt beim Projekt und nicht zusätzlich bei ihrer Kostenstelle.</p>' : '') + '</div>';
+        (dim === 'art' ? '<p class="small" style="margin-top:8px">Kostenarten summieren ' + BA('kst', true) + ' (KOST1). ' + BA('proj', true) + ' (KOST2) sind eigene Budgets: Eine Buchung mit KOST2 zählt dort und nicht zusätzlich bei ihrer Kostenstelle.</p>' : '') + '</div>';
     }
     return { title: 'Budgets und Freigaben', crumb, right: tabs, html };
   };
@@ -1429,20 +1410,20 @@
     const b = budget(a.budget), st = status(a), w = wirkung(a), stufen = weg(a), n = naechster(a);
     const wegTxt = stufen.map((s, i) => { const x = a.schritte[i]; return '<div class="fstufe ' + (x ? (x.ok ? 'ok' : 'nein') : i === a.schritte.length && st === 'offen' ? 'jetzt' : '') + '"><span>' + (x ? (x.ok ? '✓' : '✕') : i + 1) + '</span>' + esc(uName(s.wer)) + ' <span class="small">· ' + s.typ + (x ? ', ' + x.am.slice(0, 10) : '') + '</span>' + (x && x.grund ? '<div class="small">„' + esc(x.grund) + '“</div>' : '') + '</div>'; }).join('');
     const sb = { offen: 'gb', freigegeben: 'gr', abgelehnt: 'rt' }[st];
-    return '<tr><td class="l"><b>' + a.id + '</b><div class="small">' + a.am.slice(0, 10) + '</div></td><td class="l" style="white-space:normal;min-width:220px"><b>' + esc(a.text) + '</b><div class="small">' + esc(a.lieferant) + ' · ' + esc(a.von) + '</div><div class="small">' + b.code + ' ' + esc(b.name) + ' · ' + KA[a.ka] + (a.vert !== '1' ? ' · ' + VERTEILUNG.find((v) => v[0] === a.vert)[1] : '') + '</div>' + anlagenListe(a) + '</td><td>' + eur(a.betrag) + '</td>' +
-      '<td class="l" style="white-space:nowrap;min-width:200px"><div class="small">verfügbar ' + eur(w.vorFrei) + ' → <b class="' + (w.nachFrei < 0 ? 'neg' : '') + '">' + eur(w.nachFrei) + '</b></div><div class="small">Hochrechnung ' + p1(w.hrVor) + ' → <b class="' + (w.hrNach > BUDS.regeln.grenze ? 'neg' : '') + '">' + p1(w.hrNach) + '</b></div></td>' +
+    return '<tr><td class="l"><b>' + a.id + '</b><div class="small">' + a.am.slice(0, 10) + '</div></td><td class="l" style="white-space:normal;min-width:220px"><b>' + esc(a.text) + '</b><div class="small">' + esc(a.lieferant) + ' · ' + esc(a.von) + '</div><div class="small">' + b.code + ' ' + esc(b.name) + ' · ' + KA()[a.ka] + (a.vert !== '1' ? ' · ' + VERTEILUNG.find((v) => v[0] === a.vert)[1] : '') + '</div>' + anlagenListe(a) + '</td><td>' + eur(a.betrag) + '</td>' +
+      '<td class="l" style="white-space:nowrap;min-width:200px"><div class="small">verfügbar ' + eur(w.vorFrei) + ' → <b class="' + (w.nachFrei < 0 ? 'neg' : '') + '">' + eur(w.nachFrei) + '</b></div><div class="small">Hochrechnung ' + p1(w.hrVor) + ' → <b class="' + (w.hrNach > BS().regeln.grenze ? 'neg' : '') + '">' + p1(w.hrNach) + '</b></div></td>' +
       '<td class="l" style="min-width:200px">' + wegTxt + '</td><td class="l"><span class="badge ' + sb + '">' + st + '</span>' + (st === 'offen' && n ? '<div class="small" style="margin-top:3px">wartet auf ' + esc(uName(n.wer)) + '</div>' : '') + '</td>' +
       '<td class="l">' + (darfEntscheiden(a) ? '<div class="fknoepfe"><button class="btn" data-act="bfrei" data-id="' + a.id + '"' + (angebotNoetig(a) && !hatAngebot(a) ? ' disabled title="Erst Angebot oder Kostenvoranschlag anhängen"' : '') + '>' + (n.wer === ich().id ? 'Freigeben' : 'In Vertretung freigeben') + '</button><input class="eingabe" id="grund-' + a.id + '" placeholder="Begründung bei Ablehnung" aria-label="Begründung bei Ablehnung ' + a.id + '"><button class="btn gh" data-act="bab" data-id="' + a.id + '">Ablehnen</button></div>' : '') + '</td></tr>';
   }
   function budAnfragen(vis) {
-    const ids = vis.map((b) => b.id), alle = BUDS.anfragen.filter((a) => ids.includes(a.budget)).slice().reverse();
+    const ids = vis.map((b) => b.id), alle = BS().anfragen.filter((a) => ids.includes(a.budget)).slice().reverse();
     const f = S.anfF, list = alle.filter((a) => f === 'alle' || (f === 'mir' ? darfEntscheiden(a) : status(a) === 'offen'));
     const darf = permR('budgets') === 2;
-    return '<div class="card"><div class="hd">' + pills('anfF', [['mir', 'Von mir freizugeben'], ['offen', 'Alle offenen'], ['alle', 'Alle Anfragen']], f) + '<span class="small">Bis ' + eur(BUDS.regeln.stufe2) + ' entscheidet die Budgetverantwortung, darüber zusätzlich die Geschäftsführung' + (BUDS.regeln.ueber === 'gf' ? ', ebenso wenn die Hochrechnung das Budget überschreitet' : '') + (BUDS.regeln.angebot >= 0 ? ' · Angebot als Anlage ' + (BUDS.regeln.angebot ? 'ab ' + eur(BUDS.regeln.angebot) : 'bei jeder Anfrage') : '') + '</span></div>' +
+    return '<div class="card"><div class="hd">' + pills('anfF', [['mir', 'Von mir freizugeben'], ['offen', 'Alle offenen'], ['alle', 'Alle Anfragen']], f) + '<span class="small">Bis ' + eur(BS().regeln.stufe2) + ' entscheidet die Budgetverantwortung, darüber zusätzlich die Geschäftsführung' + (BS().regeln.ueber === 'gf' ? ', ebenso wenn die Hochrechnung das Budget überschreitet' : '') + (BS().regeln.angebot >= 0 ? ' · Angebot als Anlage ' + (BS().regeln.angebot ? 'ab ' + eur(BS().regeln.angebot) : 'bei jeder Anfrage') : '') + '</span></div>' +
       (list.length ? '<div class="tbox"><table class="t anft"><thead><tr><th class="l">Nr.</th><th class="l">Anfrage</th><th>Betrag</th><th class="l">Budgetwirkung</th><th class="l">Freigabeweg</th><th class="l">Status</th><th class="l"></th></tr></thead><tbody>' + list.map(anfrageZeile).join('') + '</tbody></table></div>' : '<p class="small">Keine Anfragen in dieser Auswahl.</p>') + '</div>' +
       (darf ? '<div class="card" id="b-form"><h2>Neue Anfrage</h2><p class="small" style="margin:4px 0 12px">Die Budgetwirkung erscheint sofort. Nach dem Absenden geht die Anfrage an die zuständige Person.</p><div class="bform">' +
         '<label class="small">Budget<select class="sel eingabe" id="nb-budget" data-bfeld="1">' + vis.map((b) => '<option value="' + b.id + '">' + b.code + ' ' + esc(b.name) + '</option>').join('') + '</select></label>' +
-        '<label class="small">Kostenart<select class="sel eingabe" id="nb-ka" data-bfeld="1">' + Object.keys(vis[0].sub).map((k) => '<option value="' + k + '">' + KA[k] + '</option>').join('') + '</select></label>' +
+        '<label class="small">Kostenart<select class="sel eingabe" id="nb-ka" data-bfeld="1">' + Object.keys(vis[0].sub).map((k) => '<option value="' + k + '">' + KA()[k] + '</option>').join('') + '</select></label>' +
         '<label class="small" style="grid-column:span 2">Bezeichnung<input class="eingabe" id="nb-text" placeholder="z. B. Spannmittel für Drehzentrum"></label>' +
         '<label class="small">Lieferant<input class="eingabe" id="nb-lief" placeholder="Name des Lieferanten"></label>' +
         '<label class="small">Betrag netto in ' + WS() + '<input class="eingabe" id="nb-betrag" data-bfeld="1" inputmode="decimal" placeholder="0"></label>' +
@@ -1456,19 +1437,19 @@
     const f = document.getElementById('b-form'); if (!f) return;
     const bid = document.getElementById('nb-budget').value, kaSel = document.getElementById('nb-ka');
     const b = budget(bid);
-    if (!b.sub[kaSel.value]) { kaSel.innerHTML = Object.keys(b.sub).map((k) => '<option value="' + k + '">' + KA[k] + '</option>').join(''); }
+    if (!b.sub[kaSel.value]) { kaSel.innerHTML = Object.keys(b.sub).map((k) => '<option value="' + k + '">' + KA()[k] + '</option>').join(''); }
     const betrag = zahlAus(document.getElementById('nb-betrag').value || '0') || 0;
     const a = { budget: bid, ka: kaSel.value, betrag, vert: document.getElementById('nb-vert').value, schritte: [] };
-    const w = wirkung(a), stufen = weg(a), sperre2 = BUDS.regeln.ueber === 'block' && w.hrNach > BUDS.regeln.grenze;
-    document.getElementById('b-wirkung').innerHTML = '<b>Budgetwirkung ' + b.code + ' ' + esc(b.name) + ':</b> verfügbar ' + eur(w.vorFrei) + ' → <b class="' + (w.nachFrei < 0 ? 'neg' : '') + '">' + eur(w.nachFrei) + '</b> · Hochrechnung ' + p1(w.hrVor) + ' → <b class="' + (w.hrNach > BUDS.regeln.grenze ? 'neg' : '') + '">' + p1(w.hrNach) + '</b>' + (a.vert !== '1' ? ' · im Jahr 2026 wirksam: ' + eur(w.v) : '') +
+    const w = wirkung(a), stufen = weg(a), sperre2 = BS().regeln.ueber === 'block' && w.hrNach > BS().regeln.grenze;
+    document.getElementById('b-wirkung').innerHTML = '<b>Budgetwirkung ' + b.code + ' ' + esc(b.name) + ':</b> verfügbar ' + eur(w.vorFrei) + ' → <b class="' + (w.nachFrei < 0 ? 'neg' : '') + '">' + eur(w.nachFrei) + '</b> · Hochrechnung ' + p1(w.hrVor) + ' → <b class="' + (w.hrNach > BS().regeln.grenze ? 'neg' : '') + '">' + p1(w.hrNach) + '</b>' + (a.vert !== '1' ? ' · im Jahr 2026 wirksam: ' + eur(w.v) : '') +
       '<br>Freigabeweg: ' + stufen.map((s) => esc(uName(s.wer)) + ' (' + s.typ + ')').join(' → ') + (sperre2 ? '<br><b class="neg">Die Anfrage würde das Budget überschreiten und ist nach den Regeln gesperrt.</b>' : '') +
-      (angebotNoetig(a) ? '<br>' + (ANL_NEU.some((x) => x.art !== 'sonstiges') ? '✓ Angebot oder Kostenvoranschlag angehängt.' : '<b class="wn">Ab ' + eur(BUDS.regeln.angebot) + ' ist ein Angebot oder Kostenvoranschlag als Anlage erforderlich.</b>') : '');
+      (angebotNoetig(a) ? '<br>' + (ANL_NEU.some((x) => x.art !== 'sonstiges') ? '✓ Angebot oder Kostenvoranschlag angehängt.' : '<b class="wn">Ab ' + eur(BS().regeln.angebot) + ' ist ein Angebot oder Kostenvoranschlag als Anlage erforderlich.</b>') : '');
     anlNeuZeigen();
   }
   document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.bfeld) wirkungVorschau(); });
 
   function budRegeln() {
-    const darf = istAdmin() || (permR('budgets') === 2 && flag('allebud')), r = BUDS.regeln;
+    const darf = istAdmin() || (permR('budgets') === 2 && flag('allebud')), r = BS().regeln;
     const sel = (k, opts) => '<select class="sel eingabe" data-brchg="' + k + '"' + (darf ? '' : ' disabled') + '>' + opts.map(([v, l]) => '<option value="' + v + '"' + (String(r[k]) === String(v) ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
     return '<div class="card"><div class="hd"><h2>Regeln für ' + esc(md().name) + '</h2><span class="small">' + (darf ? 'Änderungen wirken sofort und werden protokolliert' : 'Nur Lesen') + '</span></div><table class="t"><tbody>' +
       '<tr><td class="l">Warnung, wenn die Hochrechnung erreicht</td><td class="l">' + sel('warn', [[80, '80 % des Budgets'], [85, '85 % des Budgets'], [90, '90 % des Budgets'], [95, '95 % des Budgets']]) + '</td></tr>' +
@@ -1485,15 +1466,15 @@
     const mx = Math.max(...z.plan.map((p, m) => Math.max(p, z.ist[m] + z.obligo[m])), 1);
     const bars = '<div class="mbalken bud">' + z.plan.map((p, m) => '<div class="mb' + (m <= bIst() ? ' click" ' + attr({ act: 'bhk', f: 'buch', b: b.id, ka: '', m }) + ' ' : '" ') + 'title="' + M[BJ0 + m].lang + ': Plan ' + eur(p) + (m <= bIst() ? ' · Ist ' + eur(z.ist[m]) + ' · Klick zeigt die Buchungen' : '') + (z.obligo[m] ? ' · zugesagt ' + eur(z.obligo[m]) : '') + '"><em style="bottom:' + (p / mx * 70 + 15) + 'px"></em><i style="height:' + Math.max(m <= bIst() ? 2 : 0, z.ist[m] / mx * 70) + 'px"></i>' + (z.obligo[m] ? '<i class="ob" style="height:' + (z.obligo[m] / mx * 70) + 'px"></i>' : '') + '<span>' + M[BJ0 + m].kurz.slice(0, 3) + '</span></div>').join('') + '</div>';
     const ownerSel = darfEdit ? '<select class="sel eingabe" data-bown="' + b.id + '" aria-label="Verantwortlich" style="min-width:200px">' + U.benutzer.filter((u) => u.status === 'aktiv' && (u.mandanten.includes('*') || u.mandanten.includes(S.mandant))).map((u) => '<option value="' + u.id + '"' + (u.id === b.owner ? ' selected' : '') + '>' + esc(u.name) + '</option>').join('') + '</select>' : esc(uName(b.owner));
-    const geaendert = (ka) => BUDS.edits[b.id] && BUDS.edits[b.id].sub && BUDS.edits[b.id].sub[ka] != null;
-    drawer(b.code + ' · ' + esc(b.name), (b.art === 'proj' ? 'Projekt (KOST2)' : 'Kostenstelle (KOST1)') + ' · Budget 2026 ' + eur(z.jahr) + ' · <span class="badge ' + s[0] + '">' + s[1] + '</span>',
+    const geaendert = (ka) => BS().edits[b.id] && BS().edits[b.id].sub && BS().edits[b.id].sub[ka] != null;
+    drawer(b.code + ' · ' + esc(b.name), BA(b.art) + (b.art === 'proj' ? ' (KOST2)' : ' (KOST1)') + ' · Budget 2026 ' + eur(z.jahr) + ' · <span class="badge ' + s[0] + '">' + s[1] + '</span>',
       '<table class="t"><tr><td class="l">Verantwortlich</td><td class="l">' + ownerSel + '</td></tr><tr><td class="l">Ausgegeben Jan–' + M[iIst].kurz + '</td>' + bz('aus', { b: b.id }, eur(z.aus)) + '</tr><tr><td class="l">Zugesagt (Bestellungen, Freigaben, Rechnungen)</td>' + bz('zu', { b: b.id }, eur(z.zu)) + '</tr><tr><td class="l">Verfügbar</td>' + bz('frei', { b: b.id }, '<b>' + eur(z.frei) + '</b>', z.frei < 0 ? 'neg' : '') + '</tr><tr><td class="l">Hochrechnung Jahresende</td>' + bz('hr', { b: b.id }, eur(z.hr) + ' · ' + p1(z.hr / z.jahr * 100)) + '</tr></table>' +
       '<h2 style="font-size:13px;margin:18px 0 8px">Monate 2026 <span class="small" style="font-weight:400">· Säule Ist, bronze zugesagt, Strich Plan · Klick auf einen Monat zeigt die Buchungen</span></h2>' + bars +
       '<h2 style="font-size:13px;margin:18px 0 8px">Unterbudgets je Kostenart</h2><table class="t"><thead><tr><th class="l">Kostenart</th><th>Budget 2026</th><th>Ausgegeben</th><th>Zugesagt</th><th>Verfügbar</th><th>Hochrechnung</th></tr></thead><tbody>' +
-      Object.keys(b.sub).map((ka) => { const c = zelle(b, ka); return '<tr><td class="l">' + KA[ka] + '</td><td>' + (darfEdit ? '<input class="eingabe zahl' + (geaendert(ka) ? ' man' : '') + '" data-bsub="' + b.id + '" data-ka="' + ka + '" value="' + nf0.format(c.jahr) + '" aria-label="Budget ' + KA[ka] + '" style="width:110px;text-align:right">' : eur(c.jahr)) + '</td>' + bz('aus', { b: b.id, ka }, eur(c.aus)) + bz('zu', { b: b.id, ka }, c.zu ? eur(c.zu) : '–') + bz('frei', { b: b.id, ka }, eur(c.frei), c.frei < 0 ? 'neg' : '') + bz('hr', { b: b.id, ka }, p1(c.jahr ? c.hr / c.jahr * 100 : 0)) + '</tr>'; }).join('') + '</tbody></table>' +
+      Object.keys(b.sub).map((ka) => { const c = zelle(b, ka); return '<tr><td class="l">' + KA()[ka] + '</td><td>' + (darfEdit ? '<input class="eingabe zahl' + (geaendert(ka) ? ' man' : '') + '" data-bsub="' + b.id + '" data-ka="' + ka + '" value="' + nf0.format(c.jahr) + '" aria-label="Budget ' + KA()[ka] + '" style="width:110px;text-align:right">' : eur(c.jahr)) + '</td>' + bz('aus', { b: b.id, ka }, eur(c.aus)) + bz('zu', { b: b.id, ka }, c.zu ? eur(c.zu) : '–') + bz('frei', { b: b.id, ka }, eur(c.frei), c.frei < 0 ? 'neg' : '') + bz('hr', { b: b.id, ka }, p1(c.jahr ? c.hr / c.jahr * 100 : 0)) + '</tr>'; }).join('') + '</tbody></table>' +
       '<h2 style="font-size:13px;margin:18px 0 8px">Zugesagt, noch nicht gebucht</h2>' + (z.posten.length ? '<table class="t"><thead><tr><th class="l">Nr.</th><th class="l">Bezeichnung</th><th class="l">Quelle</th><th>Betrag</th></tr></thead><tbody>' + z.posten.map((p) => '<tr><td class="l">' + p.nr + '</td><td class="l">' + esc(p.text) + '<div class="small">' + esc(p.lieferant) + '</div></td><td class="l small">' + p.quelle + '</td><td>' + eur(p.betrag) + '</td></tr>').join('') + '</tbody></table>' : '<p class="small">Keine offenen Bestellungen, Freigaben oder Rechnungen.</p>') +
-      '<h2 style="font-size:13px;margin:18px 0 8px">Anfragen</h2>' + (BUDS.anfragen.filter((a) => a.budget === b.id).length ? '<table class="t"><tbody>' + BUDS.anfragen.filter((a) => a.budget === b.id).map((a) => '<tr><td class="l">' + a.id + '</td><td class="l">' + esc(a.text) + '</td><td>' + eur(a.betrag) + '</td><td class="l"><span class="badge ' + { offen: 'gb', freigegeben: 'gr', abgelehnt: 'rt' }[status(a)] + '">' + status(a) + '</span></td></tr>').join('') + '</tbody></table>' : '<p class="small">Keine Anfragen.</p>') +
-      '<p class="small" style="margin-top:14px">Hochrechnung = Ausgegeben + je Restmonat der höhere Wert aus Plan und Zusagen. Ist aus Buchungen mit Kostenstelle bzw. Kostenträger (KOST1/KOST2) im DATEV-Export, Bestellungen aus dem ERP.</p>');
+      '<h2 style="font-size:13px;margin:18px 0 8px">Anfragen</h2>' + (BS().anfragen.filter((a) => a.budget === b.id).length ? '<table class="t"><tbody>' + BS().anfragen.filter((a) => a.budget === b.id).map((a) => '<tr><td class="l">' + a.id + '</td><td class="l">' + esc(a.text) + '</td><td>' + eur(a.betrag) + '</td><td class="l"><span class="badge ' + { offen: 'gb', freigegeben: 'gr', abgelehnt: 'rt' }[status(a)] + '">' + status(a) + '</span></td></tr>').join('') + '</tbody></table>' : '<p class="small">Keine Anfragen.</p>') +
+      '<p class="small" style="margin-top:14px">Hochrechnung = Ausgegeben + je Restmonat der höhere Wert aus Plan und Zusagen. Ist aus Buchungen mit KOST1/KOST2 im DATEV-Export, Bestellungen aus dem ERP.</p>');
   }
 
 
@@ -1504,36 +1485,22 @@
   // Liquidität: Belege, die schon in der SuSa stehen, kommen über die OP-Liste; das Obligo liefert nur den Rest.
   const OBL_ST = { bestellt: ['bestellt', 'gy'], freigabe: ['in Freigabe', 'gb'], frei: ['freigegeben', ''], gebucht: ['gebucht', 'gr'], bezahlt: ['bezahlt', 'gr'] };
   const OBL_ST_IN = { 'bestellt': 'bestellt', 'bestellung': 'bestellt', 'in freigabe': 'freigabe', 'freigabe': 'freigabe', 'in prüfung': 'freigabe', 'in pruefung': 'freigabe', 'offen': 'freigabe', 'freigegeben': 'frei', 'genehmigt': 'frei', 'gebucht': 'gebucht', 'exportiert': 'gebucht', 'bezahlt': 'bezahlt' };
-  const KA_LIQ = { mat: 'lieferanten', fremd: 'lieferanten', invest: 'invest' };
-  const OBL_MUSTER = { mm: [
-    { kst: '200', ka: 'mat', lieferant: 'Blechcenter Ruhr GmbH', art: 'Rechnung', nr: 'RE-BR-77120', bezug: 'B-26-1176', datum: '2026-11-24', faellig: '2026-12-24', netto: 41200, ust: 19, status: 'frei', quelle: 'Candis', text: 'Bleche S355, 24 t' },
-    { kst: '200', ka: 'mat', lieferant: 'Blechcenter Ruhr GmbH', art: 'Gutschrift', nr: 'GS-BR-1207', datum: '2026-11-29', faellig: '2026-12-24', netto: -1850, ust: 19, status: 'frei', quelle: 'Candis', text: 'Gutschrift Mindermenge' },
-    { kst: '100', ka: 'mat', lieferant: 'Stahlhandel Westfalen GmbH', art: 'Rechnung', nr: 'RE-SW-26-9102', bezug: 'B-26-1187', datum: '2026-11-19', faellig: '2026-12-19', netto: 19300, ust: 19, status: 'gebucht', periode: '2026-11', quelle: 'Candis', text: 'Rundstahl 42CrMo4, Teillieferung 9 t' },
-    { kst: '100', ka: 'mat', lieferant: 'Stahlhandel Westfalen GmbH', art: 'Rechnung', nr: 'RE-SW-26-9188', bezug: 'A-0101', datum: '2026-11-30', faellig: '2026-12-30', netto: 8700, ust: 19, status: 'freigabe', quelle: 'Candis', text: 'Sonderwerkstoff 1.4404' },
-    { kst: '100', ka: 'inst', lieferant: 'Werkzeugbau Kessler', art: 'Bestellung', nr: 'BE-C-0412', datum: '2026-11-23', liefer: '2026-12-10', ziel: 30, netto: 5600, ust: 19, status: 'bestellt', quelle: 'Candis', text: 'Spannmittel Drehzentrum' },
-    { kst: '200', ka: 'fremd', lieferant: 'Verzinkerei Lennetal GmbH', art: 'Rechnung', nr: 'RE-26-3318', bezug: 'B-26-1180', datum: '2026-11-13', faellig: '2026-12-13', netto: 12650, ust: 19, status: 'gebucht', periode: '2026-11', quelle: 'Candis', text: 'Feuerverzinken, erste Charge' },
-    { kst: '200', ka: 'mat', lieferant: 'Schweißtechnik Bode GmbH', art: 'Rechnung', nr: 'RE-559201', datum: '2026-11-20', faellig: '2026-12-04', netto: 4920, ust: 19, status: 'frei', quelle: 'Candis', text: 'Mischgas November' },
-    { kst: '300', ka: 'mat', lieferant: 'Schrauben Lange KG', art: 'Rechnung', nr: 'RE-88210', datum: '2026-11-27', faellig: '2026-12-11', netto: 6840, ust: 19, status: 'freigabe', quelle: 'Candis', text: 'Normteile Montage' },
-    { kst: '300', ka: 'fremd', lieferant: 'Pulverbeschichtung Sauer KG', art: 'Rechnung', nr: 'RE-PS-1093', bezug: 'B-26-1183', datum: '2026-10-21', faellig: '2026-11-20', netto: 9800, ust: 19, status: 'bezahlt', periode: '2026-10', quelle: 'Candis', text: 'Pulverbeschichtung, Teil 1' },
-    { kst: '400', ka: 'inst', lieferant: 'Werkzeugbau Kessler', art: 'Rechnung', nr: 'RE-4471', bezug: 'B-26-1168', datum: '2026-10-29', faellig: '2026-11-28', netto: 28500, ust: 19, status: 'freigabe', quelle: 'Candis', text: 'Generalüberholung Drehmaschine' },
-    { kst: '400', ka: 'inst', lieferant: 'Hydraulik Service Peters', art: 'Rechnung', nr: 'RE-H-2044', datum: '2026-10-27', faellig: '2026-11-26', netto: 7380, ust: 19, status: 'frei', quelle: 'Candis', text: 'Hydraulikaggregat Presse 2' },
-    { kst: '500', ka: 'mark', lieferant: 'Druckerei Lennetal', art: 'Rechnung', nr: 'RE-30311', bezug: 'B-26-1199', datum: '2026-11-18', faellig: '2026-12-02', netto: 6800, ust: 19, status: 'gebucht', periode: '2026-11', quelle: 'Candis', text: 'Imagebroschüre' },
-    { kst: '600', ka: 'it', lieferant: 'IT-Service Olpe', art: 'Rechnung', nr: 'RE-6610', datum: '2026-11-28', faellig: '2026-12-12', netto: 2480, ust: 19, status: 'freigabe', quelle: 'Candis', text: 'Wartung Server' },
-    { kst: '600', ka: 'fremd', lieferant: 'Steuerberatung Klein und Partner', art: 'Rechnung', nr: 'RE-2026-114', datum: '2026-11-26', faellig: '2026-12-10', netto: 3900, ust: 19, status: 'frei', quelle: 'Candis', text: 'Lohnbuchhaltung November' },
-    { kst: '600', ka: 'sonst', lieferant: 'Bürobedarf Schmitt', art: 'Rechnung', nr: 'RE-30877', datum: '2026-12-01', faellig: '2026-12-15', netto: 640, ust: 19, status: 'freigabe', quelle: 'Candis', text: 'Büromaterial' },
-    { proj: 'P-2611', kst: '200', ka: 'mat', lieferant: 'Stahlhandel Westfalen GmbH', art: 'Rechnung', nr: 'RE-SW-26-9140', bezug: 'B-26-1185', datum: '2026-11-25', faellig: '2026-12-25', netto: 26000, ust: 19, status: 'frei', quelle: 'Candis', text: 'Profile HEB 300, Teillieferung' }
-  ] };
   let OBL; try { OBL = JSON.parse(localStorage.getItem('delta-obligo-1')) || {}; } catch (e) { OBL = {}; }
   let OBLV = null; // Vorschau eines Imports
   const oblSpeichern = () => { try { localStorage.setItem('delta-obligo-1', JSON.stringify(OBL)); } catch (e) {} };
-  const oblStand = (m) => { const k = m || S.mandant; if (!OBL[k]) OBL[k] = OBL_MUSTER[k] ? { posten: OBL_MUSTER[k].map((p) => Object.assign({}, p)), entscheid: {}, quelle: { datei: 'Candis-Export (Musterdaten)', am: '30.11.2026 07:15', zeilen: OBL_MUSTER[k].length } } : { posten: [], entscheid: {}, quelle: null }; return OBL[k]; };
+  const oblStand = (m) => { const k = m || S.mandant, om = (BM(k) || {}).obligo; if (!OBL[k]) OBL[k] = om ? { posten: om.map((p) => Object.assign({}, p)), entscheid: {}, quelle: { datei: BM(k).quelle || 'Import (Musterdaten)', am: '30.11.2026 07:15', zeilen: om.length } } : { posten: [], entscheid: {}, quelle: null }; return OBL[k]; };
   const isoPlus = (iso, tage) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + tage)).toISOString().slice(0, 10); };
   const isoDe = (iso) => (iso ? iso.split('-').reverse().join('.') : '–');
   const oblKey = (p) => p.lieferant + '|' + p.nr;
   // Kostenart aus SKR04-Sachkonto, wenn die Spalte Kostenart fehlt
-  const kaAusKonto = (k) => { const n = parseInt(String(k || '').replace(/\D/g, ''), 10); if (!n) return ''; if (n < 1000) return 'invest'; if (n >= 5900 && n < 6000) return 'fremd'; if (n >= 5000 && n < 5900) return 'mat'; if (n >= 6300 && n < 6400) return 'energie'; if (n >= 6450 && n < 6500) return 'inst'; if (n >= 6500 && n < 6600) return 'reise'; if (n >= 6600 && n < 6650) return 'mark'; if (n >= 6650 && n < 6700) return 'reise'; return 'sonst'; };
+  const kaAusKonto = (k) => {
+    const nr = String(k || '').replace(/\D/g, ''), ka = PKB().ka, hat = (x) => (ka[x] ? x : ''); if (!nr) return '';
+    const treffer = Object.keys(ka).filter((x) => ka[x][1] === nr); if (treffer.length === 1) return treffer[0];
+    const n = parseInt(nr, 10);
+    return (n < 1000 ? hat('invest') || hat('software') : n >= 5900 && n < 6000 ? hat('fremd') || hat('sub') : n >= 5000 && n < 5900 ? hat('mat') || hat('ware') || hat('vormat') : n >= 6450 && n < 6500 ? hat('inst') || hat('werkz') : n >= 6500 && n < 6600 ? hat('reise') || hat('kfz') : n >= 6600 && n < 6650 ? hat('mark') || hat('werb') : '') || hat('sonst') || Object.keys(ka)[0];
+  };
   function oblPosten(m) {
-    const k = m || S.mandant, st = oblStand(k), mitBudget = k === 'mm';
+    const k = m || S.mandant, st = oblStand(k), mitBudget = hatBudgets(k);
     const posten = st.posten.map((p) => {
       const ent = st.entscheid[oblKey(p)];
       const periode = p.periode || p.datum.slice(0, 7);
@@ -1541,12 +1508,12 @@
       const imIst = (gebucht && periode <= D.IST_ENDE) || ent === 'gebucht';
       const pruefen = !imIst && !gebucht && p.datum.slice(0, 7) <= D.IST_ENDE && ent !== 'offen';
       const bid = p.proj ? 'p' + String(p.proj).replace(/\D/g, '') : 'k' + String(p.kst || '').replace(/\D/g, '');
-      const def = mitBudget ? BUD_DEF.find((b) => b.id === bid) : null;
+      const def = mitBudget ? BD(k).find((b) => b.id === bid) : null;
       const sub = def ? budget(bid).sub : {};
       const kaEff = !def ? p.ka : sub[p.ka] != null ? p.ka : sub.sonst != null ? 'sonst' : Object.keys(sub)[0];
       const faellig = p.faellig || isoPlus(p.liefer || p.datum, p.ziel != null && p.ziel !== '' ? +p.ziel : 30);
       const brutto = Math.round(p.netto * (1 + (p.ust != null ? +p.ust : 19) / 100) * 100) / 100;
-      const dupErp = p.art === 'Bestellung' && BESTELL.some((x) => x[0] === p.nr);
+      const dupErp = p.art === 'Bestellung' && BEST(k).some((x) => x[0] === p.nr);
       return Object.assign({}, p, { key: oblKey(p), periode, imIst, pruefen, ent, bid: def ? bid : null, kaEff, kaUmgesetzt: !!def && kaEff !== p.ka, faelligEff: faellig, geschaetzt: !p.faellig, brutto, dupErp,
         imObligo: !imIst && !dupErp && !!def, inLiqu: !imIst && !dupErp && p.status !== 'bezahlt', ueberfaellig: faellig < D.HEUTE && p.status !== 'bezahlt' && !imIst });
     });
@@ -1557,7 +1524,7 @@
   const oblText = (p) => (p.text ? p.text + ' · ' : '') + p.art;
   const oblQuelle = (p) => ({ bestellt: 'Bestellung', freigabe: 'Rechnung in Freigabe', frei: 'Rechnung freigegeben', gebucht: 'Rechnung gebucht, SuSa fehlt', bezahlt: 'Rechnung bezahlt, SuSa fehlt' }[p.status]) + ' (' + esc(p.quelle || 'Import') + ')' + (p.bezug ? ' · ersetzt ' + esc(p.bezug) : '');
   const oblBadge = (p) => '<span class="badge ' + OBL_ST[p.status][1] + '">' + OBL_ST[p.status][0] + '</span>';
-  const oblWirkung = (p) => (p.dupErp ? '<span class="small">doppelt: schon ERP-Bestellung</span>' : p.imIst ? '<span class="small">im Ist (SuSa ' + p.periode.split('-').reverse().join('/') + ')</span>' : !p.bid ? '<span class="small">ohne Budget, nur Liquidität</span>' : 'Obligo' + (p.bezug ? ' <span class="small">· ersetzt ' + esc(p.bezug) + '</span>' : '')) + (p.kaUmgesetzt ? '<div class="small">Kostenart nicht im Budget, unter ' + KA[p.kaEff] + '</div>' : '');
+  const oblWirkung = (p) => (p.dupErp ? '<span class="small">doppelt: schon ERP-Bestellung</span>' : p.imIst ? '<span class="small">im Ist (SuSa ' + p.periode.split('-').reverse().join('/') + ')</span>' : !p.bid ? '<span class="small">ohne Budget, nur Liquidität</span>' : 'Obligo' + (p.bezug ? ' <span class="small">· ersetzt ' + esc(p.bezug) + '</span>' : '')) + (p.kaUmgesetzt ? '<div class="small">Kostenart nicht im Budget, unter ' + KA()[p.kaEff] + '</div>' : '');
   // Woche 0 = überfällig, 1–13 = KW ab Montag 30.11.2026, -1 = später
   const OBL_START = '2026-11-30';
   const oblWoche = (iso) => { if (iso < OBL_START) return 0; const t = (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(2026, 10, 30)) / 86400000; const w = Math.floor(t / 7); return w > 12 ? -1 : w + 1; };
@@ -1565,7 +1532,7 @@
 
   V.obligo = () => {
     const m = md(), OB = oblPosten(), st = OB.st, darf = permR('obligo') === 2 && !S.ro;
-    const vis = S.mandant === 'mm' ? sichtbar() : [], visIds = vis.map((b) => b.id);
+    const vis = hatBudgets() ? sichtbar() : [], visIds = vis.map((b) => b.id);
     const P = OB.posten.filter((p) => (p.bid ? visIds.includes(p.bid) : flag('allebud')));
     const tabs = pills('oblTab', [['uebersicht', 'Übersicht'], ['liqu', 'Fälligkeiten'], ['belege', 'Alle Belege'], ['import', 'Import']], S.oblTab);
     const crumb = 'Bestellungen und Eingangsrechnungen, die noch nicht in der SuSa stehen · SuSa bis ' + M[iIst].kurz + ' · ' + (st.quelle ? 'Stand ' + esc(st.quelle.datei) + ', ' + st.quelle.am : 'noch kein Import');
@@ -1587,8 +1554,8 @@
     const imp = P.filter((p) => p.imObligo);
     const erp = [], fre = [];
     vis.forEach((b) => {
-      BESTELL.filter((x) => x[1] === b.id).forEach((x) => { const ber = OB.berechnet[x[0]] || 0; erp.push({ voll: x[5], rest: Math.max(0, x[5] - ber), ersetzt: Math.min(x[5], ber) }); });
-      BUDS.anfragen.filter((a) => a.budget === b.id && status(a) === 'freigegeben').forEach((a) => { const v0 = a.betrag * anteil2026(a.vert), ber = OB.berechnet[a.id] || 0; fre.push({ voll: v0, rest: Math.max(0, v0 - ber), ersetzt: Math.min(v0, ber) }); });
+      BEST().filter((x) => x[1] === b.id).forEach((x) => { const ber = OB.berechnet[x[0]] || 0; erp.push({ voll: x[5], rest: Math.max(0, x[5] - ber), ersetzt: Math.min(x[5], ber) }); });
+      BS().anfragen.filter((a) => a.budget === b.id && status(a) === 'freigegeben').forEach((a) => { const v0 = a.betrag * anteil2026(a.vert), ber = OB.berechnet[a.id] || 0; fre.push({ voll: v0, rest: Math.max(0, v0 - ber), ersetzt: Math.min(v0, ber) }); });
     });
     const sumS = (k) => sum(imp.filter((p) => p.status === k || (k === 'gebucht' && p.status === 'bezahlt')).map((p) => p.netto));
     const nS = (k) => imp.filter((p) => p.status === k || (k === 'gebucht' && p.status === 'bezahlt')).length;
@@ -1620,10 +1587,10 @@
     const kst = zeilen.filter((x) => x.b.art === 'kst'), proj = zeilen.filter((x) => x.b.art === 'proj');
     const summenZ = (xs, t) => '<tr class="s"><td class="l">' + t + '</td><td></td><td>' + eur(sum(xs.map((x) => x.rest))) + '</td><td>' + eur(sum(xs.map((x) => x.cb))) + '</td><td>' + eur(sum(xs.map((x) => x.re))) + '</td><td>' + eur(sum(xs.map((x) => x.gb))) + '</td><td>' + eur(sum(xs.map((x) => x.z.zu))) + '</td><td>' + eur(sum(xs.map((x) => x.z.frei))) + '</td></tr>';
     const tab = '<div class="card"><div class="hd"><h2>Obligo je Budget</h2><span class="small">Klick auf ein Budget zeigt Monate und alle zugesagten Posten · Verfügbar = Budget − ausgegeben − Obligo</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Budget</th><th class="l">Verantwortlich</th><th>Bestellungen und Freigaben</th><th>Bestellungen (Candis)</th><th>Rechnungen offen</th><th>Gebucht, SuSa fehlt</th><th>Obligo</th><th>Verfügbar</th></tr></thead><tbody>' +
-      (kst.length ? '<tr class="h"><td class="l" colspan="8">Kostenstellen (KOST1)</td></tr>' + kst.map(zeile).join('') + summenZ(kst, 'Summe Kostenstellen') : '') +
-      (proj.length ? '<tr class="h"><td class="l" colspan="8">Projekte (KOST2)</td></tr>' + proj.map(zeile).join('') + summenZ(proj, 'Summe Projekte') : '') + '</tbody></table></div></div>';
+      (kst.length ? '<tr class="h"><td class="l" colspan="8">' + BA('kst', true) + ' (KOST1)</td></tr>' + kst.map(zeile).join('') + summenZ(kst, 'Summe ' + BA('kst', true)) : '') +
+      (proj.length ? '<tr class="h"><td class="l" colspan="8">' + BA('proj', true) + ' (KOST2)</td></tr>' + proj.map(zeile).join('') + summenZ(proj, 'Summe ' + BA('proj', true)) : '') + '</tbody></table></div></div>';
     const ohne = P.filter((p) => !p.bid && !p.imIst);
-    return stats + aufbauH + tab + (ohne.length ? '<div class="hint">' + ohne.length + ' Belege ohne passendes Budget (Kostenstelle oder Projekt unbekannt). Sie fließen nur in die Liquidität ein. Siehe „Alle Belege“.</div>' : '') +
+    return stats + aufbauH + tab + (ohne.length ? '<div class="hint">' + ohne.length + ' Belege ohne passendes Budget (KOST1 oder KOST2 ohne Budget). Sie fließen nur in die Liquidität ein. Siehe „Alle Belege“.</div>' : '') +
       '<p class="small">So rechnet Delta: Obligo sind Bestellungen und Eingangsrechnungen, die noch nicht in der importierten SuSa stehen. Gebuchte Rechnungen zählen, bis die SuSa ihres Monats importiert ist. Eine Rechnung mit Bezug auf eine Bestellung oder Freigabe ersetzt diese in Höhe ihres Nettobetrags.</p>';
   }
 
@@ -1639,7 +1606,7 @@
     const sel = wochen[w] || wochen[1], k = kopf(w in wochen ? w : 1);
     const ps = sel.ps.slice().sort((a, b) => a.faelligEff.localeCompare(b.faelligEff));
     const liste = '<div class="card"><div class="hd"><h2>' + (w === 0 ? 'Überfällige Belege' : k[0] + ' ab ' + k[1]) + '</h2><span class="small">' + ps.length + ' Belege · ' + eur2(sum(ps.map((p) => p.brutto))) + ' brutto</span></div>' + (ps.length ? '<div class="tbox"><table class="t"><thead><tr><th class="l">Lieferant</th><th class="l">Beleg</th><th class="l">Budget</th><th class="l">Status</th><th class="l">Fällig</th><th>brutto</th></tr></thead><tbody>' +
-      ps.map((p) => '<tr><td class="l">' + esc(p.lieferant) + '<div class="small">' + esc(oblText(p)) + '</div></td><td class="l">' + esc(p.nr) + '</td><td class="l small">' + (p.bid ? budget(p.bid).code + ' · ' + KA[p.kaEff] : '–') + '</td><td class="l">' + oblBadge(p) + '</td><td class="l' + (p.ueberfaellig ? ' neg' : '') + '">' + (p.geschaetzt ? '~ ' : '') + isoDe(p.faelligEff) + (p.geschaetzt ? ' <span class="small">geschätzt</span>' : '') + '</td><td>' + eur2(p.brutto) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="small">In dieser Woche wird aus dem Obligo nichts fällig.</p>') + '</div>';
+      ps.map((p) => '<tr><td class="l">' + esc(p.lieferant) + '<div class="small">' + esc(oblText(p)) + '</div></td><td class="l">' + esc(p.nr) + '</td><td class="l small">' + (p.bid ? budget(p.bid).code + ' · ' + KA()[p.kaEff] : '–') + '</td><td class="l">' + oblBadge(p) + '</td><td class="l' + (p.ueberfaellig ? ' neg' : '') + '">' + (p.geschaetzt ? '~ ' : '') + isoDe(p.faelligEff) + (p.geschaetzt ? ' <span class="small">geschätzt</span>' : '') + '</td><td>' + eur2(p.brutto) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="small">In dieser Woche wird aus dem Obligo nichts fällig.</p>') + '</div>';
     const ue = wochen[0], next4 = sum(wochen.slice(1, 5).map((x) => x.g + x.r + x.b)), alle = sum(wochen.slice(1).map((x) => x.g + x.r + x.b)), gesch = sum(wochen.map((x) => x.b));
     const stats = '<div class="stats"><div class="card stat"><span class="small">Überfällig</span><span class="v' + (ue.ps.length ? ' wn' : '') + '">' + eur(ue.g + ue.r + ue.b) + '</span><span class="small">' + ue.ps.length + ' Belege</span></div><div class="card stat"><span class="small">Fällig in den nächsten 4 Wochen</span><span class="v">' + eur(next4) + '</span><span class="small">brutto</span></div><div class="card stat"><span class="small">Fällig in 13 Wochen</span><span class="v">' + eur(alle) + '</span><span class="small">brutto</span></div><div class="card stat"><span class="small">davon geschätzt</span><span class="v">' + eur(gesch) + '</span><span class="small">Bestellungen: Liefertermin plus Zahlungsziel</span></div></div>';
     return stats + '<div class="card"><div class="hd"><h2>Auszahlungen aus dem Obligo je Woche</h2><span class="small">Klick auf eine Woche zeigt die Belege · offene Posten aus der Buchhaltung stehen unter <a href="#/erwartet">Erwartete Zahlungen</a> · in der <a href="#/wochen">13-Wochen-Prognose</a> erscheint beides als „davon belegt“</span></div>' + bars + '</div>' + liste;
@@ -1650,7 +1617,7 @@
     const list = P.filter((p) => f === 'alle' || (f === 'obligo' && p.imObligo) || (f === 'pruefen' && p.pruefen) || (f === 'ist' && (p.imIst || p.dupErp))).slice().sort((a, b) => a.faelligEff.localeCompare(b.faelligEff));
     return '<div class="card"><div class="hd">' + pills('oblF', [['alle', 'Alle'], ['obligo', 'Im Obligo'], ['pruefen', 'Zu prüfen'], ['ist', 'Schon im Ist']], f) + '<span class="small">' + list.length + ' Belege · netto ' + eur2(sum(list.map((p) => p.netto))) + '</span></div>' +
       (list.length ? '<div class="tbox"><table class="t"><thead><tr><th class="l">Beleg</th><th class="l">Lieferant</th><th class="l">Budget · Kostenart</th><th class="l">Belegdatum</th><th class="l">Fällig</th><th class="l">Status</th><th>netto</th><th>brutto</th><th class="l">Wirkung</th></tr></thead><tbody>' +
-        list.map((p) => '<tr><td class="l">' + esc(p.nr) + '<div class="small">' + esc(p.art) + (p.quelle ? ' · ' + esc(p.quelle) : '') + '</div></td><td class="l">' + esc(p.lieferant) + (p.text ? '<div class="small">' + esc(p.text) + '</div>' : '') + '</td><td class="l small">' + (p.bid ? budget(p.bid).code + ' · ' + KA[p.kaEff] : esc((p.proj || p.kst || '–') + '')) + '</td><td class="l">' + isoDe(p.datum) + '</td><td class="l' + (p.ueberfaellig ? ' neg' : '') + '">' + (p.geschaetzt ? '~ ' : '') + isoDe(p.faelligEff) + '</td><td class="l">' + oblBadge(p) + (p.pruefen ? ' <span class="badge rt">prüfen</span>' : '') + '</td><td>' + eur2(p.netto) + '</td><td>' + eur2(p.brutto) + '</td><td class="l" style="white-space:normal;min-width:190px">' + oblWirkung(p) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="small">Keine Belege in dieser Auswahl.</p>') + '</div>';
+        list.map((p) => '<tr><td class="l">' + esc(p.nr) + '<div class="small">' + esc(p.art) + (p.quelle ? ' · ' + esc(p.quelle) : '') + '</div></td><td class="l">' + esc(p.lieferant) + (p.text ? '<div class="small">' + esc(p.text) + '</div>' : '') + '</td><td class="l small">' + (p.bid ? budget(p.bid).code + ' · ' + KA()[p.kaEff] : esc((p.proj || p.kst || '–') + '')) + '</td><td class="l">' + isoDe(p.datum) + '</td><td class="l' + (p.ueberfaellig ? ' neg' : '') + '">' + (p.geschaetzt ? '~ ' : '') + isoDe(p.faelligEff) + '</td><td class="l">' + oblBadge(p) + (p.pruefen ? ' <span class="badge rt">prüfen</span>' : '') + '</td><td>' + eur2(p.netto) + '</td><td>' + eur2(p.brutto) + '</td><td class="l" style="white-space:normal;min-width:190px">' + oblWirkung(p) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="small">Keine Belege in dieser Auswahl.</p>') + '</div>';
   }
 
   function oblImportKarte(darf, st) {
@@ -1658,7 +1625,7 @@
       '<p class="sub" style="margin:0 0 10px">Candis-Export (CSV oder Excel) oder die Excel-Vorlage „Obligo“. Jeder Import ersetzt den bisherigen Stand dieses Mandanten: Belege, die nicht mehr in der Datei stehen, gelten als erledigt. Entscheidungen aus der Prüfung bleiben erhalten. Die Datei wird nur im Browser gelesen.</p>' +
       (darf ? '<label class="btn br" style="cursor:pointer">Datei auswählen<input type="file" accept=".xlsx,.csv,text/csv" data-oblfile="1" style="display:none"></label>' : '<p class="small">Ihre Rolle kann das Obligo nur lesen.</p>') +
       '<table class="t" style="margin-top:12px"><tbody><tr><td class="l">Letzter Import</td><td class="l">' + (st.quelle ? esc(st.quelle.datei) + ' · ' + st.quelle.am + ' · ' + st.quelle.zeilen + ' Belege' : 'noch keiner') + '</td></tr><tr><td class="l">Pflichtspalten</td><td class="l">Kostenstelle oder Projekt, Lieferant, Belegnummer, Belegdatum, Betrag netto (oder brutto), Status</td></tr><tr><td class="l">Kostenart</td><td class="l">aus der Spalte Kostenart, sonst aus dem Sachkonto (SKR04)</td></tr><tr><td class="l">Status-Werte</td><td class="l">bestellt, in Freigabe, freigegeben, gebucht, bezahlt</td></tr></tbody></table>' +
-      (darf && OBL_MUSTER[S.mandant] ? '<p class="small" style="margin-top:10px"><a href="#" data-act="oblmuster">Musterdaten wiederherstellen</a></p>' : '') + '</div>';
+      (darf && (BM() || {}).obligo ? '<p class="small" style="margin-top:10px"><a href="#" data-act="oblmuster">Musterdaten wiederherstellen</a></p>' : '') + '</div>';
     if (OBLV) {
       const v = OBLV, alt = {}; st.posten.forEach((p) => { alt[oblKey(p)] = p; });
       const neu = v.posten.filter((p) => !alt[oblKey(p)]).length, geaendert = v.posten.filter((p) => alt[oblKey(p)] && (alt[oblKey(p)].status !== p.status || alt[oblKey(p)].netto !== p.netto)).length;
@@ -1760,7 +1727,7 @@
     const kopfZ = zeilen[kopf], genutzt = Object.values(map);
     const ungenutzt = kopfZ.map((h, j) => (h !== '' && h != null && !genutzt.includes(j) ? String(h) : null)).filter(Boolean);
     const fehler = [], hinweise = [], posten = [], schon = {};
-    const kaNamen = Object.fromEntries(Object.entries(KA).map(([k, v]) => [normKopf(v), k]));
+    const kaNamen = Object.fromEntries(Object.entries(KA()).map(([k, v]) => [normKopf(v), k]));
     for (let i = kopf + 1; i < zeilen.length; i++) {
       const z = zeilen[i], g = (f) => (map[f] != null ? z[map[f]] : ''), zn = 'Zeile ' + (i + 1) + ': ';
       if (!z.some((x) => x !== '' && x != null)) continue;
@@ -1779,11 +1746,11 @@
       if (faellig === null) f.push('Fälligkeit nicht lesbar'); if (liefer === null) f.push('Liefertermin nicht lesbar'); if (periode === null) f.push('Buchungsperiode nicht lesbar');
       if (f.length) { fehler.push(zn + f.join(', ')); continue; }
       const artRoh = normKopf(g('art')), art = artRoh.startsWith('best') ? 'Bestellung' : artRoh.startsWith('gut') ? 'Gutschrift' : status === 'bestellt' ? 'Bestellung' : 'Rechnung';
-      const kaRoh = normKopf(g('ka')), ka = kaNamen[kaRoh] || (KA[kaRoh] ? kaRoh : '') || kaAusKonto(g('konto')) || 'sonst';
+      const kaRoh = normKopf(g('ka')), ka = kaNamen[kaRoh] || (KA()[kaRoh] ? kaRoh : '') || kaAusKonto(g('konto')) || 'sonst';
       if (!kaRoh && !g('konto')) hinweise.push(zn + 'Keine Kostenart und kein Sachkonto, als „Sonstige Sachkosten“ gezählt.');
       if (art === 'Rechnung' && !faellig) hinweise.push(zn + 'Rechnung ohne Fälligkeit, Delta rechnet mit Belegdatum plus ' + (wertZahl(g('ziel')) || 30) + ' Tagen.');
       const p = { kst, proj, ka, konto: String(g('konto') || ''), lieferant, art, nr, bezug: String(g('bezug') || '').trim(), datum, faellig: faellig || '', liefer: liefer || '', ziel: wertZahl(g('ziel')), netto: art === 'Gutschrift' ? -Math.abs(netto) : netto, ust, status, periode: periode || '', quelle: String(g('quelle') || '').trim() || (/candis/i.test(datei) ? 'Candis' : 'Import'), text: String(g('text') || '').trim() };
-      if (S.mandant === 'mm') { const bid = proj ? 'p' + proj.replace(/\D/g, '') : 'k' + kst; if (!BUD_DEF.some((b) => b.id === bid)) hinweise.push(zn + (proj ? 'Projekt ' + proj : 'Kostenstelle ' + kst) + ' hat kein Budget in Delta, der Beleg zählt nur in der Liquidität.'); }
+      if (hatBudgets()) { const bid = proj ? 'p' + proj.replace(/\D/g, '') : 'k' + kst; if (!BD().some((b) => b.id === bid)) hinweise.push(zn + (proj ? BA('proj') + ' ' + proj : BA('kst') + ' ' + kst) + ' hat kein Budget in Delta, der Beleg zählt nur in der Liquidität.'); }
       const k = oblKey(p); if (schon[k] != null) { hinweise.push(zn + 'Beleg ' + nr + ' von ' + lieferant + ' doppelt, letzte Zeile gilt.'); posten[schon[k]] = p; continue; }
       schon[k] = posten.length; posten.push(p);
     }
@@ -1905,32 +1872,32 @@
 
   // ---------- Budgets ----------
   function budHist(id, ka, alt, neu) {
-    BUDS.hist = BUDS.hist || [];
-    BUDS.hist.push({ zeit: jetzt(), wer: (LIVE() || ich()).name, id, ka, alt, neu });
+    BS().hist = BS().hist || [];
+    BS().hist.push({ zeit: jetzt(), wer: (LIVE() || ich()).name, id, ka, alt, neu });
   }
   function bhkDrawer(ids, ka, f, mm) {
     const bs = ids.split(',').filter(Boolean).map(budget), zs = bs.map((b) => (ka ? zelle(b, ka) : budZ(b))), z = summe(zs);
     const name = bs.length === 1 ? bs[0].code + ' · ' + esc(bs[0].name) : bs.length + ' Budgets';
-    const sub = name + (ka ? ' · ' + KA[ka] : '') + ' · Jahr 2026';
+    const sub = name + (ka ? ' · ' + KA()[ka] : '') + ' · Jahr 2026';
     const mon = (m) => M[BJ0 + m].lang;
     const teil = (feld) => {
       // Aufschlüsselung eine Ebene tiefer: mehrere Budgets → je Budget; ein Budget → je Kostenart
       if (bs.length > 1) return bs.map((b, n) => ({ zellen: [b.code + ' · ' + esc(b.name), eur(zs[n][feld])], act: attr({ act: 'bhk', f: f, b: b.id, ka: ka || '' }) }));
-      if (!ka) return Object.keys(bs[0].sub).map((k) => ({ zellen: [KA[k], eur(zelle(bs[0], k)[feld])], act: attr({ act: 'bhk', f: f, b: bs[0].id, ka: k }) }));
+      if (!ka) return Object.keys(bs[0].sub).map((k) => ({ zellen: [KA()[k], eur(zelle(bs[0], k)[feld])], act: attr({ act: 'bhk', f: f, b: bs[0].id, ka: k }) }));
       return null;
     };
     if (f === 'jahr') {
       const z1 = teil('jahr');
       let vor = '', nach = '';
       if (!z1) {
-        const b = bs[0], start = BUD_DEF.find((x) => x.id === b.id).sub[ka] || 0, hist = (BUDS.hist || []).filter((h) => h.id === b.id && h.ka === ka);
+        const b = bs[0], start = BD().find((x) => x.id === b.id).sub[ka] || 0, hist = (BS().hist || []).filter((h) => h.id === b.id && h.ka === ka);
         nach = '<h2 style="font-size:13px;margin:18px 0 8px">Verlauf</h2><table class="t"><thead><tr><th class="l">Zeitpunkt</th><th class="l">Wer</th><th class="l">Vorgang</th><th>Budget</th></tr></thead><tbody>' +
           '<tr><td class="l">15.12.2025</td><td class="l">Thomas Krämer</td><td class="l">Übernommen aus Plan „Budget 2026“ (freigegeben)</td><td>' + eur(start) + '</td></tr>' +
           hist.map((h) => '<tr><td class="l">' + h.zeit + '</td><td class="l">' + esc(h.wer) + '</td><td class="l">geändert von ' + eur(h.alt) + '</td><td>' + eur(h.neu) + '</td></tr>').join('') + '</tbody></table>' +
           '<h2 style="font-size:13px;margin:18px 0 8px">Verteilung auf die Monate</h2><table class="t"><thead><tr><th class="l">Monat</th><th>Plan</th></tr></thead><tbody>' + z.plan.map((p, m) => '<tr><td class="l">' + mon(m) + '</td><td>' + eur(p) + '</td></tr>').join('') + '</tbody></table>';
       }
       return hkDrawer('Budget 2026', sub, { formel: '<b>Budget 2026</b> = ' + (z1 ? 'Summe der ' + (bs.length > 1 ? 'Budgets' : 'Unterbudgets je Kostenart') : 'Wert aus dem freigegebenen Plan, ggf. geändert'), zeilen: z1, summe: z.jahr, summeLabel: 'Budget 2026', nach,
-        quelle: 'Plan „Budget 2026“ je Kostenstelle bzw. Projekt und Kostenart; Änderungen im Budget-Detail werden mit Zeitpunkt und Person festgehalten.' });
+        quelle: 'Plan „Budget 2026“ je ' + BA('kst') + ' bzw. ' + BA('proj') + ' und Kostenart; Änderungen im Budget-Detail werden mit Zeitpunkt und Person festgehalten.' });
     }
     if (f === 'buch') {
       const m = +mm, ist = z.ist[m], titel = 'Buchungen ' + mon(m);
@@ -1938,15 +1905,15 @@
       const darfB = (b) => flag('buch') || b.owner === ich().id;
       if (!md().buchungen || !bs.every(darfB)) return hkDrawer(titel, sub, { vor: md().buchungen ? sperre() : SPERRE });
       const bu = bs.flatMap((b) => (ka ? [ka] : Object.keys(b.sub)).flatMap((k) => budBuchungen(b, k, m))).sort((x, y) => x.tag - y.tag || x.beleg.localeCompare(y.beleg));
-      return hkDrawer(titel, sub + ' · ' + bu.length + ' Buchungen', { formel: '<b>Ist ' + mon(m) + '</b> = Summe der Buchungen mit ' + (bs.length === 1 ? (bs[0].art === 'proj' ? 'Kostenträger (KOST2) ' + bs[0].code.replace(/\D/g, '') : 'Kostenstelle (KOST1) ' + bs[0].code.replace(/\D/g, '') + ' ohne Projekt') : 'den Kostenstellen bzw. Kostenträgern der gewählten Budgets') + (ka ? ', Kostenart ' + KA[ka] : ''),
+      return hkDrawer(titel, sub + ' · ' + bu.length + ' Buchungen', { formel: '<b>Ist ' + mon(m) + '</b> = Summe der Buchungen mit ' + (bs.length === 1 ? (bs[0].art === 'proj' ? 'KOST2 ' + bs[0].code.replace(/\D/g, '') + ' (' + BA('proj') + ')' : 'KOST1 ' + bs[0].code.replace(/\D/g, '') + ' (' + BA('kst') + ') ohne KOST2') : 'KOST1 bzw. KOST2 der gewählten Budgets') + (ka ? ', Kostenart ' + KA()[ka] : ''),
         kopf: ['Datum', 'Beleg', 'Buchungstext', 'Konto', 'Gegenkonto', 'KOST1', 'KOST2', 'Betrag'], links: [1, 2, 3, 4, 5, 6], fmt: eur2, breit: true,
-        zeilen: bu.map((x) => ({ zellen: [x.datum, '<span class="nw">' + x.beleg + '</span>', esc(x.text) + (ka ? '' : '<div class="small">' + KA[x.ka] + '</div>'), x.konto, x.gegen, x.kost1 || '–', x.kost2 || '–', eur2(x.betrag)] })), summe: ist, summeLabel: '= Ist ' + M[BJ0 + m].kurz,
-        leer: 'In diesem Monat gibt es keine Buchungen.', quelle: 'Buchungsjournal aus DATEV mit KOST1/KOST2 (Musterbuchungen), Stand ' + M[iIst].lang + '. Kostenstellen zählen Buchungen ohne Projekt, Projekte die Buchungen mit KOST2.' + (flag('buch') ? '' : ' Sie sehen diese Buchungen als Budgetverantwortung; übrige Einzelbuchungen bleiben geschützt.') });
+        zeilen: bu.map((x) => ({ zellen: [x.datum, '<span class="nw">' + x.beleg + '</span>', esc(x.text) + (ka ? '' : '<div class="small">' + KA()[x.ka] + '</div>'), x.konto, x.gegen, x.kost1 || '–', x.kost2 || '–', eur2(x.betrag)] })), summe: ist, summeLabel: '= Ist ' + M[BJ0 + m].kurz,
+        leer: 'In diesem Monat gibt es keine Buchungen.', quelle: 'Buchungsjournal aus DATEV mit KOST1/KOST2 (Musterbuchungen), Stand ' + M[iIst].lang + '. ' + BA('kst', true) + ' zählen Buchungen ohne KOST2, ' + BA('proj', true) + ' die Buchungen mit KOST2.' + (flag('buch') ? '' : ' Sie sehen diese Buchungen als Budgetverantwortung; übrige Einzelbuchungen bleiben geschützt.') });
     }
     if (f === 'aus') {
       const z1 = teil('aus');
       const monate = z.ist.slice(0, bIst() + 1).map((v, m) => ({ m, zellen: [mon(m), eur(z.plan[m]), eur(v), sg(v - z.plan[m])] }));
-      return hkDrawer('Ausgegeben', sub, { formel: '<b>Ausgegeben</b> = gebuchte Kosten Januar bis ' + M[iIst].lang + (bs.length === 1 ? ' mit ' + (bs[0].art === 'proj' ? 'Kostenträger ' : 'Kostenstelle ') + bs[0].code : '') + (ka ? ', Kostenart ' + KA[ka] : ''),
+      return hkDrawer('Ausgegeben', sub, { formel: '<b>Ausgegeben</b> = gebuchte Kosten Januar bis ' + M[iIst].lang + (bs.length === 1 ? ' mit ' + BA(bs[0].art) + ' ' + bs[0].code : '') + (ka ? ', Kostenart ' + KA()[ka] : ''),
         zeilen: z1, summe: z1 ? z.aus : null,
         nach: '<h2 style="font-size:13px;margin:18px 0 8px">Je Monat <span class="small" style="font-weight:400">· Klick auf Ist zeigt die Buchungen</span></h2><table class="t"><thead><tr><th class="l">Monat</th><th>Plan</th><th>Ist</th><th>Δ</th></tr></thead><tbody>' + monate.map((r) => '<tr><td class="l">' + r.zellen[0] + '</td><td>' + r.zellen[1] + '</td><td class="click" ' + attr({ act: 'bhk', f: 'buch', b: ids, ka: ka || '', m: r.m }) + ' title="Buchungen anzeigen">' + r.zellen[2] + '</td><td>' + r.zellen[3] + '</td></tr>').join('') + '<tr class="s"><td class="l">Summe</td><td>' + eur(sum(z.plan.slice(0, bIst() + 1))) + '</td><td>' + eur(z.aus) + '</td><td>' + sg(z.aus - sum(z.plan.slice(0, bIst() + 1))) + '</td></tr></tbody></table>',
         quelle: 'Buchungsjournal mit KOST1/KOST2 aus DATEV (Musterbuchungen), Stand ' + M[iIst].lang + '. Klick auf den Ist-Wert eines Monats zeigt die einzelnen Buchungen.' });
@@ -1955,7 +1922,7 @@
       const ps = bs.flatMap((b) => (ka ? [[b, ka]] : Object.keys(b.sub).map((k) => [b, k]))).flatMap(([b, k]) => zelle(b, k).posten.map((p) => Object.assign({ b, k }, p)));
       return hkDrawer('Zugesagt', sub, { formel: '<b>Zugesagt</b> = offene Bestellungen aus dem ERP (abzüglich bereits eingegangener Rechnungen) + freigegebene Anfragen in Delta + Obligo aus dem Import (Rechnungen und Bestellungen, die noch nicht in der SuSa stehen)',
         kopf: ['Beleg', 'Lieferant · Bezeichnung', 'Quelle', 'Betrag'], links: [1, 2],
-        zeilen: ps.map((p) => ({ zellen: [esc(p.nr) + (bs.length > 1 || !ka ? '<div class="small">' + p.b.code + ' · ' + KA[p.k] + '</div>' : ''), esc(p.lieferant) + '<div class="small">' + esc(p.text || '') + '</div>', '<span class="small">' + esc(p.quelle) + '</span>', eur(p.betrag)] })),
+        zeilen: ps.map((p) => ({ zellen: [esc(p.nr) + (bs.length > 1 || !ka ? '<div class="small">' + p.b.code + ' · ' + KA()[p.k] + '</div>' : ''), esc(p.lieferant) + '<div class="small">' + esc(p.text || '') + '</div>', '<span class="small">' + esc(p.quelle) + '</span>', eur(p.betrag)] })),
         summe: z.zu, leer: 'Keine offenen Zusagen.', quelle: 'ERP-Bestellungen, Freigaben unter „Budgets und Freigaben“ und der letzte Obligo-Import. Details zur Bewertung unter <a href="#/obligo">Obligo</a>.' });
     }
     if (f === 'frei') {
@@ -1972,7 +1939,7 @@
       });
       return hkDrawer('Hochrechnung Jahresende', sub, { formel: '<b>Hochrechnung</b> = Ausgegeben + für jeden Restmonat der höhere Wert aus Plan und Zusagen · ' + eur(z.hr) + ' = ' + p1(z.jahr ? z.hr / z.jahr * 100 : 0) + ' des Budgets (' + eur(z.jahr) + ')',
         kopf: ['Bestandteil', 'Plan', 'Zusagen', 'angesetzt'], zeilen, summe: z.hr, summeLabel: 'Hochrechnung',
-        quelle: 'Ausgegeben aus der SuSa, Plan aus „Budget 2026“, Zusagen aus Bestellungen, Freigaben und Obligo. Status: unter ' + BUDS.regeln.warn + ' % im Rahmen, ab ' + BUDS.regeln.warn + ' % knapp, über ' + BUDS.regeln.grenze + ' % überschreitet.' });
+        quelle: 'Ausgegeben aus der SuSa, Plan aus „Budget 2026“, Zusagen aus Bestellungen, Freigaben und Obligo. Status: unter ' + BS().regeln.warn + ' % im Rahmen, ab ' + BS().regeln.warn + ' % knapp, über ' + BS().regeln.grenze + ' % überschreitet.' });
     }
   }
 
@@ -2071,16 +2038,16 @@
 
   // ---------- Obligo ----------
   function ohkDrawer(q, bid) {
-    const OB = oblPosten(), vis = S.mandant === 'mm' ? sichtbar() : [], ids = bid ? [bid] : vis.map((b) => b.id);
+    const OB = oblPosten(), vis = hatBudgets() ? sichtbar() : [], ids = bid ? [bid] : vis.map((b) => b.id);
     const P = OB.posten.filter((p) => p.bid && ids.includes(p.bid) && p.imObligo);
     const sub = bid ? budget(bid).code + ' · ' + esc(budget(bid).name) : vis.length + ' Budgets';
-    const erp = BESTELL.filter((x) => ids.includes(x[1])).map((x) => { const ber = OB.berechnet[x[0]] || 0; return { nr: x[0], b: x[1], lief: x[3], text: x[4], voll: x[5], ber, rest: Math.max(0, x[5] - ber) }; });
-    const fre = BUDS.anfragen.filter((a) => ids.includes(a.budget) && status(a) === 'freigegeben').map((a) => { const v0 = a.betrag * anteil2026(a.vert), ber = OB.berechnet[a.id] || 0; return { nr: a.id, b: a.budget, lief: a.lieferant, text: a.text, voll: v0, ber, rest: Math.max(0, v0 - ber) }; });
+    const erp = BEST().filter((x) => ids.includes(x[1])).map((x) => { const ber = OB.berechnet[x[0]] || 0; return { nr: x[0], b: x[1], lief: x[3], text: x[4], voll: x[5], ber, rest: Math.max(0, x[5] - ber) }; });
+    const fre = BS().anfragen.filter((a) => ids.includes(a.budget) && status(a) === 'freigegeben').map((a) => { const v0 = a.betrag * anteil2026(a.vert), ber = OB.berechnet[a.id] || 0; return { nr: a.id, b: a.budget, lief: a.lieferant, text: a.text, voll: v0, ber, rest: Math.max(0, v0 - ber) }; });
     const erpTab = (xs, titel) => '<h2 style="font-size:13px;margin:16px 0 8px">' + titel + '</h2><table class="t"><thead><tr><th class="l">Nr.</th><th class="l">Lieferant · Bezeichnung</th><th>zugesagt</th><th>bereits berechnet</th><th>Rest im Obligo</th></tr></thead><tbody>' +
       (xs.length ? xs.map((x) => '<tr><td class="l">' + esc(x.nr) + (bid ? '' : '<div class="small">' + budget(x.b).code + '</div>') + '</td><td class="l">' + esc(x.lief) + '<div class="small">' + esc(x.text) + '</div></td><td>' + eur(x.voll) + '</td><td>' + (x.ber ? '− ' + eur(x.ber) : '–') + '</td><td>' + eur(x.rest) + '</td></tr>').join('') : '<tr><td class="l" colspan="5">keine</td></tr>') +
       '<tr class="s"><td class="l" colspan="4">Summe</td><td>' + eur(sum(xs.map((x) => x.rest))) + '</td></tr></tbody></table>';
     const belegTab = (ps, titel) => '<h2 style="font-size:13px;margin:16px 0 8px">' + titel + '</h2><table class="t"><thead><tr><th class="l">Beleg</th><th class="l">Lieferant</th><th class="l">Status</th><th>netto</th></tr></thead><tbody>' +
-      (ps.length ? ps.map((p) => '<tr><td class="l">' + esc(p.nr) + '<div class="small">' + isoDe(p.datum) + (bid ? '' : ' · ' + budget(p.bid).code) + ' · ' + KA[p.kaEff] + '</div></td><td class="l">' + esc(p.lieferant) + '</td><td class="l">' + oblBadge(p) + '</td><td>' + eur(p.netto) + '</td></tr>').join('') : '<tr><td class="l" colspan="4">keine</td></tr>') +
+      (ps.length ? ps.map((p) => '<tr><td class="l">' + esc(p.nr) + '<div class="small">' + isoDe(p.datum) + (bid ? '' : ' · ' + budget(p.bid).code) + ' · ' + KA()[p.kaEff] + '</div></td><td class="l">' + esc(p.lieferant) + '</td><td class="l">' + oblBadge(p) + '</td><td>' + eur(p.netto) + '</td></tr>').join('') : '<tr><td class="l" colspan="4">keine</td></tr>') +
       '<tr class="s"><td class="l" colspan="3">Summe</td><td>' + eur(sum(ps.map((p) => p.netto))) + '</td></tr></tbody></table>';
     const st = (k) => P.filter((p) => p.status === k || (k === 'gebucht' && p.status === 'bezahlt'));
     const gruppen = {
@@ -3469,8 +3436,8 @@
     if (a === 'oblweg') { OBLV = null; render(); return; }
     if (a === 'oblmuster') { e.preventDefault(); if (permR('obligo') !== 2) return; delete OBL[S.mandant]; oblStand(); oblSpeichern(); OBLV = null; protokoll('Obligo: Musterdaten wiederhergestellt'); render(); return; }
     if (a === 'bfrei' || a === 'bab') {
-      const an = BUDS.anfragen.find((x) => x.id === el.dataset.id); if (!an || !darfEntscheiden(an)) return;
-      if (a === 'bfrei' && angebotNoetig(an) && !hatAngebot(an)) { alertHint('Freigabe erst mit Angebot oder Kostenvoranschlag als Anlage (Regel ab ' + eur(BUDS.regeln.angebot) + ').'); return; }
+      const an = BS().anfragen.find((x) => x.id === el.dataset.id); if (!an || !darfEntscheiden(an)) return;
+      if (a === 'bfrei' && angebotNoetig(an) && !hatAngebot(an)) { alertHint('Freigabe erst mit Angebot oder Kostenvoranschlag als Anlage (Regel ab ' + eur(BS().regeln.angebot) + ').'); return; }
       const n = naechster(an), ok = a === 'bfrei', grund = ok ? '' : (document.getElementById('grund-' + an.id) || {}).value || '';
       const stufen = weg(an);
       an.schritte.push({ wer: n.wer, am: jetzt(), ok, grund: grund || undefined, vertretung: n.wer !== ich().id ? ich().name : undefined });
@@ -3482,9 +3449,9 @@
       const g = (i) => (document.getElementById(i) || {}).value || '';
       const betrag = zahlAus(g('nb-betrag')) || 0;
       if (!g('nb-text').trim() || betrag <= 0) { alertHint('Bitte Bezeichnung und Betrag angeben.'); return; }
-      const an = { id: 'A-' + String(101 + BUDS.anfragen.length).padStart(4, '0'), status: 'offen', budget: g('nb-budget'), ka: g('nb-ka'), text: g('nb-text').trim(), lieferant: g('nb-lief').trim() || '–', betrag, vert: g('nb-vert'), von: g('nb-von').trim() || ich().name, am: jetzt(), schritte: [] };
-      if (BUDS.regeln.ueber === 'block' && wirkung(an).hrNach > BUDS.regeln.grenze) { alertHint('Die Anfrage würde das Budget überschreiten und ist nach den Regeln gesperrt.'); return; }
-      if (angebotNoetig(an) && !ANL_NEU.some((x) => x.art !== 'sonstiges')) { alertHint('Für Anfragen ab ' + eur(BUDS.regeln.angebot) + ' ist ein Angebot oder Kostenvoranschlag als Anlage erforderlich.'); return; }
+      const an = { id: 'A-' + String(101 + BS().anfragen.length).padStart(4, '0'), status: 'offen', budget: g('nb-budget'), ka: g('nb-ka'), text: g('nb-text').trim(), lieferant: g('nb-lief').trim() || '–', betrag, vert: g('nb-vert'), von: g('nb-von').trim() || ich().name, am: jetzt(), schritte: [] };
+      if (BS().regeln.ueber === 'block' && wirkung(an).hrNach > BS().regeln.grenze) { alertHint('Die Anfrage würde das Budget überschreiten und ist nach den Regeln gesperrt.'); return; }
+      if (angebotNoetig(an) && !ANL_NEU.some((x) => x.art !== 'sonstiges')) { alertHint('Für Anfragen ab ' + eur(BS().regeln.angebot) + ' ist ein Angebot oder Kostenvoranschlag als Anlage erforderlich.'); return; }
       anfrageMitAnlagen(an); return;
     }
     if (a === 'zreset') { const m = S.mandant; if (U.zugriff[m]) delete U.zugriff[m][el.dataset.u]; if (U.zflags[m]) delete U.zflags[m][el.dataset.u]; protokoll(md().name + ': ' + U.benutzer.find((b) => b.id === el.dataset.u).name + ' auf Rolle zurückgesetzt'); render(); return; }
@@ -3549,9 +3516,9 @@
   document.addEventListener('change', (e) => {
     const el = e.target;
     if (el.dataset.oblfile) { if (el.files && el.files[0]) oblDateiLesen(el.files[0]); return; }
-    if (el.dataset.brchg) { BUDS.regeln[el.dataset.brchg] = isNaN(+el.value) ? el.value : +el.value; budSpeichern(); protokoll('Budgetregel ' + el.dataset.brchg + ' → ' + el.options[el.selectedIndex].text); render(); return; }
-    if (el.dataset.bown) { const id = el.dataset.bown; (BUDS.edits[id] = BUDS.edits[id] || {}).owner = el.value; budSpeichern(); protokoll('Budget ' + budget(id).code + ': Verantwortlich → ' + uName(el.value)); render(); budgetDrawer(id); return; }
-    if (el.dataset.bsub) { const id = el.dataset.bsub, v = zahlAus(el.value); if (v == null) return; budHist(id, el.dataset.ka, zelle(budget(id), el.dataset.ka).jahr, v); const e2 = (BUDS.edits[id] = BUDS.edits[id] || {}); (e2.sub = e2.sub || {})[el.dataset.ka] = v; budSpeichern(); protokoll('Budget ' + budget(id).code + ' ' + KA[el.dataset.ka] + ' → ' + eur(v)); render(); budgetDrawer(id); return; }
+    if (el.dataset.brchg) { BS().regeln[el.dataset.brchg] = isNaN(+el.value) ? el.value : +el.value; budSpeichern(); protokoll('Budgetregel ' + el.dataset.brchg + ' → ' + el.options[el.selectedIndex].text); render(); return; }
+    if (el.dataset.bown) { const id = el.dataset.bown; (BS().edits[id] = BS().edits[id] || {}).owner = el.value; budSpeichern(); protokoll('Budget ' + budget(id).code + ': Verantwortlich → ' + uName(el.value)); render(); budgetDrawer(id); return; }
+    if (el.dataset.bsub) { const id = el.dataset.bsub, v = zahlAus(el.value); if (v == null) return; budHist(id, el.dataset.ka, zelle(budget(id), el.dataset.ka).jahr, v); const e2 = (BS().edits[id] = BS().edits[id] || {}); (e2.sub = e2.sub || {})[el.dataset.ka] = v; budSpeichern(); protokoll('Budget ' + budget(id).code + ' ' + KA()[el.dataset.ka] + ' → ' + eur(v)); render(); budgetDrawer(id); return; }
     if (el.dataset.zchg || el.dataset.zfchg) {
       const m = S.mandant, u = el.dataset.u, b = U.benutzer.find((x) => x.id === u), flagArt = !!el.dataset.zfchg, f = el.dataset.zchg || el.dataset.zfchg;
       const ziel = flagArt ? (U.zflags = U.zflags || {}) : (U.zugriff = U.zugriff || {});
