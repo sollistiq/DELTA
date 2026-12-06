@@ -1,6 +1,6 @@
 {
- "stand": "05.12.2026",
- "fassung": "529caf4c",
+ "stand": "06.12.2026",
+ "fassung": "2efb7e88",
  "aenderungen": [
   [
    "05.12.2026",
@@ -17,6 +17,10 @@
   [
    "05.12.2026",
    "Rückstände Finanzamt, SV, Löhne nach Verzugsdauer: gelb ab 1 Tag, rot ab 14 Tagen Verzug, bei zwei und mehr Fällen oder Ratenantrag, Teilzahlung, Vollstreckung; gleitend sechs Monate plus alle offenen Rückstände, in Oberfläche und Datenbank gleich. Je Mandant einstellbar. Annahme A-10 entfällt."
+  ],
+  [
+   "06.12.2026",
+   "Budgets je Mandant und Branchenpaket: Kostenarten mit Konten und die Bezeichnungen von KOST1/KOST2 kommen aus dem Paket (Handel: Warengruppe mit Einkaufslimit, Handwerk: Baustelle). Regeln je Mandant. Neue Rolle Bereichsleitung."
   ]
  ],
  "regeln": [
@@ -839,7 +843,7 @@
    "gilt": "alle Pakete",
    "einstellbar": "ja, je Mandant unter „Regeln“ (Warnung ab, Grenze)",
    "datenbank": "",
-   "hinweis": "Vorgaben im Code: Warnung ab 90 %, Grenze 100 %.",
+   "hinweis": "Budgets je Mandant für KOST1 und KOST2; die Bezeichnungen kommen aus dem Branchenpaket (Fertigung: Kostenstelle/Projekt, Handel: Filiale/Warengruppe, E-Commerce: Bereich/Projekt, Handwerk: Kostenstelle/Baustelle). Vorgaben im Code: Warnung ab 90 %, Grenze 100 %.",
    "quellen": [
     "app:bStatus",
     "db:budget_regeln"
@@ -1565,7 +1569,7 @@
    "id": "F-BU-AUS",
    "bereich": "Budgets",
    "name": "Ausgegeben",
-   "formel": "Summe der Buchungen auf Konten mit Kostenart; mit KOST2 beim Projekt, sonst mit KOST1 bei der Kostenstelle (nur Ziffern verglichen)",
+   "formel": "Summe der Buchungen auf Konten mit Kostenart; mit KOST2 beim Budget der KOST2 (Projekt, Warengruppe, Baustelle), sonst mit KOST1 bei der Kostenstelle (nur Ziffern verglichen)",
    "einheit": "Währung",
    "quellen": [
     "app:zelle",
@@ -1586,7 +1590,7 @@
    ]
   },
   {
-   "hinweis": "",
+   "hinweis": "Handel: Das Budget einer Warengruppe ist das Einkaufslimit (Planwareneinsatz); verfügbar = freies Limit nach Wareneingang und offenen Bestellungen.",
    "id": "F-BU-FREI",
    "bereich": "Budgets",
    "name": "Verfügbar",
@@ -3498,7 +3502,7 @@
   {
    "ref": "app:bStatus",
    "ort": "app/assets/app.js · bStatus",
-   "summe": "2e4864d71c67"
+   "summe": "a6e4249140aa"
   },
   {
    "ref": "app:covenants",
@@ -3593,7 +3597,7 @@
   {
    "ref": "app:oblPosten",
    "ort": "app/assets/app.js · oblPosten",
-   "summe": "b3bdb8245738"
+   "summe": "447755379bf7"
   },
   {
    "ref": "app:REAKTION",
@@ -3708,7 +3712,7 @@
   {
    "ref": "app:zelle",
    "ort": "app/assets/app.js · zelle",
-   "summe": "641518def970"
+   "summe": "254621df21aa"
   },
   {
    "ref": "claude:Grundsatz Nachvollziehbarkeit",

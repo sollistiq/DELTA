@@ -19,7 +19,8 @@ module.exports = {
     ['05.12.2026', 'Regelwerk angelegt: Grundsätze, Beurteilungsregeln, Formeln, Annahmen, Branchenpakete, Kreditauflagen und BWA-Struktur.'],
     ['05.12.2026', 'Umsatzsteuer je Konto statt Mischsatz (Forderungs- und Kreditorenlaufzeit, Regel KZ-UST); Annahmen A-01 und A-02 entfallen.'],
     ['05.12.2026', 'Mindestliquidität je Mandant festzulegen, mit Verlauf und Vorschlag aus der Planung (LQ-MIND, F-LQ-VORSCHLAG); ohne Festlegung ist Gelb nicht bewertbar. Vergleich überall mit der freien Liquidität inklusive Linie, Grenzen einschließlich. Annahme A-04 entfällt.'],
-    ['05.12.2026', 'Rückstände Finanzamt, SV, Löhne nach Verzugsdauer: gelb ab 1 Tag, rot ab 14 Tagen Verzug, bei zwei und mehr Fällen oder Ratenantrag, Teilzahlung, Vollstreckung; gleitend sechs Monate plus alle offenen Rückstände, in Oberfläche und Datenbank gleich. Je Mandant einstellbar. Annahme A-10 entfällt.']
+    ['05.12.2026', 'Rückstände Finanzamt, SV, Löhne nach Verzugsdauer: gelb ab 1 Tag, rot ab 14 Tagen Verzug, bei zwei und mehr Fällen oder Ratenantrag, Teilzahlung, Vollstreckung; gleitend sechs Monate plus alle offenen Rückstände, in Oberfläche und Datenbank gleich. Je Mandant einstellbar. Annahme A-10 entfällt.'],
+    ['06.12.2026', 'Budgets je Mandant und Branchenpaket: Kostenarten mit Konten und die Bezeichnungen von KOST1/KOST2 kommen aus dem Paket (Handel: Warengruppe mit Einkaufslimit, Handwerk: Baustelle). Regeln je Mandant. Neue Rolle Bereichsleitung.']
   ],
 
   // -------------------------------------------------------------------------------------------------------------
@@ -143,7 +144,9 @@ module.exports = {
     { id: 'BU-STATUS', bereich: 'Budgets', titel: 'Status eines Budgets',
       bedingung: 'Hochrechnung / Jahresbudget × 100.',
       ergebnis: 'über der Grenze (Vorgabe 100 %): überschreitet · ab der Warnschwelle (Vorgabe 90 %): knapp, Warnung und Benachrichtigung der Verantwortlichen · sonst im Rahmen.',
-      gilt: 'alle Pakete', einstellbar: 'ja, je Mandant unter „Regeln“ (Warnung ab, Grenze)', quellen: ['app:bStatus', 'db:budget_regeln'] },
+      gilt: 'alle Pakete', einstellbar: 'ja, je Mandant unter „Regeln“ (Warnung ab, Grenze)',
+      hinweis: 'Budgets je Mandant für KOST1 und KOST2; die Bezeichnungen kommen aus dem Branchenpaket (Fertigung: Kostenstelle/Projekt, Handel: Filiale/Warengruppe, E-Commerce: Bereich/Projekt, Handwerk: Kostenstelle/Baustelle).',
+      quellen: ['app:bStatus', 'db:budget_regeln'] },
     { id: 'OB-PRUEF', bereich: 'Obligo', titel: 'Beleg prüfen (mögliche Doppelzählung)',
       bedingung: 'Belegdatum liegt im bereits gebuchten Zeitraum (bis zum letzten SuSa-Monat), der Beleg ist aber nicht als gebucht gemeldet und nicht geklärt.',
       ergebnis: 'Hinweis „Belege prüfen“. Bis zur Klärung zählt der Beleg im Obligo mit. Klärung: „ist schon gebucht“ (zählt im Ist) oder „noch nicht gebucht“.',
@@ -211,9 +214,9 @@ module.exports = {
 
     // Budgets
     { id: 'F-BU-PLAN', bereich: 'Budgets', name: 'Plan je Monat', formel: 'Jahresbudget je Kostenart × Monatsgewicht (gleichmäßig oder je Budget festgelegt)', einheit: 'Währung', quellen: ['app:zelle'] },
-    { id: 'F-BU-AUS', bereich: 'Budgets', name: 'Ausgegeben', formel: 'Summe der Buchungen auf Konten mit Kostenart; mit KOST2 beim Projekt, sonst mit KOST1 bei der Kostenstelle (nur Ziffern verglichen)', einheit: 'Währung', quellen: ['app:zelle', 'db:budget_stand', 'db:obligo_budget'] },
+    { id: 'F-BU-AUS', bereich: 'Budgets', name: 'Ausgegeben', formel: 'Summe der Buchungen auf Konten mit Kostenart; mit KOST2 beim Budget der KOST2 (Projekt, Warengruppe, Baustelle), sonst mit KOST1 bei der Kostenstelle (nur Ziffern verglichen)', einheit: 'Währung', quellen: ['app:zelle', 'db:budget_stand', 'db:obligo_budget'] },
     { id: 'F-BU-ZU', bereich: 'Budgets', name: 'Zugesagt (Obligo)', formel: 'offene Bestellungen (Rest nach Rechnung) + freigegebene Anfragen (Anteil des Jahres, Rest nach Rechnung) + importierte Rechnungen und Bestellungen, die noch nicht in der SuSa stehen', einheit: 'Währung', quellen: ['app:zelle', 'db:budget_stand'] },
-    { id: 'F-BU-FREI', bereich: 'Budgets', name: 'Verfügbar', formel: 'Jahresbudget − ausgegeben − zugesagt', einheit: 'Währung', quellen: ['app:zelle'] },
+    { id: 'F-BU-FREI', bereich: 'Budgets', name: 'Verfügbar', formel: 'Jahresbudget − ausgegeben − zugesagt', einheit: 'Währung', hinweis: 'Handel: Das Budget einer Warengruppe ist das Einkaufslimit (Planwareneinsatz); verfügbar = freies Limit nach Wareneingang und offenen Bestellungen.', quellen: ['app:zelle'] },
     { id: 'F-BU-HR', bereich: 'Budgets', name: 'Hochrechnung', formel: 'ausgegeben + Obligo der vergangenen Monate + für jeden künftigen Monat der größere Wert aus Plan und Obligo', einheit: 'Währung', quellen: ['app:zelle'] },
     { id: 'F-BU-WIRK', bereich: 'Budgets', name: 'Wirkung einer Anfrage', formel: 'verfügbar nachher = verfügbar − Betrag × Anteil des Jahres; Hochrechnung nachher = Hochrechnung + Betrag, soweit er den Plan des Dezembers abzüglich Obligo übersteigt', einheit: 'Währung, %', quellen: ['app:wirkung'] },
 
