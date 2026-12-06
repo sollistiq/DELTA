@@ -29,6 +29,7 @@
 - Geplant wird je BWA-Zeile und Monat, darunter optional je Konto und KOST1/KOST2. BWA-Zeile = Summe ihrer Konten, Konto = Wert ohne KOST + KOST-Zeilen. Summen stimmen immer, Verteilungen centgenau mit Rest auf der letzten Zeile.
 - Budget = Plan: Das Budget einer Kostenstelle bzw. eines Projekts sind die KOST-Zeilen des Grundlage-Plans seines Jahres. Keine zweite Quelle für Budgets; ein Puffer ist eine eigene Planzeile.
 - Je Jahr genau eine Grundlage (Hauptszenario); sie speist Soll-Ist, Prognose, Liquidität und Budgets. Ein freigegebener Plan bleibt gesperrt; Budgetänderungen danach nur mit Grund und im Verlauf.
+- Teilpläne führen ihre Zeilen (Variante a, 06.12.2026): Abschreibung und Investitionsbudgets kommen aus dem Investitionsplan, Zinsen aus dem Finanzierungsplan; Liquidität und Bilanz folgen. Im Ergebnisplan sind diese Zeilen gesperrt, Abweichungen nur über eine Zeile „Anpassung“ mit Grund. Neue Teilpläne (Working Capital, Personal, Mengen) folgen demselben Muster.
 
 ## Grundsatz Risikomodul: Prüfanlass statt Feststellung (05.12.2026)
 

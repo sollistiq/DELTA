@@ -927,6 +927,8 @@
   function planStand(m) {
     const k = m || S.mandant;
     if (!PLS[k]) PLS[k] = { plaene: [BUDJAHR, BUDJAHR + 1].map((y) => planMuster(k, y)) };
+    // Teilpläne Investitionen und Finanzierung (auch für Pläne aus einem früheren Stand), Jahr für Jahr wegen der Darlehen
+    PLS[k].plaene.filter((p) => !p.inv).sort((a, b) => a.jahr - b.jahr).forEach((p) => teilEinrichten(k, p, PLS[k].plaene.find((x) => x.jahr === p.jahr - 1 && x.grund && x.fin)));
     return PLS[k];
   }
   const PLAENE = () => planStand().plaene;
@@ -940,16 +942,18 @@
   const pLogP = (p, text, extra) => p.verlauf.unshift(Object.assign({ am: jetzt(), wer: ich().name, text }, extra || {}));
   // Planwerte für data.js: je Konto und Monat die Summe aller Zeilen des Grundlage-Plans (ersetzt die Musterplanwerte)
   function planUeber(m) {
-    const u = {};
+    const u = {}, liq = {};
     planStand(m).plaene.filter((p) => p.grund && PJAHRE.includes(p.jahr)).forEach((g) => {
       const i0 = pI0(g.jahr);
       Object.values(g.z).forEach((z) => { if (z.inv) return; const o = u[z.konto] || (u[z.konto] = {}); z.w.forEach((v, j) => { o[i0 + j] = cent((o[i0 + j] || 0) + v); }); });
+      if (g.inv) teilLiq(g, liq);
     });
-    return { plan: u };
+    return { plan: u, liq };
   }
   // Zeilen und Summen eines Plans
   const pKonten = (key) => Object.values(data().konten).filter((k) => k.zeile === key).sort((a, b) => a.nr.localeCompare(b.nr));
-  const pZeilenKonto = (p, nr) => Object.entries(p.z).filter(([, z]) => z.konto === nr && !z.inv).sort(([a], [b]) => (a === zk(nr) ? 1 : b === zk(nr) ? -1 : a.localeCompare(b)));
+  const zRang = (key, z) => (z.anp ? 2 : key === zk(z.konto) ? 1 : 0);
+  const pZeilenKonto = (p, nr) => Object.entries(p.z).filter(([, z]) => z.konto === nr && !z.inv).sort(([a, x], [b, y]) => zRang(a, x) - zRang(b, y) || a.localeCompare(b));
   const pKt = (p, nr, j) => sum(pZeilenKonto(p, nr).map(([, z]) => z.w[j]));
   const pBwa = (p, key, j) => (D.SUMMEN[key] ? D.SUMMEN[key].reduce((a, t) => a + (t[0] === '-' ? -pBwa(p, t.slice(1), j) : pBwa(p, t, j)), 0) : sum(pKonten(key).map((k) => pKt(p, k.nr, j))));
   const pJahr = (f) => sum(Array.from({ length: 12 }, (_, j) => f(j)));
@@ -957,12 +961,16 @@
   const kaExakt = (konto) => Object.keys(PKB().ka).find((x) => PKB().ka[x][1] === konto) || '';
   const budgetFuerKost = (k1, k2) => (k2 ? BD().find((b) => b.art === 'proj' && ziffern(b.code) === k2) : k1 ? BD().find((b) => b.art === 'kst' && ziffern(b.code) === k1) : null) || null;
   function zeilenText(z) {
-    if (!(z.k1 || z.k2)) return 'ohne KOST';
+    if (z.anp) return 'Anpassung (nur mit Grund)';
+    if (z.ber && !z.inv) return z.ber === 'fin' ? 'aus Finanzierungsplan' : 'aus Investitionsplan';
+    if (!(z.k1 || z.k2)) return z.inv ? 'ohne KOST · aus Investitionsplan' : 'ohne KOST';
     const b = budgetFuerKost(z.k1, z.k2), t = [z.k1 ? 'KOST1 ' + z.k1 : '', z.k2 ? 'KOST2 ' + z.k2 : ''].filter(Boolean).join(' · ');
     return t + (b ? ' · ' + b.code + ' ' + b.name + (kaExakt(z.konto) ? '' : ' (zählt nicht zum Budget: Konto ohne Kostenart)') : ' · kein Budget angelegt');
   }
-  const pName = (e, id) => (e === 's' || e === 'z' ? bwaName(id) : e === 'k' ? id + ' ' + ((data().konten[id] || {}).name || '') : id.split('|')[0] + ' · ' + zeilenText(aktPlan().z[id] || {}));
-  const pKeys = (p, e, id) => (e === 'r' ? [id] : e === 'k' ? pZeilenKonto(p, id).map(([k]) => k) : e === 'z' ? pKonten(id).flatMap((k) => pZeilenKonto(p, k.nr).map(([kk]) => kk)) : []);
+  const pName = (e, id) => (e === 's' || e === 'z' ? bwaName(id) : e === 'k' ? id + ' ' + ((data().konten[id] || {}).name || '') : id.endsWith('|anp') ? id.split('|')[0] + ' · Anpassung' : id.split('|')[0] + ' · ' + zeilenText(aktPlan().z[id] || {}));
+  const mitTeil = (p, keys) => keys.concat(keys.flatMap((k) => teilKeysZeile(p, k)));
+  const pKeys = (p, e, id) => (e === 'r' ? mitTeil(p, [id]) : e === 'k' ? mitTeil(p, pZeilenKonto(p, id).map(([k]) => k)) : e === 'z' ? mitTeil(p, pKonten(id).flatMap((k) => pZeilenKonto(p, k.nr).map(([kk]) => kk)))
+    : e === 'tiz' || e === 'tia' ? ['inv:' + id] : String(e).startsWith('td') ? ['fin:' + id] : e === 'tb' ? ['tb:' + id] : e === 'ts' ? (id === 'invsum' ? p.inv.items.map((it) => 'inv:' + it.id) : p.fin.darlehen.map((d) => 'fin:' + d.id)) : []);
   const pGeaendert = (p, e, id, j) => pKeys(p, e, id).some((k) => p.meta[k + ':' + j]);
   // Ändern: Zeile direkt; Konto über „ohne KOST“; BWA-Zeile anteilig auf ihre Konten (centgenau, Rest auf das letzte Konto)
   let pSammel = null;
@@ -973,15 +981,182 @@
   }
   const pOhne = (p, nr) => p.z[zk(nr)] || (p.z[zk(nr)] = { konto: nr, k1: '', k2: '', w: nullen() });
   function pAendere(p, e, id, j, v) {
-    if (e === 'r') return p.z[id] ? pSetze(p, id, j, v) : 0;
-    if (e === 'k') return pSetze(p, zk(id), j, pOhne(p, id).w[j] + v - pKt(p, id, j));
-    const ks = pKonten(id); if (!ks.length) return 0;
-    const alt = ks.map((k) => pKt(p, k.nr, j)), ges = sum(alt.map(Math.abs)), c = Math.round((v - sum(alt)) * 100); let rest = c, n = 0;
+    if (e === 'r') return p.z[id] && !p.z[id].ber ? pSetze(p, id, j, v) : 0;
+    if (e === 'k') return gefuehrt(p, id) ? 0 : pSetze(p, zk(id), j, pOhne(p, id).w[j] + v - pKt(p, id, j));
+    const ks = pKonten(id).filter((k) => !gefuehrt(p, k.nr)); if (!ks.length) return 0;
+    const alt = ks.map((k) => pKt(p, k.nr, j)), ges = sum(alt.map(Math.abs)), c = Math.round((v - pBwa(p, id, j)) * 100); let rest = c, n = 0;
     ks.forEach((k, x) => { const t = x === ks.length - 1 ? rest : Math.round(c * (ges ? Math.abs(alt[x]) / ges : 1 / ks.length)); rest -= t; if (t) n += pSetze(p, zk(k.nr), j, pOhne(p, k.nr).w[j] + t / 100); });
     return n;
   }
   const PAB = { jahr: [0, 11, 'Jan–Dez'], h2: [6, 11, 'Jul–Dez'], q4: [9, 11, 'Okt–Dez'] };
   const pab = (p) => (S.pab === 'rest' && M[iIst].y === p.jahr ? [iIst - pI0(p.jahr) + 1, 11, M[iIst + 1].kurz.slice(0, 3) + '–Dez'] : PAB[S.pab] || PAB.jahr);
+
+  // ---------- Teilpläne Investitionen und Finanzierung (Variante a, Vorgabe 06.12.2026) ----------
+  // Der Teilplan führt: Abschreibung (6220/6200), Zinsen (7310) und die Investitionsbudgets (KOST-Zeilen auf Anlagekonten)
+  // rechnet Delta aus ihm. Im Ergebnisplan sind diese Zeilen gesperrt; Abweichungen nur über die Zeile „Anpassung“ mit Grund.
+  // Liquidität (Investitionen, Anlagenverkäufe, Darlehensauszahlungen, Tilgung) und Bilanz (Anlagevermögen, Bankverbindlichkeiten) folgen.
+  const AFA_KONTEN = ['6220', '6200'], ZINS_KONTO = '7310', GEFUEHRT = AFA_KONTEN.concat([ZINS_KONTO]);
+  const afaKonto = (konto) => (+konto < 200 ? '6200' : '6220');                       // immaterielle Anlagen (SKR04 0100–0199) → 6200
+  const ym = (y, j) => y + '-' + String(j + 1).padStart(2, '0');
+  const ymText = (s) => (s ? s.slice(5, 7) + '.' + s.slice(0, 4) : '');
+  const gefuehrt = (p, nr) => !!(p && p.inv) && GEFUEHRT.includes(nr);
+  const anpKey = (nr) => zk(nr) + '|anp';
+  // Abschreibung eines Zugangs im Planjahr: jede Monatstranche linear über die Nutzungsdauer, ab ihrem Monat
+  function iAfa(it) {
+    const n = Math.max(1, Math.round((+it.nd || 1) * 12)), a = nullen();
+    it.w.forEach((v, t) => { if (!v) return; for (let j = t; j < 12 && j - t < n; j++) a[j] += v / n; });
+    return a.map(cent);
+  }
+  // Monatswerte eines Darlehens im Planjahr: Auszahlung, Zinsen (Restschuld nach Auszahlung × Zinssatz / 12), Tilgung, Restschuld
+  function dPlan(d, y) {
+    const r = { aus: nullen(), zins: nullen(), tilg: nullen(), rest: nullen() }, betrag = +d.betrag || 0;
+    const vorher = d.aus && d.aus < ym(y, 0);                                          // in einem früheren Jahr ausgezahlt: Betrag gilt als Restschuld
+    let R = d.aus && !vorher ? 0 : betrag;
+    for (let j = 0; j < 12; j++) {
+      const k = ym(y, j);
+      if (d.aus === k) { R = cent(R + betrag); r.aus[j] = betrag; }
+      const z = cent(R * (+d.zins || 0) / 100 / 12); r.zins[j] = z;
+      let t = 0;
+      if (R > 0 && (!d.aus || vorher || k > d.aus) && (!d.tilgAb || k >= d.tilgAb)) {
+        t = d.art === 'annuitaet' ? Math.max(0, Math.min(cent((+d.rate || 0) - z), R)) : d.art === 'endfaellig' ? (d.tilgAb === k ? R : 0) : Math.min(+d.tilgung || 0, R);
+      }
+      r.tilg[j] = cent(t); R = cent(R - t); r.rest[j] = R;
+    }
+    return r;
+  }
+  // Berechnete Zeilen des Ergebnisplans aus den Teilplänen neu bilden
+  function teilRechnen(p) {
+    if (!p.inv || !p.fin) return;
+    Object.keys(p.z).forEach((k) => { if (p.z[k].ber) delete p.z[k]; });
+    GEFUEHRT.forEach((kt) => { delete p.z[zk(kt)]; });
+    const add = (key, z, w) => { const x = p.z[key] || (p.z[key] = Object.assign({ w: nullen() }, z)); w.forEach((v, j) => { x.w[j] = cent(x.w[j] + v); }); };
+    p.inv.items.forEach((it) => add(zk(it.konto, it.k1, it.k2), { konto: it.konto, k1: it.k1 || '', k2: it.k2 || '', inv: 1, ber: 'inv' }, it.w));
+    AFA_KONTEN.forEach((kt) => add(zk(kt), { konto: kt, k1: '', k2: '', ber: 'inv' }, p.inv.bestand[kt] || nullen()));
+    p.inv.items.forEach((it) => add(zk(afaKonto(it.konto)), { konto: afaKonto(it.konto), k1: '', k2: '', ber: 'inv' }, iAfa(it)));
+    add(zk(ZINS_KONTO), { konto: ZINS_KONTO, k1: '', k2: '', ber: 'fin' }, p.fin.sonst || nullen());
+    p.fin.darlehen.forEach((d) => add(zk(ZINS_KONTO), { konto: ZINS_KONTO, k1: '', k2: '', ber: 'fin' }, dPlan(d, p.jahr).zins));
+  }
+  const teilNeuId = (p, pre) => pre + (1 + Math.max(0, ...(pre === 'i' ? p.inv.items : p.fin.darlehen).map((x) => +String(x.id).slice(1) || 0)));
+  // Teilpläne für einen Plan einrichten: aus den bisherigen Planzeilen (Abschreibung, Zinsen, Investitionsbudgets),
+  // bei Musterplänen ergänzt um Ersatz- und Einzelinvestitionen sowie das Darlehen laut Musterliquidität
+  function teilEinrichten(m, p, vor) {
+    const md0 = mandObj(m), ST = D.struktur(md0), f = md0.faktor || 1, y = p.jahr, muster = p.quelle.art === 'muster';
+    const invKa = Object.values(pkbM(m).ka || {}).find((v) => +v[1] < 1000), kInv = invKa ? invKa[1] : '0690';
+    const items = [], neu = (o) => items.push(Object.assign({ id: 'i' + (items.length + 1), k1: '', k2: '' }, o));
+    Object.entries(p.z).forEach(([key, z]) => {
+      if (!z.inv) return;
+      const b = ((BDATEN[m] || {}).budgets || []).find((x) => (z.k2 ? x.art === 'proj' && ziffern(x.code) === z.k2 : x.art === 'kst' && ziffern(x.code) === z.k1));
+      neu({ bez: b ? b.code + ' ' + b.name : 'Investition ' + z.konto, konto: z.konto, nd: +z.konto < 200 ? 3 : 10, k1: z.k1, k2: z.k2, w: z.w.slice() });
+      delete p.z[key];
+    });
+    if (muster) {
+      if (ST.invLfd) neu({ bez: 'Ersatzinvestitionen (laufend)', konto: kInv, nd: 5, w: Array(12).fill(cent(ST.invLfd * f)) });
+      if (y === BUDJAHR && ST.invOkt) { const w = nullen(); w[9] = cent(ST.invOkt * f); neu({ bez: 'Einzelinvestition Oktober', konto: kInv, nd: 5, w }); }
+      if (y === BUDJAHR + 1 && ST.invest) { const w = nullen(); w[2] = cent(ST.invest * f); neu({ bez: ST.investName.charAt(0).toUpperCase() + ST.investName.slice(1), konto: kInv, nd: 10, w }); }
+    }
+    // Bestand: bisherige Abschreibung abzüglich der Abschreibung der Zugänge (Summe bleibt gleich, solange sie nicht negativ wird)
+    const bestand = {};
+    AFA_KONTEN.forEach((kt) => { const cur = (p.z[zk(kt)] || {}).w || nullen(), nz = nullen(); items.forEach((it) => { if (afaKonto(it.konto) === kt) iAfa(it).forEach((v, j) => { nz[j] += v; }); }); bestand[kt] = cur.map((v, j) => cent(Math.max(0, v - nz[j]))); });
+    const verkauf = nullen(); if (muster) for (let j = 0; j < 12; j++) verkauf[j] = cent(((ST.verkauf || {})[ym(y, j)] || 0) * f);
+    // Darlehen: aus dem Vorjahresplan fortgeschrieben, sonst laut Bankenspiegel (Restschuld am Jahresanfang)
+    let darlehen = [];
+    if (vor && vor.fin) darlehen = vor.fin.darlehen.map((d) => { const r = dPlan(d, vor.jahr); return Object.assign({}, d, { betrag: r.rest[11], aus: '' }); }).filter((d) => d.betrag > 0.005);
+    else {
+      const dl = ((D.RISIKO[m] || {}).finanzierungen || []).filter((x) => x.art === 'darlehen'), basis = (ST.bankv + ST.tilgung) * f;
+      darlehen = (dl.length ? dl : [{ bank: 'Hausbank', bez: 'Bankdarlehen', anteil: 1, zins: 4, tilgung: ST.tilgung * f }])
+        .map((x, n) => ({ id: 'd' + (n + 1), bez: x.bez, bank: x.bank, art: 'raten', betrag: cent(basis * x.anteil), aus: '', zins: x.zins, tilgung: cent(x.tilgung), rate: 0, tilgAb: '' }));
+    }
+    darlehen.forEach((d, n) => { d.id = 'd' + (n + 1); });
+    if (muster && y === BUDJAHR + 1 && ST.kredit) darlehen.push({ id: 'd' + (darlehen.length + 1), bez: 'Investitionsdarlehen ' + ST.investName, bank: (darlehen[0] || {}).bank || 'Hausbank', art: 'raten', betrag: cent(ST.kredit * f), aus: ym(y, 2), zins: 4.1, tilgung: cent(ST.kredit * f / 96), rate: 0, tilgAb: ym(y + 1, 0) });
+    const zinsD = nullen(); darlehen.forEach((d) => dPlan(d, y).zins.forEach((v, j) => { zinsD[j] += v; }));
+    const sonst = ((p.z[zk(ZINS_KONTO)] || {}).w || nullen()).map((v, j) => cent(Math.max(0, v - zinsD[j])));
+    p.inv = { items, bestand, verkauf }; p.fin = { darlehen, sonst };
+    teilRechnen(p);
+  }
+  // Teilpläne eines neuen Plans: gleiches Jahr → wie die Grundlage; späteres Jahr → Bestand und Darlehen fortgeschrieben
+  function teilFortschreiben(p, g) {
+    if (!g || !g.inv) { p.inv = { items: [], bestand: { '6220': nullen(), '6200': nullen() }, verkauf: nullen() }; p.fin = { darlehen: [], sonst: nullen() }; teilRechnen(p); return; }
+    if (g.jahr === p.jahr) { p.inv = JSON.parse(JSON.stringify(g.inv)); p.fin = JSON.parse(JSON.stringify(g.fin)); teilRechnen(p); return; }
+    const afaDez = (kt) => sum(pZeilenKontoAlle(g, kt).map(([, z]) => z.w[11]));
+    p.inv = { items: [], bestand: Object.fromEntries(AFA_KONTEN.map((kt) => [kt, Array(12).fill(cent(afaDez(kt)))])), verkauf: nullen() };
+    p.fin = { darlehen: g.fin.darlehen.map((d) => Object.assign({}, d, { betrag: dPlan(d, g.jahr).rest[11], aus: '' })).filter((d) => d.betrag > 0.005), sonst: g.fin.sonst.slice() };
+    teilRechnen(p);
+  }
+  const pZeilenKontoAlle = (p, nr) => Object.entries(p.z).filter(([, z]) => z.konto === nr && !z.inv && !z.anp);
+  // Werte der Teilpläne für Liquidität und Bilanz (data.js): je Monatsindex
+  function teilLiq(p, u) {
+    const i0 = pI0(p.jahr), put = (k, j, v) => { const o = u[k] || (u[k] = {}); o[i0 + j] = cent((o[i0 + j] || 0) + v); };
+    for (let j = 0; j < 12; j++) { put('invest', j, sum(p.inv.items.map((it) => it.w[j]))); put('anlagenverkauf', j, p.inv.verkauf[j] || 0); put('kredit_ein', j, 0); put('tilgung', j, 0); }
+    p.fin.darlehen.forEach((d) => { const r = dPlan(d, p.jahr); r.aus.forEach((v, j) => put('kredit_ein', j, v)); r.tilg.forEach((v, j) => put('tilgung', j, v)); });
+  }
+
+  // ---------- Oberfläche der Teilpläne Investitionen und Finanzierung ----------
+  const ANL_NAMEN = { '0135': 'EDV-Software', '0440': 'Maschinen', '0690': 'Sonstige Betriebs- und Geschäftsausstattung' };
+  const anlKonten = (p) => { const k = {}; Object.values(PKB().ka).forEach((v) => { if (+v[1] < 1000) k[v[1]] = ANL_NAMEN[v[1]] || v[0]; }); ['0440', '0690', '0135'].forEach((x) => { if (!k[x]) k[x] = ANL_NAMEN[x]; }); p.inv.items.forEach((it) => { if (!k[it.konto]) k[it.konto] = ANL_NAMEN[it.konto] || 'Anlagekonto'; }); return k; };
+  const teilTip = (p, k) => { const me = p.meta[k]; return me ? me.wer + ', ' + me.am + ': vorher ' + me.von : ''; };
+  function teilZellen(p, a, w, label, mk) {
+    const mo = M.slice(pI0(p.jahr), pI0(p.jahr) + 12), ed = planDarf(p);
+    return w.map((v, j) => { const k = mk + ':' + j, man = !!p.meta[k]; return '<td><input class="cell' + (man ? ' man' : '') + '" ' + attr(Object.assign({}, a, { j })) + ' value="' + z0(v) + '" aria-label="' + esc(label + ' ' + mo[j].kurz) + '"' + (man ? ' title="' + esc(teilTip(p, k)) + '"' : '') + (ed ? '' : ' readonly') + '></td>'; }).join('');
+  }
+  const teilHkZellen = (p, e, id, w, stand) => w.map((v, j) => '<td class="click" ' + attr({ act: 'phk', e, id, j }) + ' title="Herkunft anzeigen">' + z0(v) + '</td>').join('') + '<td class="click" ' + attr({ act: 'phk', e, id, j: 'jahr' }) + ' title="Herkunft anzeigen"><b>' + z0(stand ? w[11] : sum(w)) + '</b></td>';
+  const teilKopf = (p, erste) => '<thead><tr><th class="l">' + (erste || 'Position') + '</th>' + M.slice(pI0(p.jahr), pI0(p.jahr) + 12).map((m) => '<th>' + m.kurz + '</th>').join('') + '<th>Jahr</th></tr></thead>';
+  function teilInvGrid(p) {
+    const ed = planDarf(p), kt = anlKonten(p), mo = M.slice(pI0(p.jahr), pI0(p.jahr) + 12), dis = ed ? '' : ' disabled';
+    const fld = (it, f, v, w, lab) => '<input class="eingabe' + (p.meta['inv:' + it.id + ':' + f] ? ' man' : '') + '" ' + attr({ ti: it.id, f }) + ' value="' + esc(v) + '" style="width:' + w + 'px" aria-label="' + lab + '"' + (p.meta['inv:' + it.id + ':' + f] ? ' title="' + esc(teilTip(p, 'inv:' + it.id + ':' + f)) + '"' : '') + dis + '>';
+    let h = '<tr class="h"><td class="l" colspan="14"><b>Zugänge</b> <span class="small">· netto je Monat · Anlagekonto, Nutzungsdauer und KOST (Investitionsbudget)</span></td></tr>';
+    p.inv.items.forEach((it) => {
+      h += '<tr class="tpos"><td class="l"><input class="eingabe tname' + (p.meta['inv:' + it.id + ':bez'] ? ' man' : '') + '" ' + attr({ ti: it.id, f: 'bez' }) + ' value="' + esc(it.bez) + '" aria-label="Bezeichnung"' + dis + '>' +
+        '<div class="tattr"><select class="sel eingabe" ' + attr({ ti: it.id, f: 'konto' }) + ' aria-label="Anlagekonto"' + dis + '>' + Object.entries(kt).map(([k, n]) => '<option value="' + k + '"' + (k === it.konto ? ' selected' : '') + '>' + k + ' ' + esc(n) + '</option>').join('') + '</select>' +
+        fld(it, 'nd', nf1.format(+it.nd).replace(',0', ''), 44, 'Nutzungsdauer in Jahren') + '<span class="small">Jahre</span>' + fld(it, 'k1', it.k1 || '', 56, 'KOST1') + fld(it, 'k2', it.k2 || '', 56, 'KOST2') +
+        (ed ? '<button class="mini" ' + attr({ act: 'tiweg', id: it.id }) + ' title="Zugang entfernen" aria-label="Zugang entfernen">×</button>' : '') + '</div></td>' +
+        teilZellen(p, { ti: it.id, f: 'w' }, it.w, it.bez, 'inv:' + it.id) + '<td class="click" ' + attr({ act: 'phk', e: 'tiz', id: it.id, j: 'jahr' }) + ' title="Herkunft anzeigen"><b>' + z0(sum(it.w)) + '</b></td></tr>';
+    });
+    if (ed) h += '<tr class="pkost"><td class="l" colspan="14"><span class="pkost-neu"><span class="small">Zugang hinzufügen:</span><input class="eingabe" id="ti-bez" placeholder="Bezeichnung" style="width:200px">' +
+      '<select class="sel eingabe" id="ti-konto" aria-label="Anlagekonto">' + Object.entries(kt).map(([k, n]) => '<option value="' + k + '">' + k + ' ' + esc(n) + '</option>').join('') + '</select>' +
+      '<input class="eingabe" id="ti-nd" value="10" style="width:44px" aria-label="Nutzungsdauer"><span class="small">Jahre</span><input class="eingabe" id="ti-k1" list="pk-kst" placeholder="KOST1" style="width:64px"><input class="eingabe" id="ti-k2" list="pk-proj" placeholder="KOST2" style="width:64px">' +
+      '<select class="sel eingabe" id="ti-mon" aria-label="Zugangsmonat">' + mo.map((m, j) => '<option value="' + j + '">' + m.kurz + '</option>').join('') + '</select><input class="eingabe" id="ti-betrag" placeholder="Betrag netto" style="width:110px">' +
+      '<button class="mini" data-act="tineu">hinzufügen</button></span>' + kostForm('', true).replace(/^[\s\S]*?(<datalist)/, '$1') + '</td></tr>';
+    h += '<tr class="s"><td class="l">Auszahlungen Investitionen <span class="small">→ Liquidität</span></td>' + teilHkZellen(p, 'ts', 'invsum', teilArr(p, 'ts', 'invsum')) + '</tr>';
+    h += '<tr class="h"><td class="l" colspan="14"><b>Abschreibung</b> <span class="small">· linear, monatsgenau ab Zugang</span></td></tr>';
+    AFA_KONTEN.forEach((k) => { h += '<tr><td class="l">Bestand laut Anlagenspiegel · ' + k + '</td>' + teilZellen(p, { tb: 'afa' + k }, p.inv.bestand[k] || nullen(), 'Abschreibung Bestand ' + k, 'tb:afa' + k) + '<td class="click" ' + attr({ act: 'phk', e: 'tb', id: 'afa' + k, j: 'jahr' }) + ' title="Herkunft anzeigen">' + z0(sum(p.inv.bestand[k] || nullen())) + '</td></tr>'; });
+    AFA_KONTEN.forEach((k) => { const w = (p.z[zk(k)] || {}).w || nullen(); h += '<tr class="s"><td class="l">Abschreibung ' + k + ' ' + esc((data().konten[k] || {}).name || '') + ' <span class="small">→ Ergebnisplan</span></td>' + teilHkZellen(p, 'r', zk(k), w) + '</tr>'; });
+    h += '<tr class="h"><td class="l" colspan="14"><b>Abgänge</b></td></tr><tr><td class="l">Verkaufserlöse aus Anlagenabgängen <span class="small">→ Liquidität</span></td>' + teilZellen(p, { tb: 'verkauf' }, p.inv.verkauf, 'Verkaufserlöse', 'tb:verkauf') + '<td class="click" ' + attr({ act: 'phk', e: 'tb', id: 'verkauf', j: 'jahr' }) + ' title="Herkunft anzeigen">' + z0(sum(p.inv.verkauf)) + '</td></tr>';
+    return '<div class="tbox"><table class="t ptab tplan">' + teilKopf(p) + '<tbody>' + h + '</tbody></table></div>';
+  }
+  function teilFinGrid(p) {
+    const ed = planDarf(p), dis = ed ? '' : ' disabled', y = p.jahr;
+    const monOpt = (cur, leer) => '<option value=""' + (!cur ? ' selected' : '') + '>' + leer + '</option>' + Array.from({ length: 36 }, (_, n) => ym(y + Math.floor(n / 12), n % 12)).concat(cur && cur < ym(y, 0) ? [cur] : []).map((k) => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + ymText(k) + '</option>').join('');
+    const fld = (d, f, v, w, lab) => { const k = 'fin:' + d.id + ':' + f; return '<input class="eingabe' + (p.meta[k] ? ' man' : '') + '" ' + attr({ tf: d.id, f }) + ' value="' + esc(v) + '" style="width:' + w + 'px" aria-label="' + lab + '"' + (p.meta[k] ? ' title="' + esc(teilTip(p, k)) + '"' : '') + dis + '>'; };
+    const sel = (d, f, opts, lab) => '<select class="sel eingabe' + (p.meta['fin:' + d.id + ':' + f] ? ' man' : '') + '" ' + attr({ tf: d.id, f }) + ' aria-label="' + lab + '"' + dis + '>' + opts + '</select>';
+    const zahl = (v) => (v ? nf2.format(+v).replace(/,00$/, '') : '0');
+    const dl = '<div class="tbox"><table class="t tplan"><thead><tr><th class="l">Darlehen</th><th class="l">Art</th><th>Betrag</th><th class="l">Auszahlung</th><th>Zins %</th><th>Tilgung bzw. Rate je Monat</th><th class="l">Tilgung ab bzw. fällig</th><th>Zinsen ' + y + '</th><th>Tilgung ' + y + '</th><th>Restschuld 31.12.</th></tr></thead><tbody>' +
+      p.fin.darlehen.map((d) => { const r = dPlan(d, y); return '<tr><td class="l">' + fld(d, 'bez', d.bez, 220, 'Bezeichnung') + '<div class="tattr">' + fld(d, 'bank', d.bank || '', 160, 'Bank') + (ed ? '<button class="mini" ' + attr({ act: 'tfweg', id: d.id }) + ' title="Darlehen entfernen" aria-label="Darlehen entfernen">×</button>' : '') + '</div></td>' +
+        '<td class="l">' + sel(d, 'art', Object.entries(artText).map(([k, n]) => '<option value="' + k + '"' + (k === d.art ? ' selected' : '') + '>' + n + '</option>').join(''), 'Art') + '</td>' +
+        '<td>' + fld(d, 'betrag', zahl(d.betrag), 110, d.aus ? 'Auszahlungsbetrag' : 'Restschuld am Jahresanfang') + '<div class="small">' + (d.aus ? 'Auszahlung' : 'Restschuld 01.01.') + '</div></td>' +
+        '<td class="l">' + sel(d, 'aus', monOpt(d.aus, 'Bestand'), 'Auszahlung') + '</td><td>' + fld(d, 'zins', zahl(d.zins), 56, 'Zinssatz') + '</td>' +
+        '<td>' + fld(d, d.art === 'annuitaet' ? 'rate' : 'tilgung', zahl(d.art === 'annuitaet' ? d.rate : d.tilgung), 90, d.art === 'annuitaet' ? 'Rate je Monat' : 'Tilgung je Monat') + '<div class="small">' + (d.art === 'annuitaet' ? 'Rate' : d.art === 'endfaellig' ? '–' : 'Tilgung') + '</div></td>' +
+        '<td class="l">' + sel(d, 'tilgAb', monOpt(d.tilgAb, d.art === 'endfaellig' ? 'nicht im Zeitraum' : 'sofort'), 'Tilgung ab') + '</td>' +
+        '<td class="click" ' + attr({ act: 'phk', e: 'tdz', id: d.id, j: 'jahr' }) + ' title="Herkunft anzeigen">' + z0(sum(r.zins)) + '</td><td class="click" ' + attr({ act: 'phk', e: 'tdt', id: d.id, j: 'jahr' }) + ' title="Herkunft anzeigen">' + z0(sum(r.tilg)) + '</td><td class="click" ' + attr({ act: 'phk', e: 'tdr', id: d.id, j: 'jahr' }) + ' title="Herkunft anzeigen"><b>' + z0(r.rest[11]) + '</b></td></tr>'; }).join('') +
+      (ed ? '<tr class="pkost"><td class="l" colspan="10"><span class="pkost-neu"><span class="small">Darlehen hinzufügen:</span><input class="eingabe" id="tf-bez" placeholder="Bezeichnung" style="width:200px"><input class="eingabe" id="tf-bank" placeholder="Bank" style="width:150px">' +
+        '<select class="sel eingabe" id="tf-art" aria-label="Art">' + Object.entries(artText).map(([k, n]) => '<option value="' + k + '">' + n + '</option>').join('') + '</select><input class="eingabe" id="tf-betrag" placeholder="Betrag" style="width:100px">' +
+        '<select class="sel eingabe" id="tf-aus" aria-label="Auszahlung">' + monOpt('', 'Bestand') + '</select><input class="eingabe" id="tf-zins" placeholder="Zins %" style="width:64px"><input class="eingabe" id="tf-tilg" placeholder="Tilgung/Rate je Monat" style="width:150px"><button class="mini" data-act="tfneu">hinzufügen</button></span></td></tr>' : '') + '</tbody></table></div>';
+    const zw = (p.z[zk(ZINS_KONTO)] || {}).w || nullen();
+    const mw = '<div class="tbox" style="margin-top:12px"><table class="t ptab tplan">' + teilKopf(p, 'Monatswerte') + '<tbody>' +
+      '<tr><td class="l">Sonstige Zinsen (Kontokorrent u. a.)</td>' + teilZellen(p, { tb: 'sonst' }, p.fin.sonst, 'Sonstige Zinsen', 'tb:sonst') + '<td class="click" ' + attr({ act: 'phk', e: 'tb', id: 'sonst', j: 'jahr' }) + ' title="Herkunft anzeigen">' + z0(sum(p.fin.sonst)) + '</td></tr>' +
+      '<tr class="s"><td class="l">Zinsen ' + ZINS_KONTO + ' <span class="small">→ Ergebnisplan</span></td>' + teilHkZellen(p, 'r', zk(ZINS_KONTO), zw) + '</tr>' +
+      '<tr class="s"><td class="l">Darlehensauszahlungen <span class="small">→ Liquidität</span></td>' + teilHkZellen(p, 'ts', 'aussum', teilArr(p, 'ts', 'aussum')) + '</tr>' +
+      '<tr class="s"><td class="l">Tilgung <span class="small">→ Liquidität</span></td>' + teilHkZellen(p, 'ts', 'tilgsum', teilArr(p, 'ts', 'tilgsum')) + '</tr>' +
+      '<tr class="s"><td class="l">Restschuld Monatsende <span class="small">→ Bilanz</span></td>' + teilHkZellen(p, 'ts', 'restsum', teilArr(p, 'ts', 'restsum'), true) + '</tr></tbody></table></div>';
+    return dl + mw;
+  }
+  // Eingaben in den Teilplänen: Wert setzen, Ausgangswert und Verlauf festhalten, berechnete Zeilen neu bilden
+  function teilAendern(p, key, mk, text, setzen, alt, neu, fmt) {
+    if (String(alt) === String(neu)) return false;
+    const f = fmt || ((x) => (typeof x === 'number' ? z0(x) : x || '–'));
+    if (!p.meta[mk]) p.meta[mk] = { von: f(alt) }; Object.assign(p.meta[mk], { wer: ich().name, am: jetzt() });
+    setzen(neu); pLogP(p, text + ': ' + f(alt) + ' → ' + f(neu), { keys: [key] });
+    teilRechnen(p); planGeaendert(); return true;
+  }
 
   // Teilpläne, die im Prototyp noch Musterwerte ohne Verbindung zu Ergebnisplan und Liquidität sind (Mengen, Working Capital, Investitionen, Finanzierung)
   const MAN = () => S.man[aktPlan().id] || (S.man[aktPlan().id] = {});
@@ -1008,10 +1183,12 @@
   }
   function planGrid(p) {
     const i0 = pI0(p.jahr), mo = M.slice(i0, i0 + 12), ed = planDarf(p), op = S.planOpen;
+    // gesperrt: aus einem Teilplan berechnet (Abschreibung, Zinsen, Investitionsbudgets) bzw. BWA-Zeile nur aus solchen Konten
+    const zu = (e, id) => (e === 'r' ? !!(p.z[id] && p.z[id].ber) : e === 'k' ? gefuehrt(p, id) : e === 'z' ? pKonten(id).length > 0 && pKonten(id).every((k) => gefuehrt(p, k.nr)) : false);
     const zelle = (e, id, j, v, label) => {
-      const man = pGeaendert(p, e, id, j), me = e === 'r' ? p.meta[id + ':' + j] : null;
-      const tip = me ? me.wer + ', ' + me.am + ': ' + z0(me.von) + ' → ' + z0(v) : man ? 'enthält geänderte Werte, Details in den Zeilen darunter' : ed ? 'Wert eingeben' : '';
-      return '<td><input class="cell' + (man ? ' man' : '') + '" ' + attr({ pc: e, id, j }) + ' value="' + z0(v) + '" aria-label="' + esc(label + ' ' + mo[j].kurz) + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + (ed ? '' : ' readonly') + '></td>';
+      const man = pGeaendert(p, e, id, j), me = e === 'r' ? p.meta[id + ':' + j] : null, lock = zu(e, id);
+      const tip = lock ? 'berechnet aus dem Teilplan · Abweichung über die Zeile „Anpassung“ mit Grund' : me ? me.wer + ', ' + me.am + ': ' + z0(me.von) + ' → ' + z0(v) : man ? 'enthält geänderte Werte, Details in den Zeilen darunter' : ed ? 'Wert eingeben' : '';
+      return '<td><input class="cell' + (man ? ' man' : '') + '" ' + attr({ pc: e, id, j }) + ' value="' + z0(v) + '" aria-label="' + esc(label + ' ' + mo[j].kurz) + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + (ed && !lock ? '' : ' readonly') + '></td>';
     };
     const jahrZ = (e, id, v, fett) => '<td class="click" ' + attr({ act: 'phk', e, id, j: 'jahr' }) + ' title="Herkunft anzeigen">' + (fett ? '<b>' + z0(v) + '</b>' : z0(v)) + '</td>';
     const name = (e, id, label, offen, kinder, tiefe) => '<td class="l" style="padding-left:' + (8 + tiefe * 18 + (kinder ? 0 : 17)) + 'px">' + (kinder ? tog(offen, 'treetog" data-o="planOpen" data-p="' + esc(e + ':' + id)) : '') +
@@ -1029,16 +1206,18 @@
         const rows = pZeilenKonto(p, k.nr), nKost = rows.filter(([, z]) => z.k1 || z.k2).length, o2 = !!op['k:' + k.nr];
         h += '<tr class="pkonto' + (S.pz === 'k:' + k.nr ? ' psel' : '') + '">' + name('k', k.nr, k.nr + ' ' + esc(k.name) + (nKost ? ' <span class="small">· ' + nKost + ' KOST</span>' : ''), o2, 1, 1) + mo.map((_, j) => zelle('k', k.nr, j, pKt(p, k.nr, j), k.nr + ' ' + k.name)).join('') + jahrZ('k', k.nr, pJahr((j) => pKt(p, k.nr, j))) + '</tr>';
         if (!o2) return;
-        rows.forEach(([kk, z]) => { h += '<tr class="pkost' + (S.pz === 'r:' + kk ? ' psel' : '') + '">' + name('r', kk, esc(zeilenText(z)), false, 0, 2) + mo.map((_, j) => zelle('r', kk, j, z.w[j], k.nr + ' ' + zeilenText(z))).join('') + jahrZ('r', kk, sum(z.w)) + '</tr>'; });
-        if (ed) h += '<tr class="pkost"><td class="l" colspan="14" style="padding-left:61px">' + kostForm(k.nr) + '</td></tr>';
+        // geführte Konten: berechnete Zeile und immer eine Zeile „Anpassung“ (wird beim ersten Eintrag angelegt)
+        const zeilen = gefuehrt(p, k.nr) && !p.z[anpKey(k.nr)] ? rows.concat([[anpKey(k.nr), { konto: k.nr, k1: '', k2: '', anp: 1, w: nullen() }]]) : rows;
+        zeilen.forEach(([kk, z]) => { h += '<tr class="pkost' + (z.anp ? ' panp' : '') + (S.pz === 'r:' + kk ? ' psel' : '') + '">' + name('r', kk, esc(zeilenText(z)), false, 0, 2) + mo.map((_, j) => zelle('r', kk, j, z.w[j], k.nr + ' ' + zeilenText(z))).join('') + jahrZ('r', kk, sum(z.w)) + '</tr>'; });
+        if (ed && !gefuehrt(p, k.nr)) h += '<tr class="pkost"><td class="l" colspan="14" style="padding-left:61px">' + kostForm(k.nr) + '</td></tr>';
+        if (gefuehrt(p, k.nr)) h += '<tr class="pkost"><td class="l small" colspan="14" style="padding-left:61px">Berechnet aus dem Teilplan <a href="#" ' + attr({ act: 'set', k: 'teil', v: k.nr === ZINS_KONTO ? 'fin' : 'invest' }) + '>' + (k.nr === ZINS_KONTO ? 'Finanzierung' : 'Investitionen') + '</a>; Abweichungen nur über „Anpassung“ mit Grund.</td></tr>';
       });
     });
     // Investitionsbudgets: Zeilen auf Anlagekonten, nicht Teil der GuV
-    const inv = Object.entries(p.z).filter(([, z]) => z.inv).sort(([a], [b]) => a.localeCompare(b)), hatInv = Object.values(PKB().ka).some((v) => +v[1] < 1000);
-    if (inv.length || (ed && hatInv)) {
-      h += '<tr class="h"><td class="l" colspan="14"><b>Investitionsbudgets</b> <span class="small">· Anlagekonten, nicht Teil der GuV</span></td></tr>';
+    const inv = Object.entries(p.z).filter(([, z]) => z.inv).sort(([a], [b]) => a.localeCompare(b));
+    if (inv.length) {
+      h += '<tr class="h"><td class="l" colspan="14"><b>Zugänge und Investitionsbudgets</b> <span class="small">· Anlagekonten, nicht Teil der GuV · aus dem Teilplan <a href="#" ' + attr({ act: 'set', k: 'teil', v: 'invest' }) + '>Investitionen</a></span></td></tr>';
       inv.forEach(([kk, z]) => { const lab = z.konto + ' · ' + zeilenText(z); h += '<tr class="pkost' + (S.pz === 'r:' + kk ? ' psel' : '') + '">' + name('r', kk, esc(lab), false, 0, 1) + mo.map((_, j) => zelle('r', kk, j, z.w[j], lab)).join('') + jahrZ('r', kk, sum(z.w)) + '</tr>'; });
-      if (ed && hatInv) h += '<tr class="pkost"><td class="l" colspan="14" style="padding-left:43px">' + kostForm('', true) + '</td></tr>';
     }
     return '<div class="tbox"><table class="t ptab"><thead><tr><th class="l">Position</th>' + mo.map((m) => '<th>' + m.kurz + '</th>').join('') + '<th>Jahr</th></tr></thead><tbody>' + h + '</tbody></table></div>';
   }
@@ -1049,33 +1228,99 @@
       l.slice(0, 12).map((v) => '<tr><td class="l small">' + v.am + '</td><td class="l">' + esc(v.wer) + '</td><td class="l" style="white-space:normal">' + esc(v.text) + (v.grund ? '<div class="small">Grund: ' + esc(v.grund) + '</div>' : '') + '</td></tr>').join('') + '</tbody></table>'
       : '<p class="small">Seit dem Anlegen des Plans unverändert.</p>');
   }
-  // Herkunft eines Planwerts: Summenzeile → BWA-Zeile → Konto → Planzeile (KOST) → Monat
+  // Teilplan-Schlüssel hinter einer berechneten Zeile (für Verlauf und bronze Markierung)
+  function teilKeysZeile(p, key) {
+    const z = p.z[key]; if (!z || !z.ber || !p.inv) return [];
+    if (z.inv) return p.inv.items.filter((it) => it.konto === z.konto && (it.k1 || '') === z.k1 && (it.k2 || '') === z.k2).map((it) => 'inv:' + it.id);
+    if (z.ber === 'inv') return ['tb:afa' + z.konto].concat(p.inv.items.filter((it) => afaKonto(it.konto) === z.konto).map((it) => 'inv:' + it.id));
+    return ['tb:sonst'].concat(p.fin.darlehen.map((d) => 'fin:' + d.id));
+  }
+  const TEIL_E = ['tiz', 'tia', 'tdz', 'tdt', 'tda', 'tdr', 'tb', 'ts'];
+  // Monatswerte der Teilplan-Größen: Zugang bzw. Abschreibung einer Anlage, Werte eines Darlehens, Eingabereihen, Summen
+  function teilArr(p, e, id) {
+    if (e === 'tiz' || e === 'tia') { const it = p.inv.items.find((x) => x.id === id); return it ? (e === 'tiz' ? it.w : iAfa(it)) : nullen(); }
+    if (e[0] === 'd' || e.startsWith('td')) { const d = p.fin.darlehen.find((x) => x.id === id); if (!d) return nullen(); const r = dPlan(d, p.jahr); return { tdz: r.zins, tdt: r.tilg, tda: r.aus, tdr: r.rest }[e]; }
+    if (e === 'tb') return id === 'sonst' ? p.fin.sonst : id === 'verkauf' ? p.inv.verkauf : p.inv.bestand[id.slice(3)] || nullen();
+    const s = nullen(), add = (a) => a.forEach((v, j) => { s[j] = cent(s[j] + v); });
+    if (id === 'invsum') p.inv.items.forEach((it) => add(it.w));
+    else p.fin.darlehen.forEach((d) => add(dPlan(d, p.jahr)[{ aussum: 'aus', tilgsum: 'tilg', restsum: 'rest' }[id]]));
+    return s;
+  }
+  const teilStand = (e, id) => e === 'tdr' || (e === 'ts' && id === 'restsum');          // Bestandsgrößen: Jahreswert = Stand 31.12.
+  function darlehenTabelle(p, d) {
+    const r = dPlan(d, p.jahr), i0 = pI0(p.jahr);
+    return '<h2 style="font-size:13px;margin:18px 0 8px">Zins- und Tilgungsplan ' + p.jahr + '</h2><table class="t"><thead><tr><th class="l">Monat</th><th>Auszahlung</th><th>Zinsen</th><th>Tilgung</th><th>Restschuld</th></tr></thead><tbody>' +
+      r.zins.map((z, j) => '<tr><td class="l">' + M[i0 + j].kurz + '</td><td>' + (r.aus[j] ? z0(r.aus[j]) : '–') + '</td><td>' + z0(z) + '</td><td>' + z0(r.tilg[j]) + '</td><td>' + z0(r.rest[j]) + '</td></tr>').join('') + '</tbody></table>';
+  }
+  const artText = { raten: 'Ratendarlehen', annuitaet: 'Annuitätendarlehen', endfaellig: 'endfälliges Darlehen' };
+  function teilTeile(p, e, id, jj, ganz, j, i0) {
+    const val = (a) => (ganz ? sum(a) : a[j]), lk = (ee, ii, x) => attr({ act: 'phk', p: p.id, e: ee, id: ii, j: x == null ? jj : x });
+    const monate = (ee) => teilArr(p, ee, id).map((v, x) => ({ label: M[i0 + x].lang, v, act: lk(ee, id, x) }));
+    if (e === 'tiz' || e === 'tia') {
+      const it = p.inv.items.find((x) => x.id === id); if (!it) return null;
+      const n = Math.max(1, Math.round((+it.nd || 1) * 12)), kost = [it.k1 ? 'KOST1 ' + it.k1 : '', it.k2 ? 'KOST2 ' + it.k2 : ''].filter(Boolean).join(' · ');
+      const titel = esc(it.bez) + ' · ' + (e === 'tiz' ? 'Zugang' : 'Abschreibung');
+      if (e === 'tiz') return { titel, formel: '<b>Zugang</b> laut Investitionsplan, netto · Anlagekonto ' + it.konto + (kost ? ' · ' + kost : '') + ' · Nutzungsdauer ' + nf1.format(+it.nd) + ' Jahre', teile: ganz ? monate('tiz') : [] };
+      const teile = ganz ? monate('tia') : it.w.map((v, t) => ({ v, t })).filter((x) => x.v && x.t <= j && j - x.t < n).map((x) => ({ label: 'Zugang ' + M[i0 + x.t].kurz + ': ' + eur(x.v) + ' / ' + n + ' Monate', v: x.v / n, act: lk('tiz', id, x.t) }));
+      return { titel, formel: '<b>Abschreibung</b> = jeder Zugang / (' + nf1.format(+it.nd) + ' Jahre × 12) je Monat, ab seinem Zugangsmonat, linear · auf Konto ' + afaKonto(it.konto), teile };
+    }
+    if (e.startsWith('td')) {
+      const d = p.fin.darlehen.find((x) => x.id === id); if (!d) return null;
+      const r = dPlan(d, p.jahr), was = { tdz: 'Zinsen', tdt: 'Tilgung', tda: 'Auszahlung', tdr: 'Restschuld' }[e];
+      const f = e === 'tdz' ? '<b>Zinsen</b> = Restschuld nach Auszahlung × ' + nf2.format(+d.zins) + ' % / 12' + (!ganz ? ' = ' + eur(r.rest[j] + r.tilg[j]) + ' × ' + nf2.format(+d.zins) + ' % / 12' : '')
+        : e === 'tdt' ? '<b>Tilgung</b> · ' + artText[d.art] + (d.art === 'annuitaet' ? ': Rate ' + eur(+d.rate) + ' − Zinsen' : d.art === 'endfaellig' ? ': fällig ' + ymText(d.tilgAb) : ': ' + eur(+d.tilgung) + ' je Monat') + (d.tilgAb && d.art !== 'endfaellig' ? ', ab ' + ymText(d.tilgAb) : '')
+        : e === 'tda' ? '<b>Auszahlung</b> ' + (d.aus ? ymText(d.aus) + ' über ' + eur(+d.betrag) : 'keine im Planjahr (Bestand)')
+        : '<b>Restschuld</b> = Restschuld am Jahresanfang + Auszahlungen − Tilgung';
+      return { titel: esc(d.bez) + ' · ' + was, formel: f + ' · ' + esc(d.bank || ''), teile: ganz && e !== 'tdr' ? monate(e) : [], nach: darlehenTabelle(p, d) };
+    }
+    if (e === 'tb') {
+      const name = id === 'sonst' ? 'Sonstige Zinsen (Kontokorrent u. a.)' : id === 'verkauf' ? 'Verkaufserlöse aus Anlagenabgängen' : 'Abschreibung Bestand · Konto ' + id.slice(3), me = !ganz && p.meta['tb:' + id + ':' + j];
+      return { titel: esc(name), formel: ganz ? '<b>Jahreswert</b> = Summe der zwölf Monate' : me ? '<b>Eingabe im Teilplan</b>, zuletzt ' + esc(me.wer) + ', ' + me.am + ' · Ausgangswert ' + esc(String(me.von)) : '<b>Eingabe im Teilplan</b> wie beim Anlegen übernommen', teile: ganz ? monate('tb') : [] };
+    }
+    // Summen der Teilpläne
+    if (id === 'invsum') return { titel: 'Auszahlungen Investitionen', formel: '<b>Auszahlungen</b> = Summe der Zugänge (netto) · fließen in die Liquiditätsplanung', teile: p.inv.items.map((it) => ({ label: esc(it.bez), v: val(it.w), act: lk('tiz', it.id) })) };
+    const ee = { aussum: 'tda', tilgsum: 'tdt', restsum: 'tdr' }[id], nm = { aussum: 'Darlehensauszahlungen', tilgsum: 'Tilgung', restsum: 'Restschuld' }[id];
+    return { titel: nm, formel: '<b>' + nm + '</b> = Summe der Darlehen' + (id === 'restsum' ? (ganz ? ' am 31.12.' : ' am Monatsende') : ' · fließt in die Liquiditätsplanung'), teile: p.fin.darlehen.map((d) => { const a = teilArr(p, ee, d.id); return { label: esc(d.bez), v: id === 'restsum' ? a[ganz ? 11 : j] : val(a), act: lk(ee, d.id) }; }) };
+  }
+  // Herkunft eines Planwerts: Summenzeile → BWA-Zeile → Konto → Planzeile (KOST) → Monat; berechnete Zeilen weiter bis Anlage bzw. Darlehen
   function planHk(e, id, jj, pid) {
     const p = PLAENE().find((x) => x.id === pid) || aktPlan(), i0 = pI0(p.jahr), ganz = jj === 'jahr', j = ganz ? 0 : +jj, zeit = ganz ? 'Jahr ' + p.jahr : M[i0 + j].lang;
-    const wert = (ee, ii) => (ganz ? pJahr((x) => pWert(p, ee, ii, x)) : pWert(p, ee, ii, j));
-    const quelle = 'Plan „' + esc(p.titel) + '“ in Delta · ' + esc(pStatusText(p)) + ' · angelegt ' + p.erstellt.am + ' von ' + esc(p.erstellt.wer) + ' (' + esc(p.quelle.text) + ')' + (p.grund ? ' · Grundlage ' + p.jahr + ' für Soll-Ist und Liquidität' : '');
-    let teile = [], formel = '', titel = '';
-    if (e === 's') {
+    const teil = TEIL_E.includes(e);
+    const wert = (ee, ii) => { if (!TEIL_E.includes(ee)) return ganz ? pJahr((x) => pWert(p, ee, ii, x)) : pWert(p, ee, ii, j); const a = teilArr(p, ee, ii); return teilStand(ee, ii) ? a[ganz ? 11 : j] : ganz ? sum(a) : a[j]; };
+    const quelle = 'Plan „' + esc(p.titel) + '“ in Delta · ' + esc(pStatusText(p)) + ' · angelegt ' + p.erstellt.am + ' von ' + esc(p.erstellt.wer) + ' (' + esc(p.quelle.text) + ')' + (p.grund ? ' · Grundlage ' + p.jahr + ' für Soll-Ist und Liquidität' : '') + (teil ? ' · Teilplan ' + (e.startsWith('td') || ['sonst', 'aussum', 'tilgsum', 'restsum'].includes(id) ? 'Finanzierung' : 'Investitionen') : '');
+    let teile = [], formel = '', titel = '', nach = '';
+    const lk = (ee, ii) => attr({ act: 'phk', p: p.id, e: ee, id: ii, j: jj });
+    if (teil) {
+      const t = teilTeile(p, e, id, jj, ganz, j, i0); if (!t) return;
+      ({ titel, formel, teile } = t); nach = t.nach || '';
+    } else if (e === 's') {
       titel = esc(bwaName(id));
       formel = '<b>' + esc(bwaName(id)) + '</b> = ' + D.SUMMEN[id].map((t, n) => (t[0] === '-' ? '− ' : n ? '+ ' : '') + esc(bwaName(t.replace('-', '')))).join(' ');
-      teile = D.SUMMEN[id].map((t) => { const k = t.replace('-', ''), s = t[0] === '-' ? -1 : 1, ee = D.SUMMEN[k] ? 's' : 'z'; return { label: (s < 0 ? '− ' : '') + esc(bwaName(k)), v: s * wert(ee, k), act: attr({ act: 'phk', p: p.id, e: ee, id: k, j: jj }) }; });
+      teile = D.SUMMEN[id].map((t) => { const k = t.replace('-', ''), s = t[0] === '-' ? -1 : 1, ee = D.SUMMEN[k] ? 's' : 'z'; return { label: (s < 0 ? '− ' : '') + esc(bwaName(k)), v: s * wert(ee, k), act: lk(ee, k) }; });
     } else if (e === 'z') {
       titel = esc(bwaName(id)); formel = '<b>' + esc(bwaName(id)) + '</b> = Summe ihrer Konten im Plan';
-      teile = pKonten(id).map((k) => ({ label: k.nr + ' ' + esc(k.name), v: wert('k', k.nr), act: attr({ act: 'phk', p: p.id, e: 'k', id: k.nr, j: jj }) }));
+      teile = pKonten(id).map((k) => ({ label: k.nr + ' ' + esc(k.name), v: wert('k', k.nr), act: lk('k', k.nr) }));
     } else if (e === 'k') {
-      titel = 'Konto ' + id + ' ' + esc((data().konten[id] || {}).name || ''); formel = '<b>Konto ' + id + '</b> = Planwert ohne KOST + Planwerte je KOST1/KOST2';
-      teile = pZeilenKonto(p, id).map(([kk, z]) => ({ label: esc(zeilenText(z)), v: wert('r', kk), act: attr({ act: 'phk', p: p.id, e: 'r', id: kk, j: jj }) }));
+      titel = 'Konto ' + id + ' ' + esc((data().konten[id] || {}).name || '');
+      formel = gefuehrt(p, id) ? '<b>Konto ' + id + '</b> = Wert aus dem Teilplan ' + (id === ZINS_KONTO ? 'Finanzierung' : 'Investitionen') + ' + Anpassung' : '<b>Konto ' + id + '</b> = Planwert ohne KOST + Planwerte je KOST1/KOST2';
+      teile = pZeilenKonto(p, id).map(([kk, z]) => ({ label: esc(zeilenText(z)), v: wert('r', kk), act: lk('r', kk) }));
     } else {
       const z = p.z[id]; if (!z) return;
       titel = esc(z.konto + ' · ' + zeilenText(z));
-      if (ganz) { formel = '<b>Jahreswert</b> = Summe der zwölf Monate'; teile = z.w.map((v, x) => ({ label: M[i0 + x].lang, v, act: attr({ act: 'phk', p: p.id, e: 'r', id, j: x }) })); }
-      else { const me = p.meta[id + ':' + j]; formel = me ? '<b>Eingabe in Delta</b>, zuletzt ' + esc(me.wer) + ', ' + me.am + ' · Ausgangswert ' + eur(me.von) : '<b>Planwert</b> wie beim Anlegen des Plans übernommen'; }
+      const val = (a) => (ganz ? sum(a) : a[j]);
+      if (z.ber && z.inv) { formel = '<b>' + esc(z.konto + ' · ' + zeilenText(z)) + '</b> = Zugänge laut Investitionsplan'; teile = p.inv.items.filter((it) => it.konto === z.konto && (it.k1 || '') === z.k1 && (it.k2 || '') === z.k2).map((it) => ({ label: esc(it.bez), v: val(it.w), act: lk('tiz', it.id) })); }
+      else if (z.ber === 'inv') { formel = '<b>Abschreibung Konto ' + z.konto + '</b> = Bestand laut Anlagenspiegel + Abschreibung der Zugänge im Investitionsplan'; teile = [{ label: 'Bestand laut Anlagenspiegel', v: val(p.inv.bestand[z.konto] || nullen()), act: lk('tb', 'afa' + z.konto) }].concat(p.inv.items.filter((it) => afaKonto(it.konto) === z.konto).map((it) => ({ label: esc(it.bez), v: val(iAfa(it)), act: lk('tia', it.id) }))); }
+      else if (z.ber === 'fin') { formel = '<b>Zinsen</b> = Zinsen der Darlehen (Restschuld × Zinssatz / 12) + sonstige Zinsen laut Finanzierungsplan'; teile = p.fin.darlehen.map((d) => ({ label: esc(d.bez), v: val(dPlan(d, p.jahr).zins), act: lk('tdz', d.id) })).concat([{ label: 'Sonstige Zinsen (Kontokorrent u. a.)', v: val(p.fin.sonst), act: lk('tb', 'sonst') }]); }
+      else if (ganz) { formel = '<b>Jahreswert</b> = Summe der zwölf Monate'; teile = z.w.map((v, x) => ({ label: M[i0 + x].lang, v, act: attr({ act: 'phk', p: p.id, e: 'r', id, j: x }) })); }
+      else { const me = p.meta[id + ':' + j]; formel = me ? '<b>' + (z.anp ? 'Anpassung' : 'Eingabe') + ' in Delta</b>, zuletzt ' + esc(me.wer) + ', ' + me.am + ' · Ausgangswert ' + eur(me.von) : '<b>Planwert</b> wie beim Anlegen des Plans übernommen'; }
+      if (z.anp) formel += '<br>Abweichung vom Teilplan; jede Änderung steht mit Grund im Verlauf.';
       const b = budgetFuerKost(z.k1, z.k2);
       if (b && kaExakt(z.konto) && p.grund && p.jahr === BUDJAHR) formel += '<br>Budget = Plan: zählt zum Budget ' + esc(b.code + ' ' + b.name) + ', Kostenart ' + esc(KA()[kaExakt(z.konto)]) + '.';
     }
     const v0 = wert(e, id), vals = ganzMitRest(teile.map((t) => t.v), v0);
-    hkDrawer(titel, zeit + ' · Plan „' + esc(p.titel) + '“ · ' + eur(v0), { formel, zeilen: teile.map((t, n) => ({ zellen: [t.label, eur(vals[n])], act: t.act })), summe: teile.length ? v0 : null, summeLabel: 'Summe = angeklickter Wert', quelle, nach: verlaufTabelle(p, e, id) });
+    hkDrawer(titel, zeit + (teilStand(e, id) ? ' (Stand Monatsende)' : '') + ' · Plan „' + esc(p.titel) + '“ · ' + eur(v0), { formel, zeilen: teile.map((t, n) => ({ zellen: [t.label, eur(vals[n])], act: t.act })), summe: teile.length ? v0 : null, summeLabel: 'Summe = angeklickter Wert', quelle, nach: nach + verlaufTabelle(p, e, id) });
   }
+
 
   // Neuer Plan: aus Hochrechnung bzw. Ist, als Kopie, aus der Excel-Vorlage (einmalig) oder leer
   function pnStand() {
@@ -1091,7 +1336,7 @@
     const extra = f.quelle === 'hr' ? '<div class="pn-reihe"><label>Erlöse ändern um <input class="eingabe zahl" id="pn-ums" value="' + esc(f.ums) + '" size="5" aria-label="Veränderung Erlöse in Prozent"> %</label><label>Kosten ändern um <input class="eingabe zahl" id="pn-kost" value="' + esc(f.kost) + '" size="5" aria-label="Veränderung Kosten in Prozent"> %</label></div><p class="small">KOST-Zeilen (Budgets) übernimmt Delta aus dem Plan „' + esc(gTitel(pnBasisJahr(y))) + '“ mit der Veränderung der Kosten.</p>'
       : f.quelle === 'kopie' ? '<label class="pn-feld">Plan <select class="sel eingabe" data-pnf="kopie">' + PLAENE().map((p) => opt('kopie', p.id, esc(p.titel) + ' (' + p.jahr + ', ' + pStatusText(p) + ')')).join('') + '</select></label><p class="small">Die Monate werden 1:1 übernommen (Januar auf Januar), auch in ein anderes Jahr.</p>'
       : f.quelle === 'excel' ? '<div class="pn-reihe"><a href="vorlagen/Delta-Importvorlage-Planung-Personal.xlsx" download>Excel-Vorlage „Planung und Personal“</a><label class="btn gh" style="cursor:pointer">Datei auswählen<input type="file" accept=".xlsx" data-pnfile="1" style="display:none"></label></div>' +
-        (ex ? '<div class="hint' + (ex.fehler.length ? ' wn' : '') + '" style="margin-top:8px"><b>' + esc(ex.datei) + '</b>: ' + ex.zeilen.length + ' Zeilen erkannt' + (ex.jahr ? ', Jahr ' + ex.jahr : '') + (ex.fehler.length ? '<ul style="margin:6px 0 0 16px">' + ex.fehler.slice(0, 8).map((x) => '<li>' + esc(x) + '</li>').join('') + (ex.fehler.length > 8 ? '<li>… und ' + (ex.fehler.length - 8) + ' weitere</li>' : '') + '</ul>' : '') + '</div>' : '<p class="small">Blatt „Planung“: je Zeile ein Konto oder eine BWA-Zeile, optional KOST1 und KOST2, und zwölf Monatswerte. Delta addiert alle Zeilen eines Kontos. Danach wird nur noch in Delta geplant.</p>')
+        (ex ? '<div class="hint' + (ex.fehler.length ? ' wn' : '') + '" style="margin-top:8px"><b>' + esc(ex.datei) + '</b>: ' + ex.zeilen.length + ' Planzeilen' + (ex.anlagen.length ? ', ' + ex.anlagen.length + ' Zugänge' : '') + (ex.darlehen.length ? ', ' + ex.darlehen.length + ' Darlehen' : '') + ' erkannt' + (ex.jahr ? ', Jahr ' + ex.jahr : '') + (ex.fehler.length ? '<ul style="margin:6px 0 0 16px">' + ex.fehler.slice(0, 8).map((x) => '<li>' + esc(x) + '</li>').join('') + (ex.fehler.length > 8 ? '<li>… und ' + (ex.fehler.length - 8) + ' weitere</li>' : '') + '</ul>' : '') + '</div>' : '<p class="small">Blatt „Planung“: je Zeile ein Konto oder eine BWA-Zeile, optional KOST1 und KOST2, und zwölf Monatswerte. Delta addiert alle Zeilen eines Kontos. Danach wird nur noch in Delta geplant.</p>')
       : '';
     drawer('Neuer Plan', 'Delta ist führend: Der Plan entsteht hier und kann für DATEV oder Agenda exportiert werden',
       '<div class="pn-form"><label class="pn-feld">Titel <input class="eingabe" id="pn-titel" value="' + esc(f.titel) + '" placeholder="' + esc(pnTitel(f)) + '"></label>' +
@@ -1099,7 +1344,7 @@
       '<label class="pn-feld">Szenario <select class="sel eingabe" data-pnf="szen">' + opt('szen', 'haupt', 'Hauptszenario') + opt('szen', 'opt', 'Optimistisch') + opt('szen', 'pess', 'Pessimistisch') + '</select></label></div>' +
       '<h2 style="font-size:13px;margin:16px 0 8px">Start</h2><div class="pn-quellen">' + quellen.map(([k, l, t]) => '<label class="pn-quelle' + (f.quelle === k ? ' on' : '') + '"><input type="radio" name="pnq" data-pnf="quelle" value="' + k + '"' + (f.quelle === k ? ' checked' : '') + '><b>' + l + '</b><span class="small">' + esc(t) + '</span></label>').join('') + '</div>' + extra +
       (f.szen === 'haupt' && !grundPlan(y) ? '<p class="small">Für ' + y + ' gibt es noch keinen Plan. Der neue Plan wird Grundlage für Soll-Ist und Liquidität ' + y + '.</p>' : f.szen === 'haupt' ? '<p class="small">Grundlage ' + y + ' bleibt „' + esc(gTitel(y)) + '“; umstellen lässt sich das in der Planliste.</p>' : '') +
-      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn br" data-act="pnanlegen"' + (f.quelle === 'excel' && (!ex || !ex.zeilen.length) ? ' disabled' : '') + '>Plan anlegen</button></div></div>');
+      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn br" data-act="pnanlegen"' + (f.quelle === 'excel' && (!ex || !(ex.zeilen.length || ex.anlagen.length || ex.darlehen.length)) ? ' disabled' : '') + '>Plan anlegen</button></div></div>');
   }
   const pnTitel = (f) => {
     const t = (f.quelle === 'excel' && f.excel && f.excel.titel) || (f.szen !== 'haupt' ? (f.szen === 'opt' ? 'Optimistisch ' : 'Pessimistisch ') + f.jahr : grundPlan(+f.jahr) ? 'Forecast ' + f.jahr : 'Budget ' + f.jahr);
@@ -1107,9 +1352,11 @@
   };
   // Excel-Vorlage lesen: Spalten nach Kopfzeile; Konto (Ziffern) oder BWA-Zeile (Schlüssel oder Bezeichnung), KOST1, KOST2, Jan–Dez
   async function pnExcelLesen(file) {
-    const f = pnStand(), ex = { datei: file.name, zeilen: [], fehler: [], jahr: null, titel: '' };
+    const f = pnStand(), ex = { datei: file.name, zeilen: [], fehler: [], jahr: null, titel: '', anlagen: [], darlehen: [] };
+    let buf = null;
     try {
-      const r = await xlsxZeilen(await file.arrayBuffer(), /^planung$/i), z = r.zeilen;
+      buf = await file.arrayBuffer();
+      const r = await xlsxZeilen(buf, /^planung$/i), z = r.zeilen;
       const kopfI = z.findIndex((row) => row.some((c) => /konto_oder_bwa/i.test(String(c || ''))));
       if (kopfI < 0) throw new Error('Kopfzeile mit „Konto_oder_BWA_Zeile“ nicht gefunden. Bitte die Vorlage „Planung und Personal“ verwenden.');
       const kopf = z[kopfI].map((c) => String(c || '').replace(/\*/g, '').trim().toLowerCase());
@@ -1135,7 +1382,31 @@
       if (!ex.zeilen.length && !ex.fehler.length) ex.fehler.push('Keine Planzeilen gefunden.');
       if (ex.fehler.length) ex.zeilen = ex.fehler.some((x) => /mehrere Jahre|außerhalb/.test(x)) ? [] : ex.zeilen;
     } catch (err) { ex.fehler.push(err.message || String(err)); }
+    if (buf && !ex.fehler.some((x) => /mehrere Jahre|außerhalb/.test(x))) await pnExcelTeile(buf, ex, +f.jahr);
     f.excel = ex; planNeuDrawer();
+  }
+  // Blätter „Investitionen“ und „Finanzierungen“ der Vorlage: Zugänge des Planjahres und Darlehen
+  const xMonat = (v) => { if (typeof v === 'number' && v > 20000) { const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); } const m = String(v || '').trim().match(/^(?:\d{1,2}\.)?(\d{1,2})\.(\d{4})$/); return m ? m[2] + '-' + m[1].padStart(2, '0') : ''; };
+  async function pnExcelTeile(buf, ex, y) {
+    const lies = async (re) => { try { const r = await xlsxZeilen(buf, re); return re.test(r.blatt) ? r.zeilen : null; } catch (e) { return null; } };
+    const tabelle = (z, muss) => { if (!z) return []; const i = z.findIndex((row) => row.some((c) => String(c || '').replace(/\*/g, '').trim().toLowerCase() === muss)); if (i < 0) return []; const kopf = z[i].map((c) => String(c || '').replace(/\*/g, '').trim().toLowerCase()); return z.slice(i + 1).map((row, n) => ({ nr: i + n + 2, w: (k) => row[kopf.indexOf(k)] })).filter((r) => String(r.w('bezeichnung') || '').trim()); };
+    const zahl = (v) => (typeof v === 'number' ? v : v == null || v === '' ? null : zahlAus(String(v)));
+    const kInv = (Object.values(PKB().ka).find((v) => +v[1] < 1000) || [0, '0690'])[1];
+    tabelle(await lies(/^investitionen$/i), 'bezeichnung').forEach((r) => {
+      const bez = String(r.w('bezeichnung')).trim(), mon = xMonat(r.w('zugang_monat')), ak = zahl(r.w('anschaffungskosten')), nd = zahl(r.w('nutzungsdauer_jahre')), gr = String(r.w('anlagengruppe') || '');
+      if (!mon || ak == null || ak <= 0 || !nd || nd <= 0) { ex.fehler.push('Investitionen, Zeile ' + r.nr + ': Zugangsmonat, Anschaffungskosten und Nutzungsdauer sind Pflicht.'); return; }
+      if (+mon.slice(0, 4) !== y) { ex.fehler.push('Investitionen, Zeile ' + r.nr + ': Zugang ' + ymText(mon) + ' liegt nicht im Planjahr ' + y + '.'); return; }
+      const w = nullen(); w[+mon.slice(5) - 1] = cent(ak);
+      ex.anlagen.push({ bez, konto: /software|edv|immateriell|lizenz/i.test(gr + ' ' + bez) ? '0135' : /maschin/i.test(gr) ? '0440' : kInv, nd, k1: '', k2: '', w });
+    });
+    tabelle(await lies(/^finanzierungen$/i), 'bezeichnung').forEach((r) => {
+      const bez = String(r.w('bezeichnung')).trim(), betrag = zahl(r.w('betrag')), zins = zahl(r.w('zins_prozent')) || 0, lz = zahl(r.w('laufzeit_monate')), aus = xMonat(r.w('auszahlung')), ab = xMonat(r.w('tilgungsbeginn')), rest = zahl(r.w('restschuld_stichtag'));
+      const art = /annu/i.test(String(r.w('art') || '')) ? 'annuitaet' : /end/i.test(String(r.w('art') || '')) ? 'endfaellig' : 'raten';
+      if (betrag == null || betrag <= 0) { ex.fehler.push('Finanzierungen, Zeile ' + r.nr + ': Betrag ist Pflicht.'); return; }
+      const bestand = !aus || aus < ym(y, 0), b = bestand && rest != null ? rest : betrag, q = zins / 1200;
+      const rate = art === 'annuitaet' && lz ? cent(q ? b * q / (1 - Math.pow(1 + q, -lz)) : b / lz) : 0;
+      ex.darlehen.push({ bez, bank: String(r.w('bank') || ''), art, betrag: cent(b), aus: bestand ? '' : aus, zins, tilgung: art === 'raten' && lz ? cent(b / lz) : 0, rate, tilgAb: ab || '' });
+    });
   }
   function planAnlegen() {
     const f = pnStand(), y = +f.jahr, t = (document.getElementById('pn-titel') || {}).value;
@@ -1146,11 +1417,13 @@
     if (f.quelle === 'hr') {
       const by = pnBasisJahr(y), g = grundPlan(by), i0 = pI0(by), fu = 1 + (zahlAus(String(f.ums)) || 0) / 100, fk = 1 + (zahlAus(String(f.kost)) || 0) / 100;
       konten.forEach((k) => { const fx = ERLOES.includes(k.zeile) ? fu : fk; p.z[zk(k.nr)].w = Array.from({ length: 12 }, (_, j) => { const i = i0 + j; return cent((i <= iIst && k.ist[i] != null ? k.ist[i] : g ? pKt(g, k.nr, j) : k.plan[i]) * fx); }); });
-      if (g) { Object.entries(g.z).forEach(([kk, z]) => { if (z.k1 || z.k2) p.z[kk] = Object.assign({ konto: z.konto, k1: z.k1, k2: z.k2, w: z.w.map((v) => cent(v * fk)) }, z.inv ? { inv: 1 } : {}); }); kostAbgleich(p); }
+      if (g) { Object.entries(g.z).forEach(([kk, z]) => { if ((z.k1 || z.k2) && !z.ber) p.z[kk] = { konto: z.konto, k1: z.k1, k2: z.k2, w: z.w.map((v) => cent(v * fk)) }; }); kostAbgleich(p); }
+      teilFortschreiben(p, g);
       p.quelle = { art: 'hr', text: pnHrText(y) + (fu !== 1 || fk !== 1 ? ', Erlöse ' + sg((fu - 1) * 100, nf1.format) + ' %, Kosten ' + sg((fk - 1) * 100, nf1.format) + ' %' : '') };
     } else if (f.quelle === 'kopie') {
       const q = PLAENE().find((x) => x.id === f.kopie) || aktPlan();
       p.z = JSON.parse(JSON.stringify(q.z)); p.quelle = { art: 'kopie', text: 'Kopie von „' + q.titel + '“ (' + q.jahr + ')', von: q.id };
+      if (q.inv) { p.inv = JSON.parse(JSON.stringify(q.inv)); p.fin = JSON.parse(JSON.stringify(q.fin)); teilRechnen(p); }
     } else if (f.quelle === 'excel' && f.excel) {
       const g = grundPlan(y);
       f.excel.zeilen.forEach((r) => {
@@ -1160,7 +1433,15 @@
         r.w.forEach((v, j) => { const gew = ks.map((k) => (g ? pKt(g, k.nr, j) : 0)), teile = verteile(v, gew.some((x) => x) ? gew : ks.map(() => 1)); ks.forEach((k, x) => { const z = p.z[zk(k.nr)]; z.w[j] = cent(z.w[j] + teile[x]); }); });
       });
       p.quelle = { art: 'excel', text: 'Excel-Vorlage „' + f.excel.datei + '“, ' + f.excel.zeilen.length + ' Zeilen' };
-    } else p.quelle = { art: 'leer', text: 'leerer Plan' };
+      // Abschreibung und Zinsen aus der Datei werden Bestand bzw. sonstige Zinsen der Teilpläne; Zugänge und Darlehen wie in der Grundlage
+      const ex = Object.fromEntries(GEFUEHRT.map((kt) => [kt, ((p.z[zk(kt)] || {}).w || nullen()).slice()]));
+      teilFortschreiben(p, g || grundPlan(y - 1));
+      (f.excel.anlagen || []).forEach((it) => p.inv.items.push(Object.assign({}, it, { id: teilNeuId(p, 'i') })));
+      (f.excel.darlehen || []).forEach((d) => p.fin.darlehen.push(Object.assign({}, d, { id: teilNeuId(p, 'd') })));
+      AFA_KONTEN.forEach((kt) => { if (!ex[kt].some((v) => v)) return; const nz = nullen(); p.inv.items.forEach((it) => { if (afaKonto(it.konto) === kt) iAfa(it).forEach((v, j) => { nz[j] += v; }); }); p.inv.bestand[kt] = ex[kt].map((v, j) => cent(Math.max(0, v - nz[j]))); });
+      if (ex[ZINS_KONTO].some((v) => v)) { const zd = nullen(); p.fin.darlehen.forEach((d) => dPlan(d, y).zins.forEach((v, j) => { zd[j] += v; })); p.fin.sonst = ex[ZINS_KONTO].map((v, j) => cent(Math.max(0, v - zd[j]))); }
+      teilRechnen(p);
+    } else { p.quelle = { art: 'leer', text: 'leerer Plan' }; teilFortschreiben(p, null); }
     if (p.szen === 'haupt' && !grundPlan(y)) p.grund = true;
     PLAENE().push(p); S.plan = p.id; S.pneu = null;
     pLogP(p, 'Plan „' + p.titel + '“ angelegt: ' + p.quelle.text + (p.grund ? '; Grundlage ' + y : ''));
@@ -1170,7 +1451,8 @@
   // Export der Planwerte je Konto, KOST und Monat (für DATEV, Agenda oder Excel)
   function planExport(art) {
     const p = aktPlan(), i0 = pI0(p.jahr), kn = (nr) => (data().konten[nr] || {}).name || (Object.values(PKB().ka).find((v) => v[1] === nr) || [''])[0];
-    const zl = Object.values(p.z).filter((z) => z.w.some((v) => Math.abs(v) >= 0.005)).sort((a, b) => (a.konto + a.k1 + a.k2).localeCompare(b.konto + b.k1 + b.k2));
+    const agg = {}; Object.values(p.z).forEach((z) => { const k = zk(z.konto, z.k1, z.k2), x = agg[k] || (agg[k] = { konto: z.konto, k1: z.k1 || '', k2: z.k2 || '', inv: z.inv, w: nullen() }); z.w.forEach((v, j) => { x.w[j] = cent(x.w[j] + v); }); });
+    const zl = Object.values(agg).filter((z) => z.w.some((v) => Math.abs(v) >= 0.005)).sort((a, b) => (a.konto + a.k1 + a.k2).localeCompare(b.konto + b.k1 + b.k2));
     const bz = (z) => (z.inv ? 'Investition' : bwaName((data().konten[z.konto] || {}).zeile || 'sonst'));
     const name = ('Delta-Plan ' + md().kurz + ' ' + p.jahr + ' ' + p.titel).replace(/[^\wäöüÄÖÜß\- ]+/g, '').replace(/\s+/g, '_');
     if (art === 'csv') {
@@ -1201,6 +1483,8 @@
     if (!teile.some((t) => t[0] === S.teil)) S.teil = 'erg';
     let grid = '';
     if (S.teil === 'erg') grid = planGrid(p);
+    else if (S.teil === 'invest') grid = teilInvGrid(p);
+    else if (S.teil === 'fin') grid = teilFinGrid(p);
     else {
       const zeile = (name, werte, key, edit) => {
         if (edit) ZEILEN[key] = { name, werte };
@@ -1218,13 +1502,14 @@
       grid = '<div class="hint" style="margin-bottom:10px">Dieser Teilplan zeigt im Prototyp Musterwerte und ist noch nicht mit Ergebnisplan, Budgets und Liquidität verbunden.</div><div class="tbox"><table class="t"><thead><tr><th class="l">Position</th>' + mon.map((m) => '<th>' + m.kurz + '</th>').join('') + '<th>Jahr</th></tr></thead><tbody>' + grid + '</tbody></table></div>';
     }
     // Zeile anpassen und Verlauf
-    const neuSel = /^[zkr]:/.test(S.pz), pzName = neuSel ? (S.pz[0] === 'r' && !p.z[S.pz.slice(2)] ? '' : pName(S.pz[0], S.pz.slice(2))) : S.pz && ZEILEN[S.pz] ? ZEILEN[S.pz].name : '';
+    const neuSel = /^[zkr]:/.test(S.pz), anpSel = neuSel && S.pz.endsWith('|anp'), pzName = neuSel ? (S.pz[0] === 'r' && !p.z[S.pz.slice(2)] && !anpSel ? '' : pName(S.pz[0], S.pz.slice(2))) : S.pz && ZEILEN[S.pz] ? ZEILEN[S.pz].name : '';
     const dis = ed ? '' : ' disabled', zr = [['jahr', 'ganzes Jahr'], ['h2', 'Jul–Dez'], ['q4', 'Okt–Dez']].concat(M[iIst].y === p.jahr && iIst < pI0(p.jahr) + 11 ? [['rest', 'Rest ab ' + M[iIst + 1].kurz.slice(0, 3)]] : []);
     const panelH = '<div class="card"><span class="eyebrow">Zeile anpassen</span><h2 style="margin-top:3px">' + (pzName ? esc(pzName) : 'Keine Zeile gewählt') + '</h2>' +
       (pzName ? '<div class="small" style="margin:10px 0 6px">Zeitraum</div>' + pills('pab', zr, S.pab) +
         '<div class="small" style="margin:12px 0 6px">Prozentual verändern</div><div class="raster4">' + [-5, -2, 2, 5].map((x) => '<button class="btn gh" data-act="pproz" data-v="' + x + '"' + dis + '>' + (x > 0 ? '+' : '−') + Math.abs(x) + ' %</button>').join('') + '</div>' +
         '<div class="small" style="margin:12px 0 6px">Wert des Zeitraums neu verteilen</div><div class="raster2"><button class="btn gh" data-act="pvert" data-v="gleich"' + dis + '>gleichmäßig</button><button class="btn gh" data-act="pvert" data-v="saison"' + dis + '>nach Saisonkurve</button></div>' +
-        (neuSel && S.pz[0] === 'z' ? '<p class="small" style="margin:10px 0 0">Eine BWA-Zeile verteilt jede Änderung anteilig auf ihre Konten.</p>' : neuSel && S.pz[0] === 'k' ? '<p class="small" style="margin:10px 0 0">Ein Konto ändert seinen Wert ohne KOST; KOST-Zeilen bleiben.</p>' : '')
+        (anpSel ? '<div class="small" style="margin:12px 0 6px">Grund der Anpassung (Pflicht)</div><input class="eingabe" id="p-grund" data-pgrund="1" value="' + esc(S.pGrund || '') + '" placeholder="z. B. Sonderabschreibung Halle 2" style="width:100%"' + dis + '>' + (S.pHinweis ? '<div class="hint" style="margin-top:8px;padding:8px 10px">' + esc(S.pHinweis) + '</div>' : '') + '<p class="small" style="margin:8px 0 0">Die Zeile weicht vom Teilplan ab; jede Änderung steht mit Grund im Verlauf.</p>' : '') +
+        (neuSel && S.pz[0] === 'z' ? '<p class="small" style="margin:10px 0 0">Eine BWA-Zeile verteilt jede Änderung anteilig auf ihre Konten' + (pKonten(S.pz.slice(2)).some((k) => gefuehrt(p, k.nr)) ? ', ohne die aus Teilplänen berechneten' : '') + '.</p>' : neuSel && S.pz[0] === 'k' ? '<p class="small" style="margin:10px 0 0">Ein Konto ändert seinen Wert ohne KOST; KOST-Zeilen bleiben.</p>' : '')
         : '<p class="small" style="margin:8px 0 0;line-height:1.5">Klick auf den Namen einer Zeile, um sie als Ganzes prozentual anzupassen oder neu zu verteilen. Einzelwerte änderst du direkt in der Zelle.</p>') +
       (p.status === 'frei' ? '<div class="hint" style="margin-top:12px;padding:8px 10px">Der Plan ist freigegeben und gesperrt. Änderungen laufen über einen neuen Plan (Forecast). ' + (p.grund && p.jahr === BUDJAHR ? 'Budgets lassen sich mit Grund im Budget-Detail ändern.' : '') + '</div>' : '') + '</div>';
     const logH = '<div class="card"><h2>Änderungen in diesem Plan</h2>' + (p.verlauf.length ? p.verlauf.slice(0, 8).map((l) => '<div class="logz"><span>' + esc(l.text) + (l.grund ? ' <span class="small">· Grund: ' + esc(l.grund) + '</span>' : '') + '</span><span class="small">' + esc(l.wer) + ', ' + l.am + '</span></div>').join('') : '<p class="small">Noch keine Änderungen.</p>') + '</div>';
@@ -3806,13 +4091,15 @@
     if (a === 'pzeile') { S.pz = S.pz === el.dataset.k ? '' : el.dataset.k; render(); return; }
     if ((a === 'pproz' || a === 'pvert') && /^[zkr]:/.test(S.pz)) {
       const p = aktPlan(); if (!planDarf(p)) return;
-      const e2 = S.pz[0], id = S.pz.slice(2), [von, bis, txt] = pab(p), alt = Array.from({ length: 12 }, (_, j) => pWert(p, e2, id, j));
+      const e2 = S.pz[0], id = S.pz.slice(2), anp = id.endsWith('|anp'), grund = (S.pGrund || '').trim();
+      if (anp && !grund) { S.pHinweis = 'Bitte zuerst den Grund der Anpassung eintragen.'; render(); return; }
+      const [von, bis, txt] = pab(p), alt = Array.from({ length: 12 }, (_, j) => pWert(p, e2, id, j));
       pSammel = [];
-      if (a === 'pproz') { const x = +el.dataset.v; for (let j = von; j <= bis; j++) pAendere(p, e2, id, j, alt[j] * (1 + x / 100)); if (pSammel.length) pLogP(p, pName(e2, id) + ' ' + txt + ' ' + (x > 0 ? '+' : '−') + Math.abs(x) + ' %', { keys: pSammel }); }
+      if (a === 'pproz') { const x = +el.dataset.v; for (let j = von; j <= bis; j++) pAendere(p, e2, id, j, alt[j] * (1 + x / 100)); if (pSammel.length) pLogP(p, pName(e2, id) + ' ' + txt + ' ' + (x > 0 ? '+' : '−') + Math.abs(x) + ' %', Object.assign({ keys: pSammel }, anp ? { grund } : {})); }
       else {
         const sai = PK().saison || D.SAISON, gew = el.dataset.v === 'gleich' ? alt.slice(von, bis + 1).map(() => 1) : sai.slice(von, bis + 1);
         verteile(sum(alt.slice(von, bis + 1)), gew).forEach((v, x) => pAendere(p, e2, id, von + x, v));
-        if (pSammel.length) pLogP(p, pName(e2, id) + ' ' + txt + ': ' + (el.dataset.v === 'gleich' ? 'gleichmäßig' : 'nach Saisonkurve') + ' verteilt', { keys: pSammel });
+        if (pSammel.length) pLogP(p, pName(e2, id) + ' ' + txt + ': ' + (el.dataset.v === 'gleich' ? 'gleichmäßig' : 'nach Saisonkurve') + ' verteilt', Object.assign({ keys: pSammel }, anp ? { grund } : {}));
       }
       pSammel = null; planGeaendert(); render(); return;
     }
@@ -3831,6 +4118,28 @@
       const p = aktPlan(); if (permR('planung') !== 2 || p.szen !== 'haupt' || p.grund) return;
       PLAENE().filter((x) => x.jahr === p.jahr && x.grund).forEach((x) => { x.grund = false; pLogP(x, 'Nicht mehr Grundlage ' + p.jahr + ', ersetzt durch „' + p.titel + '“'); });
       p.grund = true; pLogP(p, 'Als Grundlage ' + p.jahr + ' verwendet'); protokoll('Plan „' + p.titel + '“ ist Grundlage ' + p.jahr); planGeaendert(); render(); return;
+    }
+    if (a === 'tineu' || a === 'tiweg' || a === 'tfneu' || a === 'tfweg') {
+      const p = aktPlan(); if (!planDarf(p)) return;
+      const g = (x) => ((document.getElementById(x) || {}).value || '').trim(), fehlt = (x) => { const el2 = document.getElementById(x); if (el2) { el2.classList.add('fehlt'); el2.focus(); } };
+      if (a === 'tineu') {
+        const bez = g('ti-bez'), betrag = zahlAus(g('ti-betrag')), nd = zahlAus(g('ti-nd')), j = +g('ti-mon');
+        if (!bez) return fehlt('ti-bez'); if (betrag == null || betrag <= 0) return fehlt('ti-betrag'); if (!nd || nd <= 0) return fehlt('ti-nd');
+        const it = { id: teilNeuId(p, 'i'), bez, konto: g('ti-konto'), nd, k1: ziffern(g('ti-k1')), k2: ziffern(g('ti-k2')), w: nullen() }; it.w[j] = cent(betrag);
+        p.inv.items.push(it); pLogP(p, 'Zugang „' + bez + '“ angelegt: ' + eur(betrag) + ' im ' + M[pI0(p.jahr) + j].kurz + ', ' + nf1.format(nd) + ' Jahre', { keys: ['inv:' + it.id] });
+      } else if (a === 'tiweg') {
+        const it = p.inv.items.find((x) => x.id === el.dataset.id); if (!it) return;
+        p.inv.items = p.inv.items.filter((x) => x !== it); pLogP(p, 'Zugang „' + it.bez + '“ entfernt (' + eur(sum(it.w)) + ')', { keys: ['inv:' + it.id] });
+      } else if (a === 'tfneu') {
+        const bez = g('tf-bez'), betrag = zahlAus(g('tf-betrag')), zins = zahlAus(g('tf-zins') || '0'), tl = zahlAus(g('tf-tilg') || '0'), art = g('tf-art') || 'raten';
+        if (!bez) return fehlt('tf-bez'); if (betrag == null || betrag <= 0) return fehlt('tf-betrag'); if (zins == null || zins < 0) return fehlt('tf-zins'); if (tl == null || tl < 0) return fehlt('tf-tilg');
+        const d = { id: teilNeuId(p, 'd'), bez, bank: g('tf-bank'), art, betrag: cent(betrag), aus: g('tf-aus'), zins, tilgung: art === 'raten' ? cent(tl) : 0, rate: art === 'annuitaet' ? cent(tl) : 0, tilgAb: '' };
+        p.fin.darlehen.push(d); pLogP(p, 'Darlehen „' + bez + '“ angelegt: ' + eur(betrag) + (d.aus ? ', Auszahlung ' + ymText(d.aus) : ', Bestand'), { keys: ['fin:' + d.id] });
+      } else {
+        const d = p.fin.darlehen.find((x) => x.id === el.dataset.id); if (!d) return;
+        p.fin.darlehen = p.fin.darlehen.filter((x) => x !== d); pLogP(p, 'Darlehen „' + d.bez + '“ entfernt', { keys: ['fin:' + d.id] });
+      }
+      teilRechnen(p); planGeaendert(); render(); return;
     }
     if (a === 'pneu') { S.pneu = null; return planNeuDrawer(); }
     if (a === 'pnanlegen') return planAnlegen();
@@ -3859,9 +4168,39 @@
     if (el.dataset.pc) {
       const p = aktPlan(); if (!planDarf(p)) { render(); return; }
       const v = zahlAus(el.value), e2 = el.dataset.pc, id = el.dataset.id, j = +el.dataset.j; if (v == null) { render(); return; }
+      const anp = e2 === 'r' && id.endsWith('|anp'), grund = (S.pGrund || '').trim();
+      if (anp && !grund) { S.pz = 'r:' + id; S.pHinweis = 'Bitte zuerst den Grund der Anpassung eintragen, dann den Betrag.'; render(); const g = document.getElementById('p-grund'); if (g) g.focus(); return; }
+      if (anp && !p.z[id]) p.z[id] = { konto: id.split('|')[0], k1: '', k2: '', anp: 1, w: nullen() };
       const alt = pWert(p, e2, id, j); pSammel = []; pAendere(p, e2, id, j, v);
-      if (pSammel.length) { pLogP(p, pName(e2, id) + ' · ' + M[pI0(p.jahr) + j].kurz + ': ' + z0(alt) + ' → ' + z0(v), { keys: pSammel }); planGeaendert(); }
+      if (pSammel.length) { pLogP(p, pName(e2, id) + ' · ' + M[pI0(p.jahr) + j].kurz + ': ' + z0(alt) + ' → ' + z0(v), Object.assign({ keys: pSammel }, anp ? { grund } : {})); planGeaendert(); S.pHinweis = ''; }
       pSammel = null; render(); return;
+    }
+    if (el.dataset.pgrund) { S.pGrund = el.value; S.pHinweis = ''; return; }
+    if (el.dataset.ti || el.dataset.tb || el.dataset.tf) {
+      const p = aktPlan(); if (!planDarf(p)) { render(); return; }
+      const mon = (j) => M[pI0(p.jahr) + j].kurz, f = el.dataset.f;
+      if (el.dataset.tb) {
+        const id = el.dataset.tb, j = +el.dataset.j, v = zahlAus(el.value), arr = id === 'sonst' ? p.fin.sonst : id === 'verkauf' ? p.inv.verkauf : (p.inv.bestand[id.slice(3)] = p.inv.bestand[id.slice(3)] || nullen());
+        const name = id === 'sonst' ? 'Sonstige Zinsen' : id === 'verkauf' ? 'Verkaufserlöse' : 'Abschreibung Bestand ' + id.slice(3);
+        if (v != null && v >= 0) teilAendern(p, 'tb:' + id, 'tb:' + id + ':' + j, name + ' · ' + mon(j), (x) => { arr[j] = x; }, arr[j], cent(v));
+      } else if (el.dataset.ti) {
+        const it = p.inv.items.find((x) => x.id === el.dataset.ti); if (!it) return;
+        if (f === 'w') { const j = +el.dataset.j, v = zahlAus(el.value); if (v != null && v >= 0) teilAendern(p, 'inv:' + it.id, 'inv:' + it.id + ':' + j, it.bez + ' · Zugang ' + mon(j), (x) => { it.w[j] = x; }, it.w[j], cent(v)); }
+        else {
+          let v = el.value.trim(); if (f === 'nd') v = zahlAus(v); if (f === 'k1' || f === 'k2') v = ziffern(v);
+          if ((f === 'nd' && (v == null || v <= 0)) || (f === 'bez' && !v)) { render(); return; }
+          teilAendern(p, 'inv:' + it.id, 'inv:' + it.id + ':' + f, it.bez + ' · ' + { bez: 'Bezeichnung', konto: 'Anlagekonto', nd: 'Nutzungsdauer (Jahre)', k1: 'KOST1', k2: 'KOST2' }[f], (x) => { it[f] = x; }, f === 'nd' ? +it.nd : it[f] || '', v, f === 'nd' ? (x) => nf1.format(+x) : null);
+        }
+      } else {
+        const d = p.fin.darlehen.find((x) => x.id === el.dataset.tf); if (!d) return;
+        const zahlF = ['betrag', 'zins', 'tilgung', 'rate'].includes(f); let v = el.value.trim();
+        if (zahlF) { v = zahlAus(v); if (v == null || v < 0) { render(); return; } }
+        if (f === 'bez' && !v) { render(); return; }
+        const nm = { bez: 'Bezeichnung', bank: 'Bank', art: 'Art', betrag: 'Betrag', aus: 'Auszahlung', zins: 'Zinssatz %', tilgung: 'Tilgung je Monat', rate: 'Rate je Monat', tilgAb: 'Tilgung ab' }[f];
+        const fm = (x) => (f === 'zins' ? nf2.format(+x || 0) : zahlF ? z0(+x || 0) : f === 'art' ? artText[x] : f === 'aus' || f === 'tilgAb' ? ymText(x) || (f === 'aus' ? 'Bestand' : 'sofort') : x || '–');
+        teilAendern(p, 'fin:' + d.id, 'fin:' + d.id + ':' + f, d.bez + ' · ' + nm, (x) => { d[f] = zahlF && f !== 'zins' ? cent(x) : x; }, zahlF ? +d[f] || 0 : d[f] || '', v, fm);
+      }
+      render(); return;
     }
     if (el.dataset.pnf) { const f = pnStand(), t = document.getElementById('pn-titel'); if (t) f.titel = t.value; ['ums', 'kost'].forEach((k) => { const x = document.getElementById('pn-' + k); if (x) f[k] = x.value; }); f[el.dataset.pnf] = el.value; return planNeuDrawer(); }
     if (el.dataset.pnfile) { if (el.files && el.files[0]) pnExcelLesen(el.files[0]); return; }
@@ -3873,6 +4212,17 @@
       if (g.status === 'frei' && !grund) { budgetDrawer(id, 'Der Plan „' + g.titel + '“ ist freigegeben. Bitte zuerst den Grund der Budgetänderung eintragen, dann den Betrag.'); return; }
       const b = budget(id), alt = zelle(b, ka).jahr; if (Math.round(alt * 100) === Math.round(v * 100)) return;
       let keys = ((b.planW || {})[ka] || {}).keys || [];
+      // Investitionsbudget: Zugänge im Teilplan Investitionen ändern (der Teilplan führt), Monatsverteilung bleibt
+      if (+kaKonto(ka) < 1000 && g.inv) {
+        const k1 = b.art === 'kst' ? ziffern(b.code) : ziffern(b.kost1), k2 = b.art === 'proj' ? ziffern(b.code) : '';
+        let its = g.inv.items.filter((it) => +it.konto < 1000 && kaExakt(it.konto) === ka && (it.k1 || '') === k1 && (it.k2 || '') === k2);
+        if (!its.length) { const it = { id: teilNeuId(g, 'i'), bez: 'Investitionsbudget ' + b.code + ' ' + b.name, konto: kaKonto(ka), nd: +kaKonto(ka) < 200 ? 3 : 10, k1, k2, w: nullen() }; g.inv.items.push(it); its = [it]; }
+        const jw = its.map((it) => sum(it.w)), teileI = verteile(v, jw.some((x) => x) ? jw : its.map(() => 1));
+        its.forEach((it, n) => { verteile(teileI[n], it.w.some((x) => x) ? it.w : b.w || Array(12).fill(1)).forEach((x, j) => { if (Math.round(x * 100) !== Math.round(it.w[j] * 100)) { const mk = 'inv:' + it.id + ':' + j; if (!g.meta[mk]) g.meta[mk] = { von: z0(it.w[j]) }; Object.assign(g.meta[mk], { wer: ich().name, am: jetzt() }); it.w[j] = x; } }); });
+        teilRechnen(g);
+        pLogP(g, 'Budget ' + b.code + ' · ' + KA()[ka] + ': ' + eur(alt) + ' → ' + eur(v) + ' (Zugänge im Investitionsplan' + (g.status === 'frei' ? ', nach Freigabe' : '') + ')', Object.assign({ keys: its.map((it) => 'inv:' + it.id), bud: { b: id, ka } }, grund ? { grund } : {}));
+        planGeaendert(); protokoll('Budget ' + b.code + ' ' + KA()[ka] + ' → ' + eur(v) + (grund ? ' (' + grund + ')' : '')); render(); budgetDrawer(id); return;
+      }
       if (!keys.length) { const konto = kaKonto(ka), k1 = b.art === 'kst' ? ziffern(b.code) : ziffern(b.kost1), k2 = b.art === 'proj' ? ziffern(b.code) : '', key = zk(konto, k1, k2); g.z[key] = g.z[key] || Object.assign({ konto, k1, k2, w: nullen() }, +konto < 1000 ? { inv: 1 } : {}); keys = [key]; }
       // Budget = Plan: neuer Jahreswert auf die KOST-Zeilen im Verhältnis ihrer Jahreswerte, je Zeile im Verhältnis ihrer Monate
       const jw = keys.map((k) => sum(g.z[k].w)), teile = verteile(v, jw.some((x) => x) ? jw : keys.map(() => 1));

@@ -1,6 +1,6 @@
 {
  "stand": "06.12.2026",
- "fassung": "200ae82f",
+ "fassung": "7f21b529",
  "aenderungen": [
   [
    "05.12.2026",
@@ -25,6 +25,10 @@
   [
    "06.12.2026",
    "Planung in Delta, Delta ist führend: Plan je BWA-Zeile, Konto und KOST mit Verlauf, Grundlage je Jahr, neuer Plan aus Hochrechnung, Kopie, Excel-Vorlage (einmalig) oder leer, Export für DATEV und Agenda (PL-FUEHRUNG, PL-AUFBAU, PL-GRUNDLAGE, PL-FREIGABE, PL-START). Budget = Plan (BU-PLAN): Budgets sind die KOST-Zeilen der Grundlage; Budgetänderungen nach Freigabe nur mit Grund. Kostenart IT auf Konto 6495, Reisen auf 6650 statt 6300."
+  ],
+  [
+   "06.12.2026",
+   "Teilpläne Investitionen und Finanzierung führen (Variante a): Abschreibung, Investitionsbudgets und Zinsen kommen aus den Teilplänen, sind im Ergebnisplan gesperrt, Abweichung nur über „Anpassung“ mit Grund (PL-TEIL). Liquidität und Bilanz folgen (PL-TEIL-LIQ). Formeln F-PL-AFA, F-PL-ZINS, F-PL-TILG, F-PL-BIL; Annahmen A-16 bis A-18."
   ]
  ],
  "regeln": [
@@ -777,7 +781,7 @@
    "bereich": "Planung",
    "titel": "Aufbau eines Plans",
    "bedingung": "Planzeilen je Konto, optional je KOST1/KOST2, je zwölf Monate.",
-   "ergebnis": "BWA-Zeile = Summe ihrer Konten; Konto = Wert ohne KOST + Werte je KOST; Summenzeilen nach der BWA-Struktur. Ändern einer BWA-Zeile verteilt die Differenz anteilig auf ihre Konten (centgenau, Rest auf das letzte Konto). Ändern eines Kontos ändert seinen Wert ohne KOST. Ändern oder Anlegen einer KOST-Zeile ändert das Konto. Jede Änderung steht mit Ausgangswert, Person und Zeitpunkt im Verlauf.",
+   "ergebnis": "BWA-Zeile = Summe ihrer Konten; Konto = Wert ohne KOST + Werte je KOST; Summenzeilen nach der BWA-Struktur. Ändern einer BWA-Zeile verteilt die Differenz anteilig auf ihre Konten, ohne die aus Teilplänen berechneten (centgenau, Rest auf das letzte Konto). Ändern eines Kontos ändert seinen Wert ohne KOST. Ändern oder Anlegen einer KOST-Zeile ändert das Konto. Jede Änderung steht mit Ausgangswert, Person und Zeitpunkt im Verlauf.",
    "gilt": "alle Pakete",
    "einstellbar": "nein",
    "datenbank": "planwerte (BWA-Zeile, Konto, KOST1, KOST2, Monat), planwerte_verlauf (nur fortschreibbar)",
@@ -812,7 +816,7 @@
    "bereich": "Planung",
    "titel": "Freigabe und Budgetänderung nach Freigabe",
    "bedingung": "Plan ist freigegeben.",
-   "ergebnis": "Ein freigegebener Plan bleibt freigegeben, gesperrt und lässt sich nicht löschen; Änderungen laufen über einen neuen Plan (Forecast). Ausnahme: KOST-Zeilen der Grundlage (Budgets) ändern Berechtigte mit „Alle Budgets sehen“ weiter, jede Änderung braucht einen Grund und steht als „nach Freigabe“ im Verlauf.",
+   "ergebnis": "Ein freigegebener Plan bleibt freigegeben, gesperrt und lässt sich nicht löschen; Änderungen laufen über einen neuen Plan (Forecast). Ausnahme: KOST-Zeilen der Grundlage (Budgets) und Zugänge mit KOST im Investitionsplan (Investitionsbudgets) ändern Berechtigte mit „Alle Budgets sehen“ weiter, jede Änderung braucht einen Grund und steht als „nach Freigabe“ im Verlauf.",
    "gilt": "alle Pakete",
    "einstellbar": "nein",
    "datenbank": "",
@@ -829,7 +833,7 @@
    "bereich": "Planung",
    "titel": "Start eines neuen Plans",
    "bedingung": "Neuer Plan aus Hochrechnung bzw. Ist, als Kopie, aus der Excel-Vorlage oder leer.",
-   "ergebnis": "Hochrechnung: je Konto und Monat das Ist, sonst die Grundlage des Basisjahres, wahlweise Erlöse und Kosten um x % verändert; KOST-Zeilen aus der Grundlage mit der Veränderung der Kosten. Kopie: Monate 1:1. Excel-Vorlage: Delta addiert alle Zeilen eines Kontos, BWA-Zeilen verteilt es anteilig wie in der Grundlage, sonst gleichmäßig; unbekannte Konten und Zeilen nennt es. Leer: alle Konten 0.",
+   "ergebnis": "Hochrechnung: je Konto und Monat das Ist, sonst die Grundlage des Basisjahres, wahlweise Erlöse und Kosten um x % verändert; KOST-Zeilen aus der Grundlage mit der Veränderung der Kosten. Kopie: Monate 1:1. Excel-Vorlage: Delta addiert alle Zeilen eines Kontos, BWA-Zeilen verteilt es anteilig wie in der Grundlage, sonst gleichmäßig; unbekannte Konten und Zeilen nennt es. Die Blätter Investitionen und Finanzierungen werden Zugänge bzw. Darlehen; Abschreibung und Zinsen aus dem Blatt Planung werden Bestand bzw. sonstige Zinsen der Teilpläne. Leer: alle Konten 0. Teilpläne: gleiches Jahr wie die Grundlage übernommen, späteres Jahr mit Bestand (Abschreibung des Dezembers) und Restschuld der Darlehen fortgeschrieben.",
    "gilt": "alle Pakete",
    "einstellbar": "nein",
    "datenbank": "",
@@ -838,6 +842,43 @@
     "app:planAnlegen",
     "app:pnExcelLesen",
     "app:kostAbgleich"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-TEIL",
+   "bereich": "Planung",
+   "titel": "Teilpläne führen ihre Zeilen",
+   "bedingung": "Plan mit Teilplänen Investitionen und Finanzierung.",
+   "ergebnis": "Abschreibung (Sachanlagen, immaterielle Anlagen), Zugänge je Anlagekonto und KOST (Investitionsbudgets) und Zinsen rechnet Delta aus den Teilplänen. Diese Zeilen sind im Ergebnisplan gesperrt; die Herkunft führt bis zur einzelnen Anlage bzw. zum Darlehen. Abweichungen nur über eine Zeile „Anpassung“ je Konto, jede Änderung mit Grund im Verlauf. Ein Investitionsbudget ändern heißt, die Zugänge im Investitionsplan ändern.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "plan_anlagen, plan_anlagen_zugaenge, plan_darlehen, plan_teilwerte, teilplan_verlauf; berechnete Planwerte mit herkunft = teilplan, Konten über konten.plan_aus",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Planung",
+    "app:teilRechnen",
+    "app:teilEinrichten",
+    "db:teilplan_uebernehmen",
+    "db:planwert_pruefen",
+    "db:teilplan_pruefen"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-TEIL-LIQ",
+   "bereich": "Planung",
+   "titel": "Liquidität und Bilanz aus den Teilplänen",
+   "bedingung": "Grundlage eines Jahres mit Teilplänen; Monate nach dem letzten Ist.",
+   "ergebnis": "Liquiditätsplanung: Investitionen, Anlagenverkäufe, Darlehensauszahlungen und Tilgung kommen aus den Teilplänen (Plan und Prognose; Ist bleibt aus den Kontoumsätzen). Bilanz nach dem letzten SuSa-Monat: Anlagevermögen und Bankverbindlichkeiten werden aus Investitionen, Abschreibung, Auszahlungen und Tilgung fortgeschrieben.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:teilLiq",
+    "app:planUeber",
+    "db:plan_teilplan_liquiditaet"
    ],
    "auto": false
   },
@@ -1688,6 +1729,54 @@
   },
   {
    "hinweis": "",
+   "id": "F-PL-AFA",
+   "bereich": "Planung",
+   "name": "Abschreibung je Monat",
+   "formel": "Bestand laut Anlagenspiegel + Summe je Zugang: Zugang / (Nutzungsdauer in Jahren × 12), linear ab dem Zugangsmonat; Anlagekonten 0100–0199 (immateriell) auf 6200, sonst 6220",
+   "einheit": "Währung",
+   "quellen": [
+    "app:iAfa",
+    "app:teilRechnen",
+    "db:plan_abschreibung"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-ZINS",
+   "bereich": "Planung",
+   "name": "Zinsen je Monat",
+   "formel": "je Darlehen: Restschuld nach Auszahlung des Monats × Zinssatz / 12, centgenau; + sonstige Zinsen (Kontokorrent u. a.) laut Finanzierungsplan",
+   "einheit": "Währung",
+   "quellen": [
+    "app:dPlan",
+    "db:plan_darlehen_monate"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-TILG",
+   "bereich": "Planung",
+   "name": "Tilgung je Monat",
+   "formel": "Ratendarlehen: Tilgung je Monat (höchstens Restschuld) · Annuität: Rate − Zinsen · endfällig: Restschuld im Fälligkeitsmonat; jeweils erst nach der Auszahlung und ab Tilgungsbeginn",
+   "einheit": "Währung",
+   "quellen": [
+    "app:dPlan",
+    "db:plan_darlehen_monate"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-BIL",
+   "bereich": "Planung",
+   "name": "Bilanz nach dem letzten Ist",
+   "formel": "Anlagevermögen = Vormonat + Investitionen − Abschreibung laut Plan; Bankverbindlichkeiten = Vormonat + Darlehensauszahlungen − Tilgung",
+   "einheit": "Währung",
+   "quellen": [
+    "app:teilLiq"
+   ]
+  },
+  {
+   "hinweis": "",
    "id": "F-PL-HR",
    "bereich": "Planung",
    "name": "Ausgangswert aus Hochrechnung",
@@ -1932,6 +2021,37 @@
    "quellen": [
     "app:UST_KR",
     "db:steuersatz_kontenrahmen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-16",
+   "wert": "voller Monat",
+   "bedeutung": "Zinsen eines Darlehens zählen ab dem Monat der Auszahlung voll; Tilgung frühestens im Folgemonat.",
+   "wirkt": "Zinsen, Tilgung, Liquidität",
+   "quellen": [
+    "app:dPlan",
+    "db:plan_darlehen_monate"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-17",
+   "wert": "netto",
+   "bedeutung": "Investitionen fließen netto in die Liquiditätsplanung; die Vorsteuer wird nicht gesondert gerechnet. Verkaufserlöse aus Abgängen mindern die Abschreibung im Prototyp nicht.",
+   "wirkt": "Liquidität, Anlagevermögen",
+   "quellen": [
+    "app:teilLiq"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-18",
+   "wert": "10 · 5 · 3 Jahre",
+   "bedeutung": "Nutzungsdauer der Musterzugänge: Großinvestitionen 10, laufende Ersatzinvestitionen 5, Software 3 Jahre (je Zugang änderbar).",
+   "wirkt": "Abschreibung der Musterpläne",
+   "quellen": [
+    "app:teilEinrichten"
    ]
   },
   {
@@ -3653,6 +3773,11 @@
    "summe": "81c8c8d39320"
   },
   {
+   "ref": "app:dPlan",
+   "ort": "app/assets/app.js · dPlan",
+   "summe": "c7977d077709"
+  },
+  {
    "ref": "app:dpoW",
    "ort": "app/assets/app.js · dpoW",
    "summe": "c8a22ad5a88e"
@@ -3691,6 +3816,11 @@
    "ref": "app:hockey",
    "ort": "app/assets/app.js · hockey",
    "summe": "ff3aacd4fb82"
+  },
+  {
+   "ref": "app:iAfa",
+   "ort": "app/assets/app.js · iAfa",
+   "summe": "3b53730ecab1"
   },
   {
    "ref": "app:istSammel",
@@ -3745,7 +3875,7 @@
   {
    "ref": "app:pAendere",
    "ort": "app/assets/app.js · pAendere",
-   "summe": "b27978d79f20"
+   "summe": "c4c0357df0ea"
   },
   {
    "ref": "app:pBwa",
@@ -3755,22 +3885,22 @@
   {
    "ref": "app:planAnlegen",
    "ort": "app/assets/app.js · planAnlegen",
-   "summe": "b958015dade9"
+   "summe": "2f02a330ee22"
   },
   {
    "ref": "app:planExport",
    "ort": "app/assets/app.js · planExport",
-   "summe": "82cb30b91d04"
+   "summe": "113519d26bb5"
   },
   {
    "ref": "app:planUeber",
    "ort": "app/assets/app.js · planUeber",
-   "summe": "4efed730966f"
+   "summe": "988ee1d6a9ca"
   },
   {
    "ref": "app:pnExcelLesen",
    "ort": "app/assets/app.js · pnExcelLesen",
-   "summe": "34b2dfb6cb68"
+   "summe": "cb5224c3494e"
   },
   {
    "ref": "app:pSetze",
@@ -3821,6 +3951,21 @@
    "ref": "app:STUFEN",
    "ort": "app/assets/app.js · STUFEN",
    "summe": "4c7376acd03f"
+  },
+  {
+   "ref": "app:teilEinrichten",
+   "ort": "app/assets/app.js · teilEinrichten",
+   "summe": "d9b97ad5b7de"
+  },
+  {
+   "ref": "app:teilLiq",
+   "ort": "app/assets/app.js · teilLiq",
+   "summe": "c09b5da32451"
+  },
+  {
+   "ref": "app:teilRechnen",
+   "ort": "app/assets/app.js · teilRechnen",
+   "summe": "9e4b12d6bb29"
   },
   {
    "ref": "app:topKunden",
@@ -3905,7 +4050,7 @@
   {
    "ref": "claude:Grundsatz Planung",
    "ort": "CLAUDE.md · Grundsatz Planung",
-   "summe": "4012802c2264"
+   "summe": "c91674fde95f"
   },
   {
    "ref": "claude:Grundsatz Risikomodul",
@@ -3983,9 +4128,24 @@
    "summe": "273fb4b169a4"
   },
   {
+   "ref": "db:plan_abschreibung",
+   "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.plan_abschreibung",
+   "summe": "f222afbbd2d4"
+  },
+  {
+   "ref": "db:plan_darlehen_monate",
+   "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.plan_darlehen_monate",
+   "summe": "f64b6bf5bbd9"
+  },
+  {
    "ref": "db:plan_pruefen",
    "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.plan_pruefen",
    "summe": "39f3e546bc86"
+  },
+  {
+   "ref": "db:plan_teilplan_liquiditaet",
+   "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.plan_teilplan_liquiditaet",
+   "summe": "c57827c04158"
   },
   {
    "ref": "db:planwert_aenderbar",
@@ -3994,8 +4154,8 @@
   },
   {
    "ref": "db:planwert_pruefen",
-   "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.planwert_pruefen",
-   "summe": "e459eb57ec74"
+   "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.planwert_pruefen",
+   "summe": "fbdd4efad4aa"
   },
   {
    "ref": "db:planwerte_verlauf",
@@ -4036,6 +4196,16 @@
    "ref": "db:steuersatz_kontenrahmen",
    "ort": "datenbank/migrations/20261205_09_ust_liquiditaet_rueckstaende.sql · delta.steuersatz_kontenrahmen",
    "summe": "5e5313a982ef"
+  },
+  {
+   "ref": "db:teilplan_pruefen",
+   "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.teilplan_pruefen",
+   "summe": "c4c4f3e8f69d"
+  },
+  {
+   "ref": "db:teilplan_uebernehmen",
+   "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.teilplan_uebernehmen",
+   "summe": "fa91ae4bb451"
   },
   {
    "ref": "db:verzugstage",

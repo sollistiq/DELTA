@@ -485,3 +485,10 @@ table.t.rw .fund{display:block;margin-top:4px;font-size:11px;color:var(--mut)}
 .pn-quelle.on{border-color:var(--bronze);background:var(--bg-FCFAF7)}
 .bud-grund{margin:0 0 8px}
 .bud-grund label{display:flex;gap:8px;align-items:center}
+/* Teilpläne Investitionen und Finanzierung */
+.tplan .eingabe{height:28px;padding:2px 6px;font-size:12px;border-radius:5px}
+.tplan select.eingabe,.tplan .sel.eingabe{width:auto;min-width:110px;max-width:230px;border-radius:5px}
+.tplan .tname{width:240px}
+.tplan .tattr{display:flex;gap:6px;align-items:center;margin-top:4px;white-space:nowrap}
+.tplan td{vertical-align:top}
+.ptab tr.panp td.l{font-style:italic}
