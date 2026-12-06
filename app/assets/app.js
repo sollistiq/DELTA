@@ -94,7 +94,9 @@
       buha: rolle('Buchhaltung Mandant', 'Liefert Daten, pflegt Bankkategorien', [2, 1, 0, 0, 0, 1, 2, 0, 0], [1, 0, 0, 1, 0], false, { budgets: 2, obligo: 2, finanzstatus: 2, vorschau: 1 }),
       fert: rolle('Fertigungsleitung', 'Pflegt Betriebsdaten, sieht keine Liquidität', [0, 0, 0, 0, 2, 1, 0, 0, 0], [0, 0, 0, 0, 0], false, { dashboards: 0, budgets: 2, obligo: 1 }),
       bereich: rolle('Bereichsleitung', 'Verantwortet die Budgets eines Bereichs (z. B. Filiale, Einkauf, Marketing, Bauleitung), sieht keine Liquidität', [0, 0, 0, 0, 2, 1, 0, 0, 0], [0, 0, 0, 0, 0], false, { dashboards: 0, budgets: 2, obligo: 1 }),
-      bank: rolle('Bank (Firmenkundenberater)', 'Liest Berichte und Kennzahlen, keine Einzelbuchungen', [1, 1, 0, 0, 0, 1, 0, 0, 1], [0, 0, 0, 1, 0], false, { transaktionen: 0, erwartet: 0, budgets: 0, obligo: 0, finanzstatus: 0, risikoinventar: 0, befunde: 0 })
+      bank: rolle('Bank (Firmenkundenberater)', 'Liest Berichte und Kennzahlen, keine Einzelbuchungen', [1, 1, 0, 0, 0, 1, 0, 0, 1], [0, 0, 0, 1, 0], false, { transaktionen: 0, erwartet: 0, budgets: 0, obligo: 0, finanzstatus: 0, risikoinventar: 0, befunde: 0 }),
+      // Präsentation (06.12.2026): zeigt Delta mit den Mustermandanten (dort alle Rechte, Änderungen nur im Browser); zugeordnete echte Mandanten nur lesen
+      praes: rolle('Präsentation', 'Zeigt Delta mit den Mustermandanten; zugeordnete Mandanten nur lesen, ohne Befunde', [1, 1, 1, 1, 1, 1, 1, 0, 1], [0, 0, 0, 0, 1], false, { befunde: 0 }),
     },
     benutzer: [
       { id: 'u1', name: 'Patrick', mail: 'patrick@sollistiq.com', rolle: 'admin', mandanten: ['*'], status: 'aktiv', mfa: true, zuletzt: '30.11.2026 15:40' },
@@ -114,7 +116,8 @@
       { id: 'u15', name: 'Sophie Lange', mail: 'marketing@muster-heimtextil.de', rolle: 'bereich', mandanten: ['me'], status: 'aktiv', mfa: false, zuletzt: '02.12.2026 13:12' },
       { id: 'u16', name: 'Kevin Brandt', mail: 'versand@muster-heimtextil.de', rolle: 'bereich', mandanten: ['me'], status: 'aktiv', mfa: false, zuletzt: '30.11.2026 07:56' },
       { id: 'u17', name: 'Stefan Rameil', mail: 'gf@muster-haustechnik.de', rolle: 'gf', mandanten: ['mw'], status: 'aktiv', mfa: false, zuletzt: '01.12.2026 20:14' },
-      { id: 'u18', name: 'Tobias Kordes', mail: 'bauleitung@muster-haustechnik.de', rolle: 'bereich', mandanten: ['mw'], status: 'aktiv', mfa: false, zuletzt: '01.12.2026 17:31' }
+      { id: 'u18', name: 'Tobias Kordes', mail: 'bauleitung@muster-haustechnik.de', rolle: 'bereich', mandanten: ['mw'], status: 'aktiv', mfa: false, zuletzt: '01.12.2026 17:31' },
+      { id: 'u19', name: 'Präsentation Soll-Ist-IQ', mail: 'praesentation@sollistiq.com', rolle: 'praes', mandanten: [], status: 'aktiv', mfa: true, zuletzt: '–' }
     ],
     log: [['30.11.2026 15:40', 'Patrick', 'Anmeldung'], ['28.11.2026 14:02', 'Patrick', 'Firmenkundenberater Sparkasse eingeladen (Rolle Bank, Musterfirma Metallbau)'], ['02.09.2026 11:25', 'Patrick', 'Nadine Arndt deaktiviert']],
     aktiv: 'u1',
@@ -130,20 +133,28 @@
     // Mustermandanten der Branchenpakete (05.12.2026): Beraterin erhält Zugriff
     if (!U.migPk) { const l = U.benutzer.find((b) => b.id === 'u2'); if (l && !l.mandanten.includes('*')) ['mp', 'mh', 'me', 'mw'].forEach((m) => { if (!l.mandanten.includes(m)) l.mandanten.push(m); }); U.migPk = true; }
     // Budgets je Branchenpaket (06.12.2026): Rolle Bereichsleitung und Musterbenutzer der Paket-Mandanten (Geschäftsführung, Bereichsleitungen)
-    if (!U.migBud) { if (!U.rollen.bereich) U.rollen.bereich = st.rollen.bereich; st.benutzer.filter((b) => +b.id.slice(1) >= 8).forEach((b) => { if (!U.benutzer.some((x) => x.id === b.id)) U.benutzer.push(b); }); U.migBud = true; } })();
+    if (!U.migBud) { if (!U.rollen.bereich) U.rollen.bereich = st.rollen.bereich; st.benutzer.filter((b) => +b.id.slice(1) >= 8 && b.id !== 'u19').forEach((b) => { if (!U.benutzer.some((x) => x.id === b.id)) U.benutzer.push(b); }); U.migBud = true; }
+    // Mustermandanten für Präsentationen (06.12.2026): Rolle Präsentation und ihr Musterbenutzer
+    if (!U.migPraes) { if (!U.rollen.praes) U.rollen.praes = st.rollen.praes; if (!U.benutzer.some((x) => x.id === 'u19')) U.benutzer.push(st.benutzer.find((b) => b.id === 'u19')); U.migPraes = true; } })();
   const speichern = () => { try { localStorage.setItem('delta-benutzer-v3', JSON.stringify(U)); } catch (e) {} };
   const jetzt = () => { const d = new Date(); return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
   const ich = () => U.benutzer.find((b) => b.id === U.aktiv) || U.benutzer[0];
   const protokoll = (txt) => { U.log.unshift([jetzt(), ich().name, txt]); speichern(); };
   const istAdmin = (b) => (b || ich()).rolle === 'admin';
+  // Mustermandanten: Administrator und Präsentation sehen sie immer, andere mit dem Recht „Mustermandanten“ (je Benutzer)
+  const istMuster = (id) => !!(D.MANDANTEN.find((x) => x.id === id) || {}).muster;
+  const istPraes = (b) => (b || ich()).rolle === 'praes';
+  const siehtMuster = (b) => istAdmin(b) || istPraes(b) || !!b.muster;
   const rollenRecht = (b, r) => ((U.rollen[b.rolle] || {}).rechte || {})[r] || 0;
   const abwRecht = (b, r, m) => (istAdmin(b) ? null : (((U.zugriff || {})[m || S.mandant] || {})[b.id] || {})[r]);
-  const rechtFuer = (b, r, m) => { if (NUR_INTERN[r]) return NUR_INTERN[r].includes(b.rolle) ? 2 : 0; if (r === 'mandanten' || !FNAME[r]) return 2; const ab = abwRecht(b, r, m); return ab != null ? ab : rollenRecht(b, r); };
+  const rechtFuer = (b, r, m) => { if (NUR_INTERN[r]) return NUR_INTERN[r].includes(b.rolle) ? 2 : 0; if (r === 'mandanten' || !FNAME[r]) return 2;
+    if (istPraes(b) && istMuster(m || S.mandant) && ROUTE_MOD[r] !== 'admin') return 2;   // Präsentation: auf Mustermandanten alles außer Benutzerverwaltung
+    const ab = abwRecht(b, r, m); return ab != null ? ab : rollenRecht(b, r); };
   const permR = (r) => rechtFuer(ich(), r);
   const abwFlag = (b, f, m) => (istAdmin(b) ? null : (((U.zflags || {})[m || S.mandant] || {})[b.id] || {})[f]);
-  const flagFuer = (b, f, m) => { const ab = abwFlag(b, f, m); return ab != null ? ab : !!((U.rollen[b.rolle] || {}).flags || {})[f]; };
+  const flagFuer = (b, f, m) => { if (istPraes(b) && istMuster(m || S.mandant)) return true; const ab = abwFlag(b, f, m); return ab != null ? ab : !!((U.rollen[b.rolle] || {}).flags || {})[f]; };
   const flag = (f) => flagFuer(ich(), f);
-  const meineMandanten = () => D.MANDANTEN.filter((m) => ich().mandanten.includes('*') || ich().mandanten.includes(m.id));
+  const meineMandanten = () => D.MANDANTEN.filter((m) => ich().mandanten.includes('*') || ich().mandanten.includes(m.id) || (m.muster && siehtMuster(ich())));
   const RECHT = '<div class="hint"><strong>Keine Berechtigung für Einzelbuchungen.</strong> Ihre Rolle „' + '%R%' + '“ zeigt Summen und Kontosalden, aber keine einzelnen Buchungen oder Bankumsätze. Freigabe über Benutzer und Rollen.</div>';
   const sperre = () => (flag('buch') ? SPERRE : RECHT.replace('%R%', U.rollen[ich().rolle].name));
   const buchOk = () => md().buchungen && flag('buch');
@@ -166,7 +177,7 @@
   function top(title, crumb, right) {
     const m = md();
     return '<header class="top"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h1>' + title + '</h1><span class="crumb">' + (crumb || '') + '</span></div><div class="right">' + (right || '') +
-      select('mandant', meineMandanten().map((x) => [x.id, x.name]), S.mandant, 'Mandant') + '<span class="badge ' + (m.buchungen ? 'gr' : 'gb') + '" title="Datenstand">' + (m.buchungen ? 'SuSa + Einzelbuchungen' : 'nur SuSa') + '</span><span class="badge wkz" title="Alle Beträge dieses Mandanten in ' + (WKZ[wkz()] || [, wkz()])[1] + ' (' + wkz() + '). Tabellen zeigen sie ohne Währungszeichen.">Währung ' + wkz() + '</span>' + (S.ro ? '<span class="badge gy">nur lesen</span>' : '') +
+      select('mandant', meineMandanten().map((x) => [x.id, x.name]), S.mandant, 'Mandant') + (m.muster ? '<span class="badge gy" title="Mustermandant für Präsentationen: erzeugte Daten, nie in der Datenbank">Muster</span>' : '') + '<span class="badge ' + (m.buchungen ? 'gr' : 'gb') + '" title="Datenstand">' + (m.buchungen ? 'SuSa + Einzelbuchungen' : 'nur SuSa') + '</span><span class="badge wkz" title="Alle Beträge dieses Mandanten in ' + (WKZ[wkz()] || [, wkz()])[1] + ' (' + wkz() + '). Tabellen zeigen sie ohne Währungszeichen.">Währung ' + wkz() + '</span>' + (S.ro ? '<span class="badge gy">nur lesen</span>' : '') +
       kontoKopf() + '</div></header>';
   }
 
@@ -766,11 +777,12 @@
   const bewerte = (k) => { const abw = isFinite(k.plan) && k.plan ? (k.v - k.plan) / Math.abs(k.plan) * 100 * k.dir : 0; return Object.assign({}, k, { abw, st: abw < -8 ? 'krit' : abw < -2 ? 'warn' : 'gut' }); };
   // Kommentare: [Zeitpunkt, Benutzer, Text, Datenstand]. Ein Import überschreibt nichts; ältere Datenstände werden archiviert angezeigt.
   let KOMM; try { KOMM = JSON.parse(localStorage.getItem('delta-kommentare-2')) || null; } catch (e) { KOMM = null; }
-  if (!KOMM) KOMM = {
+  const KOMM_MUSTER = () => ({
     'mm:aus': [['03.11.2026 08:40', 'Patrick', 'Charge Vormaterial mit Maßabweichung, Reklamation beim Lieferanten läuft.', '2026-10'], ['06.10.2026 14:20', 'Lisa Vogt', 'Ausschuss an Linie 2 nach Werkzeugwechsel gestiegen. Rüstprotokolle der letzten vier Wochen angefordert, Termin mit der Fertigungsleitung am 12.10.', '2026-09'], ['08.09.2026 09:05', 'Patrick', 'Neue Schweißvorrichtung läuft ein. Ausschuss soll ab Oktober wieder unter 2,5 % liegen.', '2026-08']],
     'mm:mat': [['12.11.2026 14:05', 'Patrick', 'Stahlzuschlag seit Oktober. Preisweitergabe mit dem Vertrieb klären.', '2026-10']],
     'mm:ebitda': [['07.10.2026 16:10', 'Patrick', 'EBITDA-Marge im September über Plan wegen Einmalauftrag Nordic Crane. Kein Dauereffekt.', '2026-09']]
-  };
+  });
+  if (!KOMM) KOMM = KOMM_MUSTER();
   const kommSpeichern = () => { try { localStorage.setItem('delta-kommentare-2', JSON.stringify(KOMM)); } catch (e) {} };
   const STAND = () => M[iIst].key;
   const standName = (key) => 'SuSa ' + M[D.idx(key)].kurz;
@@ -1927,9 +1939,10 @@
     const anzAdmin = U.benutzer.filter((b) => b.rolle === 'admin' && b.status === 'aktiv').length;
     let html = '';
     if (tab === 'user') {
-      html = '<div class="card"><div class="hd"><h2>' + U.benutzer.length + ' Benutzer</h2><span class="small">Änderungen wirken sofort und werden protokolliert</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Name</th><th class="l">Rolle</th><th class="l">Mandanten</th><th class="l">Status</th><th class="l">2FA</th><th class="l">Zuletzt</th><th class="l"></th></tr></thead><tbody>' +
+      html = '<div class="card"><div class="hd"><h2>' + U.benutzer.length + ' Benutzer</h2><span class="small">Änderungen wirken sofort und werden protokolliert</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Name</th><th class="l">Rolle</th><th class="l">Mandanten</th><th class="l" title="Mustermandanten für Präsentationen sehen">Muster</th><th class="l">Status</th><th class="l">2FA</th><th class="l">Zuletzt</th><th class="l"></th></tr></thead><tbody>' +
         U.benutzer.map((b) => '<tr><td class="l"><b>' + esc(b.name) + '</b><div class="small">' + esc(b.mail) + '</div></td><td class="l">' + (b.id === U.aktiv ? R[b.rolle].name + ' <span class="small">(Sie)</span>' : '<select class="sel" data-uchg="rolle" data-id="' + b.id + '" aria-label="Rolle">' + rk.map((k) => '<option value="' + k + '"' + (k === b.rolle ? ' selected' : '') + '>' + R[k].name + '</option>').join('') + '</select>') + '</td>' +
-          '<td class="l">' + (b.rolle === 'admin' ? '<span class="small">alle</span>' : D.MANDANTEN.map((m) => '<label class="small" style="display:flex;gap:5px;align-items:center;white-space:nowrap"><input type="checkbox" data-mchk="' + m.id + '" data-id="' + b.id + '"' + (b.mandanten.includes(m.id) ? ' checked' : '') + '>' + m.name + '</label>').join('')) + '</td>' +
+          '<td class="l">' + (b.rolle === 'admin' ? '<span class="small">alle</span>' : (istPraes(b) ? '<span class="small">alle Mustermandanten</span>' : '') + D.MANDANTEN.filter((m) => !(istPraes(b) && m.muster)).map((m) => '<label class="small" style="display:flex;gap:5px;align-items:center;white-space:nowrap"><input type="checkbox" data-mchk="' + m.id + '" data-id="' + b.id + '"' + (b.mandanten.includes(m.id) ? ' checked' : '') + '>' + m.name + '</label>').join('')) + '</td>' +
+          '<td class="l"><label class="small" style="display:flex;gap:5px;align-items:center" title="' + (istAdmin(b) || istPraes(b) ? 'Fest mit der Rolle verbunden' : 'Mustermandanten für Präsentationen sehen') + '"><input type="checkbox" data-umuster="' + b.id + '"' + (siehtMuster(b) ? ' checked' : '') + (istAdmin(b) || istPraes(b) ? ' disabled' : '') + '>' + (istAdmin(b) || istPraes(b) ? 'fest' : 'sehen') + '</label></td>' +
           '<td class="l"><span class="badge ' + ({ aktiv: 'gr', eingeladen: 'gb', deaktiviert: 'gy' }[b.status]) + '">' + b.status + '</span></td><td class="l">' + (b.mfa ? '<span class="badge gr">an</span>' : '<span class="badge gy">aus</span>') + '</td><td class="l small">' + b.zuletzt + '</td>' +
           '<td class="l" style="white-space:nowrap">' + (b.id === U.aktiv ? '' : (b.status === 'aktiv' ? '<button class="btn gh keep" data-act="als" data-id="' + b.id + '">Ansicht als</button> <button class="btn gh keep" data-act="ustatus" data-id="' + b.id + '" data-v="deaktiviert">Deaktivieren</button>' : b.status === 'eingeladen' ? '<button class="btn gh keep" data-act="ustatus" data-id="' + b.id + '" data-v="aktiv">Einladung annehmen (Demo)</button>' : '<button class="btn gh keep" data-act="ustatus" data-id="' + b.id + '" data-v="aktiv">Aktivieren</button>')) + '</td></tr>').join('') + '</tbody></table></div></div>' +
         '<div class="card"><h2>Benutzer einladen</h2><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px"><label class="small">Name<br><input class="search" id="inv-name" placeholder="Vorname Nachname"></label><label class="small">E-Mail<br><input class="search" id="inv-mail" type="email" placeholder="name@firma.de"></label><label class="small">Rolle<br><select class="sel" id="inv-rolle">' + rk.map((k) => '<option value="' + k + '"' + (k === 'gf' ? ' selected' : '') + '>' + R[k].name + '</option>').join('') + '</select></label><span class="small" style="display:flex;flex-direction:column;gap:3px">Mandanten' + D.MANDANTEN.map((m) => '<label style="display:flex;gap:5px"><input type="checkbox" class="inv-m" value="' + m.id + '"' + (m.id === S.mandant ? ' checked' : '') + '>' + m.name + '</label>').join('') + '</span><button class="btn keep" data-act="invite">Einladung senden</button></div><p class="small" id="inv-msg">Die Person erhält eine E-Mail mit Link, legt ihr Passwort selbst fest und richtet die Zwei-Faktor-Anmeldung ein.</p></div>';
@@ -3055,10 +3068,11 @@
     dunkel: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' };
   const themaKnopf = () => { const d = thema.aktiv() === 'dunkel', t = d ? 'Helle Darstellung' : 'Dunkle Darstellung'; return '<button class="thema-knopf keep" data-act="thema" data-v="wechsel" title="' + t + '" aria-label="' + t + '" aria-pressed="' + d + '">' + THEMA_ICO[d ? 'dunkel' : 'hell'] + '</button>'; };
   function kontoKopf() {
+    // Wer als Administrator angemeldet ist, kann jederzeit zur eigenen Ansicht zurück (auch aus „Ansicht als“ Präsentation)
     const live = LIVE(), demoSel = select('als', U.benutzer.filter((b) => b.status === 'aktiv').map((b) => [b.id, b.name + ' · ' + U.rollen[b.rolle].name]), U.aktiv, live ? 'Ansicht als (Demo)' : 'Angemeldet als (Demo)');
     const kreis = (t) => '<span style="width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">' + t + '</span>';
     if (!live) return themaKnopf() + '<span style="display:flex;align-items:center;gap:6px;border-left:1px solid var(--line);padding-left:10px">' + kreis(kuerzel(ich().name)) + demoSel + '</span>';
-    return themaKnopf() + '<span style="display:flex;align-items:center;gap:8px;border-left:1px solid var(--line);padding-left:10px">' + (istAdmin() ? demoSel : '') +
+    return themaKnopf() + '<span style="display:flex;align-items:center;gap:8px;border-left:1px solid var(--line);padding-left:10px">' + (istAdmin() || live.ist_admin ? demoSel : '') +
       '<button class="konto-knopf" data-act="konto" title="Ihr Konto" aria-label="Ihr Konto: ' + esc(live.name) + '">' + kreis(kuerzel(live.name)) + '<span>' + esc(live.name) + '</span></button></span>';
   }
   async function kontoDrawer(neu) {
@@ -3079,6 +3093,7 @@
       '<table class="t"><tr><td class="l">Name</td><td class="l">' + esc(live.name) + '</td></tr><tr><td class="l">E-Mail</td><td class="l">' + esc(live.mail || live.email || '') + '</td></tr><tr><td class="l">Rolle</td><td class="l">' + (live.ist_admin ? 'Administrator Soll-Ist-IQ' : 'Benutzer') + '</td></tr></table>' +
       '<h2 style="font-size:13px;margin:18px 0 8px">Zwei-Faktor-Anmeldung</h2><div id="mfa-bereich">' + mfaHtml + '</div>' +
       '<h2 style="font-size:13px;margin:18px 0 8px">Darstellung</h2><div class="pills" role="group" aria-label="Darstellung">' + [['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Automatisch']].map(([k, l]) => '<button class="keep' + (thema.wahl() === k ? ' on' : '') + '" data-act="thema" data-v="' + k + '" aria-pressed="' + (thema.wahl() === k) + '">' + l + '</button>').join('') + '</div><p class="small" style="margin-top:6px">Automatisch folgt der Einstellung Ihres Betriebssystems. Berichte und PDFs bleiben hell.</p>' +
+      (siehtMuster(ich()) ? '<h2 style="font-size:13px;margin:18px 0 8px">Mustermandanten</h2><p class="small">Stellt den Ausgangsstand der Mustermandanten in diesem Browser wieder her, etwa vor einer Präsentation: Pläne, Budgets und Anfragen, Obligo, Risiko, Kommentare und Stammdaten. Benutzer und Protokoll bleiben.</p><button class="btn gh keep" data-act="musterreset">Mustermandanten zurücksetzen</button>' : '') +
       '<h2 style="font-size:13px;margin:18px 0 8px">Abmelden</h2><p class="small">Beendet die Sitzung in diesem Browser.</p><button class="btn gh keep" data-act="abmelden">Abmelden</button>' +
       '<p class="small" style="margin-top:18px">Passwort ändern: abmelden und auf der Anmeldeseite „Passwort vergessen?“ wählen.</p>');
     const qr = document.getElementById('mfa-qr'); if (qr && neu) qr.src = neu.qr;   // als Eigenschaft setzen: SVG-Daten enthalten Anführungszeichen
@@ -3128,6 +3143,16 @@
   // ---------- gespeicherter Zustand (Prototyp: localStorage; mit Stufe 3 in delta.risiko_* ) ----------
   let RS; try { RS = JSON.parse(localStorage.getItem('delta-risiko-1')) || {}; } catch (e) { RS = {}; }
   const rsSpeichern = () => { try { localStorage.setItem('delta-risiko-1', JSON.stringify(RS)); } catch (e) {} };
+  // Mustermandanten auf den Ausgangsstand: alle Speicher je Mandant leeren; beim Neuladen entstehen sie aus den Musterdaten neu
+  function musterZuruecksetzen() {
+    const ids = D.MANDANTEN.filter((m) => m.muster).map((m) => m.id), muster = (key) => ids.includes(String(key).split(':')[0]);
+    ids.forEach((k) => { delete PLS[k]; delete MST[k]; delete OBL[k]; delete RS[k]; delete BUDA[k]; delete cache[k]; });
+    Object.keys(KOMM).filter(muster).forEach((key) => { delete KOMM[key]; });
+    Object.entries(KOMM_MUSTER()).filter(([key]) => muster(key)).forEach(([key, v]) => { KOMM[key] = v; });
+    planGeaendert(); mstSpeichern(); oblSpeichern(); rsSpeichern(); budSpeichern(); kommSpeichern();
+    protokoll('Mustermandanten auf den Ausgangsstand zurückgesetzt');
+    location.reload();
+  }
   function rs(m) {
     const k = m || S.mandant;
     if (!RS[k]) {
@@ -4239,6 +4264,10 @@
     if (a === 'close') { HK.stapel = []; return closeDrawer(); }
     if (['bhk', 'w13', 'w13s', 'w13b', 'bil', 'bilkto', 'ohk', 'hkback', 'pkkz', 'pktr', 'pkbwa', 'pkkto', 'ustb', 'mindvs', 'wcw', 'wcb'].includes(a)) return herkunftAktion(a, el);
     if (['konto', 'abmelden', 'mfa-ein', 'mfa-ok', 'mfa-aus', 'thema'].includes(a)) { kontoAktion(a, el); return; }
+    if (a === 'musterreset') { if (!siehtMuster(ich())) return; drawer('Mustermandanten zurücksetzen', 'Ausgangsstand für die nächste Präsentation',
+      '<p>Alle Änderungen an den Mustermandanten in diesem Browser gehen verloren: Pläne und Teilpläne, Budgets, Regeln und Anfragen, Obligo, Risiko und Befunde, Kommentare, Stammdaten wie Umsatzsteuersätze. Echte Mandanten, Benutzer und das Protokoll bleiben unverändert.</p>' +
+      '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-act="musterja">Jetzt zurücksetzen</button><button class="btn gh keep" data-act="close">Abbrechen</button></div>'); return; }
+    if (a === 'musterja') { if (!siehtMuster(ich())) return; musterZuruecksetzen(); return; }
     if (a === 'menue') { S.eng = !S.eng; try { localStorage.setItem('delta-menue', S.eng ? 'eng' : 'weit'); } catch (x) {} render(); return; }
     if (a === 'erwtog') { S.erwOpen[el.dataset.p] = !S.erwOpen[el.dataset.p]; render(); return; }
     if (a === 'ksicht') { if (KB) kontoBuchungen(KB.nr, KB.von, KB.bis, KB.art, el.dataset.v, KB.zurueck); return; }
@@ -4495,6 +4524,7 @@
     }
     if (el.dataset.chg === 'als') { U.aktiv = el.value; protokoll('Ansicht gewechselt zu ' + ich().name); speichern(); render(); return; }
     if (el.dataset.uchg === 'rolle') { const b = U.benutzer.find((x) => x.id === el.dataset.id); if (b.rolle === 'admin' && U.benutzer.filter((x) => x.rolle === 'admin' && x.status === 'aktiv').length < 2) { alertHint('Der letzte aktive Administrator kann nicht geändert werden.'); return; } b.rolle = el.value; if (el.value === 'admin') b.mandanten = ['*']; else if (b.mandanten.includes('*')) b.mandanten = D.MANDANTEN.map((m) => m.id); protokoll(b.name + ': Rolle ' + U.rollen[el.value].name); render(); return; }
+    if (el.dataset.umuster) { const b = U.benutzer.find((x) => x.id === el.dataset.umuster); if (!b || istAdmin(b) || istPraes(b)) { render(); return; } b.muster = el.checked; protokoll(b.name + ': Mustermandanten ' + (el.checked ? 'freigegeben' : 'entzogen')); render(); return; }
     if (el.dataset.mchk) { const b = U.benutzer.find((x) => x.id === el.dataset.id); b.mandanten = el.checked ? b.mandanten.concat(el.dataset.mchk) : b.mandanten.filter((m) => m !== el.dataset.mchk); protokoll(b.name + ': Mandant ' + D.MANDANTEN.find((m) => m.id === el.dataset.mchk).name + (el.checked ? ' zugeordnet' : ' entzogen')); render(); return; }
     if (el.dataset.rchg) { const r = U.rollen[el.dataset.r]; r.rechte[el.dataset.rchg] = +el.value; protokoll('Rolle ' + r.name + ': ' + FNAME[el.dataset.rchg] + ' → ' + STUFE[+el.value]); render(); return; }
     if (el.dataset.fchg) { const r = U.rollen[el.dataset.r]; r.flags[el.dataset.fchg] = el.checked; protokoll('Rolle ' + r.name + ': ' + FLAGS.find((f) => f[0] === el.dataset.fchg)[1] + (el.checked ? ' erlaubt' : ' entzogen')); render(); return; }

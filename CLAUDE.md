@@ -41,6 +41,13 @@
 - Hinweistexte in eigenen Worten; keine Seminarunterlagen oder Fachliteratur wörtlich übernehmen.
 - Mandantenspezifische Größen (z. B. Mindestliquidität, Umsatzsteuersatz je Konto) werden je Mandant festgelegt, mit Verlauf. Kein fester Musterwert und kein Mischsatz. Fehlt die Festlegung, benennt Delta die Lücke; ein Vorschlag aus den Daten wird nur auf Klick übernommen.
 
+## Mustermandanten für Präsentationen (06.12.2026, Vorgabe von Patrick)
+
+- Die Mustermandanten bleiben immer erhalten, auch wenn echte Mandanten aus der Datenbank kommen. Die Anwendung erzeugt sie im Browser (`muster: true` in `data.js`); sie kommen nie in die Datenbank und tragen immer das Kennzeichen „Muster“.
+- Sehen dürfen sie Administrator und Rolle Präsentation (fest) sowie Benutzer mit dem Recht „Mustermandanten“, das der Administrator je Benutzer vergibt (`benutzer.mustermandanten`).
+- Präsentation: auf Mustermandanten alle Rechte außer Benutzerverwaltung und Regelwerk; zugeordnete echte Mandanten nur lesen, ohne Befunde, Einzelbuchungen, Gehälter, Freigaben und Export.
+- Änderungen an Mustermandanten bleiben im Browser. „Ihr Konto → Mustermandanten zurücksetzen“ stellt den Ausgangsstand her; neue Speicher je Mandant müssen dort mit zurückgesetzt werden (`musterZuruecksetzen`).
+
 ## Regelwerk pflegen (05.12.2026)
 
 - Das Regelwerk sammelt alle Regeln, nach denen Delta die Lage eines Mandanten beurteilt, und alle Formeln. Es wird aus dem Code erzeugt (`app/regelwerk/regelwerk.json` und `app/regelwerk/Delta-Regelwerk.xlsx`), nie von Hand bearbeitet.
