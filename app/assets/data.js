@@ -91,18 +91,19 @@
     tilgung: ['Sparkasse Olpe Darlehen 4711', 'Volksbank Darlehen 0815'], zinsen: ['Sparkasse Olpe Darlehen 4711', 'Volksbank Darlehen 0815']
   };
 
+  // Mustermandanten (muster: true): für Präsentationen immer erhalten, im Browser erzeugt, nie in der Datenbank
   const MANDANTEN = [
-    { id: 'mm', wkz: 'EUR', name: 'Musterfirma Metallbau GmbH', kurz: 'MM', branche: 'Herstellung von Metallerzeugnissen', paket: 'Metall', pk: 'metall', faktor: 1, seed: 11, buchungen: true, kkLinie: 1000000, start: 640000 },
-    { id: 'ms', wkz: 'EUR', name: 'Muster Stanztechnik KG', kurz: 'MS', branche: 'Schmiede-, Press- und Stanzteile', paket: 'Metall', pk: 'metall', faktor: 0.58, seed: 29, buchungen: false, kkLinie: 600000, start: 380000,
+    { id: 'mm', muster: true, wkz: 'EUR', name: 'Musterfirma Metallbau GmbH', kurz: 'MM', branche: 'Herstellung von Metallerzeugnissen', paket: 'Metall', pk: 'metall', faktor: 1, seed: 11, buchungen: true, kkLinie: 1000000, start: 640000 },
+    { id: 'ms', muster: true, wkz: 'EUR', name: 'Muster Stanztechnik KG', kurz: 'MS', branche: 'Schmiede-, Press- und Stanzteile', paket: 'Metall', pk: 'metall', faktor: 0.58, seed: 29, buchungen: false, kkLinie: 600000, start: 380000,
       profil: { ums: -0.02, mat: 0.095, kunde: 0.68, lief: 0.1, fc: 0.5 }, btr: { ruestzeit: 0.2, pos_termintreu: 0.02 } },
-    { id: 'mg', wkz: 'EUR', name: 'Muster Gießerei GmbH', kurz: 'MG', branche: 'Eisen- und Stahlguss', paket: 'Metall', pk: 'metall', faktor: 0.46, seed: 47, buchungen: true, kkLinie: 500000, start: 150000, gebuchtBis: '2026-09',
+    { id: 'mg', muster: true, wkz: 'EUR', name: 'Muster Gießerei GmbH', kurz: 'MG', branche: 'Eisen- und Stahlguss', paket: 'Metall', pk: 'metall', faktor: 0.46, seed: 47, buchungen: true, kkLinie: 500000, start: 150000, gebuchtBis: '2026-09',
       profil: { ums: -0.2, mat: 0.11, pers: 0.03, kunde: 1, lief: 1, fc: 0.85, ekBasis: 420000, kkZiel: -1.012 },
       btr: { gutmenge: -0.022, pos_termintreu: -0.07, belegungszeit: -0.16, menge: -0.18, fertigungsstunden: -0.1, auftragseingang: -0.2, auftragsbestand: -0.3 } },
     // Mustermandanten zu den Branchenpaketen (pakete.js): Größe und Struktur kommen aus dem Paket, faktor skaliert
-    { id: 'mp', wkz: 'EUR', name: 'Muster Profiltechnik GmbH', kurz: 'MP', branche: 'Zuschnitt und Bearbeitung von Aluminium- und Stahlprofilen', paket: 'Weiterverarbeitung', pk: 'weiter', faktor: 1, seed: 61, buchungen: true, kkLinie: 700000, start: 420000 },
-    { id: 'mh', wkz: 'EUR', name: 'Muster Sport und Outdoor GmbH', kurz: 'MH', branche: 'Einzelhandel mit Sportartikeln, drei Filialen', paket: 'Handel stationär', pk: 'handel', faktor: 1, seed: 73, buchungen: true, kkLinie: 400000, start: 310000 },
-    { id: 'me', wkz: 'EUR', name: 'Muster Heimtextil Online GmbH', kurz: 'ME', branche: 'Versand- und Internet-Einzelhandel mit Heimtextilien', paket: 'Handel E-Commerce', pk: 'ecom', faktor: 1, seed: 89, buchungen: true, kkLinie: 300000, start: 190000 },
-    { id: 'mw', wkz: 'EUR', name: 'Muster Haustechnik GmbH', kurz: 'MW', branche: 'Sanitär-, Heizungs- und Klimainstallation', paket: 'Handwerk', pk: 'handwerk', faktor: 1, seed: 97, buchungen: true, kkLinie: 150000, start: 95000 }
+    { id: 'mp', muster: true, wkz: 'EUR', name: 'Muster Profiltechnik GmbH', kurz: 'MP', branche: 'Zuschnitt und Bearbeitung von Aluminium- und Stahlprofilen', paket: 'Weiterverarbeitung', pk: 'weiter', faktor: 1, seed: 61, buchungen: true, kkLinie: 700000, start: 420000 },
+    { id: 'mh', muster: true, wkz: 'EUR', name: 'Muster Sport und Outdoor GmbH', kurz: 'MH', branche: 'Einzelhandel mit Sportartikeln, drei Filialen', paket: 'Handel stationär', pk: 'handel', faktor: 1, seed: 73, buchungen: true, kkLinie: 400000, start: 310000 },
+    { id: 'me', muster: true, wkz: 'EUR', name: 'Muster Heimtextil Online GmbH', kurz: 'ME', branche: 'Versand- und Internet-Einzelhandel mit Heimtextilien', paket: 'Handel E-Commerce', pk: 'ecom', faktor: 1, seed: 89, buchungen: true, kkLinie: 300000, start: 190000 },
+    { id: 'mw', muster: true, wkz: 'EUR', name: 'Muster Haustechnik GmbH', kurz: 'MW', branche: 'Sanitär-, Heizungs- und Klimainstallation', paket: 'Handwerk', pk: 'handwerk', faktor: 1, seed: 97, buchungen: true, kkLinie: 150000, start: 95000 }
   ];
 
   // ---------- Branchenpakete (pakete.js) ----------
