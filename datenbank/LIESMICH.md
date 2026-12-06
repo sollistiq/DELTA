@@ -21,6 +21,8 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `migrations/20261206_13_teilplan_working_capital.sql` | Teilplan Working Capital: Laufzeiten je Monat (Debitoren, Lager, Kreditoren) mit Verlauf; `plan_working_capital` rechnet Forderungen, Vorräte, Verbindlichkeiten und die Kunden- und Lieferantenzahlungen |
 | `migrations/20261206_14_mustermandanten_praesentation.sql` | Rolle Präsentation (liest zugeordnete Mandanten, ohne Befunde) und Recht `benutzer.mustermandanten`; `sieht_mustermandanten()` für die Anwendung |
 | `supabase/01_einrichtung.sql` | alle Migrationen in einer Datei für den SQL Editor, erzeugt mit `supabase/erzeugen.sh` |
+| `supabase/pruefen.sql` | Prüfabfrage: welche Migrationen in einer Datenbank eingespielt sind (ändert nichts) |
+| `supabase/nachtrag_09_bis_14.sql` | fehlende Migrationen für eine bestehende Datenbank in einer Transaktion, erzeugt mit `supabase/nachtrag.sh 09` |
 | `supabase/03_speicher_anlagen.sql` | Dateispeicher (Supabase Storage) für die Anlagen, dünne Regeln |
 | `tests/10_musterdaten.sql` | zwei Mandanten, sieben Benutzer, Buchungen, Budgets (nur für Tests) |
 | `tests/20_rechte_tests.sql` | 47 Prüfungen: wer sieht was, wer darf was |
@@ -86,7 +88,7 @@ Den angemeldeten Benutzer liefert `delta.ich()`. Das ist der einzige plattformab
 ## Einrichten auf Supabase
 
 1. Projekt in der Region **Frankfurt (eu-central-1)** anlegen und den Auftragsverarbeitungsvertrag (DPA) abschließen.
-2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Ist die Datenbank schon eingerichtet, genügen die neuen Dateien (zuletzt `20261206_14_mustermandanten_praesentation.sql`; die Prüfabfrage im Dokument „Delta – Offene Punkte“ zeigt, welche fehlen). Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
+2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Ist die Datenbank schon eingerichtet, zeigt `supabase/pruefen.sql`, welche fehlen; dann die passende Nachtragsdatei einmal ausführen (`supabase/nachtrag.sh NN` erzeugt sie ab der ersten fehlenden Nummer). Sie läuft in einer Transaktion: Bricht etwas ab, bleibt die Datenbank unverändert. Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
 3. Unter *Project Settings → Data API → Exposed schemas* das Schema `delta` ergänzen.
 4. Benutzer melden sich über Supabase Auth an. Die `id` in `delta.benutzer` muss der ID in `auth.users` entsprechen. `delta.ich()` liest sie aus dem Anmelde-Token.
 5. Die Oberfläche nutzt nur den öffentlichen Schlüssel („anon/publishable“). Der Service-Schlüssel umgeht alle Zeilenrechte und gehört nie in den Browser.
