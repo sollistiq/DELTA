@@ -62,6 +62,18 @@
   const p1 = (v) => (isFinite(v) ? nf1.format(v) : '–') + ' %';
   const sg = (v, f) => (v > 0.5 ? '+' : v < -0.5 ? '−' : '±') + (f || z0)(Math.abs(v));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Lange Kennzahlnamen in schmalen Spalten: weiche Trennstellen (U+00AD) an den Fugen zusammengesetzter Wörter.
+  // Der Browser bricht nur dort um und setzt dann einen Bindestrich (Personalkosten-quote), unabhängig von seiner Silbentrennung.
+  const TRENN_TEILE = ['abweichung', 'anlagen', 'anteil', 'ausbeute', 'bearbeitungs', 'beitrag', 'bon', 'dauer', 'deckend', 'deckungs', 'dienst', 'einhaltung', 'einsatz', 'eingang',
+    'erfolgs', 'ertrags', 'fähigkeit', 'gewinnungs', 'grad', 'gruppe', 'index', 'kapital', 'konzentration', 'kosten', 'laufzeit', 'marge', 'material', 'preis', 'produktivität',
+    'quote', 'rate', 'reichweite', 'rendite', 'satz', 'schnitt', 'schöpfung', 'spanne', 'stunde', 'tagen', 'termin', 'treue', 'umschlag', 'unternehmer', 'verrechnungs', 'waren', 'wert'];
+  const trenn = (t) => String(t).replace(/[A-Za-zÄÖÜäöüß]{10,}/g, (w) => {
+    const lw = w.toLowerCase(), treffer = [];
+    TRENN_TEILE.forEach((teil) => { for (let i = lw.indexOf(teil, 3); i >= 0; i = lw.indexOf(teil, i + 1)) if (w.length - i >= 3) treffer.push([i, i + teil.length]); });
+    const stellen = [...new Set(treffer.map(([a]) => a))].filter((b) => !treffer.some(([a, e]) => a < b && b < e)).sort((a, b) => a - b);
+    let aus = '', von = 0; stellen.forEach((b) => { if (b - von >= 3) { aus += w.slice(von, b) + '\u00AD'; von = b; } });
+    return aus + w.slice(von);
+  });
   const cls = (v, gut) => (Math.abs(v) < 0.5 ? '' : (v > 0) === gut ? 'pos' : 'neg');
   const ICON = {
     home: 'M3 10l9-7 9 7v10H3z', regel: 'M5 4.5A1.5 1.5 0 016.5 3H19v15H6.5A1.5 1.5 0 005 19.5zM5 19.5A1.5 1.5 0 006.5 21H19v-3M9 7h6M9 11h6', liq: 'M3 17l5-5 4 4 8-8M15 8h5v5', week: 'M4 5h16v15H4zM4 9h16M9 3v4M15 3v4', budget: 'M4 19V9M10 19V5M16 19v-7M22 19H2',
@@ -822,12 +834,12 @@
     const n = (s) => bew.filter((k) => k.st === s).length;
     const BER = [['erg', 'Ergebnis', 'Sind Marge und Kosten im Plan?'], ['liq', 'Liquidität', 'Reicht die Liquidität, ist der Kapitaldienst tragbar?'], ['bil', 'Bilanz und Working Capital', 'Wie viel Kapital binden Forderungen und Bestand?'], ['rat', 'Bank und Rating', 'Wie sieht die Bank das Unternehmen?'], ['fer'].concat(GRUPPE())];
     const dot = (s) => '<i style="background:' + AMPEL[s][1] + '"></i>';
-    const zeile = (k) => '<button class="fz" data-act="kpi" data-id="' + k.id + '">' + dot(k.st) + '<span>' + k.name + '</span><b>' + k.txt(k.v) + '</b><em style="color:' + AMPEL[k.st][2] + '">' + sg(k.abw, nf1.format) + ' %</em></button>';
+    const zeile = (k) => '<button class="fz" data-act="kpi" data-id="' + k.id + '">' + dot(k.st) + '<span>' + trenn(k.name) + '</span><b>' + k.txt(k.v) + '</b><em style="color:' + AMPEL[k.st][2] + '">' + sg(k.abw, nf1.format) + ' %</em></button>';
     const top = bew.filter((k) => k.st !== 'gut').sort((x, y) => x.abw - y.abw).slice(0, 6);
     return '<div class="row"><div class="card" style="flex:3 1 560px;min-width:0"><div class="hd"><h2>Ampel je Steuerungsfeld</h2><span class="small ampel">' + bew.length + ' Kennzahlen · ' + dot('krit') + n('krit') + ' handeln · ' + dot('warn') + n('warn') + ' beobachten · ' + dot('gut') + n('gut') + ' im Plan · gegen Plan, ' + M[iIst].lang + '</span></div><div class="felder">' +
       BER.map((b) => { const ks = bew.filter((k) => k.ber === b[0]); return ks.length ? '<div class="feld"><div class="feld-kopf"><b>' + b[1] + '</b><span class="small">' + b[2] + '</span></div>' + ks.map(zeile).join('') + '</div>' : ''; }).join('') + '</div></div>' +
       '<div class="card" style="flex:2 1 340px;min-width:0"><div class="hd"><h2>Handlungsbedarf</h2><span class="small">nach Schwere · Klick zeigt Detail und Kommentare</span></div>' +
-      (top.length ? top.map((k) => '<button class="hb" data-act="kpi" data-id="' + k.id + '">' + dot(k.st) + '<span class="hb-n">' + k.name + '</span><span class="hb-w"><b>' + k.txt(k.v) + '</b> <em style="color:' + AMPEL[k.st][2] + '">' + sg(k.abw, nf1.format) + ' %</em></span><span class="hb-r">' + (k.reaktion || k.text) + (kommAktuell(k.id).length ? ' · <span style="color:var(--bronze)">' + kommAktuell(k.id).length + ' Kommentar' + (kommAktuell(k.id).length > 1 ? 'e' : '') + '</span>' : '') + '</span></button>').join('') : '<p class="small">Alle Kennzahlen im Plan.</p>') + '</div></div>';
+      (top.length ? top.map((k) => '<button class="hb" data-act="kpi" data-id="' + k.id + '">' + dot(k.st) + '<span class="hb-n">' + trenn(k.name) + '</span><span class="hb-w"><b>' + k.txt(k.v) + '</b> <em style="color:' + AMPEL[k.st][2] + '">' + sg(k.abw, nf1.format) + ' %</em></span><span class="hb-r">' + (k.reaktion || k.text) + (kommAktuell(k.id).length ? ' · <span style="color:var(--bronze)">' + kommAktuell(k.id).length + ' Kommentar' + (kommAktuell(k.id).length > 1 ? 'e' : '') + '</span>' : '') + '</span></button>').join('') : '<p class="small">Alle Kennzahlen im Plan.</p>') + '</div></div>';
   }
 
   function partnerJahr(nrs, von, bis) {
