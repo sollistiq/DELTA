@@ -462,3 +462,26 @@ table.t.rw .fund{display:block;margin-top:4px;font-size:11px;color:var(--mut)}
 .ust-edit input[data-ust]{width:64px}
 .ust-edit input[data-ustg]{width:200px}
 .ust-hk{white-space:normal;min-width:260px}
+/* Planung in Delta: Konten, KOST-Zeilen, neuer Plan */
+.ptab{min-width:1180px}
+.ptab tr.pkonto td.l{font-size:12.5px}
+.ptab tr.pkost td{font-size:12px}
+.ptab tr.pkost td.l{color:var(--ink2)}
+.ptab tr.pkost input.cell{width:78px}
+.pkost-neu{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pkost-neu{flex-wrap:nowrap}
+.pkost-neu .eingabe{padding:3px 6px;font-size:12px;width:90px;min-width:0;flex:0 0 auto}
+.pkost-neu select.eingabe{width:auto;max-width:260px}
+.pkost-neu .eingabe.fehlt{border-color:var(--krit)}
+.badge.br{background:var(--bronze-l);color:var(--fg-5C4432)}
+.pn-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2)}
+.pn-feld{margin-bottom:10px}
+.pn-reihe{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
+.pn-form .pn-reihe label{flex-direction:row;align-items:center;gap:6px;white-space:nowrap}
+.pn-reihe .eingabe.zahl{width:72px}
+.pn-quellen{display:grid;gap:8px}
+.pn-form .pn-quelle{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink)}
+.pn-quelle input{grid-row:span 2;margin-top:2px}
+.pn-quelle.on{border-color:var(--bronze);background:var(--bg-FCFAF7)}
+.bud-grund{margin:0 0 8px}
+.bud-grund label{display:flex;gap:8px;align-items:center}

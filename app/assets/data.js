@@ -122,7 +122,12 @@
   const BANK_ENDE = '2026-11';  // Bankumsätze bis heute
   const HEUTE = '2026-11-30';
 
-  function baue(md) {
+  // Konten, die Branchenpakete für Budgets nutzen, aber nicht im Musterkontenplan führen (SKR04): [Bezeichnung, BWA-Zeile]
+  const KONTO_ZUSATZ = { '6495': ['Wartungskosten für Hard- und Software', 'inst'], '6650': ['Reisekosten Arbeitnehmer', 'sonst'] };
+
+  // opt.plan: Planwerte aus Delta je Konto und Monatsindex. Delta ist für die Planung führend; sie ersetzen die Musterplanwerte,
+  // die Prognose (fc) folgt im selben Verhältnis. Ist und Buchungen bleiben unverändert.
+  function baue(md, opt) {
     const r = rng(md.seed);
     const iEnde = idx(IST_ENDE), bEnde = idx(BANK_ENDE);
     const P = md.profil || {};
@@ -148,6 +153,14 @@
         fc.push(i <= iEnde ? null : round2(nr === '7600' && P.ums && P.ums < -0.1 ? 0 : p * profilF(zeile, i, true)));
       });
       konten[nr] = { nr, name, zeile, partner, gegen, plan, ist, fc, buchungen: {} };
+    });
+    Object.values((PK.budget || {}).ka || {}).forEach(([, nr]) => {
+      if (konten[nr] || !KONTO_ZUSATZ[nr]) return;
+      konten[nr] = { nr, name: KONTO_ZUSATZ[nr][0], zeile: KONTO_ZUSATZ[nr][1], partner: [], gegen: '3300', plan: MONATE.map(() => 0), ist: MONATE.map((mo, i) => (i <= iEnde ? 0 : null)), fc: MONATE.map((mo, i) => (i <= iEnde ? null : 0)), buchungen: {} };
+    });
+    Object.entries((opt && opt.plan) || {}).forEach(([nr, werte]) => {
+      const k = konten[nr]; if (!k) return;
+      Object.entries(werte).forEach(([i, v]) => { const alt = k.plan[i]; k.plan[i] = v; if (k.fc[i] != null) k.fc[i] = alt ? round2(k.fc[i] * v / alt) : v; });
     });
     // Einzelbuchungen je Konto und Ist-Monat
     let beleg = 1000;

@@ -16,6 +16,7 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 | `migrations/20261205_08_budget_buchungen.sql` | Budgetverantwortliche sehen die Buchungen ihrer eigenen Budgets |
 | `migrations/20261205_09_ust_liquiditaet_rueckstaende.sql` | Umsatzsteuersatz je Konto (Festlegung, sonst Kontenrahmen, kein Mischsatz), Mindestliquidität je Mandant, Rückstände mit Verzugsdauer, Verlauf der Schwellen |
 | `migrations/20261206_10_rolle_bereichsleitung.sql` | Standardrolle „Bereichsleitung“ (Rechte wie Fertigungsleitung, branchenneutral: Filiale, Einkauf, Marketing, Bauleitung) |
+| `migrations/20261206_11_planung_fuehrend.sql` | Planung in Delta (führend): Pläne mit Jahr und Grundlage, Planwerte je BWA-Zeile, Konto und KOST, Verlauf jeder Änderung, Budget = Plan (`budget_positionen` entfällt) |
 | `supabase/01_einrichtung.sql` | alle Migrationen in einer Datei für den SQL Editor, erzeugt mit `supabase/erzeugen.sh` |
 | `supabase/03_speicher_anlagen.sql` | Dateispeicher (Supabase Storage) für die Anlagen, dünne Regeln |
 | `tests/10_musterdaten.sql` | zwei Mandanten, sieben Benutzer, Buchungen, Budgets (nur für Tests) |
@@ -72,13 +73,14 @@ Stand 05.12.2026. Schema für PostgreSQL 15 oder neuer. Es läuft unverändert a
 12. **Währung je Mandant** (Migration 06): `mandanten.wkz` (ISO 4217, Vorgabe EUR). Alle Beträge des Mandanten sind in dieser Währung geführt; die Oberfläche zeigt Tabellen ohne Währungszeichen und nennt die Währung einmal zentral. Ändern darf nur ein Administrator, das Protokoll hält alt und neu fest. Ein Wechsel rechnet nichts um.
 
 13. **Buchungen zu Budgets** (Migration 07): `budget_stand.ausgegeben` ordnet Buchungen nach derselben Regel zu wie das Obligo (`obligo_budget`). Mit KOST2 zählt die Buchung beim Projekt, ohne KOST2 bei der Kostenstelle aus KOST1. Verglichen werden nur die Ziffern („100“ = „KST 100“). Eine Projektbuchung zählt so nicht zusätzlich bei ihrer Kostenstelle.
+14. **Planung in Delta, Budget = Plan** (Migration 11): Delta ist für die Planung führend; DATEV oder Agenda bekommen Planwerte aus dem Export. `plaene` hat `jahr` und `grundlage` (je Mandant und Jahr genau eine, nur Hauptszenario). `planwerte` stehen je BWA-Zeile, Konto, KOST1, KOST2 und Monat; jede Änderung schreibt `planwerte_verlauf` (nur fortschreibbar, mit `nach_freigabe` und Grund aus `set_config('delta.grund', …, true)`). Ein freigegebener Plan bleibt freigegeben und gesperrt; KOST-Zeilen der Grundlage (Budgets) dürfen Berechtigte mit `allebud` mit Grund weiter ändern. Budgets kommen aus `budget_planwerte` und `budget_positionen_plan`; vorhandene `budget_positionen` übernimmt die Migration in den Plan.
 
 Den angemeldeten Benutzer liefert `delta.ich()`. Das ist der einzige plattformabhängige Punkt.
 
 ## Einrichten auf Supabase
 
 1. Projekt in der Region **Frankfurt (eu-central-1)** anlegen und den Auftragsverarbeitungsvertrag (DPA) abschließen.
-2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Ist die Datenbank schon eingerichtet, genügen die neuen Dateien (zuletzt `20261205_08_budget_buchungen.sql`). Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
+2. Im **SQL Editor** die Dateien aus `migrations/` in der Reihenfolge ihrer Nummern ausführen. Ist die Datenbank schon eingerichtet, genügen die neuen Dateien (zuletzt `20261206_11_planung_fuehrend.sql`; davor `20261205_08_budget_buchungen.sql`). Mit der Supabase-CLI legst du sie stattdessen in `supabase/migrations/` und führst `supabase db push` aus.
 3. Unter *Project Settings → Data API → Exposed schemas* das Schema `delta` ergänzen.
 4. Benutzer melden sich über Supabase Auth an. Die `id` in `delta.benutzer` muss der ID in `auth.users` entsprechen. `delta.ich()` liest sie aus dem Anmelde-Token.
 5. Die Oberfläche nutzt nur den öffentlichen Schlüssel („anon/publishable“). Der Service-Schlüssel umgeht alle Zeilenrechte und gehört nie in den Browser.

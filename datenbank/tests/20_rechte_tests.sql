@@ -59,7 +59,7 @@ select test.ok('Geschäftsführung sieht alle 4 Budgets', (select count(*) from 
 select test.ok('Geschäftsführung sieht Einzelbuchungen', (select count(*) from buchungen) = 4);
 select test.ok('Geschäftsführung sieht keinen fremden Mandanten', (select count(*) from salden where mandant_id = '00000000-0000-0000-0000-0000000000a2') = 0);
 select test.ok('Geschäftsführung darf Daten nur lesen (Abweichung im Mandanten)', test.scheitert($q$insert into salden values ('00000000-0000-0000-0000-0000000000a1','4400','2026-11-01',-1,null)$q$));
-with u as (update planwerte set wert = 1 where plan_id = '00000000-0000-0000-0000-0000000000f1' returning 1) select test.ok('Freigegebener Plan ist gesperrt (0 Zeilen geändert)', (select count(*) from u) = 0);
+with u as (update planwerte set wert = 1 where plan_id = '00000000-0000-0000-0000-0000000000f1' and kost1 = '' and kost2 = '' returning 1) select test.ok('Freigegebener Plan ist gesperrt (0 Zeilen ohne KOST geändert)', (select count(*) from u) = 0);
 with u as (update planwerte set wert = 1130000 where plan_id = '00000000-0000-0000-0000-0000000000f2' returning 1) select test.ok('Entwurf lässt sich ändern', (select count(*) from u) = 1);
 select test.ok('Geschäftsführung kann Zugriffe nur lesen', test.scheitert($q$insert into zugriffe values ('00000000-0000-0000-0000-000000000005','00000000-0000-0000-0000-0000000000a1','liquiditaet',2)$q$));
 insert into kommentare (mandant_id, kennzahl, datenstand, text) values ('00000000-0000-0000-0000-0000000000a1', 'ebitda', '2026-10-01', 'Einmalauftrag Nordic Crane');
