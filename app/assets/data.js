@@ -199,9 +199,18 @@
     const lagK = (i) => (P.kunde || 0) * (i > iEnde ? 1 : rampe(i)), lagL = (i) => (P.lief || 0) * (i > iEnde ? 1 : rampe(i));
     // Teilpläne aus Delta (Investitionen, Anlagenverkäufe, Darlehensauszahlungen, Tilgung) für Plan und Prognose; das Ist bleibt aus den Kontoumsätzen
     const LU = (opt && opt.liq) || {};
+    // Bestände der Musterdaten (Ist bis zum letzten SuSa-Monat, danach fortgeschrieben), solange kein Teilplan Working Capital führt
+    const fordBasis = (i, art) => { const rev = (j) => R(Math.max(0, j), art); return (rev(i) * 1.13 * 0.6 + rev(i - 1) * 1.13 * (0.75 + 0.45 * lagK(i)) + rev(i - 2) * 1.13 * (0.12 + 0.55 * lagK(i))) * ST.fordF; };
+    const vorrBasis = (i) => (ST.vorr + ST.vorrAmp * Math.sin(i / 2) + (i > idx('2026-03') && i <= iEnde ? ST.vorrPlus : 0)) * md.faktor;
+    const vllBasis = (i, art) => (M(i, art) * 1.19 * (0.55 + 0.3 * lagL(i)) + M(Math.max(0, i - 1), art) * 1.19 * (0.25 + 0.75 * lagL(i))) * ST.vllF;
+    const wcBasis = (i) => { const art = i <= iEnde ? 'ist' : 'fc'; return { ford: fordBasis(i, art), vorr: vorrBasis(i), vll: vllBasis(i, art) }; };
+    // Teilplan Working Capital aus Delta: app.js rechnet aus den Laufzeiten Bestände und Zahlungen (Plan und Prognose nach dem letzten Ist)
+    const WCR = opt && opt.wc ? opt.wc({ konten, iEnde, basis: wcBasis }) : null;
+    const wcWert = (id, i, art) => { const x = WCR && art !== 'ist' ? (art === 'plan' ? WCR.plan : WCR.fc)[i] : null; const v = x ? x[id] : null; return v != null && isFinite(v) ? v : null; };
     function flussBasis(id, i, art) {
       const mo = MONATE[i];
       if (art !== 'ist' && LU[id] && LU[id][i] != null) return LU[id][i];
+      if (id === 'kunden' || id === 'lieferanten') { const w = wcWert(id === 'kunden' ? 'kunden' : 'lief', i, art); if (w != null) return w; }
       const v = (j) => (j >= 0 ? R(j, art) : R(i, art));
       switch (id) {
         case 'kunden': { const k = lagK(i); return (ZK[0] * (art === 'ist' && i > iEnde ? R(i, 'fc') : R(i, art)) + (ZK[1] - 0.22 * k) * v(i - 1) + (ZK[2] - 0.08 * k) * v(i - 2) + (ZK[3] + 0.3 * k) * v(i - 3)) * ST.ustK; }
@@ -307,17 +316,18 @@
     ];
 
     // ---------- Bilanz (Monatsende) ----------
-    // Nach dem letzten Ist: Anlagevermögen = Vormonat + Investitionen − Abschreibung (Plan), Bankverbindlichkeiten = Vormonat + Auszahlungen − Tilgung
+    // Nach dem letzten Ist: Anlagevermögen = Vormonat + Investitionen − Abschreibung (Plan), Bankverbindlichkeiten = Vormonat + Auszahlungen − Tilgung;
+    // Forderungen, Vorräte und Verbindlichkeiten aus Lieferungen und Leistungen aus dem Teilplan Working Capital der Grundlage
     const fluss = (id, i) => flussBasis(id, i, i <= bEnde ? 'ist' : 'fc');
     let anlVor = 0, bankVor = 0;
     const bilanz = MONATE.map((mo, i) => {
       const art = i <= iEnde ? 'ist' : 'fc';
-      const rev = (j) => R(Math.max(0, j), art);
       const anlage = i <= iEnde ? ST.anlage * md.faktor - (i - idx('2026-01')) * ST.afaMon * md.faktor + (i >= idx('2027-03') ? ST.invest * md.faktor : 0)
         : anlVor + fluss('invest', i) - zeileWert('afa', i, 'fc');
       anlVor = anlage;
-      const vorr = (ST.vorr + ST.vorrAmp * Math.sin(i / 2) + (i > idx('2026-03') && i <= iEnde ? ST.vorrPlus : 0)) * md.faktor;
-      const ford = (rev(i) * 1.13 * 0.6 + rev(i - 1) * 1.13 * (0.75 + 0.45 * lagK(i)) + rev(i - 2) * 1.13 * (0.12 + 0.55 * lagK(i))) * ST.fordF;
+      const wc = (k, b) => { const v = i > iEnde ? wcWert(k, i, 'fc') : null; return v != null ? v : b(); };
+      const vorr = wc('vorr', () => vorrBasis(i));
+      const ford = wc('ford', () => fordBasis(i, art));
       const liquide = Math.max(0, liq.haupt.ende[i]);
       const sonstVG = ST.sonstVG * md.faktor;
       const aktiva = anlage + vorr + ford + liquide + sonstVG;
@@ -331,13 +341,13 @@
         : bankVor + fluss('kredit_ein', i) - fluss('tilgung', i);
       bankVor = bankv;
       const kk = Math.max(0, -liq.haupt.ende[i]);
-      const vll = (M(i, art) * 1.19 * (0.55 + 0.3 * lagL(i)) + M(Math.max(0, i - 1), art) * 1.19 * (0.25 + 0.75 * lagL(i))) * ST.vllF;
+      const vll = wc('vll', () => vllBasis(i, art));
       const sonstV = aktiva - ek - rst - bankv - kk - vll;
       return { anlage, vorr, ford, liquide, sonstVG, aktiva, ek, erg, rst, bankv, kk, vll, sonstV, passiva: aktiva };
     });
 
     const betrieb = baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde);
-    return { md, konten, zeileWert, liq, bank, transaktionen, erwartet, wiederholungen, bankkonten, bilanz, iEnde, bEnde, betrieb, paket: PK, struktur: ST };
+    return { md, konten, zeileWert, liq, bank, transaktionen, erwartet, wiederholungen, bankkonten, bilanz, iEnde, bEnde, betrieb, paket: PK, struktur: ST, wc: WCR };
   }
 
   // ---------- Betriebsdaten: Datenreihen des Pakets und Branchenkennzahlen als Formeln ----------

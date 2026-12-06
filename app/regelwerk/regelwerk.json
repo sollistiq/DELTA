@@ -1,6 +1,6 @@
 {
  "stand": "06.12.2026",
- "fassung": "7f21b529",
+ "fassung": "f9573a52",
  "aenderungen": [
   [
    "05.12.2026",
@@ -29,6 +29,10 @@
   [
    "06.12.2026",
    "Teilpläne Investitionen und Finanzierung führen (Variante a): Abschreibung, Investitionsbudgets und Zinsen kommen aus den Teilplänen, sind im Ergebnisplan gesperrt, Abweichung nur über „Anpassung“ mit Grund (PL-TEIL). Liquidität und Bilanz folgen (PL-TEIL-LIQ). Formeln F-PL-AFA, F-PL-ZINS, F-PL-TILG, F-PL-BIL; Annahmen A-16 bis A-18."
+  ],
+  [
+   "06.12.2026",
+   "Teilplan Working Capital führt (Variante a): Laufzeiten je Monat führen Forderungen, Vorräte und Verbindlichkeiten aus Lieferungen und Leistungen; Einzahlungen von Kunden und Auszahlungen an Lieferanten in der Liquidität (Plan und Prognose) und die Bilanz nach dem letzten Ist folgen (PL-TEIL-WC). Formeln F-PL-WC-BESTAND, F-PL-WC-KUNDEN, F-PL-WC-EINKAUF, F-PL-WC-LIEF; Annahme A-19. Frühwarnung: Text der Laufzeit auf 91,25 Tage berichtigt."
   ]
  ],
  "regeln": [
@@ -833,7 +837,7 @@
    "bereich": "Planung",
    "titel": "Start eines neuen Plans",
    "bedingung": "Neuer Plan aus Hochrechnung bzw. Ist, als Kopie, aus der Excel-Vorlage oder leer.",
-   "ergebnis": "Hochrechnung: je Konto und Monat das Ist, sonst die Grundlage des Basisjahres, wahlweise Erlöse und Kosten um x % verändert; KOST-Zeilen aus der Grundlage mit der Veränderung der Kosten. Kopie: Monate 1:1. Excel-Vorlage: Delta addiert alle Zeilen eines Kontos, BWA-Zeilen verteilt es anteilig wie in der Grundlage, sonst gleichmäßig; unbekannte Konten und Zeilen nennt es. Die Blätter Investitionen und Finanzierungen werden Zugänge bzw. Darlehen; Abschreibung und Zinsen aus dem Blatt Planung werden Bestand bzw. sonstige Zinsen der Teilpläne. Leer: alle Konten 0. Teilpläne: gleiches Jahr wie die Grundlage übernommen, späteres Jahr mit Bestand (Abschreibung des Dezembers) und Restschuld der Darlehen fortgeschrieben.",
+   "ergebnis": "Hochrechnung: je Konto und Monat das Ist, sonst die Grundlage des Basisjahres, wahlweise Erlöse und Kosten um x % verändert; KOST-Zeilen aus der Grundlage mit der Veränderung der Kosten. Kopie: Monate 1:1. Excel-Vorlage: Delta addiert alle Zeilen eines Kontos, BWA-Zeilen verteilt es anteilig wie in der Grundlage, sonst gleichmäßig; unbekannte Konten und Zeilen nennt es. Die Blätter Investitionen und Finanzierungen werden Zugänge bzw. Darlehen; Abschreibung und Zinsen aus dem Blatt Planung werden Bestand bzw. sonstige Zinsen der Teilpläne. Leer: alle Konten 0. Teilpläne: gleiches Jahr wie die Grundlage übernommen, späteres Jahr mit Bestand (Abschreibung des Dezembers) und Restschuld der Darlehen fortgeschrieben. Working Capital: Laufzeiten aus der Grundlage des Jahres bzw. des Vorjahres je Kalendermonat, bei einer Kopie aus dem kopierten Plan, sonst Startwerte (A-19).",
    "gilt": "alle Pakete",
    "einstellbar": "nein",
    "datenbank": "",
@@ -879,6 +883,29 @@
     "app:teilLiq",
     "app:planUeber",
     "db:plan_teilplan_liquiditaet"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PL-TEIL-WC",
+   "bereich": "Planung",
+   "titel": "Teilplan Working Capital führt Bestände und Zahlungen",
+   "bedingung": "Plan mit Laufzeiten je Monat (Debitorenlaufzeit, Lagerdauer, Kreditorenlaufzeit in Tagen).",
+   "ergebnis": "Forderungen, Vorräte und Verbindlichkeiten aus Lieferungen und Leistungen am Monatsende rechnet Delta aus den Laufzeiten, mit derselben Definition wie die Frühwarnung (F-PL-WC-BESTAND). Einzahlungen von Kunden und Auszahlungen an Lieferanten folgen aus Umsatz bzw. Einkauf und der Veränderung der Bestände. Die Grundlage eines Jahres steuert damit die Liquiditätsplanung (Plan und Prognose nach dem letzten Ist; das Ist bleibt aus den Kontoumsätzen) und die Bilanz nach dem letzten SuSa-Monat. Im Ergebnisplan sperrt der Teilplan keine Zeile; Umsatz und Material bleiben Eingaben. Anfangsbestand ist der Bestand laut Bilanz (Ist bzw. Prognose) am Ende des Vorjahres. Fehlt eine Laufzeit oder der Umsatzsteuersatz eines Kontos mit Wert, rechnet Delta den betroffenen Wert nicht, nennt die Lücke, und Liquidität und Bilanz rechnen diesen Monat ohne den Teilplan. Jede Änderung einer Laufzeit steht im Verlauf (alt → neu, wer, wann); ein freigegebener Plan bleibt gesperrt.",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Plan und Monat",
+   "datenbank": "plan_laufzeiten, teilplan_verlauf; Bestandskonten über konten.working_capital; Rechnung plan_working_capital",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Planung",
+    "app:wcLauf",
+    "app:wcRechnen",
+    "app:wcFuerPlan",
+    "app:planUeber",
+    "db:plan_working_capital",
+    "db:plan_wc_monat",
+    "db:plan_laufzeiten",
+    "db:teilplan_pruefen"
    ],
    "auto": false
   },
@@ -1769,10 +1796,61 @@
    "id": "F-PL-BIL",
    "bereich": "Planung",
    "name": "Bilanz nach dem letzten Ist",
-   "formel": "Anlagevermögen = Vormonat + Investitionen − Abschreibung laut Plan; Bankverbindlichkeiten = Vormonat + Darlehensauszahlungen − Tilgung",
+   "formel": "Anlagevermögen = Vormonat + Investitionen − Abschreibung laut Plan; Bankverbindlichkeiten = Vormonat + Darlehensauszahlungen − Tilgung; Forderungen, Vorräte und Verbindlichkeiten aus Lieferungen und Leistungen laut Teilplan Working Capital (F-PL-WC-BESTAND)",
    "einheit": "Währung",
    "quellen": [
-    "app:teilLiq"
+    "app:teilLiq",
+    "app:wcRechnen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-WC-BESTAND",
+   "bereich": "Planung",
+   "name": "Forderungen, Vorräte, Verbindlichkeiten am Monatsende",
+   "formel": "Forderungen = Umsatz brutto der letzten drei Monate × Debitorenlaufzeit / 91,25 · Vorräte = Materialaufwand netto der letzten drei Monate × Lagerdauer / 91,25 · Verbindlichkeiten = Materialaufwand brutto der letzten drei Monate × Kreditorenlaufzeit / 91,25; brutto je Konto mit dessen Umsatzsteuersatz, Monate vor dem Planjahr laut Ist bzw. Prognose; centgenau",
+   "einheit": "Währung",
+   "quellen": [
+    "app:wcLauf",
+    "app:wcBrutto",
+    "db:plan_working_capital",
+    "db:plan_wc_monat"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-WC-KUNDEN",
+   "bereich": "Planung",
+   "name": "Einzahlungen von Kunden",
+   "formel": "Umsatz brutto des Monats + Forderungen am Ende des Vormonats − Forderungen am Monatsende",
+   "einheit": "Währung",
+   "quellen": [
+    "app:wcLauf",
+    "db:plan_working_capital"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-WC-EINKAUF",
+   "bereich": "Planung",
+   "name": "Einkauf netto",
+   "formel": "Materialaufwand + Vorräte am Monatsende − Vorräte am Ende des Vormonats − Bestandsveränderungen (fertige und unfertige Erzeugnisse laut Ergebnisplan)",
+   "einheit": "Währung",
+   "quellen": [
+    "app:wcLauf",
+    "db:plan_working_capital"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PL-WC-LIEF",
+   "bereich": "Planung",
+   "name": "Auszahlungen an Lieferanten",
+   "formel": "Materialaufwand brutto + (Einkauf − Materialaufwand) × brutto/netto des Materialaufwands der drei Monate + Verbindlichkeiten am Ende des Vormonats − Verbindlichkeiten am Monatsende",
+   "einheit": "Währung",
+   "quellen": [
+    "app:wcLauf",
+    "db:plan_working_capital"
    ]
   },
   {
@@ -2052,6 +2130,17 @@
    "wirkt": "Abschreibung der Musterpläne",
    "quellen": [
     "app:teilEinrichten"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-19",
+   "wert": "letzter Ist-Monat",
+   "bedeutung": "Startwerte der Laufzeiten, wenn ein Plan sie nicht aus einer Grundlage übernimmt (Musterpläne, Pläne ohne Grundlage): je Monat die Laufzeit laut Ist; Monate nach dem letzten SuSa-Monat übernehmen dessen Laufzeit. Eine Nachkommastelle, je Monat änderbar.",
+   "wirkt": "Teilplan Working Capital, Liquidität und Bilanz der Musterpläne",
+   "quellen": [
+    "app:wcStart",
+    "app:wcFortschreiben"
    ]
   },
   {
@@ -3885,7 +3974,7 @@
   {
    "ref": "app:planAnlegen",
    "ort": "app/assets/app.js · planAnlegen",
-   "summe": "2f02a330ee22"
+   "summe": "334420c9cf0e"
   },
   {
    "ref": "app:planExport",
@@ -3895,7 +3984,7 @@
   {
    "ref": "app:planUeber",
    "ort": "app/assets/app.js · planUeber",
-   "summe": "988ee1d6a9ca"
+   "summe": "29fba746c688"
   },
   {
    "ref": "app:pnExcelLesen",
@@ -4033,6 +4122,36 @@
    "summe": "0e91340eebee"
   },
   {
+   "ref": "app:wcBrutto",
+   "ort": "app/assets/app.js · wcBrutto",
+   "summe": "0f8cb5f3a415"
+  },
+  {
+   "ref": "app:wcFortschreiben",
+   "ort": "app/assets/app.js · wcFortschreiben",
+   "summe": "a15bf354920b"
+  },
+  {
+   "ref": "app:wcFuerPlan",
+   "ort": "app/assets/app.js · wcFuerPlan",
+   "summe": "3d595d98eda1"
+  },
+  {
+   "ref": "app:wcLauf",
+   "ort": "app/assets/app.js · wcLauf",
+   "summe": "ccc9eb7b1708"
+  },
+  {
+   "ref": "app:wcRechnen",
+   "ort": "app/assets/app.js · wcRechnen",
+   "summe": "22304b82012f"
+  },
+  {
+   "ref": "app:wcStart",
+   "ort": "app/assets/app.js · wcStart",
+   "summe": "7c9d77aff685"
+  },
+  {
    "ref": "app:wirkung",
    "ort": "app/assets/app.js · wirkung",
    "summe": "c5c4f4111e5f"
@@ -4050,7 +4169,7 @@
   {
    "ref": "claude:Grundsatz Planung",
    "ort": "CLAUDE.md · Grundsatz Planung",
-   "summe": "c91674fde95f"
+   "summe": "17367f96e579"
   },
   {
    "ref": "claude:Grundsatz Risikomodul",
@@ -4138,6 +4257,11 @@
    "summe": "f64b6bf5bbd9"
   },
   {
+   "ref": "db:plan_laufzeiten",
+   "ort": "datenbank/migrations/20261206_13_teilplan_working_capital.sql · delta.plan_laufzeiten",
+   "summe": "e9b0ae779ceb"
+  },
+  {
    "ref": "db:plan_pruefen",
    "ort": "datenbank/migrations/20261206_11_planung_fuehrend.sql · delta.plan_pruefen",
    "summe": "39f3e546bc86"
@@ -4146,6 +4270,16 @@
    "ref": "db:plan_teilplan_liquiditaet",
    "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.plan_teilplan_liquiditaet",
    "summe": "c57827c04158"
+  },
+  {
+   "ref": "db:plan_wc_monat",
+   "ort": "datenbank/migrations/20261206_13_teilplan_working_capital.sql · delta.plan_wc_monat",
+   "summe": "f96c9fcc228e"
+  },
+  {
+   "ref": "db:plan_working_capital",
+   "ort": "datenbank/migrations/20261206_13_teilplan_working_capital.sql · delta.plan_working_capital",
+   "summe": "6fc2ebb7e9a4"
   },
   {
    "ref": "db:planwert_aenderbar",
@@ -4199,8 +4333,8 @@
   },
   {
    "ref": "db:teilplan_pruefen",
-   "ort": "datenbank/migrations/20261206_12_teilplaene_investitionen_finanzierung.sql · delta.teilplan_pruefen",
-   "summe": "c4c4f3e8f69d"
+   "ort": "datenbank/migrations/20261206_13_teilplan_working_capital.sql · delta.teilplan_pruefen",
+   "summe": "07bc938afc9d"
   },
   {
    "ref": "db:teilplan_uebernehmen",
