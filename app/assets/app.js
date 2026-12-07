@@ -18,7 +18,7 @@
   let musterNeu = false;
   (() => { try { const k = 'delta-muster-stand', alt = localStorage.getItem(k); if (alt === Z.IST_ENDE) return; localStorage.setItem(k, Z.IST_ENDE); if (!alt) return;
     const ids = D.MANDANTEN.filter((m) => m.muster).map((m) => m.id); musterNeu = true;
-    ['delta-plan-1', 'delta-mandanten-1', 'delta-obligo-1', 'delta-risiko-1', 'delta-budgets-2', 'delta-kommentare-2'].forEach((sk) => { const o = JSON.parse(localStorage.getItem(sk) || 'null'); if (!o) return; Object.keys(o).forEach((x) => { if (ids.includes(x.split(':')[0])) delete o[x]; }); localStorage.setItem(sk, JSON.stringify(o)); });
+    ['delta-plan-1', 'delta-mandanten-1', 'delta-obligo-1', 'delta-risiko-1', 'delta-budgets-2', 'delta-kommentare-2', 'delta-zeit-1'].forEach((sk) => { const o = JSON.parse(localStorage.getItem(sk) || 'null'); if (!o) return; Object.keys(o).forEach((x) => { if (ids.includes(x.split(':')[0])) delete o[x]; }); localStorage.setItem(sk, JSON.stringify(o)); });
   } catch (e) { /* ohne Speicher nichts zu tun */ } })();
   const S = {
     mandant: 'mm', szen: 'haupt', liqRange: 'std', liqOpen: { ein: 1, aus: 1 }, bwaMonat: D.IST_ENDE, bwaModus: 'einzel', v1: 'vm', v2: 'vj', bwaOpen: {},
@@ -104,7 +104,7 @@
   ];
   // ---------- Benutzer, Rollen, Rechte ----------
   const MODULE = [['liq', 'Liquidität'], ['ctrl', 'Controlling'], ['plan', 'Planung'], ['pers', 'Personal'], ['betr', 'Betrieb'], ['aus', 'Berichte und Dashboards'], ['daten', 'Daten und Import'], ['admin', 'Benutzer und Rollen'], ['risk', 'Risiko und Frühwarnung']];
-  const FLAGS = [['buch', 'Einzelbuchungen und Bankumsätze sehen'], ['gehalt', 'Gehälter einzelner Personen sehen'], ['frei', 'Berichte und Hinweise für Mandanten freigeben'], ['export', 'Exportieren (PDF, Excel, CSV)'], ['allebud', 'Alle Budgets sehen (sonst nur eigene)']];
+  const FLAGS = [['buch', 'Einzelbuchungen und Bankumsätze sehen'], ['gehalt', 'Gehälter und Zeitdaten einzelner Personen sehen'], ['frei', 'Berichte und Hinweise für Mandanten freigeben'], ['export', 'Exportieren (PDF, Excel, CSV)'], ['allebud', 'Alle Budgets sehen (sonst nur eigene)']];
   const ROUTE_MOD = { mandanten: '*', liquiditaet: 'liq', wochen: 'liq', budget: 'liq', transaktionen: 'liq', erwartet: 'liq', cockpit: 'ctrl', bwa: 'ctrl', prognose: 'ctrl', bilanz: 'ctrl', kennzahlen: 'ctrl', planung: 'plan', personal: 'pers', betrieb: 'betr', berichte: 'aus', dashboards: 'aus', daten: 'daten', benutzer: 'admin', zugriffe: 'admin', budgets: 'plan', obligo: 'plan', risiko: 'risk', finanzstatus: 'risk', vorschau: 'risk', risikoinventar: 'risk', banken: 'risk', befunde: 'risk', risikobericht: 'risk' };
   const STUFE = ['Kein Zugriff', 'Lesen', 'Bearbeiten'];
   // Funktionen = einzelne Ansichten. Rollen sind Vorlagen je Funktion; je Mandant und Benutzer sind Abweichungen möglich.
@@ -996,6 +996,8 @@
     // Teilplan Working Capital: Musterpläne aus den Musterdaten, andere Pläne aus der Grundlage ihres Jahres
     // Teilplan Personal: Musterpläne aus dem Branchenpaket; andere Pläne richtet der Planer im Reiter Personal ein
     PLS[k].plaene.filter((p) => !p.pers && p.quelle.art === 'muster' && !p.persAus).forEach((p) => { if (!persEinrichten(k, p, null)) p.persAus = 1; });
+    // Beschäftigungsarten (07.12.2026): Musterpläne eines früheren Stands bekommen die Arten der Rollen des Branchenpakets
+    PLS[k].plaene.filter((p) => p.pers && !p.pers.arten && p.quelle.art === 'muster').forEach((p) => persArtenMuster(k, p));
     // Teilplan Leistung und Mengen: Musterpläne aus den Leistungen des Branchenpakets; andere Pläne richtet der Planer im Reiter ein
     PLS[k].plaene.filter((p) => !p.leist && p.quelle.art === 'muster' && !p.leistAus).forEach((p) => { if (!leistEinrichten(k, p, null)) p.leistAus = 1; });
     PLS[k].plaene.filter((p) => !p.wc).sort((a, b) => (b.quelle.art === 'muster') - (a.quelle.art === 'muster')).forEach((p) => wcFortschreiben(k, p, p.quelle.art === 'muster' ? null : PLS[k].plaene.find((x) => x.grund && x.wc && x.jahr === p.jahr)));
@@ -1179,8 +1181,20 @@
   const PERS_LOHN = '6000', PERS_GEHALT = '6020', PERS_SV = '6110', PERS_BG = '6130', PERS_KONTEN = [PERS_LOHN, PERS_GEHALT, PERS_SV, PERS_BG];
   const PERS_SAETZE = [['nk', 'Arbeitgeber-Nebenkosten', 'Sozialversicherung, Umlagen und Berufsgenossenschaft, in % vom Brutto'],
     ['ansv', 'Sozialversicherung Arbeitnehmer', 'Arbeitnehmeranteil, in % vom Brutto'], ['lst', 'Lohnsteuer', 'einschließlich Solidaritätszuschlag und Kirchensteuer, in % vom Brutto']];
+  // Rollen der Musterdaten: [Bezeichnung, Köpfe, Ø-Gehalt, Lohn oder Gehalt, Beschäftigungsart, Wochenstunden je Kopf]
   const PERS_ROLLEN = [['Fertigung Schweißen', 22, 3550, 'Lohn'], ['Fertigung Stanzen und Biegen', 14, 3400, 'Lohn'], ['Versand und Logistik', 6, 3100, 'Lohn'], ['Instandhaltung', 4, 3900, 'Lohn'],
-    ['Arbeitsvorbereitung und QS', 7, 4600, 'Gehalt'], ['Vertrieb', 5, 5200, 'Gehalt'], ['Verwaltung und Buchhaltung', 5, 4300, 'Gehalt'], ['Geschäftsführung', 1, 11500, 'Gehalt']];
+    ['Auszubildende gewerblich', 3, 1150, 'Lohn', 'azubi'], ['Reinigung und Hausdienst', 3, 540, 'Lohn', 'mini', 9],
+    ['Arbeitsvorbereitung und QS', 7, 4600, 'Gehalt'], ['Vertrieb', 5, 5200, 'Gehalt'], ['Verwaltung und Buchhaltung', 5, 4300, 'Gehalt'], ['Empfang und Sekretariat', 3, 2300, 'Gehalt', 'tz', 25], ['Geschäftsführung', 1, 11500, 'Gehalt']];
+  // Beschäftigungsarten (07.12.2026): Vollzeit und Auszubildende ohne eigene Wochenstunden zählen mit den Vollzeit-Wochenstunden des Mandanten
+  const PERS_ARTEN = [['vz', 'Vollzeit'], ['tz', 'Teilzeit'], ['mini', 'Minijob (geringfügig)'], ['azubi', 'Auszubildende'], ['aush', 'Aushilfen und Werkstudenten']];
+  const PERS_ART_STD = ['tz', 'mini', 'aush'];   // Wochenstunden je Kopf sind Pflicht
+  const persArt = (s) => (PERS_ARTEN.some((a) => a[0] === s.art) ? s.art : 'vz');
+  const persArtName = (k) => (PERS_ARTEN.find((a) => a[0] === k) || PERS_ARTEN[0])[1];
+  // Vorgaben je Mandant mit Verlauf: Vollzeit-Wochenstunden (Grundlage der Vollzeitäquivalente) und Sollquoten der Zeiterfassung
+  const PERS_ZEIT = [['vzstd', 'Vollzeit-Wochenstunden', 'Wochenstunden einer Vollzeitstelle laut Tarif oder Arbeitsvertrag; Grundlage der Vollzeitäquivalente (FTE)'],
+    ['krank', 'Soll-Krankenquote', 'Krankheitsstunden in % der Sollstunden; Maßstab für die Zeiterfassung'], ['ueber', 'Soll-Überstundenquote', 'Überstunden in % der Sollstunden; Maßstab für die Zeiterfassung']];
+  const persStdTxt = (v) => (v == null || !isFinite(v) ? '–' : nf1.format(v).replace(/,0$/, '') + ' Std.');
+  const persVorgabeTxt = (k, v) => (k === 'vzstd' ? persStdTxt(v) : persSatzTxt(v));
   const persRollen = (m) => (D.paket(mandObj(m)) || {}).personal || PERS_ROLLEN;
   const persSatzTxt = (v) => (v == null ? '–' : nf1.format(v) + ' %');
   // Laut SuSa der letzten zwölf Ist-Monate: Nebenkosten (6110 + 6130) im Verhältnis zu Löhnen und Gehältern (6000 + 6020), Anteil der Berufsgenossenschaft
@@ -1196,12 +1210,16 @@
     if (mandObj(mid).muster) {
       const am = Z.vText('01.12.2026 09:00');
       if (k === 'nk') { const q = persSusa(mid); if (q.satz != null) seed = { satz: q.satz, grund: 'Vorschlag aus der SuSa ' + M[q.von].kurz + ' – ' + M[q.bis].kurz + ' übernommen (Einrichtung, Musterdaten)', wer: 'Patrick', am, alt: null }; }
-      else seed = { satz: k === 'ansv' ? 20 : 17, grund: 'aus den Lohnabrechnungen (Einrichtung, Musterdaten)', wer: 'Patrick', am, alt: null };
+      else if (k === 'ansv' || k === 'lst') seed = { satz: k === 'ansv' ? 20 : 17, grund: 'aus den Lohnabrechnungen (Einrichtung, Musterdaten)', wer: 'Patrick', am, alt: null };
+      else {
+        const pz = Object.assign({ vzstd: 40, krank: 5, ueber: 3 }, (D.paket(mandObj(mid)) || {}).personalZeit || {});
+        if (pz[k] != null) seed = { satz: pz[k], grund: k === 'vzstd' ? 'laut Arbeitsverträgen (Einrichtung, Musterdaten)' : 'Zielwert der Geschäftsführung (Einrichtung, Musterdaten)', wer: 'Patrick', am, alt: null };
+      }
     }
     return (seed ? [seed] : []).concat(eig);
   }
   function persSatz(k, m) { const v = persVerlauf(k, m); return v.length ? { satz: v[v.length - 1].satz, x: v[v.length - 1], verlauf: v } : { satz: null, verlauf: [] }; }
-  const persSaetzeAkt = (m) => ({ nk: persSatz('nk', m).satz, ansv: persSatz('ansv', m).satz, lst: persSatz('lst', m).satz, bg: persSusa(m).bgAnteil, am: jetzt() });
+  const persSaetzeAkt = (m) => ({ nk: persSatz('nk', m).satz, ansv: persSatz('ansv', m).satz, lst: persSatz('lst', m).satz, bg: persSusa(m).bgAnteil, vzstd: persSatz('vzstd', m).satz, am: jetzt() });
   // Monatswerte einer Stelle: Gehalt je Kopf (Ø-Gehalt, ab dem Tarifmonat erhöht), laufendes Brutto, Sonderzahlungen, Brutto
   function persStelleW(p, s) {
     const t = p.pers.tarif || {}, r = { k: [], g: [], lauf: [], sonder: [], sp: [], brutto: [] };
@@ -1252,14 +1270,39 @@
     }
   }
   const persNeuId = (p) => 's' + (1 + Math.max(0, ...p.pers.stellen.map((s) => +String(s.id).slice(1) || 0)));
+  // Vollzeitäquivalente (FTE) je Stelle und Monat = Köpfe × Wochenstunden je Kopf / Vollzeit-Wochenstunden, auf 0,01 gerundet;
+  // Summen sind Summen der gerundeten Werte. Vollzeit und Auszubildende ohne eigene Wochenstunden zählen voll.
+  // Vollzeit-Wochenstunden: Stand im Plan (freigegebene Pläne behalten ihn), bei Plänen eines früheren Stands aus den Stammdaten.
+  function persVz(p, m) {
+    const v = p.pers.saetze && p.pers.saetze.vzstd;
+    return v != null ? { v, plan: true } : { v: persSatz('vzstd', m || S.mandant).satz, plan: false };
+  }
+  const persWstd = (s, vz) => (persArt(s) !== 'vz' && s.wstd != null && s.wstd !== '' && +s.wstd > 0 ? +s.wstd : vz);
+  const r2 = (v) => Math.round(v * 100) / 100;
+  function persKz(p, m) {
+    const R = persWerte(p), vz = persVz(p, m).v, K = { vz, arten: {}, stellen: {}, koepfe: nullen(), fte: vz ? nullen() : null, fteOhne: vz ? nullen() : null, pk: R.brutto.map((v, j) => cent(v + R.nkSumme[j])), R };
+    PERS_ARTEN.forEach(([a]) => { K.arten[a] = { koepfe: nullen(), fte: vz ? nullen() : null, ids: [] }; });
+    p.pers.stellen.forEach((s) => {
+      const art = persArt(s), A = K.arten[art], w = persWstd(s, vz), x = K.stellen[s.id] = { art, wstd: w, fte: vz ? nullen() : null };
+      A.ids.push(s.id);
+      s.koepfe.forEach((k, j) => {
+        k = +k || 0; A.koepfe[j] = r2(A.koepfe[j] + k); K.koepfe[j] = r2(K.koepfe[j] + k);
+        if (!vz) return;
+        const f = r2(k * w / vz); x.fte[j] = f; A.fte[j] = r2(A.fte[j] + f); K.fte[j] = r2(K.fte[j] + f); if (art !== 'azubi') K.fteOhne[j] = r2(K.fteOhne[j] + f);
+      });
+    });
+    return K;
+  }
+  // Personalkosten je FTE: im Monat Kosten / FTE, im Jahr Kosten des Jahres / Ø-FTE (Summe der Zähler / Summe der Nenner × 12)
+  const persJeFte = (K, j) => { if (!K.fte) return null; if (j === 'jahr') { const f = sum(K.fte) / 12; return f > 0 ? cent(sum(K.pk) / f) : null; } return K.fte[j] > 0 ? cent(K.pk[j] / K.fte[j]) : null; };
   // Musterpläne: Stellen des Branchenpakets, Köpfe je Monat im Saisonverlauf der Musterdaten (eine Nachkommastelle),
   // Ø-Gehalt je Konto so bemessen, dass das Jahresbrutto dem Plan entspricht; im Folgejahr Tariferhöhung 3 % ab April
   function persMuster(m, p) {
     const md0 = mandObj(m), f = md0.faktor || 1, r = roh(m), SA = (r.paket && r.paket.saison) || D.SAISON, mittel = sum(SA) / 12;
     const tarif = p.jahr > BUDJAHR ? { p: 3, ab: 3 } : { p: 0, ab: 3 }, stellen = [];
-    persRollen(m).forEach(([bez, a, g, t], n) => {
+    persRollen(m).forEach(([bez, a, g, t, art, wstd], n) => {
       const konto = t === 'Lohn' && r.konten[PERS_LOHN] ? PERS_LOHN : PERS_GEHALT, kb = Math.max(1, Math.round(a * f));
-      stellen.push({ id: 's' + (n + 1), bez, konto, k1: '', gehalt: g, koepfe: SA.map((x) => Math.max(0.1, Math.round(kb * x / mittel * 10) / 10)), wg: { m: 10, p: 0 }, ug: { m: 5, p: 0 } });
+      stellen.push({ id: 's' + (n + 1), bez, konto, k1: '', art: art || 'vz', wstd: PERS_ART_STD.includes(art) ? wstd : null, gehalt: g, koepfe: SA.map((x) => Math.max(0.1, Math.round(kb * x / mittel * 10) / 10)), wg: { m: 10, p: 0 }, ug: { m: 5, p: 0 } });
     });
     p.pers = { stellen, tarif, saetze: {} };
     [PERS_LOHN, PERS_GEHALT].forEach((kt) => {
@@ -1268,20 +1311,28 @@
       const ist = sum(ss.map((s) => sum(persStelleW(p, s).brutto))), c = ist > 0 ? soll / ist : 1;
       ss.forEach((s) => { s.gehalt = Math.round(s.gehalt * c); });
     });
-    return { stellen, tarif };
+    return { stellen, tarif, arten: 1 };
+  }
+  // Musterpläne eines früheren Stands: Beschäftigungsart und Wochenstunden aus den Rollen des Branchenpakets, Vollzeit-Wochenstunden aus den Stammdaten
+  function persArtenMuster(m, p) {
+    const rollen = {}; persRollen(m).forEach(([bez, , , , art, wstd]) => { rollen[bez] = [art, wstd]; });
+    rollen['Aushilfen (Teilzeit)'] = ['aush', 15];
+    p.pers.stellen.forEach((s) => { const x = rollen[s.bez]; if (!s.art) { s.art = (x && x[0]) || 'vz'; s.wstd = x && PERS_ART_STD.includes(x[0]) ? x[1] : null; } });
+    if (p.pers.saetze && p.pers.saetze.vzstd == null && p.status !== 'frei') p.pers.saetze.vzstd = persSatz('vzstd', m).satz;
+    p.pers.arten = 1;
   }
   // Andere Pläne ohne Grundlage mit Teilplan: je Lohn- und Gehaltskonto (und KOST1) eine Stelle mit einem Kopf und dem Ø-Monatswert
   function persAusPlan(p) {
     const stellen = [];
     Object.values(p.z).filter((z) => [PERS_LOHN, PERS_GEHALT].includes(z.konto) && !z.anp && !z.k2 && sum(z.w)).forEach((z) => {
-      stellen.push({ id: 's' + (stellen.length + 1), bez: (z.konto === PERS_LOHN ? 'Löhne' : 'Gehälter') + (z.k1 ? ' KOST1 ' + z.k1 : '') + ' (aus dem Plan, Köpfe und Gehalt eintragen)', konto: z.konto, k1: z.k1 || '',
+      stellen.push({ id: 's' + (stellen.length + 1), bez: (z.konto === PERS_LOHN ? 'Löhne' : 'Gehälter') + (z.k1 ? ' KOST1 ' + z.k1 : '') + ' (aus dem Plan, Köpfe und Gehalt eintragen)', konto: z.konto, k1: z.k1 || '', art: 'vz', wstd: null,
         gehalt: cent(sum(z.w) / 12), koepfe: Array(12).fill(1), wg: { m: 10, p: 0 }, ug: { m: 5, p: 0 } });
     });
-    return { stellen, tarif: { p: 0, ab: 3 } };
+    return { stellen, tarif: { p: 0, ab: 3 }, arten: 1 };
   }
   // Aus der Grundlage: gleiches Jahr wie dort; Folgejahr mit den Köpfen und Gehältern des Dezembers (Tariferhöhung eingerechnet)
   function persAusGrundlage(g, y) {
-    const x = JSON.parse(JSON.stringify({ stellen: g.pers.stellen, tarif: g.pers.tarif }));
+    const x = JSON.parse(JSON.stringify({ stellen: g.pers.stellen, tarif: g.pers.tarif, arten: 1 }));
     if (g.jahr === y) return x;
     const t = x.tarif || {};
     x.stellen.forEach((s) => { const k = s.koepfe[11]; s.koepfe = Array(12).fill(k); if (+t.p && +t.ab <= 11) s.gehalt = cent(s.gehalt * (1 + t.p / 100)); });
@@ -1320,10 +1371,11 @@
     const ber = (name, w, e, id, ziel, fett) => '<tr' + (fett ? ' class="s"' : '') + '><td class="l">' + name + (ziel ? ' <span class="small">→ ' + ziel + '</span>' : '') + '</td>' + w.map((v, j) => '<td class="click" ' + persHkA(p, e, id, j) + ' title="Herkunft anzeigen">' + z0(v) + '</td>').join('') +
       '<td class="click" ' + persHkA(p, e, id, 'jahr') + ' title="Herkunft anzeigen"><b>' + z0(sum(w)) + '</b></td></tr>';
     const kopf = (tx, sub) => '<tr class="h"><td class="l" colspan="14"><b>' + tx + '</b>' + (sub ? ' <span class="small">· ' + sub + '</span>' : '') + '</td></tr>';
-    let h = kopf('Stellen', 'Köpfe je Monat (Vollzeit, eine Nachkommastelle), darunter das Brutto');
+    const K = persKz(p);
+    let h = kopf('Stellen', 'Köpfe je Monat (eine Nachkommastelle), darunter das Brutto; Vollzeitäquivalente unter „Kennzahlen“');
     p.pers.stellen.forEach((st) => {
-      const w = R.stellen[st.id], verd = persVerdeckt(st);
-      h += '<tr><td class="l"><button class="pname" ' + attr({ act: 'persst', s: st.id }) + ' title="Stelle bearbeiten">' + esc(st.bez) + '</button><div class="small">' + (st.konto === PERS_LOHN ? 'Löhne 6000' : 'Gehälter 6020') + (st.k1 ? ' · KOST1 ' + esc(st.k1) : '') + ' · Ø ' + (verd ? '•••' : eur(st.gehalt)) + ' je Kopf</div></td>' +
+      const w = R.stellen[st.id], verd = persVerdeckt(st), art = persArt(st);
+      h += '<tr><td class="l"><button class="pname" ' + attr({ act: 'persst', s: st.id }) + ' title="Stelle bearbeiten">' + esc(st.bez) + '</button><div class="small">' + persArtName(art) + (art !== 'vz' && st.wstd ? ', ' + persStdTxt(st.wstd) + ' je Woche' : '') + ' · ' + (st.konto === PERS_LOHN ? 'Löhne 6000' : 'Gehälter 6020') + (st.k1 ? ' · KOST1 ' + esc(st.k1) : '') + ' · Ø ' + (verd ? '•••' : eur(st.gehalt)) + ' je Kopf</div></td>' +
         mo.map((m, j) => { const mk = 'pers:' + st.id + ':' + j, man = !!p.meta[mk]; return '<td><input class="cell' + (man ? ' man' : '') + '" ' + attr({ pk: st.id, j }) + ' value="' + persK(st.koepfe[j]) + '" inputmode="decimal" aria-label="' + esc(st.bez + ' Köpfe ' + m.kurz) + '"' + (man ? ' title="' + esc(p.meta[mk].wer + ', ' + p.meta[mk].am + ' · vorher ' + p.meta[mk].von) + '"' : '') + dis + '></td>'; }).join('') +
         '<td class="small">Ø ' + persK(sum(st.koepfe) / 12) + '</td></tr>';
       h += '<tr class="pkost"><td class="l small" style="padding-left:24px">Brutto</td>' + w.brutto.map((v, j) => '<td class="click small" ' + persHkA(p, 'b', st.id, j) + ' title="Herkunft anzeigen">' + (verd ? '•••' : z0(v)) + '</td>').join('') +
@@ -1333,6 +1385,13 @@
     const kt = (nr) => mo.map((_, j) => sum(Object.values(R.gruppen).filter((g) => g.konto === nr).map((g) => g.brutto[j])));
     h += kopf('Personalkosten', 'führen die Zeilen des Ergebnisplans') + ber('Löhne', kt(PERS_LOHN), 'kt', PERS_LOHN, 'Konto 6000') + ber('Gehälter', kt(PERS_GEHALT), 'kt', PERS_GEHALT, 'Konto 6020') +
       ber('Sozialversicherung und Umlagen', R.sv, 'nk', 'sv', 'Konto 6110') + ber('Berufsgenossenschaft', R.bg, 'nk', 'bg', 'Konto 6130') + ber('Personalkosten gesamt', R.brutto.map((v, j) => cent(v + R.nkSumme[j])), 'pk', 'pk', 'Ergebnisplan', true);
+    // Kennzahlen: Köpfe und Vollzeitäquivalente; Jahreswert = Ø der zwölf Monate, Personalkosten je FTE = Kosten / Ø-FTE
+    const kzZ = (name, arr, e, fmt, jahr, sub) => '<tr class="pkz"><td class="l">' + name + (sub ? ' <span class="small">' + sub + '</span>' : '') + '</td>' + arr.map((v, j) => '<td class="click" ' + persHkA(p, e, 'kz', j) + ' title="Herkunft anzeigen">' + (v == null ? '–' : fmt(v)) + '</td>').join('') +
+      '<td class="click" ' + persHkA(p, e, 'kz', 'jahr') + ' title="Herkunft anzeigen"><b>' + (jahr == null ? '–' : typeof jahr === 'string' ? jahr : fmt(jahr)) + '</b></td></tr>';
+    h += kopf('Kennzahlen', 'Jahr: Ø der Monate; Personalkosten je FTE im Jahr = Personalkosten / Ø-FTE') + kzZ('Köpfe', K.koepfe, 'kk', persK, nf2.format(r2(sum(K.koepfe) / 12)));
+    if (K.fte) h += kzZ('Vollzeitäquivalente (FTE)', K.fte, 'fte', (v) => nf2.format(v), sum(K.fte) / 12, 'bei ' + persStdTxt(K.vz) + ' je Woche') + kzZ('FTE ohne Auszubildende', K.fteOhne, 'fteo', (v) => nf2.format(v), sum(K.fteOhne) / 12) +
+      kzZ('Personalkosten je FTE', K.pk.map((_, j) => persJeFte(K, j)), 'pkfte', z0, persJeFte(K, 'jahr'));
+    else h += '<tr><td class="l small" colspan="14"><span class="neg">Vollzeitäquivalente fehlen:</span> Für diesen Mandanten sind keine Vollzeit-Wochenstunden festgelegt. <a href="#/daten">In den Stammdaten festlegen</a></td></tr>';
     if (R.abzug) {
       const soz = persSozial(p, R);
       h += kopf('Zahlungen', 'Nettolöhne und Sozialversicherung im Monat, Lohnsteuer im Folgemonat') + ber('Nettolöhne', R.netto, 'liq', 'netto', 'Liquidität: Löhne und Gehälter') +
@@ -1342,6 +1401,7 @@
     const info = '<p class="small" style="margin:0 0 10px;line-height:1.5">Der Teilplan führt Löhne (6000), Gehälter (6020) und die Arbeitgeber-Nebenkosten (6110, 6130) im Ergebnisplan; dort sind diese Zeilen gesperrt, Abweichungen nur über „Anpassung“ mit Grund. Nettolöhne, Sozialversicherung und Lohnsteuer folgen in der Liquiditätsplanung, die Bilanz über Liquidität und Ergebnis. ' +
       (p.grund ? 'Plan „' + esc(p.titel) + '“ ist Grundlage ' + p.jahr + '.' : 'Dieser Plan wirkt auf Liquidität und Bilanz, sobald er Grundlage ist.') + (p.pers.quelle ? ' Eingerichtet ' + esc(p.pers.quelle) + '.' : '') + '</p>';
     const saetze = '<div class="pers-saetze small">Sätze in diesem Plan: Arbeitgeber-Nebenkosten ' + satzA('nk') + (sa.bg ? ' (davon Berufsgenossenschaft ' + p1(sa.bg * 100) + ' laut SuSa)' : '') + ' · Abzüge vom Brutto: Sozialversicherung Arbeitnehmer ' + satzA('ansv') + ', Lohnsteuer ' + satzA('lst') +
+      ' · Vollzeit <span class="click" ' + persHkA(p, 'satz', 'vzstd', 0) + ' title="Herkunft anzeigen">' + persStdTxt(persVz(p).v) + '</span> je Woche' +
       ' · <a href="#/daten">Stammdaten</a>' + (p.status === 'frei' ? ' · freigegebener Plan: Sätze vom ' + esc(String(sa.am || '').slice(0, 10)) : '') + '</div>';
     const tarif = '<div class="pers-tarif small">Tariferhöhung <input class="eingabe zahl" ' + attr({ ptarif: 'p' }) + ' value="' + nf1.format(+t.p || 0) + '" inputmode="decimal" style="width:64px" aria-label="Tariferhöhung in Prozent"' + dis + '> % ab ' +
       '<select class="sel" ' + attr({ ptarif: 'ab' }) + ' aria-label="Monat der Tariferhöhung"' + (ed ? '' : ' disabled') + '>' + mo.map((m, j) => '<option value="' + j + '"' + (+t.ab === j ? ' selected' : '') + '>' + MLANG_(i0 + j) + '</option>').join('') + '</select> für alle Stellen' +
@@ -1368,10 +1428,12 @@
     const jahrZeilen = (arr, ee, iid) => { const g = ganzMitRest(arr, sum(arr)); return { zeilen: arr.map((v, x) => ({ zellen: [M[i0 + x].lang, eur(g[x])], act: persHkA(p, ee, iid, x) })), summe: sum(arr), formel: '<b>Jahreswert</b> = Summe der zwölf Monate (Rundungsrest im Dezember)' }; };
     const teileZeilen = (teile, total) => { const g = ganzMitRest(teile.map((t) => t.v), total); return teile.map((t, n) => ({ zellen: [t.label, eur(g[n])], act: t.act })); };
     if (e === 'satz') {
-      const k = id, d = PERS_SAETZE.find((x) => x[0] === k), v = persVerlauf(k, S.mandant);
-      return hkP(d[1], d[2], { kopf: ['Festlegung', 'Satz'], fmt: persSatzTxt,
-        zeilen: v.map((x) => ({ zellen: [esc(x.am.slice(0, 10) + ' · ' + x.wer + (x.grund ? ' · ' + x.grund : '')) + (x.alt != null ? ' <span class="small">(vorher ' + persSatzTxt(x.alt) + ')</span>' : ''), persSatzTxt(x.satz)] })),
-        formel: '<b>Im Plan</b>: ' + persSatzTxt(sa[k]) + (p.status === 'frei' ? ', Stand der Freigabe (' + esc(String(sa.am || '').slice(0, 10)) + ')' : ', jeweils der aktuelle Satz aus den Stammdaten'),
+      const k = id, d = PERS_SAETZE.concat(PERS_ZEIT).find((x) => x[0] === k), v = persVerlauf(k, S.mandant), ft = (x) => persVorgabeTxt(k, x), vzP = k === 'vzstd' ? persVz(p) : null;
+      return hkP(d[1], d[2], { kopf: ['Festlegung', k === 'vzstd' ? 'Stunden' : 'Satz'], fmt: ft,
+        zeilen: v.map((x) => ({ zellen: [esc(x.am.slice(0, 10) + ' · ' + x.wer + (x.grund ? ' · ' + x.grund : '')) + (x.alt != null ? ' <span class="small">(vorher ' + ft(x.alt) + ')</span>' : ''), ft(x.satz)] })),
+        leer: 'Noch nicht festgelegt.',
+        formel: vzP ? '<b>Im Plan</b>: ' + ft(vzP.v) + (vzP.plan ? (p.status === 'frei' ? ', Stand der Freigabe (' + esc(String(sa.am || '').slice(0, 10)) + ')' : ', jeweils der aktuelle Wert aus den Stammdaten') : ', aktueller Wert aus den Stammdaten (der Plan stammt aus einem früheren Stand ohne eigenen Wert)')
+          : '<b>Im Plan</b>: ' + persSatzTxt(sa[k]) + (p.status === 'frei' ? ', Stand der Freigabe (' + esc(String(sa.am || '').slice(0, 10)) + ')' : ', jeweils der aktuelle Satz aus den Stammdaten'),
         nach: k === 'nk' ? '<p class="small">Verteilt auf 6110 (Sozialversicherung und Umlagen) und 6130 (Berufsgenossenschaft) im Verhältnis laut SuSa: Anteil BG ' + p1((sa.bg || 0) * 100) + '.</p>' : '', quelle: 'Stammdaten des Mandanten, mit Verlauf' });
     }
     if (e === 'b') {
@@ -1423,10 +1485,48 @@
       }
       return hkP(titel, mon, { formel, zeilen: teileZeilen(teile, arr[j]), summe: arr[j], quelle: quelle + (id === 'lst' ? '' : '; fließt in die Liquiditätsplanung, wenn der Plan Grundlage ist') });
     }
+    // Kennzahlen: Köpfe und Vollzeitäquivalente je Beschäftigungsart bis zur Stelle; Jahreswert = Ø der zwölf Monate
+    const K = persKz(p), f2 = (v) => nf2.format(v), vzA = '<span class="click" ' + persHkA(p, 'satz', 'vzstd', 0) + ' title="Herkunft anzeigen">' + persStdTxt(K.vz) + '</span>';
+    const schnitt = (arr, ee, iid, fmt) => ({ kopf: ['Monat', 'Wert'], fmt, zeilen: arr.map((v, x) => ({ zellen: [M[i0 + x].lang, fmt(v)], act: persHkA(p, ee, iid, x) }))
+      .concat([{ zellen: ['Summe der Monate', fmt(r2(sum(arr)))], cls: 's' }, { zellen: ['<b>Ø = Summe / 12</b>', '<b>' + nf2.format(r2(sum(arr) / 12)) + '</b>'], cls: 's' }]), quelle });
+    if (['fte', 'fteo', 'fa'].includes(e) && !K.fte) return hkP('Vollzeitäquivalente', mon, { formel: 'Für diesen Mandanten sind keine Vollzeit-Wochenstunden festgelegt; ohne sie rechnet Delta keine Vollzeitäquivalente.', zeilen: [], leer: 'Lücke: Vollzeit-Wochenstunden in den Stammdaten festlegen.' });
+    if (e === 'kk' || e === 'fte' || e === 'fteo') {
+      const fte = e !== 'kk', arr = e === 'kk' ? K.koepfe : e === 'fte' ? K.fte : K.fteOhne, fmt = fte ? f2 : persK;
+      const titel = e === 'kk' ? 'Köpfe' : e === 'fte' ? 'Vollzeitäquivalente (FTE)' : 'FTE ohne Auszubildende';
+      if (ganz) return hkP(titel + ' (Ø ' + p.jahr + ')', mon, schnitt(arr, e, id, fmt));
+      const arten = PERS_ARTEN.filter(([a]) => K.arten[a].ids.length && !(e === 'fteo' && a === 'azubi'));
+      return hkP(titel, mon, { kopf: ['Beschäftigungsart', fte ? 'FTE' : 'Köpfe'], fmt,
+        formel: fte ? '<b>Vollzeitäquivalente</b> = Summe je Stelle: Köpfe × Wochenstunden je Kopf / Vollzeit-Wochenstunden (' + vzA + '), auf 0,01 gerundet' + (e === 'fteo' ? '; ohne Auszubildende' : '') : '<b>Köpfe</b> = Summe der Köpfe aller Stellen',
+        zeilen: arten.map(([a, n]) => ({ zellen: [n, fmt((fte ? K.arten[a].fte : K.arten[a].koepfe)[j])], act: persHkA(p, fte ? 'fa' : 'ka', a, j) })), summe: arr[j], summeLabel: '= ' + titel, quelle });
+    }
+    if (e === 'ka' || e === 'fa') {
+      const fte = e === 'fa', A = K.arten[id]; if (!A) return;
+      const arr = fte ? A.fte : A.koepfe, fmt = fte ? f2 : persK, titel = persArtName(id) + ': ' + (fte ? 'Vollzeitäquivalente' : 'Köpfe');
+      if (ganz) return hkP(titel + ' (Ø ' + p.jahr + ')', mon, schnitt(arr, e, id, fmt));
+      const ss = p.pers.stellen.filter((st) => A.ids.includes(st.id));
+      return hkP(titel, mon, { kopf: fte ? ['Stelle', 'Köpfe × Stunden / Vollzeit', 'FTE'] : ['Stelle', 'Köpfe'], fmt,
+        formel: fte ? '<b>FTE je Stelle</b> = Köpfe × Wochenstunden je Kopf / ' + vzA + (['vz', 'azubi'].includes(id) ? '; ohne eigene Wochenstunden zählen ' + (id === 'vz' ? 'Vollzeitstellen' : 'Auszubildende') + ' voll' : '') : '<b>Köpfe</b> = Summe der Köpfe dieser Beschäftigungsart',
+        zeilen: ss.map((st) => ({ zellen: fte ? [esc(st.bez), persK(st.koepfe[j]) + ' × ' + persStdTxt(K.stellen[st.id].wstd) + ' / ' + persStdTxt(K.vz), f2(K.stellen[st.id].fte[j])] : [esc(st.bez), persK(st.koepfe[j])], act: p.id === aktPlan().id ? attr({ act: 'persst', s: st.id }) : '' })),
+        summe: arr[j], summeLabel: '= ' + persArtName(id), quelle: quelle + (p.id === aktPlan().id ? ' · Klick auf eine Stelle öffnet sie' : '') });
+    }
+    if (e === 'pkfte') {
+      if (!K.fte) return;
+      const v = persJeFte(K, ganz ? 'jahr' : j);
+      if (ganz) {
+        const fd = sum(K.fte) / 12;
+        return hkP('Personalkosten je FTE (' + p.jahr + ')', mon, { kopf: ['Bestandteil', 'Wert'], fmt: (x) => x, formel: '<b>Personalkosten je FTE</b> = Personalkosten des Jahres / Ø-FTE (Summe der Zähler / Summe der Nenner × 12)',
+          zeilen: [{ zellen: ['Personalkosten des Jahres', eur(sum(K.pk))], act: persHkA(p, 'pk', 'pk', 'jahr') }, { zellen: ['Ø-FTE', f2(fd)], act: persHkA(p, 'fte', 'kz', 'jahr') },
+            { zellen: ['<b>= Personalkosten je FTE</b>', '<b>' + (v == null ? '–' : eur(v)) + '</b>'], cls: 's' }], quelle });
+      }
+      return hkP('Personalkosten je FTE', mon, { kopf: ['Bestandteil', 'Wert'], fmt: (x) => x, formel: '<b>Personalkosten je FTE</b> = Personalkosten des Monats / FTE des Monats',
+        zeilen: [{ zellen: ['Personalkosten', eur(K.pk[j])], act: persHkA(p, 'pk', 'pk', j) }, { zellen: ['FTE', f2(K.fte[j])], act: persHkA(p, 'fte', 'kz', j) },
+          { zellen: ['<b>= Personalkosten je FTE</b>', '<b>' + (v == null ? '–' : eur(v)) + '</b>'], cls: 's' }], quelle });
+    }
   }
   // Stelle anlegen oder bearbeiten
   function persStelleDrawer(sid) {
-    const p = aktPlan(), ed = planDarf(p), st = p.pers.stellen.find((x) => x.id === sid), neu = !st, x = st || { bez: '', konto: PERS_GEHALT, k1: '', gehalt: 0, koepfe: Array(12).fill(1), wg: { m: 10, p: 0 }, ug: { m: 5, p: 0 } };
+    const p = aktPlan(), ed = planDarf(p), st = p.pers.stellen.find((x) => x.id === sid), neu = !st, x = st || { bez: '', konto: PERS_GEHALT, k1: '', art: 'vz', wstd: null, gehalt: 0, koepfe: Array(12).fill(1), wg: { m: 10, p: 0 }, ug: { m: 5, p: 0 } };
+    const art = persArt(x), vz = persVz(p);
     const verd = st && persVerdeckt(st), dis = ed ? '' : ' disabled', i0 = pI0(p.jahr);
     const monSel = (idn, v) => '<select class="sel" id="' + idn + '"' + dis + '>' + Array.from({ length: 12 }, (_, j) => '<option value="' + j + '"' + (+v === j ? ' selected' : '') + '>' + MLANG_(i0 + j) + '</option>').join('') + '</select>';
     const feld = (l, html) => '<label class="small" style="display:block;margin:10px 0 4px">' + l + '</label>' + html;
@@ -1434,6 +1534,9 @@
       feld('Bezeichnung', '<input class="eingabe" id="ps-bez" value="' + esc(x.bez) + '" style="width:100%"' + dis + '>') +
       feld('Konto', '<select class="sel" id="ps-konto"' + dis + '><option value="' + PERS_LOHN + '"' + (x.konto === PERS_LOHN ? ' selected' : '') + '>6000 Löhne</option><option value="' + PERS_GEHALT + '"' + (x.konto === PERS_GEHALT ? ' selected' : '') + '>6020 Gehälter</option></select>') +
       feld('KOST1 (Kostenstelle, optional)', '<input class="eingabe" id="ps-k1" value="' + esc(x.k1 || '') + '" style="width:120px"' + dis + '>') +
+      feld('Beschäftigungsart', '<select class="sel" id="ps-art"' + dis + '>' + PERS_ARTEN.map(([k, n]) => '<option value="' + k + '"' + (art === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>') +
+      feld('Wochenstunden je Kopf (Pflicht bei Teilzeit, Minijob, Aushilfen; leer = Vollzeit ' + persStdTxt(vz.v) + ')', '<input class="eingabe zahl" id="ps-wstd" value="' + (art !== 'vz' && x.wstd ? nf1.format(x.wstd).replace(/,0$/, '') : '') + '" inputmode="decimal" style="width:90px"' + dis + '>' +
+        '<div class="small" style="margin-top:4px">Vollzeitäquivalente = Köpfe × Wochenstunden / Vollzeit-Wochenstunden. Bei Vollzeit zählen immer die Vollzeit-Wochenstunden; das Ø-Gehalt bleibt je Kopf.</div>') +
       (verd ? '<p class="small" style="margin-top:10px">Weniger als drei Köpfe: Ø-Gehalt nur mit Recht „Gehälter“.</p>' : feld('Ø-Gehalt je Kopf und Monat (brutto, vor Tariferhöhung)', '<input class="eingabe zahl" id="ps-gehalt" value="' + (x.gehalt ? nf2.format(x.gehalt) : '') + '" inputmode="decimal" style="width:140px"' + dis + '>')) +
       feld('Köpfe für alle Monate setzen (leer lassen = Monatswerte behalten)', '<input class="eingabe zahl" id="ps-koepfe" value="' + (neu ? '1' : '') + '" inputmode="decimal" style="width:90px"' + dis + '>') +
       feld('Weihnachtsgeld in % eines Monatsgehalts', '<input class="eingabe zahl" id="ps-wg" value="' + nf1.format(+x.wg.p || 0) + '" inputmode="decimal" style="width:80px"' + dis + '> im ' + monSel('ps-wgm', x.wg.m)) +
@@ -1466,10 +1569,284 @@
       (fehlt.length ? '<div class="hint"><strong>Nicht festgelegt: ' + fehlt.map((f) => f[1]).join(', ') + '.</strong> ' + (fehlt.some((f) => f[0] === 'nk') ? 'Ohne Nebenkostensatz rechnet Delta keinen Teilplan Personal.' : 'Ohne Abzüge folgt die Liquidität dem Teilplan Personal nicht.') + '</div>' : '') +
       '<div class="tbox"><table class="t"><thead><tr><th class="l">Satz</th><th>Wert</th><th class="l">Herkunft und Verlauf</th>' + (darf ? '<th class="l">Ändern</th>' : '') + '</tr></thead><tbody>' + PERS_SAETZE.map(zeile).join('') + '</tbody></table></div></div>';
   }
+  // Stammdaten: Vollzeit-Wochenstunden und Sollquoten der Zeiterfassung je Mandant, mit Verlauf
+  function persZeitKarte() {
+    const darf = permR('daten') === 2;
+    const zeile = ([k, n, b]) => {
+      const u = persSatz(k), x = u.x, ft = (v) => persVorgabeTxt(k, v), vl = u.verlauf.length > 1 ? '<div class="small">' + u.verlauf.map((y) => (y.alt == null ? '–' : ft(y.alt)) + ' → ' + ft(y.satz) + ' (' + y.am.slice(0, 10) + ', ' + esc(y.wer) + ')').join(' · ') + '</div>' : '';
+      return '<tr><td class="l" style="white-space:normal;min-width:200px"><b>' + n + '</b><div class="small">' + b + '</div></td><td>' + (u.satz == null ? '<b class="neg">fehlt</b>' : ft(u.satz)) + '</td><td class="l small" style="white-space:normal;min-width:220px">' + (x ? 'festgelegt ' + esc(x.am.slice(0, 10) + ' · ' + x.wer) + (x.grund ? ' · ' + esc(x.grund) : '') : 'fehlt') + vl + '</td>' +
+        (darf ? '<td class="l"><span class="ust-edit"><input class="eingabe zahl" ' + attr({ psatz: k }) + ' value="' + (u.satz == null ? '' : k === 'vzstd' ? nf2.format(u.satz).replace(/,00$/, '') : nf1.format(u.satz)) + '" inputmode="decimal" style="width:70px" aria-label="' + esc(n) + '"> ' + (k === 'vzstd' ? 'Std.' : '%') + ' <input class="eingabe" ' + attr({ psatzg: k }) + ' placeholder="Grund" style="width:120px"> <button class="btn gh" ' + attr({ act: 'persok', k }) + '>festlegen</button></span></td>' : '') + '</tr>';
+    };
+    const fehlt = PERS_ZEIT.filter(([k]) => persSatz(k).satz == null);
+    return '<div class="card"><div class="hd"><h2>Personal: Arbeitszeit und Sollquoten</h2><span class="small">für Vollzeitäquivalente und die Zeiterfassung</span></div><p class="small">Je Mandant festzulegen, mit Verlauf. Neue Vollzeit-Wochenstunden wirken auf alle Pläne im Entwurf; freigegebene Pläne behalten ihren Stand. Die Sollquoten sind der Maßstab für Krankheit und Überstunden aus der Zeiterfassung.</p>' +
+      (fehlt.length ? '<div class="hint"><strong>Nicht festgelegt: ' + fehlt.map((f) => f[1]).join(', ') + '.</strong> ' + (fehlt.some((f) => f[0] === 'vzstd') ? 'Ohne Vollzeit-Wochenstunden rechnet Delta keine Vollzeitäquivalente. ' : '') + (fehlt.some((f) => f[0] !== 'vzstd') ? 'Ohne Sollquote zeigt Delta die Ist-Quote ohne Vergleich.' : '') + '</div>' : '') +
+      '<div class="tbox"><table class="t"><thead><tr><th class="l">Vorgabe</th><th>Wert</th><th class="l">Herkunft und Verlauf</th>' + (darf ? '<th class="l">Ändern</th>' : '') + '</tr></thead><tbody>' + PERS_ZEIT.map(zeile).join('') + '</tbody></table></div></div>';
+  }
   function persSatzSetzen(k, v, grund) {
     const m = md(), u = persSatz(k); if (u.satz === v && !grund) return false;
     const e = MST[m.id] = MST[m.id] || {}; e.pers = e.pers || {}; (e.pers[k] = e.pers[k] || []).push({ satz: v, grund, wer: ich().name, am: jetzt(), alt: u.satz });
-    mstSpeichern(); protokoll(m.name + ': ' + PERS_SAETZE.find((x) => x[0] === k)[1] + ' ' + persSatzTxt(u.satz) + ' → ' + persSatzTxt(v)); persSaetzeNeu(m.id); delete cache[m.id]; return true;
+    mstSpeichern(); protokoll(m.name + ': ' + PERS_SAETZE.concat(PERS_ZEIT).find((x) => x[0] === k)[1] + ' ' + persVorgabeTxt(k, u.satz) + ' → ' + persVorgabeTxt(k, v)); if (k !== 'krank' && k !== 'ueber') persSaetzeNeu(m.id); delete cache[m.id]; return true;
+  }
+
+  // ---------- Personal: Kennzahlen und Zeiterfassung (Vorgabe 07.12.2026) ----------
+  // Zeiterfassung je Monat und Abteilung: Mitarbeitende, Sollstunden, Krankheit, Urlaub, Überstunden, Stundensaldo – als CSV oder Excel aus
+  // dem Zeiterfassungssystem (Importvorlage „Zeiterfassung“). Ein Import ersetzt die Monate, die er enthält. Quoten = Stunden / Sollstunden × 100,
+  // über mehrere Monate Summe der Zähler / Summe der Nenner. Stundensaldo = Stand am Monatsende. Abteilungen mit weniger als drei
+  // Mitarbeitenden zeigen Einzelwerte nur mit Recht „Gehälter“ (Daten einzelner Personen); in den Summen zählen sie mit.
+  // Mustermandanten: Musterdaten bis zum Vormonat, im Browser erzeugt; Importe überschreiben dort nur die importierten Monate.
+  let ZEF; try { ZEF = JSON.parse(localStorage.getItem('delta-zeit-1')) || {}; } catch (e) { ZEF = {}; }
+  const zefSpeichern = () => { try { localStorage.setItem('delta-zeit-1', JSON.stringify(ZEF)); } catch (e) { alertHint('Der Speicher des Browsers ist voll.'); } };
+  let ZEV = null;   // Vorschau eines Imports
+  const ZE_FELDER = [['ma', 'Mitarbeitende'], ['soll', 'Sollstunden'], ['krank', 'Krankheit'], ['urlaub', 'Urlaub'], ['ueber', 'Überstunden'], ['saldo', 'Stundensaldo']];
+  const ZE_QUOTEN = { kq: ['krank', 'Krankenquote', 'krank'], uq: ['urlaub', 'Urlaubsquote', null], oq: ['ueber', 'Überstundenquote', 'ueber'] };   // [Zähler, Name, Sollquote]
+  const zeName = (f) => (ZE_FELDER.find((x) => x[0] === f) || [f, f])[1];
+  const zeKlein = (a) => (+a.ma || 0) < 3;
+  const zeVerdeckt = (a) => !flag('gehalt') && zeKlein(a);
+  const zeStd = (v) => (v == null ? '–' : z0(v));
+  const zeFmt = (f, v) => (v == null ? '–' : f === 'ma' ? persK(v) : z0(v));
+  const zeQ = (v) => (v == null || !isFinite(v) ? '–' : nf1.format(v) + ' %');
+  const arbeitstage = (y, mo) => { let n = 0; const t = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(); for (let d = 1; d <= t; d++) { const w = new Date(Date.UTC(y, mo, d)).getUTCDay(); if (w > 0 && w < 6) n++; } return n; };
+  // Musterdaten: Abteilungen = Rollen des Branchenpakets ohne Geschäftsführung, Mitarbeitende im Saisonverlauf, Sollstunden aus Arbeitstagen
+  // (Montag bis Freitag) × Wochenstunden / 5; Krankheit, Urlaub und Überstunden mit typischem Jahresverlauf; Saldo = Vormonat + Überstunden − Ausgleich
+  const ZEM = {};
+  function zeMuster(m) {
+    if (ZEM[m]) return ZEM[m];
+    const md0 = mandObj(m), f = md0.faktor || 1, r = roh(m), SA = (r.paket && r.paket.saison) || D.SAISON, mittel = sum(SA) / 12;
+    const vz = Object.assign({ vzstd: 40 }, (D.paket(md0) || {}).personalZeit || {}).vzstd;
+    const rnd = ((x) => () => { x = (x * 9301 + 49297) % 233280; return x / 233280; })(md0.seed * 13 + 5);
+    const KR = [1.35, 1.3, 1.15, 0.95, 0.85, 0.8, 0.75, 0.75, 0.9, 1.05, 1.15, 1.25], UR = [0.06, 0.05, 0.08, 0.1, 0.1, 0.09, 0.2, 0.22, 0.11, 0.12, 0.06, 0.14];
+    const abt = persRollen(m).filter(([bez]) => !/geschäftsführung/i.test(bez)).map(([bez, a, , t, art, w]) => ({ name: bez, kb: Math.max(1, Math.round(a * f)), wstd: PERS_ART_STD.includes(art) && w ? w : vz, art: art || 'vz', prod: t === 'Lohn', saldo: 0 }));
+    const monate = {};
+    for (let i = 0; i <= iBank; i++) {
+      const mo = M[i].m, tage = arbeitstage(M[i].y, mo), sf = SA[mo] / mittel;
+      monate[M[i].key] = { quelle: { muster: true }, abt: abt.map((a) => {
+        const ma = Math.max(1, Math.round(a.kb * sf)), soll = Math.round(ma * a.wstd / 5 * tage), leicht = a.art === 'mini' || a.art === 'aush';
+        const kq = (a.art === 'azubi' ? 0.04 : leicht ? 0.03 : a.prod ? 0.062 : 0.038) * KR[mo] * (0.8 + rnd() * 0.4), uq = UR[mo] * (0.85 + rnd() * 0.3);
+        const oq = (a.art === 'azubi' ? 0.002 : leicht ? 0.004 : a.prod ? 0.032 : 0.015) * Math.max(0.4, sf) * (0.75 + rnd() * 0.5);
+        const krank = Math.round(soll * kq), urlaub = Math.round(soll * uq), ueber = Math.round(soll * oq);
+        if (!i) a.saldo = Math.round(ma * (a.prod ? 14 : 6));
+        a.saldo = Math.max(0, a.saldo + ueber - Math.round(ueber * (0.7 + rnd() * 0.35) * ([6, 7, 11].includes(mo) ? 1.3 : 1)));
+        return { name: a.name, ma, soll, krank, urlaub, ueber, saldo: a.saldo };
+      }) };
+    }
+    return (ZEM[m] = monate);
+  }
+  const zeDaten = (m) => { const k = m || S.mandant; return Object.assign({}, mandObj(k).muster ? zeMuster(k) : {}, (ZEF[k] && ZEF[k].monate) || {}); };
+  const zeIndex = (m) => Object.keys(zeDaten(m)).map((k) => D.idx(k)).filter((i) => i >= 0).sort((a, b) => a - b);
+  const zeLetzter = (m) => { const l = zeIndex(m); return l.length ? l[l.length - 1] : null; };
+  // Summen eines Monats über alle Abteilungen; ein Feld fehlt, wenn es eine Abteilung nicht geliefert hat
+  function zeMonat(m, i) {
+    const x = zeDaten(m)[M[i].key]; if (!x) return null;
+    const t = { i, quelle: x.quelle, abt: x.abt, klein: x.abt.filter(zeKlein).length };
+    ZE_FELDER.forEach(([f]) => { t[f] = x.abt.some((a) => a[f] == null) ? null : r2(sum(x.abt.map((a) => a[f]))); });
+    return t;
+  }
+  // Monate von–bis: Summen und Quoten (Summe der Zähler / Summe der Sollstunden), Saldo und Mitarbeitende im letzten Monat mit Daten
+  function zeSpanne(m, von, bis, abt) {
+    const ms = [];
+    for (let i = Math.max(0, von); i <= bis; i++) {
+      const t = zeMonat(m, i); if (!t) continue;
+      if (abt == null) { ms.push(t); continue; }
+      const a = t.abt.find((x) => x.name === abt); if (a) ms.push(Object.assign({ i, quelle: t.quelle, a }, a));
+    }
+    const S2 = (f) => (!ms.length || ms.some((t) => t[f] == null) ? null : r2(sum(ms.map((t) => t[f])))), soll = S2('soll');
+    const R = { ms, fehlen: bis - Math.max(0, von) + 1 - ms.length, soll, last: ms.length ? ms[ms.length - 1] : null };
+    ['krank', 'urlaub', 'ueber'].forEach((f) => { R[f] = S2(f); });
+    Object.entries(ZE_QUOTEN).forEach(([q, [f]]) => { R[q] = R[f] == null || !soll ? null : R[f] / soll * 100; });
+    R.saldo = R.last ? R.last.saldo : null; R.ma = R.last ? R.last.ma : null;
+    return R;
+  }
+  const zeHkA = (e, f, i, n, abt) => attr({ act: 'zehk', e, f, i, n: n || 1, abt: abt == null ? '' : abt });
+  const zeQuelle = (x) => (!x || !x.quelle ? '' : x.quelle.muster ? 'Musterdaten der Zeiterfassung (im Browser erzeugt)' : 'Import „' + esc(x.quelle.datei) + '“ am ' + esc(String(x.quelle.am).slice(0, 16)) + ' von ' + esc(x.quelle.wer));
+  const zeZeit = (i, n) => (n > 1 ? M[i - n + 1].kurz + ' – ' + M[i].kurz : M[i].lang);
+  // Herkunft: Summe eines Feldes (Abteilungen → Importzeile), Quote (Zähler / Sollstunden), Spanne (Monate), Sollquote (Verlauf)
+  function zeHk(e, f, i, n, abt) {
+    const m = S.mandant; i = +i; n = +n || 1;
+    if (e === 'soll') return persVorgabeHk(f);
+    const zeit = zeZeit(i, n), sp = zeSpanne(m, i - n + 1, i, abt || null), ab = abt ? esc(abt) + ': ' : '';
+    if (abt && sp.ms.some((t) => zeVerdeckt(t.a))) return hkDrawer(ab + (e === 'q' ? ZE_QUOTEN[f][1] : zeName(f)), zeit, { formel: 'Weniger als drei Mitarbeitende: Zeitdaten einzelner Personen sieht nur, wer das Recht „Gehälter“ hat.', zeilen: [], leer: 'Keine Berechtigung.' });
+    if (e === 'q') {
+      const [z, name, sk] = ZE_QUOTEN[f], soll = sk ? persSatz(sk).satz : null, q = sp[f];
+      if (n > 1) {
+        return hkDrawer(ab + name, zeit, { kopf: ['Monat', zeName(z), 'Sollstunden', 'Quote'], fmt: (x) => x, links: [],
+          formel: '<b>' + name + '</b> = Summe ' + zeName(z) + ' / Summe Sollstunden × 100 (Summe der Zähler / Summe der Nenner)',
+          zeilen: sp.ms.map((t) => ({ zellen: [M[t.i].lang, zeStd(t[z]), zeStd(t.soll), zeQ(t[z] == null || !t.soll ? null : t[z] / t.soll * 100)], act: zeHkA('q', f, t.i, 1, abt) }))
+            .concat([{ zellen: ['<b>Summe</b>', '<b>' + zeStd(sp[z]) + '</b>', '<b>' + zeStd(sp.soll) + '</b>', '<b>' + zeQ(q) + '</b>'], cls: 's' }]),
+          nach: (sp.fehlen ? '<p class="small neg">Für ' + sp.fehlen + ' Monat' + (sp.fehlen > 1 ? 'e' : '') + ' fehlen Daten; die Quote rechnet nur mit den vorhandenen Monaten.</p>' : '') + zeSollTxt(sk, q), quelle: 'Zeiterfassung, je Monat' });
+      }
+      return hkDrawer(ab + name, zeit, { kopf: ['Bestandteil', 'Stunden'], fmt: (x) => x, formel: '<b>' + name + '</b> = ' + zeName(z) + ' / Sollstunden × 100',
+        zeilen: [{ zellen: [zeName(z), zeStd(sp[z])], act: zeHkA('f', z, i, 1, abt) }, { zellen: ['Sollstunden', zeStd(sp.soll)], act: zeHkA('f', 'soll', i, 1, abt) }, { zellen: ['<b>= ' + name + '</b>', '<b>' + zeQ(q) + '</b>'], cls: 's' }],
+        nach: zeSollTxt(sk, q), quelle: zeQuelle(sp.last) });
+    }
+    // Feld eines Monats
+    const t = zeMonat(m, i); if (!t) return hkDrawer(zeName(f), zeit, { zeilen: [], leer: 'Für diesen Monat liegen keine Daten der Zeiterfassung vor.' });
+    if (abt) {
+      const a = t.abt.find((x) => x.name === abt); if (!a) return;
+      return hkDrawer(ab + zeName(f), zeit, { kopf: ['Bestandteil', 'Wert'], fmt: (x) => x, formel: f === 'saldo' ? '<b>Stundensaldo</b> = Stand der Arbeitszeitkonten der Abteilung am Monatsende' : '<b>' + zeName(f) + '</b> der Abteilung im Monat, wie geliefert',
+        zeilen: [{ zellen: [t.quelle.muster ? 'Musterdaten' : 'Zeile ' + (a.z || '–') + ' der Datei', zeFmt(f, a[f])] }], quelle: zeQuelle(t) + ' · unterste Ebene: Zeile der Zeiterfassung' });
+    }
+    if (t[f] == null) return hkDrawer(zeName(f), zeit, { formel: '<b>' + zeName(f) + '</b> = Summe der Abteilungen', zeilen: [], leer: 'Nicht geliefert: Mindestens eine Abteilung hat für diesen Monat keinen Wert für „' + zeName(f) + '“.' });
+    const offen = t.abt.filter((a) => !zeVerdeckt(a)), zu = t.abt.filter(zeVerdeckt);
+    const teile = offen.map((a) => ({ zellen: [esc(a.name), zeFmt(f, a[f])], act: zeHkA('f', f, i, 1, a.name) }))
+      .concat(zu.length ? [{ zellen: [zu.length + ' Abteilung' + (zu.length > 1 ? 'en' : '') + ' mit weniger als drei Mitarbeitenden <span class="small">(einzeln nur mit Recht „Gehälter“)</span>', zeFmt(f, r2(sum(zu.map((a) => a[f]))))] }] : []);
+    return hkDrawer(zeName(f), zeit, { kopf: ['Abteilung', f === 'ma' ? 'Mitarbeitende' : 'Stunden'], fmt: (v) => zeFmt(f, v), formel: '<b>' + zeName(f) + '</b> = Summe der Abteilungen' + (f === 'saldo' ? ' (Stand am Monatsende)' : ''),
+      zeilen: teile, summe: t[f], quelle: zeQuelle(t) });
+  }
+  const zeSollTxt = (sk, q) => { if (!sk) return ''; const s = persSatz(sk).satz; return '<p class="small">' + (s == null ? '<span class="neg">Keine Sollquote festgelegt.</span> <a href="#/daten">In den Stammdaten festlegen</a>' : 'Soll laut Stammdaten <span class="click" ' + zeHkA('soll', sk, 0) + '>' + persSatzTxt(s) + '</span>' + (q == null ? '' : ' · Abweichung ' + fpp(q - s))) + '</p>'; };
+  // Vorgabe des Mandanten mit Verlauf (Vollzeit-Wochenstunden, Sollquoten)
+  function persVorgabeHk(k) {
+    const d = PERS_SAETZE.concat(PERS_ZEIT).find((x) => x[0] === k); if (!d) return;
+    const ft = (x) => persVorgabeTxt(k, x), v = persVerlauf(k, S.mandant);
+    return hkDrawer(d[1], d[2], { kopf: ['Festlegung', k === 'vzstd' ? 'Stunden' : 'Satz'], fmt: ft, leer: 'Noch nicht festgelegt. <a href="#/daten">In den Stammdaten festlegen</a>',
+      zeilen: v.map((x) => ({ zellen: [esc(x.am.slice(0, 10) + ' · ' + x.wer + (x.grund ? ' · ' + x.grund : '')) + (x.alt != null ? ' <span class="small">(vorher ' + ft(x.alt) + ')</span>' : ''), ft(x.satz)] })),
+      formel: '<b>Gültig</b>: die jüngste Festlegung', quelle: 'Stammdaten des Mandanten, mit Verlauf' });
+  }
+
+  // Import: Kopfzeile in den ersten 20 Zeilen; Pflicht: Monat, Abteilung, Mitarbeitende, Sollstunden
+  const ZE_SPALTEN = { monat: ['monat', 'periode', 'abrechnungsmonat', 'zeitraum', 'monatjahr'], abt: ['abteilung', 'kostenstelle', 'bereich', 'team', 'organisationseinheit'],
+    ma: ['mitarbeitende', 'mitarbeiter', 'mitarbeiterinnen', 'koepfe', 'personen', 'anzahlmitarbeitende', 'beschaeftigte'], soll: ['sollstunden', 'sollzeit', 'soll', 'sollarbeitszeit'],
+    krank: ['krankheit', 'krankheitsstunden', 'krankstunden', 'krank', 'arbeitsunfaehigkeit'], urlaub: ['urlaub', 'urlaubsstunden'], ueber: ['ueberstunden', 'mehrarbeit', 'mehrstunden'],
+    saldo: ['stundensaldo', 'saldo', 'gleitzeitsaldo', 'zeitkonto', 'arbeitszeitkonto', 'stundenkonto'] };
+  function zeAusZeilen(zeilen, datei, blatt) {
+    let kopf = -1, map = {};
+    for (let i = 0; i < Math.min(zeilen.length, 20) && kopf < 0; i++) {
+      const n = (zeilen[i] || []).map((h) => normKopf(String(h == null ? '' : h).replace(/\(.*?\)/g, ''))), m2 = {};
+      Object.entries(ZE_SPALTEN).forEach(([feld, al]) => { for (const a of al) { const j = n.indexOf(a); if (j >= 0 && !Object.values(m2).includes(j)) { m2[feld] = j; break; } } });
+      if (m2.monat != null && m2.abt != null && m2.soll != null) { kopf = i; map = m2; }
+    }
+    if (kopf < 0) throw new Error('Keine Kopfzeile gefunden. Erwartet werden mindestens die Spalten „Monat“, „Abteilung“, „Mitarbeitende“ und „Sollstunden“.');
+    const fehler = [], hinweise = [], monate = {}, schon = {};
+    if (map.ma == null) fehler.push('Spalte „Mitarbeitende“ fehlt (Pflicht: Sie schützt Zeitdaten kleiner Abteilungen).');
+    ['krank', 'urlaub', 'ueber', 'saldo'].forEach((f) => { if (map[f] == null) hinweise.push('Spalte „' + zeName(f) + '“ fehlt: für die importierten Monate ohne Angabe.'); });
+    let n = 0;
+    for (let i = kopf + 1; i < zeilen.length; i++) {
+      const z = zeilen[i] || [], g = (f) => (map[f] != null ? z[map[f]] : ''), zn = 'Zeile ' + (i + 1) + ': ';
+      if (!z.some((x) => x !== '' && x != null)) continue;
+      const abt = String(g('abt') == null ? '' : g('abt')).trim();
+      if (/^beispiel/i.test(abt)) { hinweise.push(zn + 'Beispielzeile der Vorlage übersprungen.'); continue; }
+      const f = [], per = wertPeriode(g('monat')), ix = per ? D.idx(per) : -1;
+      if (!abt) f.push('Abteilung fehlt');
+      if (!per) f.push(g('monat') === '' || g('monat') == null ? 'Monat fehlt' : 'Monat „' + g('monat') + '“ nicht lesbar (z. B. 11.2026)');
+      else if (ix < 0 || ix > iBank) f.push('Monat ' + per.slice(5) + '.' + per.slice(0, 4) + ' liegt außerhalb von ' + M[0].kurz + ' bis ' + M[iBank].kurz + ' (bis zum Vormonat)');
+      const w = {}; ZE_FELDER.forEach(([k]) => { if (map[k] == null) { w[k] = null; return; } const roh2 = g(k); w[k] = roh2 === '' || roh2 == null ? (k === 'ma' || k === 'soll' ? undefined : 0) : wertZahl(roh2); });
+      ZE_FELDER.forEach(([k, name]) => {
+        if (map[k] == null) return;
+        if (w[k] === undefined) f.push(name + ' fehlt');
+        else if (w[k] === null) f.push(name + ' „' + g(k) + '“ ist keine Zahl');
+        else if (k !== 'saldo' && w[k] < 0) f.push(name + ' darf nicht negativ sein');
+      });
+      if (per && abt) { const key = per + '|' + abt.toLowerCase(); if (schon[key]) f.push('Abteilung „' + abt + '“ steht für ' + per.slice(5) + '.' + per.slice(0, 4) + ' doppelt (auch ' + schon[key] + ')'); else schon[key] = 'Zeile ' + (i + 1); }
+      if (f.length) { fehler.push(zn + f.join(', ') + '.'); continue; }
+      if (w.soll > 0 && (w.krank || 0) + (w.urlaub || 0) > w.soll) hinweise.push(zn + 'Krankheit und Urlaub zusammen mehr als die Sollstunden – bitte prüfen.');
+      if (w.ma > 0 && w.ma < 3) hinweise.push(zn + '„' + abt + '“ hat weniger als drei Mitarbeitende: Einzelwerte sieht nur, wer das Recht „Gehälter“ hat.');
+      (monate[per] = monate[per] || []).push(Object.assign({ name: abt, z: i + 1 }, Object.fromEntries(ZE_FELDER.map(([k]) => [k, w[k] == null ? null : r2(w[k])]))));
+      n++;
+    }
+    if (!n && !fehler.length) fehler.push('Die Datei enthält keine Zeile mit Daten.');
+    return { datei, blatt, kopf: kopf + 1, monate, zeilen: n, fehler, hinweise };
+  }
+  async function zeDateiLesen(file) {
+    try {
+      const buf = await file.arrayBuffer();
+      let r;
+      if (/\.xlsx$/i.test(file.name)) r = await xlsxZeilen(buf, /^zeiterfassung$/i);
+      else { let t = new TextDecoder('utf-8').decode(buf); if (t.includes('�')) t = new TextDecoder('windows-1252').decode(buf); r = csvZeilen(t); }
+      ZEV = zeAusZeilen(r.zeilen, file.name, r.blatt);
+    } catch (err) { ZEV = null; render(); alertHint('Import nicht möglich: ' + esc(err.message || String(err))); return; }
+    render();
+  }
+  function zeUebernehmen() {
+    const v = ZEV, m = md(); if (!v || v.fehler.length || permR('personal') !== 2) return;
+    const e = ZEF[m.id] = ZEF[m.id] || { monate: {}, importe: [] }, am = jetzt(), wer = ich().name, keys = Object.keys(v.monate).sort();
+    keys.forEach((k) => { e.monate[k] = { quelle: { datei: v.datei, am, wer }, abt: v.monate[k] }; });
+    (e.importe = e.importe || []).unshift({ datei: v.datei, am, wer, monate: keys, zeilen: v.zeilen });
+    zefSpeichern(); protokoll(m.name + ': Zeiterfassung importiert (' + v.datei + ', ' + keys.length + ' Monat' + (keys.length > 1 ? 'e' : '') + ', ' + v.zeilen + ' Zeilen)');
+    ZEV = null; S.zeMonat = keys[keys.length - 1]; render();
+  }
+
+  // Personal-Seite, Reiter Kennzahlen: Köpfe und FTE je Beschäftigungsart aus den Grundlagen; Zeiterfassung im Monatsverlauf gegen das Soll
+  function persKennzahlen() {
+    const m = S.mandant, lz = zeLetzter(m), jahre = [BUDJAHR, BUDJAHR + 1].map((y) => ({ y, g: grundPlan(y) })).filter((x) => x.g && x.g.pers);
+    const KZ = {}; jahre.forEach((x) => { KZ[x.y] = persKz(x.g); });
+    // Kacheln: letzter Monat der Zeiterfassung; Köpfe und FTE laut Plan im selben Monat
+    const kachel = (name, wert, sub, act, warn) => '<button class="kpi" ' + act + '><span style="font-size:11.5px;font-weight:500;color:var(--ink2)">' + name + '</span><span class="v' + (warn ? ' neg' : '') + '">' + wert + '</span><span class="small">' + sub + '</span></button>';
+    let kacheln = '';
+    if (lz != null) {
+      const t = zeSpanne(m, lz, lz), j12 = zeSpanne(m, lz - 11, lz), gP = grundPlan(M[lz].y), Kp = gP && gP.pers ? persKz(gP) : null, jP = lz - pI0(M[lz].y), sk = persSatz('krank').satz, so = persSatz('ueber').satz;
+      kacheln = '<div class="kpis" style="margin-bottom:14px">' +
+        kachel('Mitarbeitende ' + M[lz].kurz, zeFmt('ma', t.ma), Kp ? 'Plan ' + persK(Kp.koepfe[jP]) + ' Köpfe' + (Kp.fte ? ' · ' + nf2.format(Kp.fte[jP]) + ' FTE' : '') : 'kein Teilplan Personal ' + M[lz].y, zeHkA('f', 'ma', lz, 1)) +
+        kachel('Krankenquote ' + M[lz].kurz, zeQ(t.kq), 'Soll ' + (sk == null ? 'fehlt' : persSatzTxt(sk)) + ' · 12 Monate ' + zeQ(j12.kq), zeHkA('q', 'kq', lz, 1), sk != null && t.kq != null && t.kq > sk) +
+        kachel('Überstundenquote ' + M[lz].kurz, zeQ(t.oq), 'Soll ' + (so == null ? 'fehlt' : persSatzTxt(so)) + ' · 12 Monate ' + zeQ(j12.oq), zeHkA('q', 'oq', lz, 1), so != null && t.oq != null && t.oq > so) +
+        kachel('Stundensaldo ' + M[lz].kurz, zeStd(t.saldo) + ' Std.', 'Stand der Arbeitszeitkonten am Monatsende', zeHkA('f', 'saldo', lz, 1)) +
+        (Kp && Kp.fte ? kachel('Personalkosten je FTE ' + M[lz].y, eur(persJeFte(Kp, 'jahr')), 'Plan „' + esc(gP.titel) + '“, Kosten / Ø-FTE', persHkA(gP, 'pkfte', 'kz', 'jahr')) : '') + '</div>';
+    }
+    // Plan: Köpfe und FTE je Beschäftigungsart, Ø der Monate
+    const vzFehlt = jahre.some((x) => !KZ[x.y].fte);
+    // Ø je Beschäftigungsart auf 0,01, Rundungsrest auf die letzte Zeile: die Zeilen ergeben genau den Gesamtwert
+    const artenAn = PERS_ARTEN.map(([a]) => a).filter((a) => jahre.some((x) => KZ[x.y].arten[a].ids.length)), OE = {};
+    const mitRest2 = (vals, total) => { const r = vals.map(r2); if (r.length) r[r.length - 1] = r2(r2(total) - sum(r.slice(0, -1))); return r; };
+    jahre.forEach((x) => { const K = KZ[x.y]; OE[x.y] = { k: mitRest2(artenAn.map((a) => sum(K.arten[a].koepfe) / 12), sum(K.koepfe) / 12), f: K.fte ? mitRest2(artenAn.map((a) => sum(K.arten[a].fte) / 12), sum(K.fte) / 12) : null }; });
+    const plan = jahre.length ? '<div class="card"><div class="hd"><h2>Köpfe und Vollzeitäquivalente laut Plan</h2><span class="small">Ø der Monate aus den Grundlagen · Vollzeit-Wochenstunden ' +
+      jahre.map((x) => x.y + ': <span class="click" ' + persHkA(x.g, 'satz', 'vzstd', 0) + '>' + persStdTxt(KZ[x.y].vz) + '</span>').join(' · ') + '</span></div>' +
+      (vzFehlt ? '<div class="hint wn" style="margin-bottom:10px">Für diesen Mandanten sind keine Vollzeit-Wochenstunden festgelegt; ohne sie rechnet Delta keine Vollzeitäquivalente. <a href="#/daten">In den Stammdaten festlegen</a></div>' : '') +
+      '<div class="tbox"><table class="t"><thead><tr><th class="l">Beschäftigungsart</th>' + jahre.map((x) => '<th>Köpfe Ø ' + x.y + '</th><th>FTE Ø ' + x.y + '</th>').join('') + '</tr></thead><tbody>' +
+      PERS_ARTEN.filter(([a]) => artenAn.includes(a)).map(([a, n]) => '<tr><td class="l">' + n + '</td>' + jahre.map((x) => { const ix = artenAn.indexOf(a), R2 = OE[x.y]; return '<td class="click" ' + persHkA(x.g, 'ka', a, 'jahr') + '>' + nf2.format(R2.k[ix]) + '</td><td class="click" ' + persHkA(x.g, 'fa', a, 'jahr') + '>' + (R2.f ? nf2.format(R2.f[ix]) : '–') + '</td>'; }).join('') + '</tr>').join('') +
+      '<tr class="s"><td class="l">Gesamt</td>' + jahre.map((x) => { const K = KZ[x.y]; return '<td class="click" ' + persHkA(x.g, 'kk', 'kz', 'jahr') + '>' + nf2.format(r2(sum(K.koepfe) / 12)) + '</td><td class="click" ' + persHkA(x.g, 'fte', 'kz', 'jahr') + '>' + (K.fte ? nf2.format(r2(sum(K.fte) / 12)) : '–') + '</td>'; }).join('') + '</tr>' +
+      '<tr><td class="l">FTE ohne Auszubildende</td>' + jahre.map((x) => { const K = KZ[x.y]; return '<td></td><td class="click" ' + persHkA(x.g, 'fteo', 'kz', 'jahr') + '>' + (K.fte ? nf2.format(sum(K.fteOhne) / 12) : '–') + '</td>'; }).join('') + '</tr>' +
+      '<tr><td class="l">Personalkosten je FTE <span class="small">Kosten des Jahres / Ø-FTE</span></td>' + jahre.map((x) => { const K = KZ[x.y], v = persJeFte(K, 'jahr'); return '<td></td><td class="click" ' + persHkA(x.g, 'pkfte', 'kz', 'jahr') + '>' + (v == null ? '–' : z0(v)) + '</td>'; }).join('') + '</tr>' +
+      '</tbody></table></div><p class="small">Ø der Monate auf 0,01, Rundungsrest in der letzten Zeile. Klick auf einen Wert zeigt die Monate, die Beschäftigungsarten und die Stellen. Bearbeitet wird im Teilplan Personal der Planung.</p></div>'
+      : '<div class="card"><h2>Köpfe und Vollzeitäquivalente laut Plan</h2><p class="small">Keine Grundlage mit Teilplan Personal. Der Teilplan wird in der Planung eingerichtet.</p></div>';
+    // Zeiterfassung: zwölf Monate bis zum letzten Monat mit Daten
+    let verlauf;
+    if (lz == null) verlauf = '<div class="card"><h2>Zeiterfassung</h2><div class="hint">Für diesen Mandanten liegen noch keine Daten der Zeiterfassung vor. Import im Reiter „Zeiterfassung“.</div></div>';
+    else {
+      const von = Math.max(0, lz - 11), mo = []; for (let i = von; i <= lz; i++) mo.push(i);
+      const T = mo.map((i) => zeMonat(m, i)), zelle = (t, i, inh, act) => '<td' + (t ? ' class="click" ' + act : '') + '>' + (t ? inh : '–') + '</td>';
+      const zf = (f, name) => '<tr><td class="l">' + name + '</td>' + T.map((t, n) => zelle(t, mo[n], t ? zeFmt(f, t[f]) : '', zeHkA('f', f, mo[n], 1))).join('') + '<td></td></tr>';
+      const zq = (q) => { const [f, name, sk] = ZE_QUOTEN[q], s = sk ? persSatz(sk).satz : null, J = zeSpanne(m, von, lz);
+        return '<tr><td class="l">' + name + (sk ? ' <span class="small">Soll ' + (s == null ? 'fehlt' : '<span class="click" ' + zeHkA('soll', sk, 0) + '>' + persSatzTxt(s) + '</span>') + '</span>' : '') + '</td>' +
+          T.map((t, n) => { const v = t && t[f] != null && t.soll ? t[f] / t.soll * 100 : null; return zelle(t, mo[n], '<span class="' + (s != null && v != null && v > s ? 'neg' : '') + '">' + zeQ(v) + '</span>', zeHkA('q', q, mo[n], 1)); }).join('') +
+          '<td class="click" ' + zeHkA('q', q, lz, lz - von + 1) + '><b>' + zeQ(J[q]) + '</b></td></tr>'; };
+      const planK = '<tr><td class="l">Köpfe laut Plan <span class="small">Grundlage</span></td>' + mo.map((i) => { const g = grundPlan(M[i].y); return g && g.pers ? '<td class="click" ' + persHkA(g, 'kk', 'kz', i - pI0(M[i].y)) + '>' + persK(persKz(g).koepfe[i - pI0(M[i].y)]) + '</td>' : '<td>–</td>'; }).join('') + '<td></td></tr>';
+      verlauf = '<div class="card"><div class="hd"><h2>Zeiterfassung im Monatsverlauf</h2><span class="small">' + zeZeit(lz, lz - von + 1) + ' · Quote = Stunden / Sollstunden · rot = über dem Soll · Jahr: Summe der Zähler / Summe der Nenner</span></div>' +
+        '<div class="tbox"><table class="t"><thead><tr><th class="l">Kennzahl</th>' + mo.map((i) => '<th>' + M[i].kurz + '</th>').join('') + '<th>12 Monate</th></tr></thead><tbody>' +
+        zf('ma', 'Mitarbeitende') + planK + zf('soll', 'Sollstunden') + zq('kq') + zq('uq') + zq('oq') + zf('saldo', 'Stundensaldo <span class="small">am Monatsende</span>') +
+        '</tbody></table></div><p class="small">' + zeQuelle(zeMonat(m, lz)) + '. Klick auf einen Wert zeigt die Abteilungen bis zur Zeile der Zeiterfassung.</p></div>';
+    }
+    return kacheln + plan + verlauf;
+  }
+
+  // Personal-Seite, Reiter Zeiterfassung: Import und Abteilungen eines Monats
+  function persZeiterfassung() {
+    const m = md(), darf = permR('personal') === 2, liste = zeIndex(m.id), e = ZEF[m.id] || {}, imp = (e.importe || [])[0];
+    let html = '<div class="card"><div class="hd"><h2>Zeiterfassung importieren</h2><a href="vorlagen/Delta-Importvorlage-Zeiterfassung.xlsx" download>Delta-Importvorlage-Zeiterfassung.xlsx</a></div>' +
+      '<p class="sub" style="margin:0 0 10px">Monatsauswertung aus dem Zeiterfassungssystem (CSV oder Excel), je Monat und Abteilung. Die meisten Systeme liefern sie als Export „Monatsübersicht“ oder „Abteilungsauswertung“; die Vorlage zeigt die Spalten. Ein Import ersetzt die Monate, die er enthält. Die Datei wird nur im Browser gelesen.</p>' +
+      (darf ? '<label class="btn br" style="cursor:pointer">Datei auswählen<input type="file" accept=".xlsx,.csv,text/csv" data-zefile="1" style="display:none"></label>' : '<p class="small">Ihre Rolle kann die Zeiterfassung nur lesen.</p>') +
+      '<table class="t" style="margin-top:12px"><tbody><tr><td class="l">Letzter Import</td><td class="l">' + (imp ? esc(imp.datei) + ' · ' + esc(String(imp.am).slice(0, 16)) + ' · ' + esc(imp.wer) + ' · ' + imp.monate.length + ' Monat' + (imp.monate.length > 1 ? 'e' : '') + ', ' + imp.zeilen + ' Zeilen' : m.muster ? 'keiner (Musterdaten)' : 'noch keiner') + '</td></tr>' +
+      '<tr><td class="l">Daten vorhanden</td><td class="l">' + (liste.length ? M[liste[0]].kurz + ' – ' + M[liste[liste.length - 1]].kurz + ' (' + liste.length + ' Monate)' : 'keine') + '</td></tr>' +
+      '<tr><td class="l">Pflichtspalten</td><td class="l">Monat, Abteilung, Mitarbeitende, Sollstunden</td></tr><tr><td class="l">Weitere Spalten</td><td class="l">Krankheit, Urlaub, Überstunden (je in Stunden im Monat), Stundensaldo (Stand am Monatsende)</td></tr>' +
+      '<tr><td class="l">Datenschutz</td><td class="l" style="white-space:normal">Nur Summen je Abteilung, keine Namen. Abteilungen mit weniger als drei Mitarbeitenden zeigen Einzelwerte nur mit Recht „Gehälter“; in den Summen zählen sie mit.</td></tr></tbody></table>' +
+      (darf && m.muster && e.monate && Object.keys(e.monate).length ? '<p class="small" style="margin-top:10px"><a href="#" data-act="zemuster">Musterdaten wiederherstellen</a></p>' : '') + '</div>';
+    if (ZEV) {
+      const v = ZEV, keys = Object.keys(v.monate).sort(), ersetzt = keys.filter((k) => zeDaten(m.id)[k]).length;
+      html += '<div class="card"><div class="hd"><h2>Vorschau: ' + esc(v.datei) + '</h2><span class="small">' + (v.blatt ? 'Blatt ' + esc(v.blatt) + ' · ' : '') + 'Kopfzeile in Zeile ' + v.kopf + '</span></div>' +
+        '<p class="small">' + v.zeilen + ' Zeilen · ' + keys.length + ' Monat' + (keys.length === 1 ? '' : 'e') + (keys.length ? ' (' + keys.map((k) => M[D.idx(k)].kurz).join(', ') + ')' : '') + (ersetzt ? ' · ersetzt die bisherigen Daten von ' + ersetzt + ' Monat' + (ersetzt > 1 ? 'en' : '') : '') + '</p>' +
+        (v.fehler.length ? '<h2 style="font-size:12.5px;margin:12px 0 4px">Fehler – bitte in der Datei korrigieren</h2>' + v.fehler.slice(0, 25).map((t) => '<div class="small neg">' + esc(t) + '</div>').join('') + (v.fehler.length > 25 ? '<div class="small">… und ' + (v.fehler.length - 25) + ' weitere</div>' : '') : '') +
+        (v.hinweise.length ? '<h2 style="font-size:12.5px;margin:12px 0 4px">Hinweise</h2>' + v.hinweise.slice(0, 25).map((t) => '<div class="small">' + esc(t) + '</div>').join('') + (v.hinweise.length > 25 ? '<div class="small">… und ' + (v.hinweise.length - 25) + ' weitere</div>' : '') : '') +
+        '<div style="display:flex;gap:8px;margin-top:12px">' + (!v.fehler.length && v.zeilen ? '<button class="btn br" data-act="zeok">' + keys.length + ' Monat' + (keys.length === 1 ? '' : 'e') + ' übernehmen</button>' : '') + '<button class="btn gh" data-act="zeweg">Verwerfen</button></div></div>';
+    }
+    if (!liste.length) return html;
+    const key = liste.map((i) => M[i].key).includes(S.zeMonat) ? S.zeMonat : M[liste[liste.length - 1]].key, i = D.idx(key), t = zeMonat(m.id, i);
+    const zelle = (a, f) => (zeVerdeckt(a) && f !== 'ma' ? '<td title="Weniger als drei Mitarbeitende: nur mit Recht „Gehälter“">•••</td>' : '<td class="click" ' + zeHkA('f', f, i, 1, a.name) + '>' + zeFmt(f, a[f]) + '</td>');
+    const quote = (a, q) => { const f = ZE_QUOTEN[q][0]; return zeVerdeckt(a) ? '<td>•••</td>' : '<td class="click" ' + zeHkA('q', q, i, 1, a.name) + '>' + zeQ(a[f] == null || !a.soll ? null : a[f] / a.soll * 100) + '</td>'; };
+    html += '<div class="card"><div class="hd"><h2>Abteilungen im ' + M[i].lang + '</h2><span style="display:flex;gap:8px;align-items:center"><span class="small">' + zeQuelle(t) + '</span>' +
+      select('zeMonat', liste.slice().reverse().map((x) => [M[x].key, M[x].lang]), key, 'Monat') + '</span></div>' +
+      '<div class="tbox"><table class="t"><thead><tr><th class="l">Abteilung</th><th>Mitarbeitende</th><th>Sollstunden</th><th>Krankheit</th><th>Krankenquote</th><th>Urlaub</th><th>Überstunden</th><th>Überstundenquote</th><th>Stundensaldo</th></tr></thead><tbody>' +
+      t.abt.map((a) => '<tr><td class="l">' + esc(a.name) + '</td>' + zelle(a, 'ma') + zelle(a, 'soll') + zelle(a, 'krank') + quote(a, 'kq') + zelle(a, 'urlaub') + zelle(a, 'ueber') + quote(a, 'oq') + zelle(a, 'saldo') + '</tr>').join('') +
+      '<tr class="s"><td class="l">Gesamt</td>' + ['ma', 'soll', 'krank'].map((f) => '<td class="click" ' + zeHkA('f', f, i, 1) + '>' + zeFmt(f, t[f]) + '</td>').join('') + '<td class="click" ' + zeHkA('q', 'kq', i, 1) + '>' + zeQ(t.krank == null || !t.soll ? null : t.krank / t.soll * 100) + '</td>' +
+      ['urlaub', 'ueber'].map((f) => '<td class="click" ' + zeHkA('f', f, i, 1) + '>' + zeFmt(f, t[f]) + '</td>').join('') + '<td class="click" ' + zeHkA('q', 'oq', i, 1) + '>' + zeQ(t.ueber == null || !t.soll ? null : t.ueber / t.soll * 100) + '</td><td class="click" ' + zeHkA('f', 'saldo', i, 1) + '>' + zeFmt('saldo', t.saldo) + '</td></tr>' +
+      '</tbody></table></div><p class="small">Stunden im Monat; Stundensaldo = Stand am Monatsende. Klick auf einen Wert zeigt seine Herkunft.' + (t.klein && !flag('gehalt') ? ' ' + t.klein + ' Abteilung' + (t.klein > 1 ? 'en' : '') + ' mit weniger als drei Mitarbeitenden: Einzelwerte nur mit Recht „Gehälter“, in der Summe enthalten.' : '') + '</p></div>';
+    return html;
   }
 
   // ---------- Teilplan Leistung und Mengen (Variante a, Vorgabe 06.12.2026) ----------
@@ -2612,9 +2989,9 @@
     const vn = ['Jan', 'Lukas', 'Anna', 'Mehmet', 'Sabine', 'Tobias', 'Katrin', 'Piotr', 'Marco', 'Julia', 'Dennis', 'Elena', 'Stefan', 'Nadine', 'Ali', 'Thomas'];
     const nn = ['Becker', 'Schmidt', 'Yilmaz', 'Hoffmann', 'Wagner', 'Kowalski', 'Krämer', 'Schulte', 'Vogt', 'Lange', 'Rinke', 'Hesse', 'Arndt', 'Bode'];
     const ma = []; rollen.forEach(([rolle, anz, g]) => { for (let j = 0; j < anz; j++) ma.push({ name: vn[Math.floor(r() * vn.length)] + ' ' + nn[Math.floor(r() * nn.length)], rolle, brutto: Math.round(g * (0.88 + r() * 0.24) / 10) * 10, eintritt: '01.' + String(1 + Math.floor(r() * 12)).padStart(2, '0') + '.' + (2008 + Math.floor(r() * 18)) }); });
-    const html = S.perTab === 'ma' ? '<div class="card"><div class="hd"><h2>' + ma.length + ' Mitarbeitende</h2><span style="display:flex;gap:8px"><button class="btn gh">Import</button><button class="btn">Mitarbeiter hinzufügen</button></span></div><div class="tbox" style="max-height:520px;overflow:auto"><table class="t"><thead><tr><th class="l">Name</th><th class="l">Rolle</th><th>Brutto/Monat</th><th>Arbeitgeberkosten</th><th class="l">Eintritt</th></tr></thead><tbody>' + ma.map((m) => '<tr><td class="l">' + m.name + '</td><td class="l">' + m.rolle + '</td><td>' + (flag('gehalt') ? eur(m.brutto) : '<span class="small" title="Keine Berechtigung">•••</span>') + '</td><td>' + (flag('gehalt') ? (nkM == null ? '<span class="small" title="Satz der Arbeitgeber-Nebenkosten fehlt in den Stammdaten">–</span>' : eur(m.brutto * (1 + nkM / 100))) : '<span class="small">•••</span>') + '</td><td class="l small">' + m.eintritt + '</td></tr>').join('') + '</tbody></table></div><p class="small">Namen sind Musterdaten. Echte Personaldaten nur mit Rollen, nicht mit Namen importieren, wenn der Mandant das wünscht.</p></div>' :
+    const html = S.perTab === 'kz' ? persKennzahlen() : S.perTab === 'ze' ? persZeiterfassung() : S.perTab === 'ma' ? '<div class="card"><div class="hd"><h2>' + ma.length + ' Mitarbeitende</h2><span style="display:flex;gap:8px"><button class="btn gh">Import</button><button class="btn">Mitarbeiter hinzufügen</button></span></div><div class="tbox" style="max-height:520px;overflow:auto"><table class="t"><thead><tr><th class="l">Name</th><th class="l">Rolle</th><th>Brutto/Monat</th><th>Arbeitgeberkosten</th><th class="l">Eintritt</th></tr></thead><tbody>' + ma.map((m) => '<tr><td class="l">' + m.name + '</td><td class="l">' + m.rolle + '</td><td>' + (flag('gehalt') ? eur(m.brutto) : '<span class="small" title="Keine Berechtigung">•••</span>') + '</td><td>' + (flag('gehalt') ? (nkM == null ? '<span class="small" title="Satz der Arbeitgeber-Nebenkosten fehlt in den Stammdaten">–</span>' : eur(m.brutto * (1 + nkM / 100))) : '<span class="small">•••</span>') + '</td><td class="l small">' + m.eintritt + '</td></tr>').join('') + '</tbody></table></div><p class="small">Namen sind Musterdaten. Echte Personaldaten nur mit Rollen, nicht mit Namen importieren, wenn der Mandant das wünscht.</p></div>' :
       persUebersicht();
-    return { title: 'Personal', crumb: 'Mitarbeiterstamm und Personalkostenplanung', right: pills('perTab', [['ma', 'Mitarbeiter'], ['geh', 'Gehälter']], S.perTab), html };
+    return { title: 'Personal', crumb: 'Mitarbeiterstamm, Personalkostenplanung, Kennzahlen und Zeiterfassung', right: pills('perTab', [['ma', 'Mitarbeiter'], ['geh', 'Gehälter'], ['kz', 'Kennzahlen'], ['ze', 'Zeiterfassung']], S.perTab), html };
   };
 
   V.betrieb = () => {
@@ -2689,7 +3066,7 @@
       '<p class="small" style="margin-top:8px">Alle Beträge dieses Mandanten werden in dieser Währung geführt. Tabellen zeigen sie deshalb ohne Währungszeichen; Kacheln, Texte, Berichte und Exporte nennen die Währung. Ein Wechsel rechnet nichts um: Er ist nur richtig, wenn die importierten Daten in dieser Währung vorliegen.' + (darfW ? '' : ' Ändern kann nur ein Administrator.') + '</p>' +
       (vl.length ? '<div class="small" style="margin-top:6px"><b>Verlauf:</b> Ausgangswert EUR · ' + vl.map((x) => x.am + ' ' + esc(x.wer) + ': ' + x.alt + ' → ' + x.neu).join(' · ') + '</div>' : '') + '</div>';
     return { title: 'Daten und Import', crumb: m.name,
-      html: stamm + ustKarte() + persKarte() + '<div class="card" style="background:var(--navy)"><div class="hd"><h2 style="color:#fff">Summen- und Saldenlisten ' + Y0 + '</h2><a class="btn br" href="import.html">SuSa aus Agenda einlesen</a></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">' + susa + '</div></div>' +
+      html: stamm + ustKarte() + persKarte() + persZeitKarte() + '<div class="card" style="background:var(--navy)"><div class="hd"><h2 style="color:#fff">Summen- und Saldenlisten ' + Y0 + '</h2><a class="btn br" href="import.html">SuSa aus Agenda einlesen</a></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">' + susa + '</div></div>' +
         '<div class="card"><div class="hd"><h2>Datenquellen dieses Mandanten</h2><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-chk="buchungen"' + (m.buchungen ? ' checked' : '') + '> Demo: Einzelbuchungen und Kontoumsätze vorhanden</label></div><table class="t"><thead><tr><th class="l">Quelle</th><th class="l">Formate</th><th class="l">Rhythmus</th><th class="l">Status</th></tr></thead><tbody>' + quellen.map((q) => '<tr><td class="l"><b>' + q[0] + '</b></td><td class="l">' + q[1] + '</td><td class="l">' + q[2] + '</td><td class="l"><span class="badge ' + (q[3] ? 'gr' : 'gb') + '">' + q[4] + '</span></td></tr>').join('') + '</tbody></table><p class="small">Mit dem Schalter lässt sich zeigen, wie Delta reagiert, wenn nur die SuSa vorliegt: Alle Summen bleiben, der Klick auf einen Wert zeigt dann einen Hinweis statt der einzelnen Buchungen und Zahlungen.</p></div>' +
         '<div class="card"><div class="hd"><h2>Importvorlagen und Standardformate</h2><span class="small">Standardberichte werden direkt gelesen, alles andere über Excel-Vorlagen</span></div><table class="t"><thead><tr><th class="l">Bereich</th><th class="l">Direkt lesbar (Standard)</th><th class="l">Excel-Vorlage</th></tr></thead><tbody>' +
         [['Summen- und Saldenliste', 'Agenda SuSa (PDF, aktiv) · DATEV SuSa (CSV/EXTF)', ['Finanzdaten', 'Blatt SuSa']], ['Einzelbuchungen', 'DATEV-Buchungsstapel (EXTF) · Agenda-Buchungsjournal', ['Finanzdaten', 'Blatt Buchungen']], ['Bankumsätze', 'CAMT.053 · MT940', ['Finanzdaten', 'Blatt Kontoumsaetze']], ['Offene Posten', 'DATEV OPOS · Agenda OP-Liste', ['Finanzdaten', 'Blatt Offene_Posten']], ['Obligo (Bestellungen, Eingangsrechnungen)', 'Candis-Export (CSV/Excel) · Import unter <a href="#/obligo">Obligo</a>', ['Obligo', 'Blatt Obligo']], ['Planung, Personal, Investitionen, Darlehen', '–', ['Planung-Personal', '4 Blätter']], ['Fertigung, Lager, Vertrieb, Energie', 'CSV aus ERP-Abfragen im gleichen Spaltenformat', ['Betriebsdaten', 'Datenreihen, Werte, Kennungen']]]
@@ -3995,10 +4372,10 @@
   // Mustermandanten auf den Ausgangsstand: alle Speicher je Mandant leeren; beim Neuladen entstehen sie aus den Musterdaten neu
   function musterZuruecksetzen() {
     const ids = D.MANDANTEN.filter((m) => m.muster).map((m) => m.id), muster = (key) => ids.includes(String(key).split(':')[0]);
-    ids.forEach((k) => { delete PLS[k]; delete MST[k]; delete OBL[k]; delete RS[k]; delete BUDA[k]; delete cache[k]; });
+    ids.forEach((k) => { delete PLS[k]; delete MST[k]; delete OBL[k]; delete RS[k]; delete BUDA[k]; delete ZEF[k]; delete cache[k]; });
     Object.keys(KOMM).filter(muster).forEach((key) => { delete KOMM[key]; });
     Object.entries(KOMM_MUSTER()).filter(([key]) => muster(key)).forEach(([key, v]) => { KOMM[key] = v; });
-    planGeaendert(); mstSpeichern(); oblSpeichern(); rsSpeichern(); budSpeichern(); kommSpeichern();
+    planGeaendert(); mstSpeichern(); oblSpeichern(); rsSpeichern(); budSpeichern(); kommSpeichern(); zefSpeichern();
     protokoll('Mustermandanten auf den Ausgangsstand zurückgesetzt');
     location.reload();
   }
@@ -5205,6 +5582,10 @@
     if (a === 'pzeile') { S.pz = S.pz === el.dataset.k ? '' : el.dataset.k; render(); return; }
     if (a === 'perszu') { e.preventDefault(); S.plan = el.dataset.p; S.teil = 'pers'; closeDrawer(); if (location.hash !== '#/planung') location.hash = '#/planung'; else render(); return; }
     if (a === 'pershk') return hkZeigen(() => persHk(el.dataset.p, el.dataset.e, el.dataset.id, el.dataset.j), !!el.closest('#drawer'));
+    if (a === 'zehk') return hkZeigen(() => zeHk(el.dataset.e, el.dataset.f, el.dataset.i, el.dataset.n, el.dataset.abt || null), !!el.closest('#drawer'));
+    if (a === 'zeok') { zeUebernehmen(); return; }
+    if (a === 'zeweg') { ZEV = null; render(); return; }
+    if (a === 'zemuster') { e.preventDefault(); if (permR('personal') !== 2 || !md().muster) return; delete ZEF[md().id]; zefSpeichern(); protokoll(md().name + ': Musterdaten der Zeiterfassung wiederhergestellt'); render(); return; }
     if (a === 'leisthk') return hkZeigen(() => leistHk(el.dataset.p, el.dataset.e, el.dataset.id, el.dataset.j), !!el.closest('#drawer'));
     if (a === 'leistl') { e.preventDefault(); if (aktPlan().leist) leistDrawer(el.dataset.l || ''); return; }
     if (a === 'leistzu') { e.preventDefault(); S.teil = 'menge'; const g = grundPlan(BUDJAHR + 1) || grundPlan(BUDJAHR); if (g) S.plan = g.id; closeDrawer(); if (location.hash !== '#/planung') location.hash = '#/planung'; else render(); return; }
@@ -5244,14 +5625,19 @@
       const g = (id) => (document.getElementById(id) || {}).value, zahl = (id, def) => { const t = String(g(id) == null ? '' : g(id)).trim(); return t === '' ? def : zahlAus(t); };
       const bez = String(g('ps-bez') || '').trim(), k1 = String(g('ps-k1') || '').replace(/\D/g, ''), konto = g('ps-konto') === PERS_LOHN ? PERS_LOHN : PERS_GEHALT;
       const gehalt = document.getElementById('ps-gehalt') ? zahl('ps-gehalt', null) : alt.gehalt, kp = zahl('ps-koepfe', null), wg = zahl('ps-wg', 0), ug = zahl('ps-ug', 0);
-      if (!bez) { alertHint('Bitte eine Bezeichnung angeben.'); return; }
-      if (gehalt == null || gehalt < 0) { alertHint('Bitte ein Ø-Gehalt je Kopf angeben (0 oder mehr).'); return; }
-      if ((kp != null && (kp < 0 || kp > 9999)) || wg == null || ug == null || wg < 0 || ug < 0 || wg > 200 || ug > 200) { alertHint('Bitte Köpfe zwischen 0 und 9.999 und Sonderzahlungen zwischen 0 und 200 % angeben.'); return; }
-      const st = alt || { id: persNeuId(p), koepfe: Array(12).fill(1) }, vorher = alt ? JSON.stringify([alt.bez, alt.konto, alt.k1, alt.gehalt, alt.wg, alt.ug]) : '';
-      Object.assign(st, { bez, konto, k1, gehalt: cent(gehalt), wg: { m: +g('ps-wgm') || 0, p: Math.round(wg * 10) / 10 }, ug: { m: +g('ps-ugm') || 0, p: Math.round(ug * 10) / 10 } });
+      const art = PERS_ARTEN.some((x) => x[0] === g('ps-art')) ? g('ps-art') : 'vz', wstdE = art === 'vz' ? null : zahl('ps-wstd', null);
+      if (!bez) { drawerHinweis('Bitte eine Bezeichnung angeben.'); return; }
+      if (art !== 'vz' && String(g('ps-wstd') || '').trim() !== '' && (wstdE == null || wstdE <= 0 || wstdE > 60)) { drawerHinweis('Bitte Wochenstunden je Kopf zwischen 0 und 60 angeben.'); return; }
+      if (PERS_ART_STD.includes(art) && wstdE == null) { drawerHinweis('Bei ' + persArtName(art) + ' bitte die Wochenstunden je Kopf angeben.'); return; }
+      if (gehalt == null || gehalt < 0) { drawerHinweis('Bitte ein Ø-Gehalt je Kopf angeben (0 oder mehr).'); return; }
+      if ((kp != null && (kp < 0 || kp > 9999)) || wg == null || ug == null || wg < 0 || ug < 0 || wg > 200 || ug > 200) { drawerHinweis('Bitte Köpfe zwischen 0 und 9.999 und Sonderzahlungen zwischen 0 und 200 % angeben.'); return; }
+      const st = alt || { id: persNeuId(p), koepfe: Array(12).fill(1) }, sig = (x) => JSON.stringify([x.bez, x.konto, x.k1, x.gehalt, x.wg, x.ug, persArt(x), x.wstd || null]), vorher = alt ? sig(alt) : '';
+      const artAlt = alt ? persArt(alt) + (alt.wstd ? ' ' + alt.wstd : '') : '';
+      Object.assign(st, { bez, konto, k1, art, wstd: wstdE == null ? null : Math.round(wstdE * 100) / 100, gehalt: cent(gehalt), wg: { m: +g('ps-wgm') || 0, p: Math.round(wg * 10) / 10 }, ug: { m: +g('ps-ugm') || 0, p: Math.round(ug * 10) / 10 } });
       if (kp != null) st.koepfe = Array(12).fill(Math.round(kp * 10) / 10);
       if (!alt) p.pers.stellen.push(st);
-      if (!alt || vorher !== JSON.stringify([st.bez, st.konto, st.k1, st.gehalt, st.wg, st.ug]) || kp != null) pLogP(p, 'Personal: Stelle „' + st.bez + '“ ' + (alt ? 'geändert' : 'angelegt') + (kp != null ? ', ' + persK(kp) + ' Köpfe je Monat' : ''), { keys: ['pers:' + st.id] });
+      const artTxt = alt && artAlt !== persArt(st) + (st.wstd ? ' ' + st.wstd : '') ? ', ' + persArtName(persArt(st)) + (st.wstd ? ' ' + persStdTxt(st.wstd) + ' je Woche' : '') : '';
+      if (!alt || vorher !== sig(st) || kp != null) pLogP(p, 'Personal: Stelle „' + st.bez + '“ ' + (alt ? 'geändert' : 'angelegt') + artTxt + (kp != null ? ', ' + persK(kp) + ' Köpfe je Monat' : ''), { keys: ['pers:' + st.id] });
       persRechnen(p); planGeaendert(); closeDrawer(); render(); return;
     }
     if (a === 'persok' || a === 'persvor') {
@@ -5259,6 +5645,7 @@
       const k = el.dataset.k, q = persSusa(S.mandant);
       if (a === 'persvor') { if (q.satz == null) return; persSatzSetzen(k, q.satz, 'Vorschlag aus der SuSa ' + M[q.von].kurz + ' – ' + M[q.bis].kurz + ' übernommen'); render(); return; }
       const inp = document.querySelector('[data-psatz="' + k + '"]'), gr = ((document.querySelector('[data-psatzg="' + k + '"]') || {}).value || '').trim(), v = inp ? zahlAus(inp.value.replace('%', '').trim() || 'x') : null;
+      if (k === 'vzstd') { if (v == null || v <= 0 || v > 60) { alertHint('Bitte Vollzeit-Wochenstunden zwischen 0 und 60 angeben.'); return; } persSatzSetzen(k, Math.round(v * 100) / 100, gr); render(); return; }
       if (v == null || v < 0 || v >= 100) { alertHint('Bitte einen Satz zwischen 0 und 99 % angeben.'); return; }
       persSatzSetzen(k, Math.round(v * 10) / 10, gr); render(); return;
     }
@@ -5348,6 +5735,7 @@
   document.addEventListener('change', (e) => {
     const el = e.target;
     if (el.dataset.oblfile) { if (el.files && el.files[0]) oblDateiLesen(el.files[0]); return; }
+    if (el.dataset.zefile) { if (el.files && el.files[0]) zeDateiLesen(el.files[0]); el.value = ''; return; }
     if (el.dataset.pc) {
       const p = aktPlan(); if (!planDarf(p)) { render(); return; }
       const v = zahlAus(el.value), e2 = el.dataset.pc, id = el.dataset.id, j = +el.dataset.j; if (v == null) { render(); return; }
@@ -5489,7 +5877,7 @@
     if (el.dataset.mchk) { const b = U.benutzer.find((x) => x.id === el.dataset.id); b.mandanten = el.checked ? b.mandanten.concat(el.dataset.mchk) : b.mandanten.filter((m) => m !== el.dataset.mchk); protokoll(b.name + ': Mandant ' + D.MANDANTEN.find((m) => m.id === el.dataset.mchk).name + (el.checked ? ' zugeordnet' : ' entzogen')); render(); return; }
     if (el.dataset.rchg) { const r = U.rollen[el.dataset.r]; r.rechte[el.dataset.rchg] = +el.value; protokoll('Rolle ' + r.name + ': ' + FNAME[el.dataset.rchg] + ' → ' + STUFE[+el.value]); render(); return; }
     if (el.dataset.fchg) { const r = U.rollen[el.dataset.r]; r.flags[el.dataset.fchg] = el.checked; protokoll('Rolle ' + r.name + ': ' + FLAGS.find((f) => f[0] === el.dataset.fchg)[1] + (el.checked ? ' erlaubt' : ' entzogen')); render(); return; }
-    if (el.dataset.chg) { const k = el.dataset.chg; S[k] = isNaN(+el.value) || k === 'mandant' || el.value === '' ? el.value : +el.value; if (k === 'mandant') S.erledigt = {}; render(); }
+    if (el.dataset.chg) { const k = el.dataset.chg; S[k] = isNaN(+el.value) || k === 'mandant' || el.value === '' ? el.value : +el.value; if (k === 'mandant') { S.erledigt = {}; ZEV = null; } render(); }
     if (el.dataset.chk === 'buchungen') { md().buchungen = el.checked; render(); }
     else if (el.dataset.chk) { S[el.dataset.chk] = el.checked; render(); }
     if (el.dataset.inp === 'cell') {

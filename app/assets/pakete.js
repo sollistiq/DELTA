@@ -202,7 +202,8 @@
       pkq: { bra: 21, ziel: [17, 23] }, dso: { plan: 52, bra: 48, ziel: [30, 55] }, dio: { plan: 65, bra: 60, ziel: [40, 65], reaktion: 'Vormaterial nach Materialgruppe und Reichweite prüfen, Mindestmengen nachverhandeln.' },
       dpo: { plan: 34, bra: 36 }, ccc: { plan: 83, bra: 72, ziel: [40, 85] }
     },
-    personal: [['Zuschnitt und Sägen', 8, 3300, 'Lohn'], ['CNC-Bearbeitung', 11, 3600, 'Lohn'], ['Montage und Versand', 7, 3150, 'Lohn'], ['Einkauf und Arbeitsvorbereitung', 4, 4500, 'Gehalt'], ['Vertrieb', 3, 5100, 'Gehalt'], ['Verwaltung und Buchhaltung', 3, 4200, 'Gehalt'], ['Geschäftsführung', 1, 10500, 'Gehalt']],
+    personal: [['Zuschnitt und Sägen', 8, 3300, 'Lohn'], ['CNC-Bearbeitung', 11, 3600, 'Lohn'], ['Montage und Versand', 7, 3150, 'Lohn'], ['Aushilfen Versand', 3, 950, 'Lohn', 'aush', 15], ['Auszubildende gewerblich', 3, 1100, 'Lohn', 'azubi'],
+      ['Einkauf und Arbeitsvorbereitung', 4, 4500, 'Gehalt'], ['Vertrieb', 3, 5100, 'Gehalt'], ['Verwaltung und Buchhaltung', 3, 4200, 'Gehalt', 'tz', 30], ['Geschäftsführung', 1, 10500, 'Gehalt']],
     treiber: [
       T('bearbeitungsstunden', 'Bearbeitungsstunden (auf Aufträge gebucht)', 'h', { basis: 3020, skal: 1, saison: 1, abw: 0.03, streu: 0.03 }),
       T('anwesenheitsstunden', 'Anwesenheitsstunden Fertigung', 'h', { basis: 3640, skal: 1, saison: 1, abw: 0.05, streu: 0.02 }),
@@ -312,7 +313,8 @@
       dso: { plan: 3, bra: 4, ziel: [0, 8] }, dio: { plan: 108, bra: 98, ziel: [70, 110], reaktion: 'Altware und Reichweite je Warengruppe prüfen, Limit für den Einkauf anpassen.' }, dpo: { plan: 28, bra: 35 },
       ccc: { plan: 83, bra: 67, ziel: [40, 85] }, liq2: { plan: 60, bra: 70, ziel: [50, 110] }, ekq: { plan: 34, bra: 28, ziel: [20, 45] }
     },
-    personal: [['Verkauf Filiale Olpe', 7, 2750, 'Gehalt'], ['Verkauf Filiale Siegen', 5, 2700, 'Gehalt'], ['Verkauf Filiale Lüdenscheid', 4, 2650, 'Gehalt'], ['Aushilfen (Teilzeit)', 14, 1150, 'Lohn'], ['Einkauf und Warenwirtschaft', 2, 4300, 'Gehalt'], ['Verwaltung und Buchhaltung', 2, 3900, 'Gehalt'], ['Geschäftsführung', 1, 8500, 'Gehalt']],
+    personal: [['Verkauf Filiale Olpe', 7, 2750, 'Gehalt'], ['Verkauf Filiale Siegen', 5, 2700, 'Gehalt'], ['Verkauf Filiale Lüdenscheid', 4, 2650, 'Gehalt'], ['Verkauf Teilzeit', 4, 1900, 'Gehalt', 'tz', 24], ['Auszubildende Einzelhandel', 3, 1000, 'Gehalt', 'azubi'],
+      ['Aushilfen und Werkstudenten', 8, 1250, 'Lohn', 'aush', 15], ['Minijobs Verkauf', 6, 540, 'Lohn', 'mini', 9], ['Einkauf und Warenwirtschaft', 2, 4300, 'Gehalt'], ['Verwaltung und Buchhaltung', 2, 3900, 'Gehalt'], ['Geschäftsführung', 1, 8500, 'Gehalt']],
     treiber: [
       T('umsatz_wg', 'Umsatz je Warengruppe', '{W}', { dim: 'wg', aus: { bwa: 'ums' }, anteil: [0.28, 0.26, 0.18, 0.16, 0.12], streu: 0.05, nk: 2, vorlage: 'Umsatz' }),
       T('wareneinsatz_wg', 'Wareneinsatz je Warengruppe', '{W}', { dim: 'wg', aus: { bwa: 'mat' }, anteil: [0.262, 0.248, 0.196, 0.178, 0.116], streu: 0.04, nk: 2, vorlage: 'Umsatz' }),
@@ -424,7 +426,8 @@
       dso: { plan: 5, bra: 6, ziel: [0, 10] }, dio: { plan: 100, bra: 85, ziel: [55, 100], reaktion: 'Reichweite je Sortiment prüfen, Vororder für die Saison anpassen.' }, dpo: { plan: 26, bra: 32, ziel: [20, 45] },
       ccc: { plan: 79, bra: 59, ziel: [30, 80] }, liq2: { plan: 62, bra: 75, ziel: [50, 120] }, ekq: { plan: 28, bra: 24, ziel: [18, 40] }
     },
-    personal: [['Lager und Versand', 7, 2650, 'Lohn'], ['Retourenbearbeitung', 3, 2500, 'Lohn'], ['Online-Marketing', 3, 4200, 'Gehalt'], ['Einkauf und Sortiment', 2, 4400, 'Gehalt'], ['Kundenservice', 3, 3000, 'Gehalt'], ['Verwaltung und Buchhaltung', 2, 3900, 'Gehalt'], ['Geschäftsführung', 1, 8000, 'Gehalt']],
+    personal: [['Lager und Versand', 7, 2650, 'Lohn'], ['Aushilfen Lager (Werkstudenten)', 4, 1100, 'Lohn', 'aush', 16], ['Retourenbearbeitung', 3, 2000, 'Lohn', 'tz', 30], ['Online-Marketing', 3, 4200, 'Gehalt'], ['Einkauf und Sortiment', 2, 4400, 'Gehalt'],
+      ['Kundenservice', 3, 3000, 'Gehalt'], ['Kundenservice Teilzeit', 3, 1800, 'Gehalt', 'tz', 20], ['Auszubildende E-Commerce', 2, 1050, 'Gehalt', 'azubi'], ['Verwaltung und Buchhaltung', 2, 3900, 'Gehalt'], ['Geschäftsführung', 1, 8000, 'Gehalt']],
     treiber: [
       T('nettoumsatz', 'Nettoumsatz nach Rabatten und Retouren', '{W}', { dim: 'kan', aus: { bwa: 'ums' }, anteil: [0.46, 0.31, 0.14, 0.09], anteilIst: [0.44, 0.33, 0.14, 0.09], streu: 0.04, nk: 2, vorlage: 'Shop und Werbung' }),
       T('rabatte', 'Rabatte und Gutscheine', '{W}', { dim: 'kan', aus: { konten: ['4720'] }, f: -1, anteil: [0.62, 0.2, 0.12, 0.06], streu: 0.05, nk: 2, vorlage: 'Shop und Werbung' }),
@@ -539,7 +542,8 @@
       dso: { plan: 38, bra: 35, ziel: [20, 40], reaktion: 'Abschlagsrechnungen nach Leistungsstand stellen, Schlussrechnungen zeitnah schreiben.' }, dio: { plan: 68, bra: 55, ziel: [30, 70], reaktion: 'Unfertige Leistungen und Lager getrennt prüfen: Abrechnungsstand je Auftrag.' },
       dpo: { plan: 26, bra: 30, ziel: [20, 40] }, ccc: { plan: 80, bra: 60, ziel: [30, 80] }, ekq: { plan: 34, bra: 24, ziel: [20, 40] }, liq2: { plan: 105, bra: 110, ziel: [100, 150] }
     },
-    personal: [['Monteure Heizung und Sanitär', 11, 3400, 'Lohn'], ['Kundendienstmonteure', 3, 3550, 'Lohn'], ['Auszubildende', 4, 1050, 'Lohn'], ['Meister und Projektleitung', 2, 5000, 'Gehalt'], ['Büro und Abrechnung', 2, 3300, 'Gehalt'], ['Geschäftsführung', 1, 7500, 'Gehalt']],
+    personal: [['Monteure Heizung und Sanitär', 11, 3400, 'Lohn'], ['Kundendienstmonteure', 3, 3550, 'Lohn'], ['Auszubildende', 4, 1050, 'Lohn', 'azubi'], ['Lager und Fahrdienst (Minijob)', 3, 540, 'Lohn', 'mini', 9],
+      ['Meister und Projektleitung', 2, 5000, 'Gehalt'], ['Büro und Abrechnung', 3, 2600, 'Gehalt', 'tz', 25], ['Geschäftsführung', 1, 7500, 'Gehalt']],
     treiber: [
       T('anwesenheitsstunden', 'Anwesenheitsstunden der Monteure', 'h', { basis: 2660, skal: 1, saison: 1, abw: 0.01, streu: 0.02, vorlage: 'Stunden' }),
       T('produktive_stunden', 'Produktive Stunden (auf Aufträge gebucht)', 'h', { dim: 'la', basis: 2130, skal: 1, saison: 1, abw: [-0.03, -0.02, -0.06, -0.05], streu: 0.03, anteil: [0.42, 0.25, 0.2, 0.13], vorlage: 'Stunden' }),
@@ -679,6 +683,15 @@
     BZ('kfz', 'Fahrzeugkosten (Baustellen und Kundendienst)'), BQ('qkfz', 'Fahrzeugkostenquote', 'kfz', 'gl', -1), BZ('sonst'),
     BZ('ebitda'), BQ('qebitda', 'EBITDA-Marge', 'ebitda', 'gl', 1)
   ].concat(BWA_ENDE);
+
+  // Personal (07.12.2026): Musterwerte je Paket für die Vollzeit-Wochenstunden und die Sollquoten der Zeiterfassung. Sie gelten nur für
+  // Mustermandanten; echte Mandanten legen sie in den Stammdaten fest (mit Verlauf). Rollen unter personal: [Bezeichnung, Köpfe, Ø-Gehalt,
+  // Lohn oder Gehalt, Beschäftigungsart (vz, tz, mini, azubi, aush; ohne Angabe Vollzeit), Wochenstunden je Kopf (Teilzeit, Minijob, Aushilfen)]
+  PAKETE.metall.personalZeit = { vzstd: 35, krank: 5.5, ueber: 3 };
+  PAKETE.weiter.personalZeit = { vzstd: 35, krank: 5, ueber: 3 };
+  PAKETE.handel.personalZeit = { vzstd: 37.5, krank: 5, ueber: 2 };
+  PAKETE.ecom.personalZeit = { vzstd: 40, krank: 4.5, ueber: 2 };
+  PAKETE.handwerk.personalZeit = { vzstd: 39, krank: 5, ueber: 4 };
 
   window.DELTA_PAKETE = { PAKETE, formel };
 })();
