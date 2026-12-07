@@ -69,6 +69,80 @@
     ebit: ['ebitda', '-afa'], ebt: ['ebit', '-zins'], jue: ['ebt', '-steu']
   };
 
+  // BWA je Branchenpaket (Vorgabe 07.12.2026): Das Paket verfeinert die Standard-BWA. Zeilenarten der Paketdefinition:
+  //   z = Standardzeile oder Standardsumme unverändert (Name änderbar) · u = Unterzeile einer Standardzeile mit Kontenliste;
+  //   je geteilter Standardzeile genau eine Unterzeile ohne Kontenliste, sie nimmt die übrigen Konten (Rest)
+  //   s = Summe aus anderen Zeilen (+/−) · q = Quote in % (Zähler / Nenner, Richtung)
+  // Zeilen mit dem Schlüssel einer Standardzeile müssen denselben Wert haben wie in der Standard-BWA (Konten mit Vorzeichen
+  // geprüft): Rohertrag, EBITDA bis Ergebnis bleiben in allen Paketen gleich. Passt das Paket nicht zum Kontenplan, gilt die
+  // Standard-BWA und Delta nennt den Grund.
+  const BWA_STD = Object.fromEntries(BWA.map((b) => [b[0], { name: b[1], art: b[2], dir: b[3] }]));
+  const GRUNDZEILEN = BWA.filter((b) => b[2] === 'p').map((b) => b[0]);
+  function bwaBau(def, konten) {
+    const fehler = [], std = !def;
+    const roh = def || BWA.map(([key]) => ({ key, art: 'z' }));
+    const kontenVon = {}, idx = {}, zeilen = [], bz = {};
+    const basisGeteilt = {}, restVon = {};
+    roh.forEach((r) => {
+      if (!/^[a-z][a-z0-9]*$/.test(r.key)) fehler.push('Schlüssel „' + r.key + '“: nur Kleinbuchstaben und Ziffern');
+      if (idx[r.key]) fehler.push('Zeile „' + r.key + '“ doppelt');
+      const s0 = BWA_STD[r.key];
+      let z;
+      if (r.art === 'z') {
+        if (!s0) { fehler.push('„' + r.key + '“ ist keine Standardzeile'); return; }
+        z = s0.art === 's' ? { key: r.key, name: r.name || s0.name, art: 's', dir: s0.dir, teile: SUMMEN[r.key], std: 1 } : { key: r.key, name: r.name || s0.name, art: 'p', dir: s0.dir, basis: r.key, std: 1 };
+      } else if (r.art === 'u') {
+        if (!GRUNDZEILEN.includes(r.basis)) { fehler.push('Unterzeile „' + r.key + '“: Basis „' + r.basis + '“ ist keine Standardzeile'); return; }
+        if (s0) fehler.push('Unterzeile „' + r.key + '“ trägt den Schlüssel einer Standardzeile');
+        basisGeteilt[r.basis] = 1;
+        if (!r.konten) { if (restVon[r.basis]) fehler.push('Zeile „' + r.basis + '“ hat mehr als eine Restzeile'); restVon[r.basis] = r.key; }
+        z = { key: r.key, name: r.name, art: 'p', dir: BWA_STD[r.basis].dir, basis: r.basis, konten: r.konten || null, ebene: 1, rest: !r.konten };
+      } else if (r.art === 's') {
+        z = { key: r.key, name: r.name || (s0 && s0.name), art: 's', dir: s0 ? s0.dir : r.dir || 0, teile: r.summe };
+      } else if (r.art === 'q') {
+        if (s0) fehler.push('Quote „' + r.key + '“ trägt den Schlüssel einer Standardzeile');
+        z = { key: r.key, name: r.name, art: 'q', dir: r.dir == null ? 1 : r.dir, z: r.z, n: r.n };
+      } else { fehler.push('Zeile „' + r.key + '“: unbekannte Art'); return; }
+      idx[r.key] = z; zeilen.push(z);
+    });
+    // Konten den Zeilen zuordnen: Standardzeile ganz, sonst Unterzeile mit Kontenliste, sonst die Restzeile ihrer Basis
+    Object.values(konten).forEach((k) => {
+      if (!GRUNDZEILEN.includes(k.zeile)) return;
+      let key = null;
+      if (idx[k.zeile] && idx[k.zeile].art === 'p' && idx[k.zeile].std) key = k.zeile;
+      else {
+        const u = zeilen.find((z) => z.basis === k.zeile && z.konten && z.konten.includes(k.nr));
+        key = u ? u.key : restVon[k.zeile] || null;
+      }
+      if (!key) { fehler.push('Konto ' + k.nr + ' (' + BWA_STD[k.zeile].name + ') gehört zu keiner Zeile'); return; }
+      bz[k.nr] = key; (kontenVon[key] = kontenVon[key] || []).push(k);
+    });
+    Object.keys(basisGeteilt).forEach((b) => {
+      if (idx[b] && idx[b].art === 'p') fehler.push('Zeile „' + b + '“ steht ganz und geteilt in der BWA');
+      if (!restVon[b]) fehler.push('Geteilte Zeile „' + b + '“ hat keine Restzeile');
+    });
+    zeilen.forEach((z) => {
+      (z.teile || []).forEach((t) => { const k = t.replace(/^[+-]/, ''); if (!idx[k] && !BWA_STD[k]) fehler.push('Summe „' + z.key + '“: Bestandteil „' + k + '“ fehlt'); });
+      if (z.art === 'q') [z.z, z.n].forEach((k) => { if (!idx[k] && !BWA_STD[k]) fehler.push('Quote „' + z.key + '“: „' + k + '“ fehlt'); });
+    });
+    // Gleichheit der Standardschlüssel: Konten mit Vorzeichen nach Paket und nach Standard
+    const plus = (a, b, f) => { Object.entries(b).forEach(([nr, v]) => { a[nr] = (a[nr] || 0) + f * v; }); return a; };
+    const stdK = (key) => (SUMMEN[key] ? SUMMEN[key].reduce((a, t) => plus(a, stdK(t.replace('-', '')), t[0] === '-' ? -1 : 1), {}) : Object.fromEntries(Object.values(konten).filter((k) => k.zeile === key).map((k) => [k.nr, 1])));
+    const pakK = (key, tiefe) => {
+      const z = idx[key]; if (tiefe > 20) return {};
+      if (!z) return stdK(key);
+      if (z.art === 's') return (z.teile || []).reduce((a, t) => plus(a, pakK(t.replace(/^[+-]/, ''), tiefe + 1), t[0] === '-' ? -1 : 1), {});
+      if (z.art === 'p') return Object.fromEntries((kontenVon[key] || []).map((k) => [k.nr, 1]));
+      return {};
+    };
+    if (!fehler.length) zeilen.filter((z) => BWA_STD[z.key] && z.art !== 'q').forEach((z) => {
+      const a = pakK(z.key, 0), b = stdK(z.key), alle = new Set(Object.keys(a).concat(Object.keys(b)));
+      if ([...alle].some((nr) => Math.abs((a[nr] || 0) - (b[nr] || 0)) > 1e-9)) fehler.push('„' + z.name + '“ weicht von der Standard-BWA ab');
+    });
+    if (fehler.length && !std) { const x = bwaBau(null, konten); x.fehler = fehler; return x; }
+    return { zeilen, idx, bz, kontenVon, fehler, paket: !std };
+  }
+
   // Liquiditäts-Kategorien (angelehnt an Agicap: Einzahlungen/Auszahlungen × Operativ/Investition/Finanzierung)
   const KATEGORIEN = [
     { id: 'ein', name: 'Einzahlungen', typ: 'ein', kinder: [
@@ -186,9 +260,16 @@
       });
     });
 
-    // BWA-Werte je Monat (art: 'ist' | 'plan' | 'fc')
+    // BWA des Pakets (Zeilen, Zuordnung der Konten); Standardschlüssel rechnen wie bisher, Paketzeilen über ihre Konten
+    const bwa = bwaBau(PK.bwa || null, konten);
+    Object.values(konten).forEach((k) => { k.bz = bwa.bz[k.nr] || k.zeile; });
+    // BWA-Werte je Monat (art: 'ist' | 'plan' | 'fc'); Quoten in % des Monats
     function zeileWert(key, i, art) {
       if (SUMMEN[key]) return SUMMEN[key].reduce((a, t) => a + (t[0] === '-' ? -zeileWert(t.slice(1), i, art) : zeileWert(t, i, art)), 0);
+      const pz = !BWA_STD[key] && bwa.idx[key];
+      if (pz && pz.art === 's') return pz.teile.reduce((a, t) => a + (t[0] === '-' ? -zeileWert(t.slice(1), i, art) : zeileWert(t.replace(/^\+/, ''), i, art)), 0);
+      if (pz && pz.art === 'q') { const n = zeileWert(pz.n, i, art); return n ? zeileWert(pz.z, i, art) / n * 100 : NaN; }
+      if (pz) return (bwa.kontenVon[key] || []).reduce((a, k) => { const v = art === 'plan' ? k.plan[i] : art === 'fc' ? (k.ist[i] != null ? k.ist[i] : k.fc[i]) : k.ist[i]; return a + (v || 0); }, 0);
       return Object.values(konten).filter((k) => k.zeile === key).reduce((a, k) => {
         const v = art === 'plan' ? k.plan[i] : art === 'fc' ? (k.ist[i] != null ? k.ist[i] : k.fc[i]) : k.ist[i];
         return a + (v || 0);
@@ -356,8 +437,8 @@
       return { anlage, vorr, ford, liquide, sonstVG, aktiva, ek, erg, rst, bankv, kk, vll, sonstV, passiva: aktiva };
     });
 
-    const betrieb = baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde, opt && opt.betrieb);
-    return { md, konten, zeileWert, liq, bank, transaktionen, erwartet, wiederholungen, bankkonten, bilanz, iEnde, bEnde, betrieb, paket: PK, struktur: ST, wc: WCR };
+    const betrieb = baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde, opt && opt.betrieb, bwa);
+    return { md, konten, zeileWert, bwa, liq, bank, transaktionen, erwartet, wiederholungen, bankkonten, bilanz, iEnde, bEnde, betrieb, paket: PK, struktur: ST, wc: WCR };
   }
 
   // ---------- Betriebsdaten: Datenreihen des Pakets und Branchenkennzahlen als Formeln ----------
@@ -365,7 +446,7 @@
   // Je Dimensionswert gerundet, die Summe der Dimension ist der Gesamtwert (Aufschlüsselung stimmt exakt).
   // BU: Planwerte der Datenreihen aus dem Teilplan Leistung und Mengen der Grundlagen (je Monatsindex, gesamt und je Dimensionswert);
   // sie ersetzen den Plan der Paketdefinition, das Ist bleibt.
-  function baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde, BU) {
+  function baueBetrieb(md, PK, SA, SAS, konten, zeileWert, iEnde, BU, BWX) {
     const r = rng(md.seed * 977 + 13), tr = {}, liste = PK.treiber || [], dims = PK.dimensionen || {};
     const je = (x, d, std) => (Array.isArray(x) ? x[d] : x != null ? x : std);
     const jahrF = (mo) => (mo.y === J(1) ? 1.04 : mo.y === J(2) ? 1.0712 : mo.y === J(-1) ? 0.955 : 1);
@@ -429,8 +510,8 @@
       const basis = bis - Math.max(0, von) + 1, a = art === 'plan' ? 'plan' : 'ist';
       if (name === 'MONATE') return { name, typ: 'konst', bez: 'Monate im Zeitraum', wert: basis };
       if (name === 'TAGE') return { name, typ: 'konst', bez: 'Tage im Zeitraum (30,4 je Monat)', wert: 30.4 * basis };
-      let m = /^b_([a-z]+)$/.exec(name);
-      if (m) { let s = 0; for (let j = Math.max(0, von); j <= bis; j++) s += zeileWert(m[1], j, a); return { name, typ: 'bwa', key: m[1], bez: (BWA.find((b) => b[0] === m[1]) || [0, m[1]])[1], wert: s, ohneDim: true }; }
+      let m = /^b_([a-z][a-z0-9]*)$/.exec(name);
+      if (m) { const pz = BWX.idx[m[1]]; if (pz && pz.art === 'q') return { name, typ: 'fehlt', bez: name + ' (Quote, in Formeln nicht verwendbar)', wert: NaN }; let s = 0; for (let j = Math.max(0, von); j <= bis; j++) s += zeileWert(m[1], j, a); return { name, typ: 'bwa', key: m[1], bez: pz ? pz.name : (BWA.find((b) => b[0] === m[1]) || [0, m[1]])[1], wert: s, ohneDim: true }; }
       m = /^k(\d{4})$/.exec(name);
       if (m) { const k = konten[m[1]]; let s = 0; if (k) for (let j = Math.max(0, von); j <= bis; j++) s += (a === 'plan' ? k.plan[j] : k.ist[j]) || 0; return { name, typ: 'konto', key: m[1], bez: k ? m[1] + ' · ' + k.name : 'Konto ' + m[1] + ' (fehlt im Kontenplan)', wert: k ? s : NaN, ohneDim: true }; }
       const t = tr[name];
@@ -665,5 +746,5 @@
   const MIND_FEST = { mm: 450000, ms: 250000, mg: 200000, mp: 250000, mh: 200000, me: 175000, mw: 125000 };
   Object.entries(MIND_FEST).forEach(([m, v]) => { if (!RISIKO[m]) return; RISIKO[m].schwellen = { liq13: [v, 0] }; RISIKO[m].schwellenLog = [{ id: 'liq13', am: Z.vText('01.12.2026 09:00'), wer: 'Lisa Vogt', alt: [null, 0], neu: [v, 0] }]; });
 
-  window.DELTA = { MONATE, idx, KONTEN, BWA, SUMMEN, KATEGORIEN, BLAETTER, MANDANTEN, IST_ENDE, BANK_ENDE, HEUTE, baue, SAISON, PARTNER_STAMM, RISIKO, PAKETE, paket, struktur, FORMEL, UST_FEST };
+  window.DELTA = { MONATE, idx, KONTEN, BWA, SUMMEN, bwaBau, KATEGORIEN, BLAETTER, MANDANTEN, IST_ENDE, BANK_ENDE, HEUTE, baue, SAISON, PARTNER_STAMM, RISIKO, PAKETE, paket, struktur, FORMEL, UST_FEST };
 })();

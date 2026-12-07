@@ -133,6 +133,17 @@ const pakete = Object.entries(P).map(([id, p]) => ({
   kennzahlen: (p.kennzahlen || []).map((k) => ({ id: k.id, name: k.name, formel: k.formel, worte: k.worte, einheit: String(k.einheit || '').replace('{W}', 'Währung').trim(), richtung: k.dir > 0 ? 'höher ist besser' : 'niedriger ist besser',
     ziel: k.ziel || null, branche: k.bra != null ? k.bra : null, planFest: k.planFix != null ? k.planFix : null, text: k.text || '', reaktion: k.reaktion || '', dimension: (() => { const dims = [...new Set((p.treiber || []).filter((t) => t.dim && new RegExp('\\b' + t.key + '\\b').test(k.formel)).map((t) => ((p.dimensionen || {})[t.dim] || {}).name || t.dim))]; return dims.join(', '); })() }))
 }));
+// BWA je Paket: Zeilen mit Inhalt in Worten (Konten, Summe, Quote); geprüft am Kontenplan des ersten Mustermandanten
+const stdName = (k) => (D.BWA.find((b) => b[0] === k) || [0, k])[1];
+pakete.forEach((p) => {
+  const m = D.MANDANTEN.find((x) => (x.pk || 'metall') === p.id), d = m ? D.baue(m) : null, B = d ? d.bwa : null;
+  if (B && B.fehler.length) fehler.push('Paket ' + p.id + ': BWA passt nicht zum Kontenplan: ' + B.fehler.join('; '));
+  const nm = (k) => (B && B.idx[k] ? B.idx[k].name : stdName(k));
+  p.bwa = B ? B.zeilen.map((z) => ({ key: z.key, name: z.name, art: { p: z.ebene ? 'BWA-Unterzeile' : 'BWA-Zeile', s: 'BWA-Summe', q: 'BWA-Quote' }[z.art],
+    inhalt: z.art === 'q' ? nm(z.z) + ' / ' + nm(z.n) + ' × 100, ' + (z.dir < 0 ? 'niedriger ist besser' : 'höher ist besser')
+      : z.art === 's' ? (z.teile || []).map((t, n) => (t[0] === '-' ? (n ? ' − ' : '− ') : n ? ' + ' : '') + nm(t.replace(/^[+-]/, ''))).join('') + (stdName(z.key) !== z.key ? ' (gleich der Standardzeile „' + stdName(z.key) + '“)' : '')
+      : z.konten ? 'Konten ' + z.konten.join(', ') + ' aus „' + stdName(z.basis) + '“' : z.rest ? 'übrige Konten aus „' + stdName(z.basis) + '“' : 'alle Konten der Standardzeile „' + stdName(z.basis) + '“' })) : [];
+});
 pakete.forEach((p) => {
   p.nichtAnwendbar.forEach((x) => { if (!SCHWELLEN[x.id]) fehler.push('Paket ' + p.id + ': unbekannte Frühwarn-Kennzahl „' + x.id + '“'); });
   p.kzAbweichung.forEach((x) => { if (!kennzahlen.some((k) => k.id === x.id)) fehler.push('Paket ' + p.id + ': unbekannte Kennzahl „' + x.id + '“ in kz'); });
@@ -159,7 +170,7 @@ const ansatzRegeln = Object.entries(ANSATZ).map(([k, [name, f]]) => ({ id: 'FS-A
   ergebnis: f ? 'zählt mit (Faktor 1)' : 'zählt nicht (Faktor 0)', gilt: 'alle Pakete', einstellbar: 'je Posten, Begründung Pflicht, mit Verlauf', datenbank: 'ansatz_faktor = ' + f, hinweis: '', quellen: ['app:ANSATZ', 'db:ansatz_faktor'], auto: true }));
 const segmentHinweis = Object.fromEntries(Object.entries(SEGMENT).map(([k, v]) => [k, 'Überwachung: ' + v[1] + ' · Verantwortung: ' + v[2]]));
 
-const ordnung = ['Grundsatz', 'Frühwarnung', 'Frühwarnung · Segment', 'Frühwarnung · Stufen', 'Finanzstatus', 'Finanzstatus · Ansatz je Posten', 'Liquidität', 'Planung', 'Kennzahlen', 'Risikoinventar', 'Budgets', 'Obligo'];
+const ordnung = ['Grundsatz', 'Frühwarnung', 'Frühwarnung · Segment', 'Frühwarnung · Stufen', 'Finanzstatus', 'Finanzstatus · Ansatz je Posten', 'Liquidität', 'BWA', 'Planung', 'Kennzahlen', 'Risikoinventar', 'Budgets', 'Obligo'];
 const kuratiert = R.regeln.map((r) => Object.assign({ datenbank: '', hinweis: '' }, r, { auto: false,
   hinweis: [r.hinweis, r.id.startsWith('FW-SEG-') ? segmentHinweis[r.id.slice(7).toLowerCase()] : '', r.id === 'G-03' ? 'Kasten „Aussagequalität“: ' + AUSSAGE : '',
     r.id === 'KZ-AMPEL' && bew ? 'Grenzen im Code: beobachten ab ' + bew[2] + ' %, handeln ab ' + bew[1] + ' %.' : '',

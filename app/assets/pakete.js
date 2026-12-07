@@ -619,5 +619,66 @@
     LS('Kundendienst', 'h', 0.12, { reihe: ['produktive_stunden', 3], mat: { '5100': ['quote', 0.6], '5900': ['quote', 0.2] } })
   ];
 
+  // =====================================================================
+  // BWA je Paket (Vorgabe 07.12.2026): verfeinert die Standard-BWA, Rohertrag und EBITDA bis Ergebnis bleiben gleich.
+  //   BZ(Schlüssel, Name?)                    Standardzeile oder Standardsumme unverändert, Name änderbar
+  //   BU(Schlüssel, Name, Basis, [Konten])     Unterzeile einer Standardzeile; ohne Konten = Rest der Basis (genau eine je Basis)
+  //   BS(Schlüssel, Name, [Bestandteile])      Summe; '-' zieht ab. Trägt sie den Schlüssel einer Standardzeile, muss der Wert gleich sein
+  //   BQ(Schlüssel, Name, Zähler, Nenner, Richtung)   Quote in %; Richtung 1 = höher ist besser, −1 = niedriger ist besser
+  // =====================================================================
+  const BZ = (key, name) => ({ key, name, art: 'z' }), BU = (key, name, basis, konten) => ({ key, name, art: 'u', basis, konten });
+  const BS = (key, name, summe) => ({ key, name, art: 's', summe }), BQ = (key, name, z, n, dir) => ({ key, name, art: 'q', z, n, dir });
+  const BWA_ENDE = [BZ('afa'), BZ('ebit'), BZ('zins'), BZ('ebt'), BZ('steu'), BZ('jue')];
+  PAKETE.metall.bwa = [
+    BZ('ums'), BZ('best'), BZ('gl'),
+    BU('matroh', 'Roh-, Hilfs- und Betriebsstoffe', 'mat', ['5100']), BU('energie', 'Energie Fertigung', 'mat', ['5190']), BU('fremd', 'Fremdleistungen', 'mat', ['5900']),
+    BU('matrest', 'Übriger Materialaufwand', 'mat'), BS('mat', 'Materialaufwand', ['matroh', 'energie', 'fremd', 'matrest']),
+    BZ('roh'), BQ('qroh', 'Rohertragsquote', 'roh', 'gl', 1), BZ('sbe'), BZ('brh'),
+    BZ('pers'), BQ('qpers', 'Personalkostenquote', 'pers', 'gl', -1), BZ('raum'), BZ('inst'), BZ('kfz'), BZ('sonst'),
+    BZ('ebitda'), BQ('qebitda', 'EBITDA-Marge', 'ebitda', 'gl', 1)
+  ].concat(BWA_ENDE);
+  PAKETE.weiter.bwa = [
+    BU('erl', 'Erlöse aus Bearbeitung und Lieferung', 'ums', ['4400', '4125']), BU('mtz', 'Materialteuerungszuschläge', 'ums', ['4405']), BU('schm', 'Erlösschmälerungen', 'ums'),
+    BS('ums', 'Umsatzerlöse', ['erl', 'mtz', 'schm']), BZ('best'), BZ('gl'),
+    BU('vormat', 'Vormaterial', 'mat', ['5100']), BU('bezug', 'Bezugsnebenkosten', 'mat', ['5800']), BU('fremd', 'Fremdbearbeitung (Eloxal, Pulver)', 'mat', ['5900']),
+    BU('energie', 'Energie Fertigung', 'mat', ['5190']), BU('matrest', 'Übriger Materialaufwand', 'mat'), BS('mat', 'Materialaufwand', ['vormat', 'bezug', 'fremd', 'energie', 'matrest']),
+    BZ('roh'), BQ('qroh', 'Rohertragsquote', 'roh', 'gl', 1), BQ('qmtz', 'Materialteuerungszuschläge zu Vormaterial', 'mtz', 'vormat', 1), BZ('sbe'), BZ('brh'),
+    BZ('pers'), BQ('qpers', 'Personalkostenquote', 'pers', 'gl', -1), BZ('raum'), BZ('inst'), BZ('kfz'),
+    BU('fracht', 'Ausgangsfrachten', 'sonst', ['6740']), BU('sonstr', 'Übrige sonstige Kosten', 'sonst'), BS('sonst', 'Sonstige Kosten', ['fracht', 'sonstr']),
+    BZ('ebitda'), BQ('qebitda', 'EBITDA-Marge', 'ebitda', 'gl', 1)
+  ].concat(BWA_ENDE);
+  PAKETE.handel.bwa = [
+    BU('erl', 'Warenerlöse', 'ums', ['4400']), BU('schm', 'Erlösschmälerungen', 'ums'), BS('ums', 'Umsatzerlöse netto', ['erl', 'schm']),
+    BU('wein', 'Wareneingang', 'mat', ['5200']), BU('bezug', 'Bezugsnebenkosten', 'mat', ['5800']), BU('skonti', 'Erhaltene Skonti und Boni', 'mat'),
+    BS('mat', 'Wareneinsatz', ['wein', 'bezug', 'skonti']),
+    BS('roh', 'Rohertrag (Handelsspanne)', ['ums', '-mat']), BQ('qroh', 'Handelsspanne in %', 'roh', 'ums', 1), BZ('sbe'),
+    BZ('pers'), BQ('qpers', 'Personalkostenquote', 'pers', 'ums', -1),
+    BU('miete', 'Miete Filialen und Lager', 'raum', ['6310']), BU('nebenk', 'Energie und Nebenkosten', 'raum'), BS('raum', 'Raumkosten', ['miete', 'nebenk']),
+    BQ('qraum', 'Raumkostenquote', 'raum', 'ums', -1), BZ('inst'), BZ('kfz'),
+    BU('werbung', 'Werbung', 'sonst', ['6600']), BU('geld', 'Kartengebühren und Geldverkehr', 'sonst', ['6855']), BU('sonstr', 'Übrige sonstige Kosten', 'sonst'),
+    BS('sonst', 'Sonstige Kosten', ['werbung', 'geld', 'sonstr']),
+    BS('ebitda', 'EBITDA', ['roh', 'sbe', '-pers', '-raum', '-inst', '-kfz', '-sonst']), BQ('qebitda', 'EBITDA-Marge', 'ebitda', 'ums', 1)
+  ].concat(BWA_ENDE);
+  PAKETE.ecom.bwa = [
+    BU('erl', 'Warenerlöse', 'ums', ['4400', '4125']), BU('rabatt', 'Rabatte und Gutscheine', 'ums'), BS('ums', 'Nettoumsatz', ['erl', 'rabatt']),
+    BU('wein', 'Wareneingang', 'mat', ['5200']), BU('zoll', 'Bezugsnebenkosten und Zölle', 'mat'), BS('mat', 'Wareneinsatz', ['wein', 'zoll']),
+    BS('roh', 'Rohertrag (Deckungsbeitrag I)', ['ums', '-mat']), BQ('qroh', 'DB-I-Quote', 'roh', 'ums', 1),
+    BU('versand', 'Versand, Verpackung und Retouren', 'sonst', ['6710', '6740', '6745']), BU('gebuehr', 'Marktplatz- und Zahlungsgebühren', 'sonst', ['6770', '6855']),
+    BS('db2', 'Deckungsbeitrag II', ['roh', '-versand', '-gebuehr']), BQ('qdb2', 'DB-II-Quote', 'db2', 'ums', 1),
+    BU('werbung', 'Werbung (Performance-Marketing)', 'sonst', ['6600']), BS('db3', 'Deckungsbeitrag III', ['db2', '-werbung']), BQ('qdb3', 'DB-III-Quote', 'db3', 'ums', 1),
+    BZ('sbe'), BZ('pers'), BQ('qpers', 'Personalkostenquote', 'pers', 'ums', -1), BZ('raum'), BZ('inst'), BZ('kfz'), BU('sonstr', 'Übrige sonstige Kosten', 'sonst'),
+    BS('ebitda', 'EBITDA', ['db3', 'sbe', '-pers', '-raum', '-inst', '-kfz', '-sonstr']), BQ('qebitda', 'EBITDA-Marge', 'ebitda', 'ums', 1)
+  ].concat(BWA_ENDE);
+  PAKETE.handwerk.bwa = [
+    BU('erl', 'Erlöse aus Aufträgen', 'ums', ['4400', '4337']), BU('schm', 'Erlösschmälerungen', 'ums'), BS('ums', 'Umsatzerlöse', ['erl', 'schm']),
+    BZ('best', 'Veränderung unfertige Leistungen'), BZ('gl'),
+    BU('material', 'Material', 'mat', ['5100']), BU('fremd', 'Fremdleistungen (Subunternehmer)', 'mat', ['5900']), BU('matrest', 'Übriger Materialaufwand', 'mat'),
+    BS('mat', 'Material und Fremdleistungen', ['material', 'fremd', 'matrest']),
+    BZ('roh'), BQ('qroh', 'Rohertragsquote', 'roh', 'gl', 1), BZ('sbe'), BZ('brh'),
+    BZ('pers'), BQ('qpers', 'Personalkostenquote', 'pers', 'gl', -1), BZ('raum'), BZ('inst', 'Werkzeuge und Instandhaltung'),
+    BZ('kfz', 'Fahrzeugkosten (Baustellen und Kundendienst)'), BQ('qkfz', 'Fahrzeugkostenquote', 'kfz', 'gl', -1), BZ('sonst'),
+    BZ('ebitda'), BQ('qebitda', 'EBITDA-Marge', 'ebitda', 'gl', 1)
+  ].concat(BWA_ENDE);
+
   window.DELTA_PAKETE = { PAKETE, formel };
 })();
