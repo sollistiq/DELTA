@@ -170,7 +170,7 @@ const ansatzRegeln = Object.entries(ANSATZ).map(([k, [name, f]]) => ({ id: 'FS-A
   ergebnis: f ? 'zählt mit (Faktor 1)' : 'zählt nicht (Faktor 0)', gilt: 'alle Pakete', einstellbar: 'je Posten, Begründung Pflicht, mit Verlauf', datenbank: 'ansatz_faktor = ' + f, hinweis: '', quellen: ['app:ANSATZ', 'db:ansatz_faktor'], auto: true }));
 const segmentHinweis = Object.fromEntries(Object.entries(SEGMENT).map(([k, v]) => [k, 'Überwachung: ' + v[1] + ' · Verantwortung: ' + v[2]]));
 
-const ordnung = ['Grundsatz', 'Frühwarnung', 'Frühwarnung · Segment', 'Frühwarnung · Stufen', 'Finanzstatus', 'Finanzstatus · Ansatz je Posten', 'Liquidität', 'BWA', 'Planung', 'Kennzahlen', 'Risikoinventar', 'Budgets', 'Obligo'];
+const ordnung = ['Grundsatz', 'Frühwarnung', 'Frühwarnung · Segment', 'Frühwarnung · Stufen', 'Finanzstatus', 'Finanzstatus · Ansatz je Posten', 'Liquidität', 'BWA', 'Planung', 'Personal', 'Kennzahlen', 'Risikoinventar', 'Budgets', 'Obligo'];
 const kuratiert = R.regeln.map((r) => Object.assign({ datenbank: '', hinweis: '' }, r, { auto: false,
   hinweis: [r.hinweis, r.id.startsWith('FW-SEG-') ? segmentHinweis[r.id.slice(7).toLowerCase()] : '', r.id === 'G-03' ? 'Kasten „Aussagequalität“: ' + AUSSAGE : '',
     r.id === 'KZ-AMPEL' && bew ? 'Grenzen im Code: beobachten ab ' + bew[2] + ' %, handeln ab ' + bew[1] + ' %.' : '',

@@ -1,6 +1,6 @@
 {
  "stand": "07.12.2026",
- "fassung": "d674ef14",
+ "fassung": "2dd0f842",
  "aenderungen": [
   [
    "05.12.2026",
@@ -49,6 +49,10 @@
   [
    "07.12.2026",
    "BWA je Branchenpaket: Das Paket verfeinert die Standard-BWA mit eigenen Bezeichnungen, Unterzeilen nach Konten, Zwischensummen (z. B. Deckungsbeitrag II und III) und Quoten; Rohertrag und EBITDA bis Ergebnis bleiben gleich, sonst gilt die Standard-BWA (BWA-PAKET, F-BWA-QUOTE). Die Zeilen je Paket stehen im Blatt „Pakete“."
+  ],
+  [
+   "07.12.2026",
+   "Personal: Beschäftigungsarten (Vollzeit, Teilzeit, Minijob, Auszubildende, Aushilfen und Werkstudenten) mit Wochenstunden je Stelle; Vollzeitäquivalente und Personalkosten je FTE (PE-ART, F-PE-FTE, F-PE-KOSTFTE); Vollzeit-Wochenstunden und Sollquoten je Mandant mit Verlauf (PE-VORGABE). Zeiterfassung je Monat und Abteilung als Import mit Krankenquote, Urlaubsquote, Überstundenquote und Stundensaldo gegen die Sollquoten (PE-ZEIT, F-PE-QUOTE, F-PE-SALDO); Zeitdaten von Abteilungen mit weniger als drei Mitarbeitenden nur mit Recht „Gehälter“ (PE-SCHUTZ). Musterdaten A-24."
   ]
  ],
  "regeln": [
@@ -955,7 +959,7 @@
    "bereich": "Planung",
    "titel": "Sätze des Teilplans Personal je Mandant",
    "bedingung": "Arbeitgeber-Nebenkosten (Sozialversicherung, Umlagen, Berufsgenossenschaft) sowie Abzüge vom Brutto (Sozialversicherung Arbeitnehmer, Lohnsteuer) in % vom Brutto.",
-   "ergebnis": "Je Mandant festgelegt, mit Verlauf; kein Musterwert. Ohne Nebenkostensatz gibt es keinen Teilplan Personal. Ein Vorschlag aus der SuSa der letzten zwölf Monate (6110 + 6130 zu 6000 + 6020) wird nur auf Klick übernommen. Neue Sätze wirken auf alle Pläne im Entwurf; freigegebene Pläne behalten die Sätze ihrer Freigabe.",
+   "ergebnis": "Je Mandant festgelegt, mit Verlauf; kein Musterwert. Ohne Nebenkostensatz gibt es keinen Teilplan Personal. Ein Vorschlag aus der SuSa der letzten zwölf Monate (6110 + 6130 zu 6000 + 6020) wird nur auf Klick übernommen. Neue Sätze wirken auf alle Pläne im Entwurf; freigegebene Pläne behalten die Sätze ihrer Freigabe. Vollzeit-Wochenstunden und Sollquoten stehen in derselben Tabelle (PE-VORGABE).",
    "gilt": "alle Pakete",
    "einstellbar": "je Mandant, mit Verlauf (Recht Stammdaten)",
    "datenbank": "personal_saetze (nur fortschreibbar), plan_personal hält die Sätze je Plan",
@@ -985,6 +989,88 @@
    "quellen": [
     "app:persVerdeckt",
     "db:stelle_mehrere"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PE-ART",
+   "bereich": "Personal",
+   "titel": "Beschäftigungsarten und Vollzeitäquivalente",
+   "bedingung": "Stelle im Teilplan Personal mit Beschäftigungsart: Vollzeit, Teilzeit, Minijob (geringfügig), Auszubildende, Aushilfen und Werkstudenten. Wochenstunden je Kopf sind Pflicht bei Teilzeit, Minijob und Aushilfen.",
+   "ergebnis": "Delta rechnet Vollzeitäquivalente je Stelle und Monat (F-PE-FTE); Vollzeit und Auszubildende ohne eigene Wochenstunden zählen voll. Das Ø-Gehalt bleibt je Kopf. Minijobs rechnen mit dem Nebenkostensatz des Mandanten wie andere Stellen (keine eigene Pauschale). Kennzahlen im Teilplan und auf der Personal-Seite: Köpfe, Vollzeitäquivalente, davon ohne Auszubildende, Personalkosten je FTE (F-PE-KOSTFTE), je Beschäftigungsart bis zur Stelle. Ohne Vollzeit-Wochenstunden rechnet Delta keine Vollzeitäquivalente und nennt die Lücke.",
+   "gilt": "alle Pakete",
+   "einstellbar": "Art und Wochenstunden je Stelle (Planung); Vollzeit-Wochenstunden je Mandant (PE-VORGABE)",
+   "datenbank": "plan_stellen.art, plan_stellen.wochenstunden (Pflicht je Art als Prüfregel), plan_personal.vollzeit_stunden; plan_personal_kennzahlen, plan_personal_kosten_je_vza",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Planung",
+    "app:persKz",
+    "app:persVz",
+    "app:persWstd",
+    "app:persJeFte",
+    "db:plan_personal_kennzahlen",
+    "db:plan_personal_kosten_je_vza"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PE-VORGABE",
+   "bereich": "Personal",
+   "titel": "Vollzeit-Wochenstunden und Sollquoten je Mandant",
+   "bedingung": "Vollzeit-Wochenstunden (laut Tarif oder Arbeitsvertrag), Soll-Krankenquote und Soll-Überstundenquote.",
+   "ergebnis": "Je Mandant festgelegt, mit Verlauf; kein Musterwert für echte Mandanten. Neue Vollzeit-Wochenstunden wirken auf alle Pläne im Entwurf, freigegebene Pläne behalten ihren Stand. Die Sollquoten sind der Maßstab der Zeiterfassung (Abweichung in Prozentpunkten); fehlen sie, zeigt Delta die Ist-Quote ohne Vergleich und nennt die Lücke.",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Mandant, mit Verlauf (Recht Stammdaten)",
+   "datenbank": "personal_saetze (vollzeit_stunden, soll_krankenquote, soll_ueberstundenquote; nur fortschreibbar), plan_personal.vollzeit_stunden je Plan",
+   "hinweis": "",
+   "quellen": [
+    "claude:Grundsatz Risikomodul",
+    "app:persVerlauf",
+    "app:persZeitKarte",
+    "app:persSaetzeAkt",
+    "db:personal_saetze_weitergeben",
+    "db:plan_personal_einrichten"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PE-ZEIT",
+   "bereich": "Personal",
+   "titel": "Zeiterfassung je Monat und Abteilung",
+   "bedingung": "Import aus dem Zeiterfassungssystem als CSV oder Excel (Importvorlage „Zeiterfassung“): Monat, Abteilung, Mitarbeitende und Sollstunden, dazu Krankheit, Urlaub, Überstunden und Stundensaldo.",
+   "ergebnis": "Ein Import ersetzt alle Abteilungen der Monate, die er enthält; Monate bis zum Vormonat, Fehler in der Datei verhindern die Übernahme. Fehlt eine Spalte, nennt Delta die Lücke und rechnet die Quote nicht. Krankenquote, Urlaubsquote und Überstundenquote (F-PE-QUOTE) und Stundensaldo (F-PE-SALDO) stehen gegen die Sollquoten, für den letzten Monat mit Daten und die letzten zwölf Monate; Mitarbeitende laut Zeiterfassung neben den Köpfen laut Plan. Jeder Wert führt bis zur Zeile der Datei.",
+   "gilt": "alle Pakete",
+   "einstellbar": "Sollquoten je Mandant (PE-VORGABE)",
+   "datenbank": "zeiterfassung (Schreiben nur über zeiterfassung_importieren), datenstaende (art zeiterfassung), protokoll; zeiterfassung_monate, zeiterfassung_spanne",
+   "hinweis": "",
+   "quellen": [
+    "claude:Personal-Kennzahlen und Zeiterfassung",
+    "app:zeAusZeilen",
+    "app:zeUebernehmen",
+    "app:zeMonat",
+    "app:zeSpanne",
+    "db:zeiterfassung_importieren",
+    "db:zeiterfassung_pruefen",
+    "db:zeiterfassung_monate",
+    "db:zeiterfassung_spanne"
+   ],
+   "auto": false
+  },
+  {
+   "id": "PE-SCHUTZ",
+   "bereich": "Personal",
+   "titel": "Zeitdaten kleiner Abteilungen",
+   "bedingung": "Abteilung mit weniger als drei Mitarbeitenden im Monat.",
+   "ergebnis": "Stunden und Quoten dieser Abteilung sieht nur, wer das Recht „Gehälter“ hat (Gehälter und Zeitdaten einzelner Personen); sonst stehen dort Punkte. In den Monatssummen zählt sie mit, in der Herkunft ist sie mit anderen kleinen Abteilungen zu einer Zeile zusammengefasst. Die Datei enthält nur Summen je Abteilung, keine Namen.",
+   "gilt": "alle Pakete",
+   "einstellbar": "Recht „Gehälter“ je Rolle und Benutzer",
+   "datenbank": "Zeilenrecht auf zeiterfassung (Sonderrecht gehalt); zeiterfassung_monate zählt verdeckte Abteilungen",
+   "hinweis": "",
+   "quellen": [
+    "app:zeVerdeckt",
+    "app:zeHk",
+    "db:zeiterfassung_lesbar",
+    "db:zeiterfassung_monate"
    ],
    "auto": false
   },
@@ -2058,6 +2144,57 @@
   },
   {
    "hinweis": "",
+   "id": "F-PE-FTE",
+   "bereich": "Personal",
+   "name": "Vollzeitäquivalente (FTE)",
+   "formel": "je Stelle und Monat: Köpfe × Wochenstunden je Kopf / Vollzeit-Wochenstunden, auf 0,01 gerundet; Vollzeit und Auszubildende ohne eigene Wochenstunden zählen voll; Summen je Art und gesamt = Summe der gerundeten Werte; Jahr = Ø der zwölf Monate",
+   "einheit": "FTE",
+   "quellen": [
+    "app:persKz",
+    "app:persWstd",
+    "db:plan_personal_kennzahlen"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PE-KOSTFTE",
+   "bereich": "Personal",
+   "name": "Personalkosten je FTE",
+   "formel": "Monat: Personalkosten (Brutto + Arbeitgeber-Nebenkosten) / FTE; Jahr: Personalkosten des Jahres / Ø-FTE (Summe der Zähler / Summe der Nenner × 12)",
+   "einheit": "Währung",
+   "quellen": [
+    "app:persJeFte",
+    "db:plan_personal_kosten_je_vza"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PE-QUOTE",
+   "bereich": "Personal",
+   "name": "Krankenquote, Urlaubsquote, Überstundenquote",
+   "formel": "Krankheit, Urlaub bzw. Überstunden / Sollstunden × 100, Summe aller Abteilungen; über mehrere Monate Summe der Zähler / Summe der Nenner (nur Monate mit Daten, fehlende Monate genannt); Abweichung zum Soll in Prozentpunkten",
+   "einheit": "%",
+   "quellen": [
+    "app:zeSpanne",
+    "db:zeiterfassung_monate",
+    "db:zeiterfassung_spanne"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-PE-SALDO",
+   "bereich": "Personal",
+   "name": "Stundensaldo",
+   "formel": "Stand der Arbeitszeitkonten am Monatsende, Summe der Abteilungen; für mehrere Monate der Stand im letzten Monat mit Daten",
+   "einheit": "Stunden",
+   "quellen": [
+    "app:zeMonat",
+    "app:zeSpanne",
+    "db:zeiterfassung_monate"
+   ]
+  },
+  {
+   "hinweis": "",
    "id": "F-BWA-QUOTE",
    "bereich": "BWA",
    "name": "Quote in der BWA des Pakets",
@@ -2430,7 +2567,7 @@
    "hinweis": "",
    "id": "A-21",
    "wert": "Stellen des Pakets · Saisonverlauf",
-   "bedeutung": "Musterpläne: Stellen des Branchenpakets, Köpfe je Monat im Saisonverlauf der Musterdaten (eine Nachkommastelle), Ø-Gehalt je Konto so bemessen, dass das Jahresbrutto dem Plan entspricht; im Folgejahr Tariferhöhung 3 % ab April. Sätze der Mustermandanten: Nebenkosten aus ihrer SuSa, Abzüge 20 % (Sozialversicherung Arbeitnehmer) und 17 % (Lohnsteuer).",
+   "bedeutung": "Musterpläne: Stellen des Branchenpakets, Köpfe je Monat im Saisonverlauf der Musterdaten (eine Nachkommastelle), Ø-Gehalt je Konto so bemessen, dass das Jahresbrutto dem Plan entspricht; im Folgejahr Tariferhöhung 3 % ab April; Beschäftigungsart und Wochenstunden je Rolle (A-24). Sätze der Mustermandanten: Nebenkosten aus ihrer SuSa, Abzüge 20 % (Sozialversicherung Arbeitnehmer) und 17 % (Lohnsteuer).",
    "wirkt": "nur Mustermandanten",
    "quellen": [
     "app:persMuster",
@@ -2457,6 +2594,19 @@
    "quellen": [
     "app:leistAusPaket",
     "app:leistReihenNeu"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "A-24",
+   "wert": "Rollen mit Beschäftigungsart · Zeiterfassung aus Musterdaten",
+   "bedeutung": "Mustermandanten: Rollen des Branchenpakets mit Beschäftigungsart und Wochenstunden (z. B. Teilzeit 25 Std., Minijob 9 Std., Auszubildende); Vollzeit-Wochenstunden und Sollquoten je Paket: Metall 35 Std., 5,5 % und 3 %; Weiterverarbeitung 35 Std., 5 % und 3 %; Handel 37,5 Std., 5 % und 2 %; E-Commerce 40 Std., 4,5 % und 2 %; Handwerk 39 Std., 5 % und 4 %. Zeiterfassung bis zum Vormonat: Abteilungen = Rollen ohne Geschäftsführung, Mitarbeitende im Saisonverlauf, Sollstunden = Mitarbeitende × Wochenstunden / 5 × Arbeitstage (Montag bis Freitag, ohne Feiertage); Krankheit, Urlaub und Überstunden mit typischem Jahresverlauf, Stundensaldo = Vormonat + Überstunden − Ausgleich.",
+   "wirkt": "nur Mustermandanten",
+   "quellen": [
+    "app:persMuster",
+    "app:persArtenMuster",
+    "app:zeMuster",
+    "app:persVerlauf"
    ]
   },
   {
@@ -5260,6 +5410,11 @@
    "summe": "db64e3182e4f"
   },
   {
+   "ref": "app:persArtenMuster",
+   "ort": "app/assets/app.js · persArtenMuster",
+   "summe": "37bb9b87a96d"
+  },
+  {
    "ref": "app:persDezLst",
    "ort": "app/assets/app.js · persDezLst",
    "summe": "244bd1d05502"
@@ -5270,6 +5425,16 @@
    "summe": "d6e4d38cbcc6"
   },
   {
+   "ref": "app:persJeFte",
+   "ort": "app/assets/app.js · persJeFte",
+   "summe": "e407d4dbc16f"
+  },
+  {
+   "ref": "app:persKz",
+   "ort": "app/assets/app.js · persKz",
+   "summe": "f82f66740b05"
+  },
+  {
    "ref": "app:persLiq",
    "ort": "app/assets/app.js · persLiq",
    "summe": "78f15daba11e"
@@ -5277,12 +5442,17 @@
   {
    "ref": "app:persMuster",
    "ort": "app/assets/app.js · persMuster",
-   "summe": "dcef88cf27f4"
+   "summe": "66d18a79a3de"
   },
   {
    "ref": "app:persRechnen",
    "ort": "app/assets/app.js · persRechnen",
    "summe": "a6bc9d8f37c3"
+  },
+  {
+   "ref": "app:persSaetzeAkt",
+   "ort": "app/assets/app.js · persSaetzeAkt",
+   "summe": "9a5e1514d84f"
   },
   {
    "ref": "app:persSaetzeNeu",
@@ -5317,12 +5487,27 @@
   {
    "ref": "app:persVerlauf",
    "ort": "app/assets/app.js · persVerlauf",
-   "summe": "3db10b8ce6cc"
+   "summe": "366b2447a9bb"
+  },
+  {
+   "ref": "app:persVz",
+   "ort": "app/assets/app.js · persVz",
+   "summe": "987c198aae9b"
   },
   {
    "ref": "app:persWerte",
    "ort": "app/assets/app.js · persWerte",
    "summe": "add51464701f"
+  },
+  {
+   "ref": "app:persWstd",
+   "ort": "app/assets/app.js · persWstd",
+   "summe": "3415c8a13b4c"
+  },
+  {
+   "ref": "app:persZeitKarte",
+   "ort": "app/assets/app.js · persZeitKarte",
+   "summe": "db95534c29bb"
   },
   {
    "ref": "app:planAnlegen",
@@ -5515,6 +5700,16 @@
    "summe": "f2d06347a64b"
   },
   {
+   "ref": "app:zeAusZeilen",
+   "ort": "app/assets/app.js · zeAusZeilen",
+   "summe": "16e5bdfdafa8"
+  },
+  {
+   "ref": "app:zeHk",
+   "ort": "app/assets/app.js · zeHk",
+   "summe": "df84c37b9a08"
+  },
+  {
    "ref": "app:zeileKonten",
    "ort": "app/assets/app.js · zeileKonten",
    "summe": "655e99e689df"
@@ -5523,6 +5718,31 @@
    "ref": "app:zelle",
    "ort": "app/assets/app.js · zelle",
    "summe": "34f521111eb6"
+  },
+  {
+   "ref": "app:zeMonat",
+   "ort": "app/assets/app.js · zeMonat",
+   "summe": "d29f66a0fcbe"
+  },
+  {
+   "ref": "app:zeMuster",
+   "ort": "app/assets/app.js · zeMuster",
+   "summe": "b92aa5014f94"
+  },
+  {
+   "ref": "app:zeSpanne",
+   "ort": "app/assets/app.js · zeSpanne",
+   "summe": "59eba73ee034"
+  },
+  {
+   "ref": "app:zeUebernehmen",
+   "ort": "app/assets/app.js · zeUebernehmen",
+   "summe": "3f6e497fb34c"
+  },
+  {
+   "ref": "app:zeVerdeckt",
+   "ort": "app/assets/app.js · zeVerdeckt",
+   "summe": "39bafc1246e5"
   },
   {
    "ref": "claude:BWA je Branchenpaket",
@@ -5537,7 +5757,7 @@
   {
    "ref": "claude:Grundsatz Planung",
    "ort": "CLAUDE.md · Grundsatz Planung",
-   "summe": "67e9784719be"
+   "summe": "e0b0bc738d5b"
   },
   {
    "ref": "claude:Grundsatz Risikomodul",
@@ -5548,6 +5768,11 @@
    "ref": "claude:Mustermandanten für Präsentationen",
    "ort": "CLAUDE.md · Mustermandanten für Präsentationen",
    "summe": "cb695f08b2c8"
+  },
+  {
+   "ref": "claude:Personal-Kennzahlen und Zeiterfassung",
+   "ort": "CLAUDE.md · Personal-Kennzahlen und Zeiterfassung",
+   "summe": "ab7c4b68846a"
   },
   {
    "ref": "db:ansatz_faktor",
@@ -5651,8 +5876,8 @@
   },
   {
    "ref": "db:personal_saetze_weitergeben",
-   "ort": "datenbank/migrations/20261206_15_teilplan_personal.sql · delta.personal_saetze_weitergeben",
-   "summe": "83dae194d078"
+   "ort": "datenbank/migrations/20261207_17_personal_kennzahlen_zeiterfassung.sql · delta.personal_saetze_weitergeben",
+   "summe": "1369cc745fed"
   },
   {
    "ref": "db:personal_satz",
@@ -5678,6 +5903,21 @@
    "ref": "db:plan_leistung_monate",
    "ort": "datenbank/migrations/20261206_16_teilplan_leistung_mengen.sql · delta.plan_leistung_monate",
    "summe": "ce02a7c3efbe"
+  },
+  {
+   "ref": "db:plan_personal_einrichten",
+   "ort": "datenbank/migrations/20261207_17_personal_kennzahlen_zeiterfassung.sql · delta.plan_personal_einrichten",
+   "summe": "0620110bea75"
+  },
+  {
+   "ref": "db:plan_personal_kennzahlen",
+   "ort": "datenbank/migrations/20261207_17_personal_kennzahlen_zeiterfassung.sql · delta.plan_personal_kennzahlen",
+   "summe": "a404075f6e27"
+  },
+  {
+   "ref": "db:plan_personal_kosten_je_vza",
+   "ort": "datenbank/migrations/20261207_17_personal_kennzahlen_zeiterfassung.sql · delta.plan_personal_kosten_je_vza",
+   "summe": "cf2b7e319b04"
   },
   {
    "ref": "db:plan_personal_liquiditaet",
@@ -5793,6 +6033,31 @@
    "ref": "db:w_faktor",
    "ort": "datenbank/migrations/20261205_05_risiko.sql · delta.w_faktor",
    "summe": "033e6ae5e808"
+  },
+  {
+   "ref": "db:zeiterfassung_importieren",
+   "ort": "datenbank/migrations/20261207_17_personal_kennzahlen_zeiterfassung.sql · delta.zeiterfassung_importieren",
+   "summe": "58202b00d1c4"
+  },
+  {
+   "ref": "db:zeiterfassung_lesbar",
+   "ort": "datenbank/migrations/20261207_17_personal_kennzahlen_zeiterfassung.sql · delta.zeiterfassung_lesbar",
+   "summe": "7ad206e86fd0"
+  },
+  {
+   "ref": "db:zeiterfassung_monate",
+   "ort": "datenbank/migrations/20261207_17_personal_kennzahlen_zeiterfassung.sql · delta.zeiterfassung_monate",
+   "summe": "7cd152daab2a"
+  },
+  {
+   "ref": "db:zeiterfassung_pruefen",
+   "ort": "datenbank/migrations/20261207_17_personal_kennzahlen_zeiterfassung.sql · delta.zeiterfassung_pruefen",
+   "summe": "f4db18d0b622"
+  },
+  {
+   "ref": "db:zeiterfassung_spanne",
+   "ort": "datenbank/migrations/20261207_17_personal_kennzahlen_zeiterfassung.sql · delta.zeiterfassung_spanne",
+   "summe": "812661e4f940"
   }
  ]
 }
