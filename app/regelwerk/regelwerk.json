@@ -1,6 +1,6 @@
 {
- "stand": "06.12.2026",
- "fassung": "55c8af27",
+ "stand": "07.12.2026",
+ "fassung": "d674ef14",
  "aenderungen": [
   [
    "05.12.2026",
@@ -45,6 +45,10 @@
   [
    "06.12.2026",
    "Teilplan Leistung und Mengen führt (Variante a): Leistungen mit Menge × Preis führen die Erlös- und Materialkonten, Material je Einheit oder in % vom Umsatz, Verkaufs- und Materialpreisänderung ab Monat (PL-TEIL-LEIST, F-PL-LEIST-UMS, F-PL-LEIST-MAT); KOST-Zeilen (Budgets) teilen die Summe, „ohne KOST“ ist der Rest (F-PL-LEIST-KOST). Betriebsdaten werden im Teilplan geplant, der Plan der Grundlage ist das Soll der Branchenkennzahlen (PL-LEIST-REIHEN, F-PL-LEIST-REIHE, F-PL-KZ-PLAN). Formeln der Branchenkennzahlen je Mandant anpassbar, mit Verlauf (KZ-FORMEL). Musterpläne A-23."
+  ],
+  [
+   "07.12.2026",
+   "BWA je Branchenpaket: Das Paket verfeinert die Standard-BWA mit eigenen Bezeichnungen, Unterzeilen nach Konten, Zwischensummen (z. B. Deckungsbeitrag II und III) und Quoten; Rohertrag und EBITDA bis Ergebnis bleiben gleich, sonst gilt die Standard-BWA (BWA-PAKET, F-BWA-QUOTE). Die Zeilen je Paket stehen im Blatt „Pakete“."
   ]
  ],
  "regeln": [
@@ -981,6 +985,25 @@
    "quellen": [
     "app:persVerdeckt",
     "db:stelle_mehrere"
+   ],
+   "auto": false
+  },
+  {
+   "id": "BWA-PAKET",
+   "bereich": "BWA",
+   "titel": "BWA je Branchenpaket verfeinert die Standard-BWA",
+   "bedingung": "Mandant mit Branchenpaket, dessen Abschnitt „bwa“ Zeilen festlegt (alle fünf Pakete).",
+   "ergebnis": "BWA, Prognose-BWA, Cockpit und Planung zeigen die Zeilen des Pakets: Standardzeilen mit eigener Bezeichnung, Unterzeilen nach Konten (je geteilter Standardzeile genau eine Restzeile für die übrigen Konten), Zwischensummen und Quoten. Zeilen mit dem Schlüssel einer Standardzeile müssen denselben Wert haben wie in der Standard-BWA; Delta prüft das je Mandant an den Konten mit Vorzeichen. Damit bleiben Rohertrag, EBITDA, EBIT und Ergebnis in allen Paketen gleich, und Finanzkennzahlen, Frühwarnung und Bankberichte rechnen weiter auf der Standard-BWA. Passt das Paket nicht zum Kontenplan (Konto ohne Zeile, fehlende Restzeile, abweichende Summe), gilt die Standard-BWA und Delta nennt den Grund. Geplant wird je Paketzeile; der Export nach DATEV oder Agenda bleibt je Konto. Formeln der Kennzahlen dürfen Paketzeilen nutzen (b_<Schlüssel>), Quoten nicht.",
+   "gilt": "alle Pakete",
+   "einstellbar": "je Paket in app/assets/pakete.js (Abschnitt bwa); je Mandant später mit der Paketkopie",
+   "datenbank": "Konten behalten ihre Standardzeile (konten.bwa_position); die Paketzeilen sind Darstellung und Planung über dieselben Konten",
+   "hinweis": "",
+   "quellen": [
+    "claude:BWA je Branchenpaket",
+    "app:bwaTeile",
+    "app:zeileKonten",
+    "app:pBwa",
+    "app:leistBwa"
    ],
    "auto": false
   },
@@ -2035,6 +2058,18 @@
   },
   {
    "hinweis": "",
+   "id": "F-BWA-QUOTE",
+   "bereich": "BWA",
+   "name": "Quote in der BWA des Pakets",
+   "formel": "Quote = Zähler / Nenner × 100; über mehrere Monate Summe der Zähler / Summe der Nenner, nie Summe der Monatsquoten; Abweichung in Prozentpunkten",
+   "einheit": "%",
+   "quellen": [
+    "app:wertSpanne",
+    "app:pBwaJahr"
+   ]
+  },
+  {
+   "hinweis": "",
    "id": "F-PL-LEIST-UMS",
    "bereich": "Planung",
    "name": "Umsatz je Leistung und Erlöskonto",
@@ -2608,6 +2643,164 @@
      "reaktion": "Auftragseingang nach Kunden und Produktgruppen zerlegen.",
      "dimension": ""
     }
+   ],
+   "bwa": [
+    {
+     "key": "ums",
+     "name": "Umsatzerlöse",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Umsatzerlöse“"
+    },
+    {
+     "key": "best",
+     "name": "Bestandsveränderungen",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Bestandsveränderungen“"
+    },
+    {
+     "key": "gl",
+     "name": "Gesamtleistung",
+     "art": "BWA-Summe",
+     "inhalt": "Umsatzerlöse + Bestandsveränderungen (gleich der Standardzeile „Gesamtleistung“)"
+    },
+    {
+     "key": "matroh",
+     "name": "Roh-, Hilfs- und Betriebsstoffe",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5100 aus „Materialaufwand“"
+    },
+    {
+     "key": "energie",
+     "name": "Energie Fertigung",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5190 aus „Materialaufwand“"
+    },
+    {
+     "key": "fremd",
+     "name": "Fremdleistungen",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5900 aus „Materialaufwand“"
+    },
+    {
+     "key": "matrest",
+     "name": "Übriger Materialaufwand",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Materialaufwand“"
+    },
+    {
+     "key": "mat",
+     "name": "Materialaufwand",
+     "art": "BWA-Summe",
+     "inhalt": "Roh-, Hilfs- und Betriebsstoffe + Energie Fertigung + Fremdleistungen + Übriger Materialaufwand (gleich der Standardzeile „Materialaufwand“)"
+    },
+    {
+     "key": "roh",
+     "name": "Rohertrag",
+     "art": "BWA-Summe",
+     "inhalt": "Gesamtleistung − Materialaufwand (gleich der Standardzeile „Rohertrag“)"
+    },
+    {
+     "key": "qroh",
+     "name": "Rohertragsquote",
+     "art": "BWA-Quote",
+     "inhalt": "Rohertrag / Gesamtleistung × 100, höher ist besser"
+    },
+    {
+     "key": "sbe",
+     "name": "Sonstige betriebliche Erträge",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Sonstige betriebliche Erträge“"
+    },
+    {
+     "key": "brh",
+     "name": "Betrieblicher Rohertrag",
+     "art": "BWA-Summe",
+     "inhalt": "Rohertrag + Sonstige betriebliche Erträge (gleich der Standardzeile „Betrieblicher Rohertrag“)"
+    },
+    {
+     "key": "pers",
+     "name": "Personalkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Personalkosten“"
+    },
+    {
+     "key": "qpers",
+     "name": "Personalkostenquote",
+     "art": "BWA-Quote",
+     "inhalt": "Personalkosten / Gesamtleistung × 100, niedriger ist besser"
+    },
+    {
+     "key": "raum",
+     "name": "Raumkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Raumkosten“"
+    },
+    {
+     "key": "inst",
+     "name": "Instandhaltung",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Instandhaltung“"
+    },
+    {
+     "key": "kfz",
+     "name": "Fahrzeugkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Fahrzeugkosten“"
+    },
+    {
+     "key": "sonst",
+     "name": "Sonstige Kosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Sonstige Kosten“"
+    },
+    {
+     "key": "ebitda",
+     "name": "EBITDA",
+     "art": "BWA-Summe",
+     "inhalt": "Betrieblicher Rohertrag − Personalkosten − Raumkosten − Instandhaltung − Fahrzeugkosten − Sonstige Kosten (gleich der Standardzeile „EBITDA“)"
+    },
+    {
+     "key": "qebitda",
+     "name": "EBITDA-Marge",
+     "art": "BWA-Quote",
+     "inhalt": "EBITDA / Gesamtleistung × 100, höher ist besser"
+    },
+    {
+     "key": "afa",
+     "name": "Abschreibungen",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Abschreibungen“"
+    },
+    {
+     "key": "ebit",
+     "name": "Betriebsergebnis (EBIT)",
+     "art": "BWA-Summe",
+     "inhalt": "EBITDA − Abschreibungen (gleich der Standardzeile „Betriebsergebnis (EBIT)“)"
+    },
+    {
+     "key": "zins",
+     "name": "Zinsaufwand",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Zinsaufwand“"
+    },
+    {
+     "key": "ebt",
+     "name": "Ergebnis vor Steuern",
+     "art": "BWA-Summe",
+     "inhalt": "Betriebsergebnis (EBIT) − Zinsaufwand (gleich der Standardzeile „Ergebnis vor Steuern“)"
+    },
+    {
+     "key": "steu",
+     "name": "Ertragsteuern",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Ertragsteuern“"
+    },
+    {
+     "key": "jue",
+     "name": "Ergebnis nach Steuern",
+     "art": "BWA-Summe",
+     "inhalt": "Ergebnis vor Steuern − Ertragsteuern (gleich der Standardzeile „Ergebnis nach Steuern“)"
+    }
    ]
   },
   {
@@ -2892,6 +3085,206 @@
      "text": "Anteil der Anwesenheit, der auf Aufträge gebucht ist.",
      "reaktion": "Nicht verrechnete Zeiten nach Ursache trennen: Warten auf Material, Nacharbeit, Umlagern.",
      "dimension": ""
+    }
+   ],
+   "bwa": [
+    {
+     "key": "erl",
+     "name": "Erlöse aus Bearbeitung und Lieferung",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 4400, 4125 aus „Umsatzerlöse“"
+    },
+    {
+     "key": "mtz",
+     "name": "Materialteuerungszuschläge",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 4405 aus „Umsatzerlöse“"
+    },
+    {
+     "key": "schm",
+     "name": "Erlösschmälerungen",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Umsatzerlöse“"
+    },
+    {
+     "key": "ums",
+     "name": "Umsatzerlöse",
+     "art": "BWA-Summe",
+     "inhalt": "Erlöse aus Bearbeitung und Lieferung + Materialteuerungszuschläge + Erlösschmälerungen (gleich der Standardzeile „Umsatzerlöse“)"
+    },
+    {
+     "key": "best",
+     "name": "Bestandsveränderungen",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Bestandsveränderungen“"
+    },
+    {
+     "key": "gl",
+     "name": "Gesamtleistung",
+     "art": "BWA-Summe",
+     "inhalt": "Umsatzerlöse + Bestandsveränderungen (gleich der Standardzeile „Gesamtleistung“)"
+    },
+    {
+     "key": "vormat",
+     "name": "Vormaterial",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5100 aus „Materialaufwand“"
+    },
+    {
+     "key": "bezug",
+     "name": "Bezugsnebenkosten",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5800 aus „Materialaufwand“"
+    },
+    {
+     "key": "fremd",
+     "name": "Fremdbearbeitung (Eloxal, Pulver)",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5900 aus „Materialaufwand“"
+    },
+    {
+     "key": "energie",
+     "name": "Energie Fertigung",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5190 aus „Materialaufwand“"
+    },
+    {
+     "key": "matrest",
+     "name": "Übriger Materialaufwand",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Materialaufwand“"
+    },
+    {
+     "key": "mat",
+     "name": "Materialaufwand",
+     "art": "BWA-Summe",
+     "inhalt": "Vormaterial + Bezugsnebenkosten + Fremdbearbeitung (Eloxal, Pulver) + Energie Fertigung + Übriger Materialaufwand (gleich der Standardzeile „Materialaufwand“)"
+    },
+    {
+     "key": "roh",
+     "name": "Rohertrag",
+     "art": "BWA-Summe",
+     "inhalt": "Gesamtleistung − Materialaufwand (gleich der Standardzeile „Rohertrag“)"
+    },
+    {
+     "key": "qroh",
+     "name": "Rohertragsquote",
+     "art": "BWA-Quote",
+     "inhalt": "Rohertrag / Gesamtleistung × 100, höher ist besser"
+    },
+    {
+     "key": "qmtz",
+     "name": "Materialteuerungszuschläge zu Vormaterial",
+     "art": "BWA-Quote",
+     "inhalt": "Materialteuerungszuschläge / Vormaterial × 100, höher ist besser"
+    },
+    {
+     "key": "sbe",
+     "name": "Sonstige betriebliche Erträge",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Sonstige betriebliche Erträge“"
+    },
+    {
+     "key": "brh",
+     "name": "Betrieblicher Rohertrag",
+     "art": "BWA-Summe",
+     "inhalt": "Rohertrag + Sonstige betriebliche Erträge (gleich der Standardzeile „Betrieblicher Rohertrag“)"
+    },
+    {
+     "key": "pers",
+     "name": "Personalkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Personalkosten“"
+    },
+    {
+     "key": "qpers",
+     "name": "Personalkostenquote",
+     "art": "BWA-Quote",
+     "inhalt": "Personalkosten / Gesamtleistung × 100, niedriger ist besser"
+    },
+    {
+     "key": "raum",
+     "name": "Raumkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Raumkosten“"
+    },
+    {
+     "key": "inst",
+     "name": "Instandhaltung",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Instandhaltung“"
+    },
+    {
+     "key": "kfz",
+     "name": "Fahrzeugkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Fahrzeugkosten“"
+    },
+    {
+     "key": "fracht",
+     "name": "Ausgangsfrachten",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 6740 aus „Sonstige Kosten“"
+    },
+    {
+     "key": "sonstr",
+     "name": "Übrige sonstige Kosten",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Sonstige Kosten“"
+    },
+    {
+     "key": "sonst",
+     "name": "Sonstige Kosten",
+     "art": "BWA-Summe",
+     "inhalt": "Ausgangsfrachten + Übrige sonstige Kosten (gleich der Standardzeile „Sonstige Kosten“)"
+    },
+    {
+     "key": "ebitda",
+     "name": "EBITDA",
+     "art": "BWA-Summe",
+     "inhalt": "Betrieblicher Rohertrag − Personalkosten − Raumkosten − Instandhaltung − Fahrzeugkosten − Sonstige Kosten (gleich der Standardzeile „EBITDA“)"
+    },
+    {
+     "key": "qebitda",
+     "name": "EBITDA-Marge",
+     "art": "BWA-Quote",
+     "inhalt": "EBITDA / Gesamtleistung × 100, höher ist besser"
+    },
+    {
+     "key": "afa",
+     "name": "Abschreibungen",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Abschreibungen“"
+    },
+    {
+     "key": "ebit",
+     "name": "Betriebsergebnis (EBIT)",
+     "art": "BWA-Summe",
+     "inhalt": "EBITDA − Abschreibungen (gleich der Standardzeile „Betriebsergebnis (EBIT)“)"
+    },
+    {
+     "key": "zins",
+     "name": "Zinsaufwand",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Zinsaufwand“"
+    },
+    {
+     "key": "ebt",
+     "name": "Ergebnis vor Steuern",
+     "art": "BWA-Summe",
+     "inhalt": "Betriebsergebnis (EBIT) − Zinsaufwand (gleich der Standardzeile „Ergebnis vor Steuern“)"
+    },
+    {
+     "key": "steu",
+     "name": "Ertragsteuern",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Ertragsteuern“"
+    },
+    {
+     "key": "jue",
+     "name": "Ergebnis nach Steuern",
+     "art": "BWA-Summe",
+     "inhalt": "Ergebnis vor Steuern − Ertragsteuern (gleich der Standardzeile „Ergebnis nach Steuern“)"
     }
    ]
   },
@@ -3237,6 +3630,188 @@
      "text": "Miete und Nebenkosten im Verhältnis zum Umsatz.",
      "reaktion": "Mietverträge der schwächsten Filiale prüfen: Laufzeit, Indexierung, Fläche.",
      "dimension": ""
+    }
+   ],
+   "bwa": [
+    {
+     "key": "erl",
+     "name": "Warenerlöse",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 4400 aus „Umsatzerlöse“"
+    },
+    {
+     "key": "schm",
+     "name": "Erlösschmälerungen",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Umsatzerlöse“"
+    },
+    {
+     "key": "ums",
+     "name": "Umsatzerlöse netto",
+     "art": "BWA-Summe",
+     "inhalt": "Warenerlöse + Erlösschmälerungen (gleich der Standardzeile „Umsatzerlöse“)"
+    },
+    {
+     "key": "wein",
+     "name": "Wareneingang",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5200 aus „Materialaufwand“"
+    },
+    {
+     "key": "bezug",
+     "name": "Bezugsnebenkosten",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5800 aus „Materialaufwand“"
+    },
+    {
+     "key": "skonti",
+     "name": "Erhaltene Skonti und Boni",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Materialaufwand“"
+    },
+    {
+     "key": "mat",
+     "name": "Wareneinsatz",
+     "art": "BWA-Summe",
+     "inhalt": "Wareneingang + Bezugsnebenkosten + Erhaltene Skonti und Boni (gleich der Standardzeile „Materialaufwand“)"
+    },
+    {
+     "key": "roh",
+     "name": "Rohertrag (Handelsspanne)",
+     "art": "BWA-Summe",
+     "inhalt": "Umsatzerlöse netto − Wareneinsatz (gleich der Standardzeile „Rohertrag“)"
+    },
+    {
+     "key": "qroh",
+     "name": "Handelsspanne in %",
+     "art": "BWA-Quote",
+     "inhalt": "Rohertrag (Handelsspanne) / Umsatzerlöse netto × 100, höher ist besser"
+    },
+    {
+     "key": "sbe",
+     "name": "Sonstige betriebliche Erträge",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Sonstige betriebliche Erträge“"
+    },
+    {
+     "key": "pers",
+     "name": "Personalkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Personalkosten“"
+    },
+    {
+     "key": "qpers",
+     "name": "Personalkostenquote",
+     "art": "BWA-Quote",
+     "inhalt": "Personalkosten / Umsatzerlöse netto × 100, niedriger ist besser"
+    },
+    {
+     "key": "miete",
+     "name": "Miete Filialen und Lager",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 6310 aus „Raumkosten“"
+    },
+    {
+     "key": "nebenk",
+     "name": "Energie und Nebenkosten",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Raumkosten“"
+    },
+    {
+     "key": "raum",
+     "name": "Raumkosten",
+     "art": "BWA-Summe",
+     "inhalt": "Miete Filialen und Lager + Energie und Nebenkosten (gleich der Standardzeile „Raumkosten“)"
+    },
+    {
+     "key": "qraum",
+     "name": "Raumkostenquote",
+     "art": "BWA-Quote",
+     "inhalt": "Raumkosten / Umsatzerlöse netto × 100, niedriger ist besser"
+    },
+    {
+     "key": "inst",
+     "name": "Instandhaltung",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Instandhaltung“"
+    },
+    {
+     "key": "kfz",
+     "name": "Fahrzeugkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Fahrzeugkosten“"
+    },
+    {
+     "key": "werbung",
+     "name": "Werbung",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 6600 aus „Sonstige Kosten“"
+    },
+    {
+     "key": "geld",
+     "name": "Kartengebühren und Geldverkehr",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 6855 aus „Sonstige Kosten“"
+    },
+    {
+     "key": "sonstr",
+     "name": "Übrige sonstige Kosten",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Sonstige Kosten“"
+    },
+    {
+     "key": "sonst",
+     "name": "Sonstige Kosten",
+     "art": "BWA-Summe",
+     "inhalt": "Werbung + Kartengebühren und Geldverkehr + Übrige sonstige Kosten (gleich der Standardzeile „Sonstige Kosten“)"
+    },
+    {
+     "key": "ebitda",
+     "name": "EBITDA",
+     "art": "BWA-Summe",
+     "inhalt": "Rohertrag (Handelsspanne) + Sonstige betriebliche Erträge − Personalkosten − Raumkosten − Instandhaltung − Fahrzeugkosten − Sonstige Kosten (gleich der Standardzeile „EBITDA“)"
+    },
+    {
+     "key": "qebitda",
+     "name": "EBITDA-Marge",
+     "art": "BWA-Quote",
+     "inhalt": "EBITDA / Umsatzerlöse netto × 100, höher ist besser"
+    },
+    {
+     "key": "afa",
+     "name": "Abschreibungen",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Abschreibungen“"
+    },
+    {
+     "key": "ebit",
+     "name": "Betriebsergebnis (EBIT)",
+     "art": "BWA-Summe",
+     "inhalt": "EBITDA − Abschreibungen (gleich der Standardzeile „Betriebsergebnis (EBIT)“)"
+    },
+    {
+     "key": "zins",
+     "name": "Zinsaufwand",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Zinsaufwand“"
+    },
+    {
+     "key": "ebt",
+     "name": "Ergebnis vor Steuern",
+     "art": "BWA-Summe",
+     "inhalt": "Betriebsergebnis (EBIT) − Zinsaufwand (gleich der Standardzeile „Ergebnis vor Steuern“)"
+    },
+    {
+     "key": "steu",
+     "name": "Ertragsteuern",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Ertragsteuern“"
+    },
+    {
+     "key": "jue",
+     "name": "Ergebnis nach Steuern",
+     "art": "BWA-Summe",
+     "inhalt": "Ergebnis vor Steuern − Ertragsteuern (gleich der Standardzeile „Ergebnis nach Steuern“)"
     }
    ]
   },
@@ -3636,6 +4211,188 @@
      "reaktion": "Newsletter, Nachkaufangebote und Lieferqualität prüfen.",
      "dimension": ""
     }
+   ],
+   "bwa": [
+    {
+     "key": "erl",
+     "name": "Warenerlöse",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 4400, 4125 aus „Umsatzerlöse“"
+    },
+    {
+     "key": "rabatt",
+     "name": "Rabatte und Gutscheine",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Umsatzerlöse“"
+    },
+    {
+     "key": "ums",
+     "name": "Nettoumsatz",
+     "art": "BWA-Summe",
+     "inhalt": "Warenerlöse + Rabatte und Gutscheine (gleich der Standardzeile „Umsatzerlöse“)"
+    },
+    {
+     "key": "wein",
+     "name": "Wareneingang",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5200 aus „Materialaufwand“"
+    },
+    {
+     "key": "zoll",
+     "name": "Bezugsnebenkosten und Zölle",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Materialaufwand“"
+    },
+    {
+     "key": "mat",
+     "name": "Wareneinsatz",
+     "art": "BWA-Summe",
+     "inhalt": "Wareneingang + Bezugsnebenkosten und Zölle (gleich der Standardzeile „Materialaufwand“)"
+    },
+    {
+     "key": "roh",
+     "name": "Rohertrag (Deckungsbeitrag I)",
+     "art": "BWA-Summe",
+     "inhalt": "Nettoumsatz − Wareneinsatz (gleich der Standardzeile „Rohertrag“)"
+    },
+    {
+     "key": "qroh",
+     "name": "DB-I-Quote",
+     "art": "BWA-Quote",
+     "inhalt": "Rohertrag (Deckungsbeitrag I) / Nettoumsatz × 100, höher ist besser"
+    },
+    {
+     "key": "versand",
+     "name": "Versand, Verpackung und Retouren",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 6710, 6740, 6745 aus „Sonstige Kosten“"
+    },
+    {
+     "key": "gebuehr",
+     "name": "Marktplatz- und Zahlungsgebühren",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 6770, 6855 aus „Sonstige Kosten“"
+    },
+    {
+     "key": "db2",
+     "name": "Deckungsbeitrag II",
+     "art": "BWA-Summe",
+     "inhalt": "Rohertrag (Deckungsbeitrag I) − Versand, Verpackung und Retouren − Marktplatz- und Zahlungsgebühren"
+    },
+    {
+     "key": "qdb2",
+     "name": "DB-II-Quote",
+     "art": "BWA-Quote",
+     "inhalt": "Deckungsbeitrag II / Nettoumsatz × 100, höher ist besser"
+    },
+    {
+     "key": "werbung",
+     "name": "Werbung (Performance-Marketing)",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 6600 aus „Sonstige Kosten“"
+    },
+    {
+     "key": "db3",
+     "name": "Deckungsbeitrag III",
+     "art": "BWA-Summe",
+     "inhalt": "Deckungsbeitrag II − Werbung (Performance-Marketing)"
+    },
+    {
+     "key": "qdb3",
+     "name": "DB-III-Quote",
+     "art": "BWA-Quote",
+     "inhalt": "Deckungsbeitrag III / Nettoumsatz × 100, höher ist besser"
+    },
+    {
+     "key": "sbe",
+     "name": "Sonstige betriebliche Erträge",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Sonstige betriebliche Erträge“"
+    },
+    {
+     "key": "pers",
+     "name": "Personalkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Personalkosten“"
+    },
+    {
+     "key": "qpers",
+     "name": "Personalkostenquote",
+     "art": "BWA-Quote",
+     "inhalt": "Personalkosten / Nettoumsatz × 100, niedriger ist besser"
+    },
+    {
+     "key": "raum",
+     "name": "Raumkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Raumkosten“"
+    },
+    {
+     "key": "inst",
+     "name": "Instandhaltung",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Instandhaltung“"
+    },
+    {
+     "key": "kfz",
+     "name": "Fahrzeugkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Fahrzeugkosten“"
+    },
+    {
+     "key": "sonstr",
+     "name": "Übrige sonstige Kosten",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Sonstige Kosten“"
+    },
+    {
+     "key": "ebitda",
+     "name": "EBITDA",
+     "art": "BWA-Summe",
+     "inhalt": "Deckungsbeitrag III + Sonstige betriebliche Erträge − Personalkosten − Raumkosten − Instandhaltung − Fahrzeugkosten − Übrige sonstige Kosten (gleich der Standardzeile „EBITDA“)"
+    },
+    {
+     "key": "qebitda",
+     "name": "EBITDA-Marge",
+     "art": "BWA-Quote",
+     "inhalt": "EBITDA / Nettoumsatz × 100, höher ist besser"
+    },
+    {
+     "key": "afa",
+     "name": "Abschreibungen",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Abschreibungen“"
+    },
+    {
+     "key": "ebit",
+     "name": "Betriebsergebnis (EBIT)",
+     "art": "BWA-Summe",
+     "inhalt": "EBITDA − Abschreibungen (gleich der Standardzeile „Betriebsergebnis (EBIT)“)"
+    },
+    {
+     "key": "zins",
+     "name": "Zinsaufwand",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Zinsaufwand“"
+    },
+    {
+     "key": "ebt",
+     "name": "Ergebnis vor Steuern",
+     "art": "BWA-Summe",
+     "inhalt": "Betriebsergebnis (EBIT) − Zinsaufwand (gleich der Standardzeile „Ergebnis vor Steuern“)"
+    },
+    {
+     "key": "steu",
+     "name": "Ertragsteuern",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Ertragsteuern“"
+    },
+    {
+     "key": "jue",
+     "name": "Ergebnis nach Steuern",
+     "art": "BWA-Summe",
+     "inhalt": "Ergebnis vor Steuern − Ertragsteuern (gleich der Standardzeile „Ergebnis nach Steuern“)"
+    }
    ]
   },
   {
@@ -3931,6 +4688,176 @@
      "reaktion": "Nacharbeit nach Leistungsart und Ursache auswerten.",
      "dimension": ""
     }
+   ],
+   "bwa": [
+    {
+     "key": "erl",
+     "name": "Erlöse aus Aufträgen",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 4400, 4337 aus „Umsatzerlöse“"
+    },
+    {
+     "key": "schm",
+     "name": "Erlösschmälerungen",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Umsatzerlöse“"
+    },
+    {
+     "key": "ums",
+     "name": "Umsatzerlöse",
+     "art": "BWA-Summe",
+     "inhalt": "Erlöse aus Aufträgen + Erlösschmälerungen (gleich der Standardzeile „Umsatzerlöse“)"
+    },
+    {
+     "key": "best",
+     "name": "Veränderung unfertige Leistungen",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Bestandsveränderungen“"
+    },
+    {
+     "key": "gl",
+     "name": "Gesamtleistung",
+     "art": "BWA-Summe",
+     "inhalt": "Umsatzerlöse + Veränderung unfertige Leistungen (gleich der Standardzeile „Gesamtleistung“)"
+    },
+    {
+     "key": "material",
+     "name": "Material",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5100 aus „Materialaufwand“"
+    },
+    {
+     "key": "fremd",
+     "name": "Fremdleistungen (Subunternehmer)",
+     "art": "BWA-Unterzeile",
+     "inhalt": "Konten 5900 aus „Materialaufwand“"
+    },
+    {
+     "key": "matrest",
+     "name": "Übriger Materialaufwand",
+     "art": "BWA-Unterzeile",
+     "inhalt": "übrige Konten aus „Materialaufwand“"
+    },
+    {
+     "key": "mat",
+     "name": "Material und Fremdleistungen",
+     "art": "BWA-Summe",
+     "inhalt": "Material + Fremdleistungen (Subunternehmer) + Übriger Materialaufwand (gleich der Standardzeile „Materialaufwand“)"
+    },
+    {
+     "key": "roh",
+     "name": "Rohertrag",
+     "art": "BWA-Summe",
+     "inhalt": "Gesamtleistung − Material und Fremdleistungen (gleich der Standardzeile „Rohertrag“)"
+    },
+    {
+     "key": "qroh",
+     "name": "Rohertragsquote",
+     "art": "BWA-Quote",
+     "inhalt": "Rohertrag / Gesamtleistung × 100, höher ist besser"
+    },
+    {
+     "key": "sbe",
+     "name": "Sonstige betriebliche Erträge",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Sonstige betriebliche Erträge“"
+    },
+    {
+     "key": "brh",
+     "name": "Betrieblicher Rohertrag",
+     "art": "BWA-Summe",
+     "inhalt": "Rohertrag + Sonstige betriebliche Erträge (gleich der Standardzeile „Betrieblicher Rohertrag“)"
+    },
+    {
+     "key": "pers",
+     "name": "Personalkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Personalkosten“"
+    },
+    {
+     "key": "qpers",
+     "name": "Personalkostenquote",
+     "art": "BWA-Quote",
+     "inhalt": "Personalkosten / Gesamtleistung × 100, niedriger ist besser"
+    },
+    {
+     "key": "raum",
+     "name": "Raumkosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Raumkosten“"
+    },
+    {
+     "key": "inst",
+     "name": "Werkzeuge und Instandhaltung",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Instandhaltung“"
+    },
+    {
+     "key": "kfz",
+     "name": "Fahrzeugkosten (Baustellen und Kundendienst)",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Fahrzeugkosten“"
+    },
+    {
+     "key": "qkfz",
+     "name": "Fahrzeugkostenquote",
+     "art": "BWA-Quote",
+     "inhalt": "Fahrzeugkosten (Baustellen und Kundendienst) / Gesamtleistung × 100, niedriger ist besser"
+    },
+    {
+     "key": "sonst",
+     "name": "Sonstige Kosten",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Sonstige Kosten“"
+    },
+    {
+     "key": "ebitda",
+     "name": "EBITDA",
+     "art": "BWA-Summe",
+     "inhalt": "Betrieblicher Rohertrag − Personalkosten − Raumkosten − Werkzeuge und Instandhaltung − Fahrzeugkosten (Baustellen und Kundendienst) − Sonstige Kosten (gleich der Standardzeile „EBITDA“)"
+    },
+    {
+     "key": "qebitda",
+     "name": "EBITDA-Marge",
+     "art": "BWA-Quote",
+     "inhalt": "EBITDA / Gesamtleistung × 100, höher ist besser"
+    },
+    {
+     "key": "afa",
+     "name": "Abschreibungen",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Abschreibungen“"
+    },
+    {
+     "key": "ebit",
+     "name": "Betriebsergebnis (EBIT)",
+     "art": "BWA-Summe",
+     "inhalt": "EBITDA − Abschreibungen (gleich der Standardzeile „Betriebsergebnis (EBIT)“)"
+    },
+    {
+     "key": "zins",
+     "name": "Zinsaufwand",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Zinsaufwand“"
+    },
+    {
+     "key": "ebt",
+     "name": "Ergebnis vor Steuern",
+     "art": "BWA-Summe",
+     "inhalt": "Betriebsergebnis (EBIT) − Zinsaufwand (gleich der Standardzeile „Ergebnis vor Steuern“)"
+    },
+    {
+     "key": "steu",
+     "name": "Ertragsteuern",
+     "art": "BWA-Zeile",
+     "inhalt": "alle Konten der Standardzeile „Ertragsteuern“"
+    },
+    {
+     "key": "jue",
+     "name": "Ergebnis nach Steuern",
+     "art": "BWA-Summe",
+     "inhalt": "Ergebnis vor Steuern − Ertragsteuern (gleich der Standardzeile „Ergebnis nach Steuern“)"
+    }
    ]
   }
  ],
@@ -4133,6 +5060,11 @@
    "summe": "a6e4249140aa"
   },
   {
+   "ref": "app:bwaTeile",
+   "ort": "app/assets/app.js · bwaTeile",
+   "summe": "d744ddd51a93"
+  },
+  {
    "ref": "app:covenants",
    "ort": "app/assets/app.js · covenants",
    "summe": "9cc40305bb22"
@@ -4170,7 +5102,7 @@
   {
    "ref": "app:formelPruefen",
    "ort": "app/assets/app.js · formelPruefen",
-   "summe": "2e87883a5760"
+   "summe": "c426d43ef6cd"
   },
   {
    "ref": "app:formelSpeichern",
@@ -4248,6 +5180,11 @@
    "summe": "d9710eaee056"
   },
   {
+   "ref": "app:leistBwa",
+   "ort": "app/assets/app.js · leistBwa",
+   "summe": "a2f6bb9fcf5f"
+  },
+  {
    "ref": "app:leistEinrichten",
    "ort": "app/assets/app.js · leistEinrichten",
    "summe": "9cc8e05d296b"
@@ -4255,7 +5192,7 @@
   {
    "ref": "app:leistKz",
    "ort": "app/assets/app.js · leistKz",
-   "summe": "886eee162a31"
+   "summe": "7b2bdee30443"
   },
   {
    "ref": "app:leistRechnen",
@@ -4315,7 +5252,12 @@
   {
    "ref": "app:pBwa",
    "ort": "app/assets/app.js · pBwa",
-   "summe": "a8ca73937738"
+   "summe": "6325113426c3"
+  },
+  {
+   "ref": "app:pBwaJahr",
+   "ort": "app/assets/app.js · pBwaJahr",
+   "summe": "db64e3182e4f"
   },
   {
    "ref": "app:persDezLst",
@@ -4390,7 +5332,7 @@
   {
    "ref": "app:planExport",
    "ort": "app/assets/app.js · planExport",
-   "summe": "113519d26bb5"
+   "summe": "0060aa7431bb"
   },
   {
    "ref": "app:planUeber",
@@ -4400,7 +5342,7 @@
   {
    "ref": "app:pnExcelLesen",
    "ort": "app/assets/app.js · pnExcelLesen",
-   "summe": "cb5224c3494e"
+   "summe": "6550830bcef3"
   },
   {
    "ref": "app:pSetze",
@@ -4563,14 +5505,29 @@
    "summe": "7c9d77aff685"
   },
   {
+   "ref": "app:wertSpanne",
+   "ort": "app/assets/app.js · wertSpanne",
+   "summe": "7fb1a591e541"
+  },
+  {
    "ref": "app:wirkung",
    "ort": "app/assets/app.js · wirkung",
    "summe": "f2d06347a64b"
   },
   {
+   "ref": "app:zeileKonten",
+   "ort": "app/assets/app.js · zeileKonten",
+   "summe": "655e99e689df"
+  },
+  {
    "ref": "app:zelle",
    "ort": "app/assets/app.js · zelle",
    "summe": "34f521111eb6"
+  },
+  {
+   "ref": "claude:BWA je Branchenpaket",
+   "ort": "CLAUDE.md · BWA je Branchenpaket",
+   "summe": "aaa57c796f1b"
   },
   {
    "ref": "claude:Grundsatz Nachvollziehbarkeit",

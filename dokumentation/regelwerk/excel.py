@@ -126,8 +126,10 @@ for p in j['pakete']:
         pk.append([p['name'], 'Sammelkonten', 'Anteil größter Kunde', 'Partner, deren Name einen dieser Teile enthält, zählen zum Umsatz, aber nicht als Kunde: ' + ', '.join('„' + s + '“' for s in p['sammel']), ', '.join(p['mandanten'])])
     if not (p['nichtAnwendbar'] or p['namen'] or p['sammel']):
         pk.append([p['name'], 'Frühwarnung', 'alle Kennzahlen', 'alle Frühwarn-Kennzahlen anwendbar, keine Sammelkonten außer „(Sammel)“', ', '.join(p['mandanten'])])
+    for z in p.get('bwa', []):
+        pk.append([p['name'], z['art'], z['name'], z['inhalt'], ', '.join(p['mandanten'])])
 blatt('Pakete', ['Paket', 'Art', 'Betrifft', 'Regel', 'Mustermandanten'], pk, [22, 26, 28, 90, 40], 'Pakete',
-      'Regeln je Branchenpaket (app/assets/pakete.js, Abschnitt „risiko“). Nicht anwendbare Kennzahlen zählen nicht für das Segment. „(Sammel)“ gilt in allen Paketen als Sammelkonto.')
+      'Regeln je Branchenpaket (app/assets/pakete.js, Abschnitte „risiko“ und „bwa“). Nicht anwendbare Kennzahlen zählen nicht für das Segment. „(Sammel)“ gilt in allen Paketen als Sammelkonto. Die BWA des Pakets verfeinert die Standard-BWA; Zeilen mit dem Namen einer Standardzeile haben denselben Wert (Regel BWA-PAKET).')
 
 pw = []
 for p in j['pakete']:
@@ -170,7 +172,7 @@ inhalt = [
     ('Kennzahlen', 'Finanzkennzahlen mit Formel, Zielbereich, Branchenwert und erster Reaktion', 'Kennzahlen', 3),
     ('Branchenkennzahlen', 'Formeln der Branchenpakete', 'Branchenkennzahlen', 3),
     ('Formeln', 'Berechnungen hinter Frühwarnung, Finanzstatus, Vorschau, Stresstest, Budgets, Obligo und BWA', 'Formeln', 3),
-    ('Pakete', 'Frühwarnung je Branchenpaket: nicht anwendbar, Bezeichnungen, Sammelkonten', 'Pakete', 3),
+    ('Pakete', 'Je Branchenpaket: Frühwarnung (nicht anwendbar, Bezeichnungen, Sammelkonten) und BWA-Zeilen', 'Pakete', 3),
     ('Paketwerte', 'Zielbereiche und Branchenwerte der Finanzkennzahlen je Paket', 'Paketwerte', 3),
     ('Kreditauflagen', 'Kreditauflagen der Mustermandanten', 'Kreditauflagen', 3),
     ('Annahmen', 'Feste Werte im Code, die Ergebnisse beeinflussen', 'Annahmen', 3),

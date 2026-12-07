@@ -525,8 +525,15 @@
 
   // ---------- Controlling ----------
   const bwaW = (key, i, art) => data().zeileWert(key, i, art);
-  const kumW = (key, i, art) => { let s = 0; for (let j = i; j >= 0 && M[j].y === M[i].y; j--) s += bwaW(key, j, art); return s; };
-  const zeileKonten = (key) => Object.values(data().konten).filter((k) => k.zeile === key);
+  const kumW = (key, i, art) => { if (istQuote(key)) { const z = bwaZ(key), n = kumW(z.n, i, art); return n ? kumW(z.z, i, art) / n * 100 : NaN; } let s = 0; for (let j = i; j >= 0 && M[j].y === M[i].y; j--) s += bwaW(key, j, art); return s; };
+  // BWA des Pakets (Vorgabe 07.12.2026): Zeilen, Teile von Summen, Konten einer Zeile; die Standardschlüssel bleiben gültig
+  const BWAZ = () => data().bwa;
+  const bwaZ = (key) => data().bwa.idx[key];
+  const bwaTeile = (key) => { const z = bwaZ(key); return z && z.art === 's' ? z.teile : D.SUMMEN[key] || null; };
+  const istQuote = (key) => (bwaZ(key) || {}).art === 'q';
+  const zeileKonten = (key) => { const z = bwaZ(key); return z && z.art === 'p' ? (data().bwa.kontenVon[key] || []) : Object.values(data().konten).filter((k) => k.zeile === key); };
+  const fq = (v) => (v == null || !isFinite(v) ? '–' : nf1.format(v) + ' %');
+  const fpp = (d) => (d == null || !isFinite(d) ? '' : (d >= 0 ? '+' : '−') + nf1.format(Math.abs(d)) + ' Pp');
 
   // ---------- Zahlenherkunft ----------
   const QUELLE = {
@@ -538,20 +545,24 @@
   };
   const qBadge = (art) => '<span class="badge ' + ({ ist: 'gr', plan: 'gy', fc: 'gb', bank: 'gr', betr: 'gy' }[art]) + '" style="font-size:10px">' + ({ ist: 'SuSa', plan: 'Plan', fc: 'Ist + Plan', bank: 'Bank', betr: 'Betrieb' }[art]) + '</span>';
   const KOSTEN = ['mat', 'pers', 'raum', 'inst', 'kfz', 'sonst', 'afa', 'zins', 'steu'];
-  const bwaName = (k) => D.BWA.find((b) => b[0] === k)[1];
+  const bwaName = (k) => { const z = data().bwa.idx[k]; if (z) return z.name; const b = D.BWA.find((x) => x[0] === k); return b ? b[1] : k; };
   const mon = (von, bis) => { const r = []; for (let j = von; j <= bis; j++) r.push(j); return r; };
-  const wertSpanne = (key, von, bis, art) => sum(mon(von, bis).map((j) => (key === 'kosten' ? sum(KOSTEN.map((k) => bwaW(k, j, art))) : bwaW(key, j, art))));
+  const wertSpanne = (key, von, bis, art) => { if (istQuote(key)) { const z = bwaZ(key), n = wertSpanne(z.n, von, bis, art); return n ? wertSpanne(z.z, von, bis, art) / n * 100 : NaN; } return sum(mon(von, bis).map((j) => (key === 'kosten' ? sum(KOSTEN.map((k) => bwaW(k, j, art))) : bwaW(key, j, art)))); };
   function herkunft(key, art, von, bis) {
     const d = data(), zeit = von === bis ? M[von].lang : M[von].kurz + ' – ' + M[bis].kurz;
     const name = key === 'kosten' ? 'Kosten' : bwaName(key);
     const gesamt = wertSpanne(key, von, bis, art);
+    if (istQuote(key)) {
+      const z = bwaZ(key), zw = wertSpanne(z.z, von, bis, art), nw = wertSpanne(z.n, von, bis, art), lnk = (k, v) => '<td class="click" data-act="herkunft" data-k="' + k + '" data-art="' + art + '" data-von="' + von + '" data-bis="' + bis + '">' + eur(v) + '</td>';
+      return drawer('Herkunft: ' + name, zeit + ' · ' + { ist: 'Ist', plan: 'Plan', fc: 'Forecast' }[art] + ' · ' + fq(gesamt), '<p class="sub"><b>' + esc(name) + '</b> = ' + esc(bwaName(z.z)) + ' / ' + esc(bwaName(z.n)) + ' × 100 = <b>' + fq(gesamt) + '</b></p><table class="t"><thead><tr><th class="l">Bestandteil</th><th>Wert</th></tr></thead><tbody><tr><td class="l">Zähler: ' + esc(bwaName(z.z)) + '</td>' + lnk(z.z, zw) + '</tr><tr><td class="l">Nenner: ' + esc(bwaName(z.n)) + '</td>' + lnk(z.n, nw) + '</tr></tbody></table><p class="small" style="margin-top:8px">Über mehrere Monate: Summe der Zähler / Summe der Nenner. ' + (z.dir < 0 ? 'Niedriger ist besser.' : 'Höher ist besser.') + ' Quelle: ' + QUELLE[art]() + '</p>');
+    }
     let body = '<div class="card" style="background:#F7F5F1;box-shadow:none;margin-bottom:14px"><div class="small" style="margin-bottom:4px">Quelle</div><b style="font-size:12.5px">' + QUELLE[art]() + '</b>' +
       (art === 'fc' ? '' : '<div class="small" style="margin-top:6px">' + (art === 'ist' ? 'Weg: SuSa-Konto → Kontozuordnung SKR04 → BWA-Zeile → Cockpit' : 'Weg: Planwert je Konto und Monat → BWA-Zeile → Cockpit') + '</div>') + '</div>';
     if (art === 'fc') {
       body += '<table class="t"><thead><tr><th class="l">Monat</th><th class="l">Quelle</th><th>Wert</th></tr></thead><tbody>' + mon(von, bis).map((j) => { const a = j <= iIst ? 'ist' : 'plan'; return '<tr><td class="l">' + M[j].lang + '</td><td class="l">' + qBadge(a) + '</td><td class="click" data-act="herkunft" data-k="' + key + '" data-art="' + a + '" data-von="' + j + '" data-bis="' + j + '">' + eur(wertSpanne(key, j, j, a)) + '</td></tr>'; }).join('') +
         '<tr class="s"><td class="l" colspan="2">Forecast = Summe</td><td>' + eur(gesamt) + '</td></tr></tbody></table>';
-    } else if (key === 'kosten' || D.SUMMEN[key]) {
-      const teile = key === 'kosten' ? KOSTEN.map((k) => '+' + k) : D.SUMMEN[key];
+    } else if (key === 'kosten' || bwaTeile(key)) {
+      const teile = key === 'kosten' ? KOSTEN.map((k) => '+' + k) : bwaTeile(key);
       body += '<p class="small">' + name + ' ist eine Summenzeile. Sie setzt sich so zusammen:</p><table class="t"><thead><tr><th class="l">Bestandteil</th><th>Wert</th></tr></thead><tbody>' + teile.map((t) => { const neg = t[0] === '-', k = t.replace(/^[+-]/, ''); return '<tr><td class="l">' + (neg ? '− ' : '+ ') + bwaName(k) + '</td><td class="click" data-act="herkunft" data-k="' + k + '" data-art="' + art + '" data-von="' + von + '" data-bis="' + bis + '">' + eur(wertSpanne(k, von, bis, art)) + '</td></tr>'; }).join('') +
         '<tr class="s"><td class="l">= ' + name + '</td><td>' + eur(gesamt) + '</td></tr></tbody></table>';
     } else {
@@ -571,17 +582,18 @@
   // ---------- Einheitliche Aufklapp-Systematik ----------
   // Zeile ▸ klappt darunter auf (Summe → Bestandteile → Konten). Klick auf einen Kontowert zeigt die Buchungen.
   const kontoWert = (k, von, bis, art) => sum(mon(von, bis).map((j) => { const v = art === 'plan' ? k.plan[j] : art === 'fc' ? (j <= iIst ? k.ist[j] : k.plan[j]) : k.ist[j]; return v || 0; }));
-  const dirOf = (key) => (key === 'kosten' ? -1 : (D.BWA.find((b) => b[0] === key) || [0, 0, 0, 1])[3]);
+  const dirOf = (key) => (key === 'kosten' ? -1 : bwaZ(key) ? bwaZ(key).dir : (D.BWA.find((b) => b[0] === key) || [0, 0, 0, 1])[3]);
   // cols: [{art, von, bis, fmt}] oder {diff:[a,b]}
   function treeRows(key, path, depth, cols, openKey, prefix, rowCls) {
     const open = S[openKey][path], fmt = (c) => c.fmt || te;
     const vals = cols.map((c) => (c.diff ? null : wertSpanne(key, c.von, c.bis, c.art)));
-    const gut = dirOf(key) >= 0;
+    const gut = dirOf(key) >= 0, q = istQuote(key);
+    if (q) return '<tr class="pq"><td class="l" style="padding-left:' + (8 + depth * 18 + 17) + 'px">' + (prefix || '') + esc(bwaName(key)) + '</td>' + cols.map((c, n) => c.diff ? '<td class="' + cls(vals[c.diff[0]] - vals[c.diff[1]], gut) + '">' + fpp(vals[c.diff[0]] - vals[c.diff[1]]) + '</td>' : '<td class="click ' + (c.cls || '') + '" data-act="herkunft" data-k="' + key + '" data-art="' + c.art + '" data-von="' + c.von + '" data-bis="' + c.bis + '">' + fq(vals[n]) + '</td>').join('') + '</tr>';
     const cell = (c, n) => c.diff ? '<td class="' + cls(vals[c.diff[0]] - vals[c.diff[1]], gut) + '">' + sg((vals[c.diff[0]] - vals[c.diff[1]]) / (fmt(cols[c.diff[0]]) === te ? 1000 : 1)) + '</td>' : '<td class="' + (c.cls || '') + '">' + fmt(c)(vals[n]) + '</td>';
-    let h = '<tr class="' + (rowCls || '') + (open ? ' open' : '') + '"><td class="l" style="padding-left:' + (8 + depth * 18) + 'px">' + tog(open, 'treetog" data-o="' + openKey + '" data-p="' + path) + (prefix || '') + (key === 'kosten' ? 'Kosten gesamt' : bwaName(key)) + '</td>' + cols.map(cell).join('') + '</tr>';
+    let h = '<tr class="' + (rowCls || '') + (open ? ' open' : '') + '"><td class="l" style="padding-left:' + (8 + depth * 18 + (key !== 'kosten' && (bwaZ(key) || {}).ebene && !depth ? 14 : 0)) + 'px">' + tog(open, 'treetog" data-o="' + openKey + '" data-p="' + path) + (prefix || '') + (key === 'kosten' ? 'Kosten gesamt' : esc(bwaName(key))) + '</td>' + cols.map(cell).join('') + '</tr>';
     if (!open) return h;
-    if (key === 'kosten' || D.SUMMEN[key]) {
-      (key === 'kosten' ? KOSTEN.map((k) => '+' + k) : D.SUMMEN[key]).forEach((t) => { const neg = t[0] === '-', k = t.replace(/^[+-]/, ''); h += treeRows(k, path + '/' + k, depth + 1, cols, openKey, neg ? '− ' : '+ ', ''); });
+    if (key === 'kosten' || bwaTeile(key)) {
+      (key === 'kosten' ? KOSTEN.map((k) => '+' + k) : bwaTeile(key)).forEach((t) => { const neg = t[0] === '-', k = t.replace(/^[+-]/, ''); h += treeRows(k, path + '/' + k, depth + 1, cols, openKey, neg ? '− ' : '+ ', ''); });
     } else {
       zeileKonten(key).forEach((k) => {
         const kv = cols.map((c) => (c.diff ? null : kontoWert(k, c.von, c.bis, c.art)));
@@ -671,8 +683,8 @@
     // Überblick-Tabelle: gleiche Systematik wie BWA
     const j0 = JI(Y0, 1), j1 = JI(Y0, 12);
     const tcols = [{ art: 'plan', von: j0, bis: i, cls: 'small' }, { art: 'ist', von: j0, bis: i }, { diff: [1, 0] }, { art: 'fc', von: j0, bis: j1 }];
-    const lines = S.cockTab === 'guv' ? ['ums', 'best', 'gl', 'mat', 'roh', 'sbe', 'pers', 'raum', 'inst', 'kfz', 'sonst', 'ebitda', 'afa', 'ebit', 'zins', 'steu', 'jue'] : ['gl', 'roh', 'ebitda', 'ebit', 'jue'];
-    const rows = lines.map((key) => treeRows(key, S.cockTab + ':' + key, 0, tcols, 'cockOpen', '', D.SUMMEN[key] ? 's' : '')).join('');
+    const lines = S.cockTab === 'guv' ? BWAZ().zeilen.filter((z) => z.art !== 'q' && !['brh', 'ebt'].includes(z.key)).map((z) => z.key) : [BWAZ().idx.gl ? 'gl' : 'ums', 'roh', 'ebitda', 'ebit', 'jue'];
+    const rows = lines.map((key) => treeRows(key, S.cockTab + ':' + key, 0, tcols, 'cockOpen', '', bwaTeile(key) ? 's' : '')).join('');
     const tbl = '<div class="card"><div class="hd">' + pills('cockTab', [['ueb', 'Überblick'], ['guv', 'GuV']], S.cockTab) + '<span class="small">Jan–' + M[i].kurz + ' kumuliert, in ' + TW() + ' · ▸ klappt Summen und Zeilen bis zu den Konten auf · Klick auf einen Kontowert zeigt die Buchungen</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Position</th><th>Plan<div style="font-weight:400;font-size:10px">' + esc(gTitel(BUDJAHR)) + '</div></th><th>Ist<div style="font-weight:400;font-size:10px">SuSa Jan–' + M[i].kurz + '</div></th><th>Δ<div style="font-weight:400;font-size:10px">Ist − Plan</div></th><th>Forecast ' + Y0 + '<div style="font-weight:400;font-size:10px">Ist + Plan ' + M[i + 1].kurz + '–Dez</div></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
     // Empfehlungen aus Kennzahlen
     const k = kennzahlen(i, 3);
@@ -704,33 +716,39 @@
     const [i1, a1, l1] = vgl(S.v1), [i2, a2, l2] = vgl(S.v2);
     const gl = val('gl', i, 'ist');
     let rows = '';
-    D.BWA.forEach(([key, name, art, dir], n) => {
+    const BX = BWAZ(), spanne = (j) => (kum ? [D.idx(M[j].y + '-01'), j] : [j, j]);
+    const hk = (key, j, art, inhalt, extra) => { const [v0, v1] = spanne(j); return '<td class="click' + (extra || '') + '" data-act="herkunft" data-k="' + key + '" data-art="' + art + '" data-von="' + v0 + '" data-bis="' + v1 + '" title="Herkunft anzeigen">' + inhalt + '</td>'; };
+    BX.zeilen.forEach(({ key, name, art, dir, ebene }, n) => {
       const v = val(key, i, 'ist'), c1 = val(key, i1, a1), c2 = val(key, i2, a2), gut = dir >= 0;
-      const open = S.bwaOpen[key], isSum = art === 's';
-      rows += '<tr class="' + (isSum ? 's ' : '') + (open ? 'open' : '') + '"><td class="l"><span class="small" style="display:inline-block;width:20px">' + (n + 1) + '</span>' + (isSum ? '<span style="display:inline-block;width:15px"></span>' : tog(open, 'bwatog" data-k="' + key)) + name + '</td><td class="small">' + (isSum ? '=' : dir > 0 ? '+' : '−') + '</td><td>' + eur(v) + '</td><td class="small">' + (gl ? nf0.format(v / gl * 100) + ' %' : '') + '</td><td class="small">' + eur(c1) + '</td><td class="' + cls(v - c1, gut) + '">' + sg(v - c1) + '</td><td class="small">' + eur(c2) + '</td><td class="' + cls(v - c2, gut) + '">' + sg(v - c2) + '</td></tr>';
+      const open = S.bwaOpen[key], isSum = art === 's', nr = '<span class="small" style="display:inline-block;width:20px">' + (n + 1) + '</span>', ein = ebene ? '<span style="display:inline-block;width:14px"></span>' : '';
+      if (art === 'q') { rows += '<tr class="pq"><td class="l">' + nr + '<span style="display:inline-block;width:15px"></span>' + esc(name) + '</td><td class="small">%</td>' + hk(key, i, 'ist', fq(v)) + '<td></td>' + hk(key, i1, a1, fq(c1), ' small') + '<td class="' + cls(v - c1, gut) + '">' + fpp(v - c1) + '</td>' + hk(key, i2, a2, fq(c2), ' small') + '<td class="' + cls(v - c2, gut) + '">' + fpp(v - c2) + '</td></tr>'; return; }
+      rows += '<tr class="' + (isSum ? 's ' : '') + (open ? 'open' : '') + '"><td class="l">' + nr + ein + (isSum ? '<span style="display:inline-block;width:15px"></span>' : tog(open, 'bwatog" data-k="' + key)) + esc(name) + '</td><td class="small">' + (isSum ? '=' : dir > 0 ? '+' : '−') + '</td>' + hk(key, i, 'ist', eur(v)) + '<td class="small">' + (gl ? nf0.format(v / gl * 100) + ' %' : '') + '</td>' + hk(key, i1, a1, eur(c1), ' small') + '<td class="' + cls(v - c1, gut) + '">' + sg(v - c1) + '</td>' + hk(key, i2, a2, eur(c2), ' small') + '<td class="' + cls(v - c2, gut) + '">' + sg(v - c2) + '</td></tr>';
       if (open && !isSum) zeileKonten(key).forEach((k) => {
         const span = (j) => (kum ? [D.idx(M[j].y + '-01'), j] : [j, j]);
         const kc = (j, art, small) => { const [v0, v1] = span(j), w = kontoWert(k, v0, v1, art); return [w, art === 'plan' ? '<td class="small">' + eur(w) + '</td>' : '<td class="click' + (small ? ' small' : '') + '" data-act="kbuch" data-nr="' + k.nr + '" data-von="' + v0 + '" data-bis="' + v1 + '" data-art="ist">' + eur(w) + '</td>']; };
         const [kv, h0] = kc(i, 'ist'), [k1, h1] = kc(i1, a1, 1), [k2, h2] = kc(i2, a2, 1);
-        rows += '<tr><td class="l" style="padding-left:60px"><span class="small">' + k.nr + '</span> ' + esc(k.name) + '</td><td></td>' + h0 + '<td class="small">' + (gl ? nf1.format(kv / gl * 100) + ' %' : '') + '</td>' + h1 + '<td class="small ' + cls(kv - k1, gut) + '">' + sg(kv - k1) + '</td>' + h2 + '<td class="small ' + cls(kv - k2, gut) + '">' + sg(kv - k2) + '</td></tr>';
+        rows += '<tr><td class="l" style="padding-left:' + (ebene ? 74 : 60) + 'px"><span class="small">' + k.nr + '</span> ' + esc(k.name) + '</td><td></td>' + h0 + '<td class="small">' + (gl ? nf1.format(kv / gl * 100) + ' %' : '') + '</td>' + h1 + '<td class="small ' + cls(kv - k1, gut) + '">' + sg(kv - k1) + '</td>' + h2 + '<td class="small ' + cls(kv - k2, gut) + '">' + sg(kv - k2) + '</td></tr>';
       });
     });
-    return { title: 'BWA', crumb: 'Betriebswirtschaftliche Auswertung aus der SuSa · Klick auf ▸ zeigt Konten, Klick auf den Kontowert die Buchungen',
+    const bwaHinweis = BX.fehler.length ? '<div class="hint wn" style="margin-bottom:10px">Die BWA des Branchenpakets passt nicht zum Kontenplan; Delta zeigt die Standard-BWA. Grund: ' + esc(BX.fehler.slice(0, 3).join('; ')) + '</div>' : '';
+    return { title: 'BWA', crumb: 'Betriebswirtschaftliche Auswertung aus der SuSa' + (BX.paket ? ' · Zeilen des Pakets „' + esc(PK().name || '') + '“' : '') + ' · Klick auf ▸ zeigt Konten, Klick auf einen Wert die Herkunft, auf den Kontowert die Buchungen',
       right: select('bwaMonat', M.filter((m, j) => j <= iIst && j >= JI(Y0, 1)).map((m) => [m.key, m.lang]).reverse(), S.bwaMonat, 'Monat') + pills('bwaModus', [['einzel', 'Einzelmonat'], ['kum', 'Kumuliert']], S.bwaModus),
-      html: '<div class="card"><div class="hd" style="justify-content:flex-start;gap:10px"><span class="small">1. Vergleich</span>' + select('v1', [['vm', 'Vormonat'], ['vj', 'Vorjahresmonat'], ['plan', 'Plan']], S.v1) + '<span class="small">2. Vergleich</span>' + select('v2', [['vm', 'Vormonat'], ['vj', 'Vorjahresmonat'], ['plan', 'Plan']], S.v2) + '</div><div class="tbox"><table class="t"><thead><tr><th class="l">Bezeichnung</th><th></th><th>' + M[i].kurz + (kum ? ' kum.' : '') + '</th><th>% GL</th><th>' + l1 + '</th><th>Differenz</th><th>' + l2 + '</th><th>Differenz</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' };
+      html: bwaHinweis + '<div class="card"><div class="hd" style="justify-content:flex-start;gap:10px"><span class="small">1. Vergleich</span>' + select('v1', [['vm', 'Vormonat'], ['vj', 'Vorjahresmonat'], ['plan', 'Plan']], S.v1) + '<span class="small">2. Vergleich</span>' + select('v2', [['vm', 'Vormonat'], ['vj', 'Vorjahresmonat'], ['plan', 'Plan']], S.v2) + '</div><div class="tbox"><table class="t"><thead><tr><th class="l">Bezeichnung</th><th></th><th>' + M[i].kurz + (kum ? ' kum.' : '') + '</th><th>% GL</th><th>' + l1 + '</th><th>Differenz</th><th>' + l2 + '</th><th>Differenz</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' };
   };
 
   V.prognose = () => {
     const y = S.prgJahr, ms = M.map((m, j) => [m, j]).filter(([m]) => m.y === y);
     let rows = '';
-    D.BWA.forEach(([key, name, art, dir]) => {
+    const j0 = ms[0][1], j1 = ms[ms.length - 1][1];
+    BWAZ().zeilen.forEach(({ key, name, art, dir, ebene }) => {
       const vals = ms.map(([m, j]) => (j <= iIst ? bwaW(key, j, 'ist') : bwaW(key, j, 'plan')));
+      if (art === 'q') { const pr = wertSpanne(key, j0, j1, 'fc'), plq = wertSpanne(key, j0, j1, 'plan'); rows += '<tr class="pq"><td class="l"><span style="display:inline-block;width:17px"></span>' + esc(name) + '</td>' + vals.map((v, n) => '<td class="' + (ms[n][1] > iIst ? 'fc' : '') + '">' + fq(v) + '</td>').join('') + '<td class="click" data-act="herkunft" data-k="' + key + '" data-art="fc" data-von="' + j0 + '" data-bis="' + j1 + '"><b>' + fq(pr) + '</b></td><td>' + fq(plq) + '</td><td class="' + cls(pr - plq, dir >= 0) + '">' + fpp(pr - plq) + '</td></tr>'; return; }
       const pl = sum(ms.map(([m, j]) => bwaW(key, j, 'plan')));
       const open = S.prgOpen[key];
-      rows += '<tr class="' + (art === 's' ? 's' : '') + (open ? ' open' : '') + '"><td class="l">' + (art === 's' ? '<span style="display:inline-block;width:17px"></span>' : tog(open, 'treetog" data-o="prgOpen" data-p="' + key)) + name + '</td>' + vals.map((v, n) => '<td class="' + (ms[n][1] > iIst ? 'fc' : '') + '">' + te(v) + '</td>').join('') + '<td><b>' + te(sum(vals)) + '</b></td><td>' + te(pl) + '</td><td class="' + cls(sum(vals) - pl, dir >= 0) + '">' + sg((sum(vals) - pl) / 1000) + '</td></tr>';
+      rows += '<tr class="' + (art === 's' ? 's' : '') + (open ? ' open' : '') + '"><td class="l">' + (ebene ? '<span style="display:inline-block;width:14px"></span>' : '') + (art === 's' ? '<span style="display:inline-block;width:17px"></span>' : tog(open, 'treetog" data-o="prgOpen" data-p="' + key)) + esc(name) + '</td>' + vals.map((v, n) => '<td class="' + (ms[n][1] > iIst ? 'fc' : '') + '">' + te(v) + '</td>').join('') + '<td><b>' + te(sum(vals)) + '</b></td><td>' + te(pl) + '</td><td class="' + cls(sum(vals) - pl, dir >= 0) + '">' + sg((sum(vals) - pl) / 1000) + '</td></tr>';
       if (open && art !== 's') zeileKonten(key).forEach((k) => {
         const kv = ms.map(([m, j]) => (j <= iIst ? k.ist[j] : k.plan[j]) || 0), kp = sum(ms.map(([m, j]) => k.plan[j] || 0));
-        rows += '<tr><td class="l" style="padding-left:42px"><span class="small">' + k.nr + '</span> ' + esc(k.name) + '</td>' + ms.map(([m, j], n) => (j <= iIst ? '<td class="click" data-act="kbuch" data-nr="' + k.nr + '" data-von="' + j + '" data-bis="' + j + '" data-art="ist">' + te(kv[n]) + '</td>' : '<td class="fc small">' + te(kv[n]) + '</td>')).join('') + '<td class="click" data-act="kbuch" data-nr="' + k.nr + '" data-von="' + ms[0][1] + '" data-bis="' + ms[ms.length - 1][1] + '" data-art="fc"><b>' + te(sum(kv)) + '</b></td><td class="small">' + te(kp) + '</td><td class="small ' + cls(sum(kv) - kp, dir >= 0) + '">' + sg((sum(kv) - kp) / 1000) + '</td></tr>';
+        rows += '<tr><td class="l" style="padding-left:' + (ebene ? 56 : 42) + 'px"><span class="small">' + k.nr + '</span> ' + esc(k.name) + '</td>' + ms.map(([m, j], n) => (j <= iIst ? '<td class="click" data-act="kbuch" data-nr="' + k.nr + '" data-von="' + j + '" data-bis="' + j + '" data-art="ist">' + te(kv[n]) + '</td>' : '<td class="fc small">' + te(kv[n]) + '</td>')).join('') + '<td class="click" data-act="kbuch" data-nr="' + k.nr + '" data-von="' + ms[0][1] + '" data-bis="' + ms[ms.length - 1][1] + '" data-art="fc"><b>' + te(sum(kv)) + '</b></td><td class="small">' + te(kp) + '</td><td class="small ' + cls(sum(kv) - kp, dir >= 0) + '">' + sg((sum(kv) - kp) / 1000) + '</td></tr>';
       });
     });
     return { title: 'Prognose-BWA', crumb: 'Ist-Monate plus Plan bis Jahresende = Hochrechnung · in ' + TW() + ' · ▸ zeigt Konten · Klick auf einen Ist-Wert zeigt die Buchungen', right: pills('prgJahr', [[Y0, String(Y0)], [Y0 + 1, String(Y0 + 1)]], y),
@@ -1007,11 +1025,13 @@
     return { plan: u, liq, betrieb: BU, wc: Object.keys(T).length ? (ctx) => wcRechnen(T, wcUst(m), ctx) : null };
   }
   // Zeilen und Summen eines Plans
-  const pKonten = (key) => Object.values(data().konten).filter((k) => k.zeile === key).sort((a, b) => a.nr.localeCompare(b.nr));
+  const pKonten = (key) => zeileKonten(key).slice().sort((a, b) => a.nr.localeCompare(b.nr));
   const zRang = (key, z) => (z.anp ? 2 : key === zk(z.konto) ? 1 : 0);
   const pZeilenKonto = (p, nr) => Object.entries(p.z).filter(([, z]) => z.konto === nr && !z.inv).sort(([a, x], [b, y]) => zRang(a, x) - zRang(b, y) || a.localeCompare(b));
   const pKt = (p, nr, j) => sum(pZeilenKonto(p, nr).map(([, z]) => z.w[j]));
-  const pBwa = (p, key, j) => (D.SUMMEN[key] ? D.SUMMEN[key].reduce((a, t) => a + (t[0] === '-' ? -pBwa(p, t.slice(1), j) : pBwa(p, t, j)), 0) : sum(pKonten(key).map((k) => pKt(p, k.nr, j))));
+  const pBwa = (p, key, j) => { const t = bwaTeile(key); if (t) return t.reduce((a, x) => a + (x[0] === '-' ? -pBwa(p, x.slice(1), j) : pBwa(p, x.replace(/^\+/, ''), j)), 0); if (istQuote(key)) { const z = bwaZ(key), n = pBwa(p, z.n, j); return n ? pBwa(p, z.z, j) / n * 100 : NaN; } return sum(pKonten(key).map((k) => pKt(p, k.nr, j))); };
+  // Jahreswert einer BWA-Zeile im Plan; Quoten aus den Jahressummen
+  const pBwaJahr = (p, key) => { if (istQuote(key)) { const z = bwaZ(key), n = pBwaJahr(p, z.n); return n ? pBwaJahr(p, z.z) / n * 100 : NaN; } return pJahr((j) => pBwa(p, key, j)); };
   const pJahr = (f) => sum(Array.from({ length: 12 }, (_, j) => f(j)));
   const pWert = (p, e, id, j) => (e === 'r' ? (p.z[id] ? p.z[id].w[j] : 0) : e === 'k' ? pKt(p, id, j) : pBwa(p, id, j));
   const kaExakt = (konto) => Object.keys(PKB().ka).find((x) => PKB().ka[x][1] === konto) || '';
@@ -1025,7 +1045,7 @@
     const b = budgetFuerKost(z.k1, z.k2), t = [z.k1 ? 'KOST1 ' + z.k1 : '', z.k2 ? 'KOST2 ' + z.k2 : ''].filter(Boolean).join(' · ');
     return t + (b ? ' · ' + b.code + ' ' + b.name + (kaExakt(z.konto) ? '' : ' (zählt nicht zum Budget: Konto ohne Kostenart)') : ' · kein Budget angelegt');
   }
-  const pName = (e, id) => (e === 's' || e === 'z' ? bwaName(id) : e === 'k' ? id + ' ' + ((data().konten[id] || {}).name || '') : id.endsWith('|anp') ? id.split('|')[0] + ' · Anpassung' : id.split('|')[0] + ' · ' + zeilenText(aktPlan().z[id] || {}));
+  const pName = (e, id) => (e === 's' || e === 'z' || e === 'q' ? bwaName(id) : e === 'k' ? id + ' ' + ((data().konten[id] || {}).name || '') : id.endsWith('|anp') ? id.split('|')[0] + ' · Anpassung' : id.split('|')[0] + ' · ' + zeilenText(aktPlan().z[id] || {}));
   const mitTeil = (p, keys) => keys.concat(keys.flatMap((k) => teilKeysZeile(p, k)));
   const pKeys = (p, e, id) => (e === 'r' ? mitTeil(p, [id]) : e === 'k' ? mitTeil(p, pZeilenKonto(p, id).map(([k]) => k)) : e === 'z' ? mitTeil(p, pKonten(id).flatMap((k) => pZeilenKonto(p, k.nr).map(([kk]) => kk)))
     : e === 'tw' ? ({ ford: ['wc:dso'], kunden: ['wc:dso'], vorr: ['wc:dio'], einkauf: ['wc:dio'], vll: ['wc:dpo'], lief: ['wc:dio', 'wc:dpo'], wc: ['wc:dso', 'wc:dio', 'wc:dpo'] }[id] || [])
@@ -1475,8 +1495,11 @@
   const pct = (f) => nfP.format(Math.round(f * 1000000) / 10000).replace(/,?0+$/, '').replace(/,$/, '') + ' %';
   // BWA-Zeile im Plan ohne data() (wird auch beim Aufbau der Daten gebraucht)
   function leistBwa(p, m, key, j) {
-    if (D.SUMMEN[key]) return D.SUMMEN[key].reduce((a, t) => a + (t[0] === '-' ? -leistBwa(p, m, t.slice(1), j) : leistBwa(p, m, t, j)), 0);
-    const kz = leistKt(m); let s = 0; Object.values(p.z).forEach((z) => { if (!z.inv && kz[z.konto] && kz[z.konto].zeile === key) s += z.w[j] || 0; }); return cent(s);
+    const BX = roh(m).bwa, pz = BX.idx[key], t = pz && pz.art === 's' ? pz.teile : D.SUMMEN[key];
+    if (t) return t.reduce((a, x) => a + (x[0] === '-' ? -leistBwa(p, m, x.slice(1), j) : leistBwa(p, m, x.replace(/^\+/, ''), j)), 0);
+    if (pz && pz.art === 'q') return NaN;
+    const kz = leistKt(m), nrs = pz && pz.art === 'p' ? new Set((BX.kontenVon[key] || []).map((k) => k.nr)) : null;
+    let s = 0; Object.values(p.z).forEach((z) => { if (!z.inv && kz[z.konto] && (nrs ? nrs.has(z.konto) : kz[z.konto].zeile === key)) s += z.w[j] || 0; }); return cent(s);
   }
   // Planwerte aller Datenreihen eines Plans je Monat (und Dimensionswert), in der Reihenfolge des Pakets; Rundung wie in den Betriebsdaten
   function leistReihen(p, m) {
@@ -1618,7 +1641,7 @@
       let t, x;
       if (name === 'MONATE') t = { name, typ: 'konst', bez: 'Monate im Planjahr', wert: 12 };
       else if (name === 'TAGE') t = { name, typ: 'konst', bez: 'Tage im Planjahr (30,4 je Monat)', wert: 30.4 * 12 };
-      else if ((x = /^b_([a-z]+)$/.exec(name))) t = { name, typ: 'bwa', key: x[1], bez: D.BWA.some((b) => b[0] === x[1]) ? bwaName(x[1]) : x[1], wert: pJahr((j) => leistBwa(p, mid, x[1], j)) };
+      else if ((x = /^b_([a-z][a-z0-9]*)$/.exec(name))) t = { name, typ: 'bwa', key: x[1], bez: bwaName(x[1]), wert: pJahr((j) => leistBwa(p, mid, x[1], j)) };
       else if ((x = /^k(\d{4})$/.exec(name))) t = { name, typ: 'konto', key: x[1], bez: ktName(x[1], mid), wert: leistKt(mid)[x[1]] ? pJahr((j) => pKt(p, x[1], j)) : NaN };
       else if (RE[name]) t = { name, typ: 'reihe', key: name, bez: RE[name].def.name, einheit: RE[name].def.einheit, wert: jahrW(RE[name].def, RE[name].tot) };
       else t = { name, typ: 'fehlt', bez: name + ' (Datenreihe fehlt)', wert: NaN };
@@ -1769,7 +1792,7 @@
           zeilen: [{ zellen: [(src ? reiheName(src, gleich ? dd : null, B) : esc(t.aus.treiber)) + ' ' + (src ? (src.def.einheit === '{W}' ? eur(sv) : leistMz(sv) + ' ' + einh(src.def.einheit)) : '') + (an !== 1 ? ' × ' + pct(an) : '') + ' × ' + pct(r.f[dd]), fm(arr[j])], act: src ? leistHkA(p, 'r', t.aus.treiber + (gleich ? '|' + dd : ''), j) : '' }], summe: arr[j], summeLabel: '= Wert', quelle: quelle + ' · Betriebsdaten' });
       }
       const qTx = t.aus.bwa ? 'BWA-Zeile „' + esc(bwaName(t.aus.bwa)) + '“' : 'Konto ' + t.aus.konten.join(' + '), qv = t.aus.bwa ? leistBwa(p, L.m || S.mandant, t.aus.bwa, j) : sum(t.aus.konten.map((nr) => pKt(p, nr, j))), an = (t.anteil || [1])[dd] != null ? (t.anteil || [1])[dd] : 1;
-      const act = t.aus.bwa ? attr({ act: 'phk', p: p.id, e: D.SUMMEN[t.aus.bwa] ? 's' : 'z', id: t.aus.bwa, j }) : t.aus.konten.length === 1 ? attr({ act: 'phk', p: p.id, e: 'k', id: t.aus.konten[0], j }) : '';
+      const act = t.aus.bwa ? attr({ act: 'phk', p: p.id, e: bwaTeile(t.aus.bwa) ? 's' : 'z', id: t.aus.bwa, j }) : t.aus.konten.length === 1 ? attr({ act: 'phk', p: p.id, e: 'k', id: t.aus.konten[0], j }) : '';
       return hkL(titel, mon, { formel: '<b>' + esc(t.name) + '</b> = ' + qTx + ' im Plan' + (r.dim ? ' × Anteil ' + pct(an) : '') + (r.art === 'faktor' ? ' × Faktor ' + pct(r.f[dd]) : '') + (r.art === 'folgt' ? '; folgt dem Ergebnisplan (Rundungsrest auf den letzten Wert)' : ''), kopf: ['Bestandteil', 'Wert'], fmt: fm,
         zeilen: [{ zellen: [qTx + ' ' + eur(qv) + (r.dim ? ' × ' + pct(an) : '') + (r.art === 'faktor' ? ' × ' + pct(r.f[dd]) : ''), fm(arr[j])], act }], summe: arr[j], summeLabel: '= Wert', quelle: quelle + ' · Ergebnisplan' });
     }
@@ -1777,7 +1800,7 @@
       const kd = kzListe().find((x) => x.id === id); if (!kd) return; const s = leistKz(p, kd, R.RE);
       const art = { reihe: 'Datenreihe', bwa: 'BWA-Zeile', konto: 'Konto', konst: '', fehlt: 'fehlt' };
       const fw = (t) => (t.typ === 'reihe' ? (t.einheit === '{W}' ? eur(t.wert) : leistMz(Math.round(t.wert * 100) / 100) + ' ' + einh(t.einheit)) : t.typ === 'konst' ? nf1.format(t.wert) : isFinite(t.wert) ? eur(t.wert) : '–');
-      const act = (t) => (t.typ === 'reihe' ? leistHkA(p, 'r', t.key, 'jahr') : t.typ === 'bwa' ? attr({ act: 'phk', p: p.id, e: D.SUMMEN[t.key] ? 's' : 'z', id: t.key, j: 'jahr' }) : t.typ === 'konto' && isFinite(t.wert) ? attr({ act: 'phk', p: p.id, e: 'k', id: t.key, j: 'jahr' }) : '');
+      const act = (t) => (t.typ === 'reihe' ? leistHkA(p, 'r', t.key, 'jahr') : t.typ === 'bwa' ? attr({ act: 'phk', p: p.id, e: bwaTeile(t.key) ? 's' : 'z', id: t.key, j: 'jahr' }) : t.typ === 'konto' && isFinite(t.wert) ? attr({ act: 'phk', p: p.id, e: 'k', id: t.key, j: 'jahr' }) : '');
       return hkL(esc(kd.name) + ': Plan ' + p.jahr, 'Plan „' + esc(p.titel) + '“ · ' + kzTxt(kd, s.v), { kopf: ['Bestandteil', 'Art', 'Wert im Jahr'], links: [1], fmt: (v) => v,
         vor: '<p class="sub" style="line-height:1.55">' + esc(kd.worte || '') + ' = <b>' + kzTxt(kd, s.v) + '</b>' + (kd.planFix != null ? ' (fester Planwert des Pakets; die Formel ergäbe ' + kzTxt(kd, s.formelWert) + ')' : '') + '. ' + (p.grund ? 'Der Plan ist Grundlage ' + p.jahr + ': Soll der Kennzahl.' : 'Soll der Kennzahl wird der Wert, wenn der Plan Grundlage ist.') + '</p>',
         zeilen: s.teile.filter((t) => t.typ !== 'konst').map((t) => ({ zellen: [esc(t.bez) + ' <span class="small"><code>' + esc(t.name) + '</code></span>', art[t.typ] || '', fw(t)], act: act(t) })),
@@ -1839,11 +1862,11 @@
   const darfFormel = () => istAdmin() || ich().rolle === 'berater' || (istPraes() && istMuster(S.mandant));
   // Prüfung: lesbar für den Parser, nur bekannte Namen (Datenreihen des Pakets, b_<BWA-Zeile>, k<Konto>, MONATE, TAGE)
   function formelPruefen(src, m) {
-    const t = String(src || '').trim(), B = leistB(m), kz = leistKt(m), bwa = D.BWA.map((b) => b[0]);
+    const t = String(src || '').trim(), B = leistB(m), kz = leistKt(m), bwa = D.BWA.map((b) => b[0]).concat(roh(m || S.mandant).bwa.zeilen.filter((z) => z.art !== 'q').map((z) => z.key));
     if (!t) return { fehler: 'Bitte eine Formel angeben.' };
     if (t.length > 400) return { fehler: 'Die Formel ist zu lang (höchstens 400 Zeichen).' };
     let baum; try { baum = D.FORMEL.parse(t); } catch (e) { return { fehler: e.message }; }
-    const namen = D.FORMEL.namen(baum), unb = namen.filter((n) => !(n === 'MONATE' || n === 'TAGE' || B.tr[n] || (/^b_[a-z]+$/.test(n) && bwa.includes(n.slice(2))) || (/^k\d{4}$/.test(n) && kz[n.slice(1)])));
+    const namen = D.FORMEL.namen(baum), unb = namen.filter((n) => !(n === 'MONATE' || n === 'TAGE' || B.tr[n] || (/^b_[a-z][a-z0-9]*$/.test(n) && bwa.includes(n.slice(2))) || (/^k\d{4}$/.test(n) && kz[n.slice(1)])));
     if (unb.length) return { fehler: 'Unbekannte Namen: ' + unb.join(', ') + '. Erlaubt sind Datenreihen des Pakets, b_<BWA-Zeile>, k<Konto>, MONATE und TAGE.' };
     return { namen };
   }
@@ -1859,7 +1882,8 @@
     const inp = (idn, v, w, extra) => '<input class="eingabe' + (extra || '') + '" id="' + idn + '" value="' + esc(v == null ? '' : String(v)) + '" style="width:' + w + '"' + dis + '>';
     const hilfe = '<details class="fdet"><summary>Namen für Formeln</summary><table class="t"><tbody>' +
       B.liste.map((t) => '<tr><td class="l"><code>' + esc(t.key) + '</code></td><td class="l" style="white-space:normal">' + esc(t.name) + ' (' + einh(t.einheit) + (t.dim ? ', je ' + esc(B.dimensionen[t.dim].name) : '') + ')</td></tr>').join('') +
-      D.BWA.map((b) => '<tr><td class="l"><code>b_' + b[0] + '</code></td><td class="l">BWA-Zeile ' + esc(b[1]) + '</td></tr>').join('') +
+      BWAZ().zeilen.filter((z) => z.art !== 'q').map((z) => '<tr><td class="l"><code>b_' + z.key + '</code></td><td class="l">BWA-Zeile ' + esc(z.name) + '</td></tr>').join('') +
+      D.BWA.filter((b) => !BWAZ().idx[b[0]]).map((b) => '<tr><td class="l"><code>b_' + b[0] + '</code></td><td class="l">Standard-BWA: ' + esc(b[1]) + '</td></tr>').join('') +
       '<tr><td class="l"><code>k5100</code></td><td class="l">Konto (vierstellig)</td></tr><tr><td class="l"><code>MONATE</code>, <code>TAGE</code></td><td class="l">Monate bzw. Tage im Zeitraum (30,4 je Monat)</td></tr><tr><td class="l"><code>+ − * / ( )</code></td><td class="l">Rechenzeichen, Dezimalpunkt; <code>max(a; b)</code>, <code>min(a; b)</code></td></tr></tbody></table></details>';
     const verlauf = vl.length ? '<h2 style="font-size:13px;margin:18px 0 8px">Verlauf für diesen Mandanten</h2><table class="t"><thead><tr><th class="l">Zeitpunkt</th><th class="l">Wer</th><th class="l">Änderung</th></tr></thead><tbody>' +
       vl.slice().reverse().map((v) => '<tr><td class="l small">' + esc(v.am) + '</td><td class="l">' + esc(v.wer) + '</td><td class="l" style="white-space:normal">' + esc(v.aktion) + (v.def && v.def !== 'paket' ? ': <code>' + esc(v.def.formel) + '</code>' : '') + (v.alt ? '<div class="small">vorher <code>' + esc(v.alt) + '</code></div>' : '') + '<div class="small">Grund: ' + esc(v.grund) + '</div></td></tr>').join('') + '</tbody></table>' : '';
@@ -2210,13 +2234,17 @@
     const name = (e, id, label, offen, kinder, tiefe) => '<td class="l" style="padding-left:' + (8 + tiefe * 18 + (kinder ? 0 : 17)) + 'px">' + (kinder ? tog(offen, 'treetog" data-o="planOpen" data-p="' + esc(e + ':' + id)) : '') +
       '<button class="pname" ' + attr({ act: 'pzeile', k: e + ':' + id }) + ' aria-pressed="' + (S.pz === e + ':' + id) + '" title="Zeile als Ganzes anpassen">' + label + '</button></td>';
     let h = '';
-    D.BWA.forEach(([key, bez, art]) => {
+    BWAZ().zeilen.forEach(({ key, name: bez, art, ebene }) => {
+      if (art === 'q') {
+        h += '<tr class="pq"><td class="l" style="padding-left:25px">' + esc(bez) + '</td>' + mo.map((_, j) => '<td class="click" ' + attr({ act: 'phk', e: 'q', id: key, j }) + ' title="Herkunft anzeigen">' + fq(pBwa(p, key, j)) + '</td>').join('') + '<td class="click" ' + attr({ act: 'phk', e: 'q', id: key, j: 'jahr' }) + ' title="Herkunft anzeigen"><b>' + fq(pBwaJahr(p, key)) + '</b></td></tr>';
+        return;
+      }
       if (art === 's') {
         h += '<tr class="s"><td class="l">' + esc(bez) + '</td>' + mo.map((_, j) => '<td class="click" ' + attr({ act: 'phk', e: 's', id: key, j }) + ' title="Herkunft anzeigen">' + z0(pBwa(p, key, j)) + '</td>').join('') + jahrZ('s', key, pJahr((j) => pBwa(p, key, j)), true) + '</tr>';
         return;
       }
       const ks = pKonten(key), o1 = !!op['z:' + key];
-      h += '<tr class="' + (S.pz === 'z:' + key ? 'psel' : '') + '">' + name('z', key, '<b>' + esc(bez) + '</b>', o1, ks.length, 0) + mo.map((_, j) => zelle('z', key, j, pBwa(p, key, j), bez)).join('') + jahrZ('z', key, pJahr((j) => pBwa(p, key, j)), true) + '</tr>';
+      h += '<tr class="' + (S.pz === 'z:' + key ? 'psel' : '') + (ebene ? ' punter' : '') + '">' + name('z', key, (ebene ? '' : '<b>') + esc(bez) + (ebene ? '' : '</b>'), o1, ks.length, ebene ? 0.8 : 0) + mo.map((_, j) => zelle('z', key, j, pBwa(p, key, j), bez)).join('') + jahrZ('z', key, pJahr((j) => pBwa(p, key, j)), true) + '</tr>';
       if (!o1) return;
       ks.forEach((k) => {
         const rows = pZeilenKonto(p, k.nr), nKost = rows.filter(([, z]) => z.k1 || z.k2).length, o2 = !!op['k:' + k.nr];
@@ -2315,10 +2343,17 @@
     if (teil) {
       const t = teilTeile(p, e, id, jj, ganz, j, i0); if (!t) return;
       ({ titel, formel, teile } = t); nach = t.nach || '';
+    } else if (e === 'q') {
+      const z = bwaZ(id); if (!z) return;
+      const v = (k) => (ganz ? pJahr((x) => pBwa(p, k, x)) : pBwa(p, k, j)), ek = (k) => (bwaTeile(k) ? 's' : 'z'), q = ganz ? pBwaJahr(p, id) : pBwa(p, id, j);
+      return hkDrawer(esc(bwaName(id)), zeit + ' · Plan „' + esc(p.titel) + '“ · ' + fq(q), { formelUnten: true, formel: '<b>' + esc(bwaName(id)) + '</b> = ' + esc(bwaName(z.z)) + ' / ' + esc(bwaName(z.n)) + ' × 100' + (ganz ? '<br>Jahreswert aus den Jahressummen, nicht aus den Monatsquoten.' : '') + '<br>' + (z.dir < 0 ? 'Niedriger ist besser.' : 'Höher ist besser.'),
+        vor: '<p class="sub">' + esc(bwaName(z.z)) + ' ' + eur(v(z.z)) + ' / ' + esc(bwaName(z.n)) + ' ' + eur(v(z.n)) + ' × 100 = <b>' + fq(q) + '</b></p>', kopf: ['Bestandteil', 'Wert'], fmt: (x) => x,
+        zeilen: [{ zellen: ['Zähler: ' + esc(bwaName(z.z)), eur(v(z.z))], act: lk(ek(z.z), z.z) }, { zellen: ['Nenner: ' + esc(bwaName(z.n)), eur(v(z.n))], act: lk(ek(z.n), z.n) }], quelle });
     } else if (e === 's') {
+      const tl = bwaTeile(id) || [];
       titel = esc(bwaName(id));
-      formel = '<b>' + esc(bwaName(id)) + '</b> = ' + D.SUMMEN[id].map((t, n) => (t[0] === '-' ? '− ' : n ? '+ ' : '') + esc(bwaName(t.replace('-', '')))).join(' ');
-      teile = D.SUMMEN[id].map((t) => { const k = t.replace('-', ''), s = t[0] === '-' ? -1 : 1, ee = D.SUMMEN[k] ? 's' : 'z'; return { label: (s < 0 ? '− ' : '') + esc(bwaName(k)), v: s * wert(ee, k), act: lk(ee, k) }; });
+      formel = '<b>' + esc(bwaName(id)) + '</b> = ' + tl.map((t, n) => (t[0] === '-' ? '− ' : n ? '+ ' : '') + esc(bwaName(t.replace(/^[+-]/, '')))).join(' ');
+      teile = tl.map((t) => { const k = t.replace(/^[+-]/, ''), s = t[0] === '-' ? -1 : 1, ee = bwaTeile(k) ? 's' : 'z'; return { label: (s < 0 ? '− ' : '') + esc(bwaName(k)), v: s * wert(ee, k), act: lk(ee, k) }; });
     } else if (e === 'z') {
       titel = esc(bwaName(id)); formel = '<b>' + esc(bwaName(id)) + '</b> = Summe ihrer Konten im Plan';
       teile = pKonten(id).map((k) => ({ label: k.nr + ' ' + esc(k.name), v: wert('k', k.nr), act: lk('k', k.nr) }));
@@ -2394,7 +2429,7 @@
       const sp = (re) => kopf.findIndex((c) => re.test(c)), cKto = sp(/konto_oder_bwa/), cK1 = sp(/^kost1/), cK2 = sp(/^kost2/), cPlan = sp(/^plan$/), cJahr = sp(/^jahr$/);
       const mon = ['jan', 'feb', 'm(ä|ae|r)', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'].map((m) => sp(new RegExp('^' + m)));
       if (mon.some((c) => c < 0)) throw new Error('Nicht alle zwölf Monatsspalten gefunden.');
-      const jahre = {}, bwaNamen = Object.fromEntries(D.BWA.filter((b) => b[2] === 'p').flatMap((b) => [[b[0], b[0]], [b[1].toLowerCase(), b[0]]]));
+      const jahre = {}, bwaNamen = Object.fromEntries(D.BWA.filter((b) => b[2] === 'p').flatMap((b) => [[b[0], b[0]], [b[1].toLowerCase(), b[0]]]).concat(BWAZ().zeilen.filter((z) => z.art === 'p').flatMap((z) => [[z.key, z.key], [z.name.toLowerCase(), z.key]])));
       z.slice(kopfI + 1).forEach((row, n) => {
         const nr = kopfI + n + 2, roh2 = String(row[cKto] == null ? '' : row[cKto]).trim(); if (!roh2) return;
         const werte = mon.map((c) => { const v = row[c]; return typeof v === 'number' ? v : v == null || v === '' ? 0 : zahlAus(String(v)); });
@@ -2489,7 +2524,7 @@
     const p = aktPlan(), i0 = pI0(p.jahr), kn = (nr) => (data().konten[nr] || {}).name || (Object.values(PKB().ka).find((v) => v[1] === nr) || [''])[0];
     const agg = {}; Object.values(p.z).forEach((z) => { const k = zk(z.konto, z.k1, z.k2), x = agg[k] || (agg[k] = { konto: z.konto, k1: z.k1 || '', k2: z.k2 || '', inv: z.inv, w: nullen() }); z.w.forEach((v, j) => { x.w[j] = cent(x.w[j] + v); }); });
     const zl = Object.values(agg).filter((z) => z.w.some((v) => Math.abs(v) >= 0.005)).sort((a, b) => (a.konto + a.k1 + a.k2).localeCompare(b.konto + b.k1 + b.k2));
-    const bz = (z) => (z.inv ? 'Investition' : bwaName((data().konten[z.konto] || {}).zeile || 'sonst'));
+    const bz = (z) => (z.inv ? 'Investition' : bwaName((data().konten[z.konto] || {}).bz || (data().konten[z.konto] || {}).zeile || 'sonst'));
     const name = ('Delta-Plan ' + md().kurz + ' ' + p.jahr + ' ' + p.titel).replace(/[^\wäöüÄÖÜß\- ]+/g, '').replace(/\s+/g, '_');
     if (art === 'csv') {
       const z2 = (v) => v.toFixed(2).replace('.', ','), q = (s) => (/[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
@@ -2659,7 +2694,7 @@
         '<div class="card"><div class="hd"><h2>Importvorlagen und Standardformate</h2><span class="small">Standardberichte werden direkt gelesen, alles andere über Excel-Vorlagen</span></div><table class="t"><thead><tr><th class="l">Bereich</th><th class="l">Direkt lesbar (Standard)</th><th class="l">Excel-Vorlage</th></tr></thead><tbody>' +
         [['Summen- und Saldenliste', 'Agenda SuSa (PDF, aktiv) · DATEV SuSa (CSV/EXTF)', ['Finanzdaten', 'Blatt SuSa']], ['Einzelbuchungen', 'DATEV-Buchungsstapel (EXTF) · Agenda-Buchungsjournal', ['Finanzdaten', 'Blatt Buchungen']], ['Bankumsätze', 'CAMT.053 · MT940', ['Finanzdaten', 'Blatt Kontoumsaetze']], ['Offene Posten', 'DATEV OPOS · Agenda OP-Liste', ['Finanzdaten', 'Blatt Offene_Posten']], ['Obligo (Bestellungen, Eingangsrechnungen)', 'Candis-Export (CSV/Excel) · Import unter <a href="#/obligo">Obligo</a>', ['Obligo', 'Blatt Obligo']], ['Planung, Personal, Investitionen, Darlehen', '–', ['Planung-Personal', '4 Blätter']], ['Fertigung, Lager, Vertrieb, Energie', 'CSV aus ERP-Abfragen im gleichen Spaltenformat', ['Betriebsdaten', 'Datenreihen, Werte, Kennungen']]]
           .map((r) => '<tr><td class="l"><b>' + r[0] + '</b></td><td class="l">' + r[1] + '</td><td class="l"><a href="vorlagen/Delta-Importvorlage-' + r[2][0] + '.xlsx" download>Delta-Importvorlage-' + r[2][0] + '.xlsx</a> <span class="small">· ' + r[2][1] + '</span></td></tr>').join('') + '</tbody></table><p class="small">Jede Vorlage hat ein Anleitungsblatt, gelbe Eingabezellen, eine Beispielzeile und Auswahllisten. Pflichtspalten sind mit * markiert.</p></div>' +
-        '<div class="card"><h2>Kontozuordnung (SKR04 → BWA-Zeile)</h2><div class="tbox" style="max-height:360px;overflow:auto;margin-top:8px"><table class="t"><thead><tr><th class="l">Konto</th><th class="l">Bezeichnung</th><th class="l">BWA-Zeile</th><th>Saldo Jan–Okt</th></tr></thead><tbody>' + Object.values(d.konten).map((k) => '<tr><td class="l">' + k.nr + '</td><td class="l">' + esc(k.name) + '</td><td class="l">' + D.BWA.find((b) => b[0] === k.zeile)[1] + '</td><td>' + eur(sum(k.ist.map((v, j) => (M[j].y === Y0 && v ? v : 0)))) + '</td></tr>').join('') + '</tbody></table></div></div>' };
+        '<div class="card"><h2>Kontozuordnung (SKR04 → BWA-Zeile)</h2><p class="small" style="margin:4px 0 0">' + (d.bwa.paket ? 'BWA des Pakets „' + esc(PK().name || '') + '“; in Klammern die Zeile der Standard-BWA, auf die Finanzkennzahlen, Frühwarnung und Bankberichte zugreifen.' : 'Standard-BWA.') + (d.bwa.fehler.length ? ' Die BWA des Pakets passt nicht zum Kontenplan: ' + esc(d.bwa.fehler.slice(0, 3).join('; ')) + '.' : '') + '</p><div class="tbox" style="max-height:360px;overflow:auto;margin-top:8px"><table class="t"><thead><tr><th class="l">Konto</th><th class="l">Bezeichnung</th><th class="l">BWA-Zeile</th><th>Saldo Jan–' + M[iIst].kurz + '</th></tr></thead><tbody>' + Object.values(d.konten).map((k) => '<tr><td class="l">' + k.nr + '</td><td class="l">' + esc(k.name) + '</td><td class="l">' + esc(bwaName(k.bz || k.zeile)) + (k.bz && k.bz !== k.zeile ? ' <span class="small">(' + esc(D.BWA.find((b) => b[0] === k.zeile)[1]) + ')</span>' : '') + '</td><td>' + eur(sum(k.ist.map((v, j) => (M[j].y === Y0 && v ? v : 0)))) + '</td></tr>').join('') + '</tbody></table></div></div>' };
   };
 
   // ---------- Regelwerk (nur intern: Administrator und Berater) ----------
@@ -2704,9 +2739,10 @@
         p.namen.forEach((x) => r.push([p.name, 'Andere Bezeichnung', x.standard, 'heißt hier „' + x.name + '“', m]));
         if (p.sammel.length) r.push([p.name, 'Sammelkonten', 'Anteil größter Kunde', 'Partner, deren Name einen dieser Teile enthält, zählen zum Umsatz, aber nicht als Kunde: ' + p.sammel.map((x) => '„' + x + '“').join(', '), m]);
         if (!r.length) r.push([p.name, 'Frühwarnung', 'alle Kennzahlen', 'alle Frühwarn-Kennzahlen anwendbar, keine Sammelkonten außer „(Sammel)“', m]);
+        (p.bwa || []).forEach((z) => r.push([p.name, z.art, z.name, z.inhalt, m]));
         return r; });
       const werte = j.pakete.flatMap((p) => p.kzAbweichung.map((x) => { const k = j.kennzahlen.find((y) => y.id === x.id) || {}; return [td(t(p.name)), td(t(x.id), 'id'), td(t(k.name || x.id)), td(t(x.name)), td(ber(x.ziel), 'nw'), td(z(x.branche)), td(z(x.plan)), td(t(x.reaktion))]; }));
-      html = tabelle('Frühwarnung je Branchenpaket', 'Nicht anwendbare Kennzahlen zählen nicht für das Segment. „(Sammel)“ gilt in allen Paketen als Sammelkonto.', ['Paket', 'Art', 'Betrifft', 'Regel', 'Mustermandanten'], regeln.map((r) => r.map((x, i) => td(i === 0 ? '<b>' + t(x) + '</b>' : t(x)))), [14, 16, 16, 36, 18]) +
+      html = tabelle('Regeln je Branchenpaket', 'Frühwarnung: Nicht anwendbare Kennzahlen zählen nicht für das Segment, „(Sammel)“ gilt in allen Paketen als Sammelkonto. BWA: Das Paket verfeinert die Standard-BWA; Zeilen mit dem Namen einer Standardzeile haben denselben Wert (Regel BWA-PAKET).', ['Paket', 'Art', 'Betrifft', 'Regel', 'Mustermandanten'], regeln.map((r) => r.map((x, i) => td(i === 0 ? '<b>' + t(x) + '</b>' : t(x)))), [14, 16, 16, 36, 18]) +
         tabelle('Abweichende Werte der Finanzkennzahlen', 'Leere Felder: Standard aus „Kennzahlen“.', ['Paket', 'ID', 'Kennzahl (Standard)', 'Bezeichnung im Paket', 'Zielbereich', 'Branchenwert', 'Plan fest', 'Erste Reaktion'], werte, [12, 6, 14, 16, 9, 8, 7, 28]);
     } else if (tab === 'annahmen') html = tabelle('Annahmen', 'Feste Werte im Code, die Ergebnisse beeinflussen. Vor der Weitergabe eines Ergebnisses mit dem Mandanten abstimmen.', ['ID', 'Wert', 'Bedeutung', 'Wirkt auf', 'Hinweis und Fundstelle'],
       j.annahmen.map((a) => [td(t(a.id), 'id'), td('<b>' + t(a.wert) + '</b>'), td(t(a.bedeutung)), td(t(a.wirkt)), td(t(a.hinweis) + fund(a.quellen))]), [6, 16, 32, 20, 26]);
@@ -3508,10 +3544,10 @@
   }
   // BWA-Zeile im Zeitraum: Konten mit Vorzeichen, Summe = Wert der Zeile; Klick auf ein Konto zeigt die Buchungen
   function pkBwaDrawer(key, von, bis) {
-    const flach = (k, vz) => (D.SUMMEN[k] ? D.SUMMEN[k].flatMap((t) => (t[0] === '-' ? flach(t.slice(1), -vz) : flach(t, vz))) : zeileKonten(k).map((kt) => ({ kt, zeile: k, w: vz * kontoWert(kt, von, bis, 'ist') })));
+    const flach = (k, vz) => (bwaTeile(k) ? bwaTeile(k).flatMap((t) => (t[0] === '-' ? flach(t.slice(1), -vz) : flach(t.replace(/^\+/, ''), vz))) : zeileKonten(k).map((kt) => ({ kt, zeile: k, w: vz * kontoWert(kt, von, bis, 'ist') })));
     const zeilen = flach(key, 1), ges = sum(zeilen.map((z) => z.w));
     hkDrawer('BWA-Zeile ' + bwaName(key), pkZeit(von, bis) + ' · ' + eur2(ges), {
-      formel: '<b>' + bwaName(key) + '</b> = ' + (D.SUMMEN[key] ? D.SUMMEN[key].map((t, n2) => (t[0] === '-' ? '− ' + bwaName(t.slice(1)) : (n2 ? '+ ' : '') + bwaName(t))).join(' ') : 'Summe der zugeordneten Konten'),
+      formel: '<b>' + bwaName(key) + '</b> = ' + (bwaTeile(key) ? bwaTeile(key).map((t, n2) => (t[0] === '-' ? '− ' + bwaName(t.slice(1)) : (n2 ? '+ ' : '') + bwaName(t.replace(/^\+/, '')))).join(' ') : 'Summe der zugeordneten Konten'),
       kopf: ['Konto', 'BWA-Zeile', 'Betrag'], links: [1], fmt: eur2,
       zeilen: zeilen.filter((z) => Math.abs(z.w) >= 0.005).map((z) => ({ zellen: [z.kt.nr + ' · ' + esc(z.kt.name), bwaName(z.zeile), eur2(z.w)], act: attr({ act: 'pkkto', nr: z.kt.nr, von, bis }) })),
       summe: ges, summeLabel: bwaName(key), quelle: QUELLE.ist() + '. Aufwandskonten gehen mit negativem Vorzeichen in Ergebniszeilen ein.'

@@ -501,5 +501,8 @@ table.t.rw .fund{display:block;margin-top:4px;font-size:11px;color:var(--mut)}
 .tplan .tname{width:240px}
 .tplan .tattr{display:flex;gap:6px;align-items:center;margin-top:4px;white-space:nowrap}
 .tplan td{vertical-align:top}
+/* BWA des Pakets: Quoten und Unterzeilen */
+tr.pq td{font-style:italic;color:var(--ink2);font-size:12px}
+tr.pq td.click{font-style:italic}
 .tplan .leist-info{white-space:normal;max-width:300px;line-height:1.4}
 .ptab tr.panp td.l{font-style:italic}
