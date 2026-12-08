@@ -100,7 +100,7 @@
     ['BETRIEB', [['betrieb', 'Betriebskennzahlen', 'betr', 1]]],
     ['AUSGABE', [['berichte', 'Berichte', 'ber'], ['dashboards', 'Dashboards', 'dash']]],
     ['DATEN', [['daten', 'Daten und Import', 'daten']]],
-    ['VERWALTUNG', [['zugriffe', 'Zugriffe im Mandanten', 'pers'], ['benutzer', 'Benutzer und Rollen', 'lock'], ['regelwerk', 'Regelwerk', 'regel']]]
+    ['VERWALTUNG', [['zugriffe', 'Zugriffe im Mandanten', 'pers'], ['benutzer', 'Benutzer und Rollen', 'lock'], ['kanzleien', 'Kanzleien', 'home'], ['regelwerk', 'Regelwerk', 'regel']]]
   ];
   // ---------- Benutzer, Rollen, Rechte ----------
   const MODULE = [['liq', 'Liquidität'], ['ctrl', 'Controlling'], ['plan', 'Planung'], ['pers', 'Personal'], ['betr', 'Betrieb'], ['aus', 'Berichte und Dashboards'], ['daten', 'Daten und Import'], ['admin', 'Benutzer und Rollen'], ['risk', 'Risiko und Frühwarnung']];
@@ -110,15 +110,17 @@
   // Funktionen = einzelne Ansichten. Rollen sind Vorlagen je Funktion; je Mandant und Benutzer sind Abweichungen möglich.
   // Nur für Soll-Ist-IQ intern, fest an die Rolle gebunden und nicht über Rollen oder Abweichungen freizugeben
   const NUR_INTERN = { regelwerk: ['admin', 'berater'] };
-  const FUNKTIONEN = NAV.filter(([g]) => g).flatMap(([g, it]) => it.map(([r, l]) => [r, l, g])).filter(([r]) => !NUR_INTERN[r]);
+  // Kanzleien: fest für Betreiber und Kanzlei-Administratoren, nicht über Rollen freizugeben
+  const FEST_SEITEN = { kanzleien: 1 };
+  const FUNKTIONEN = NAV.filter(([g]) => g).flatMap(([g, it]) => it.map(([r, l]) => [r, l, g])).filter(([r]) => !NUR_INTERN[r] && !FEST_SEITEN[r]);
   const FNAME = Object.fromEntries(FUNKTIONEN.map(([r, l]) => [r, l]));
   const rolle = (name, beschr, r, f, fest, ausnahmen) => ({ name, beschr,
     rechte: Object.fromEntries(FUNKTIONEN.map(([rt]) => [rt, (ausnahmen || {})[rt] != null ? ausnahmen[rt] : r[MODULE.findIndex(([k]) => k === ROUTE_MOD[rt])]])),
     flags: Object.fromEntries(FLAGS.map(([k], n) => [k, !!f[n]])), fest: !!fest });
-  const STANDARD = () => Z.verschiebe({
+  const STANDARD = () => Object.assign(Z.verschiebe({
     rollen: {
-      admin: rolle('Administrator', 'Soll-Ist-IQ · alle Rechte, verwaltet Benutzer', [2, 2, 2, 2, 2, 2, 2, 2, 2], [1, 1, 1, 1, 1], true),
-      berater: rolle('Berater', 'Soll-Ist-IQ · bearbeitet zugeordnete Mandanten', [2, 2, 2, 2, 2, 2, 2, 0, 2], [1, 1, 1, 1, 1], false, { zugriffe: 1 }),
+      admin: rolle('Administrator', 'Betreiber (Soll-Ist-IQ) · legt Kanzleien an, alle Rechte in der eigenen Kanzlei', [2, 2, 2, 2, 2, 2, 2, 2, 2], [1, 1, 1, 1, 1], true),
+      berater: rolle('Berater', 'Kanzlei · bearbeitet zugeordnete Mandanten', [2, 2, 2, 2, 2, 2, 2, 0, 2], [1, 1, 1, 1, 1], false, { zugriffe: 1 }),
       gf: rolle('Geschäftsführung Mandant', 'Sieht alles, plant mit, importiert nicht', [1, 1, 2, 1, 1, 1, 0, 0, 1], [1, 1, 0, 1, 1], false, { zugriffe: 1, finanzstatus: 2, vorschau: 2, risikoinventar: 2, befunde: 0 }),
       buha: rolle('Buchhaltung Mandant', 'Liefert Daten, pflegt Bankkategorien', [2, 1, 0, 0, 0, 1, 2, 0, 0], [1, 0, 0, 1, 0], false, { budgets: 2, obligo: 2, finanzstatus: 2, vorschau: 1 }),
       fert: rolle('Fertigungsleitung', 'Pflegt Betriebsdaten, sieht keine Liquidität', [0, 0, 0, 0, 2, 1, 0, 0, 0], [0, 0, 0, 0, 0], false, { dashboards: 0, budgets: 2, obligo: 1 }),
@@ -146,13 +148,33 @@
       { id: 'u16', name: 'Kevin Brandt', mail: 'versand@muster-heimtextil.de', rolle: 'bereich', mandanten: ['me'], status: 'aktiv', mfa: false, zuletzt: '30.11.2026 07:56' },
       { id: 'u17', name: 'Stefan Rameil', mail: 'gf@muster-haustechnik.de', rolle: 'gf', mandanten: ['mw'], status: 'aktiv', mfa: false, zuletzt: '01.12.2026 20:14' },
       { id: 'u18', name: 'Tobias Kordes', mail: 'bauleitung@muster-haustechnik.de', rolle: 'bereich', mandanten: ['mw'], status: 'aktiv', mfa: false, zuletzt: '01.12.2026 17:31' },
-      { id: 'u19', name: 'Präsentation Soll-Ist-IQ', mail: 'praesentation@sollistiq.com', rolle: 'praes', mandanten: [], status: 'aktiv', mfa: true, zuletzt: '–' }
+      { id: 'u19', name: 'Präsentation Soll-Ist-IQ', mail: 'praesentation@sollistiq.com', rolle: 'praes', mandanten: [], status: 'aktiv', mfa: true, zuletzt: '–' },
+      // Muster-Kanzleien (08.12.2026): Wirtschaftsprüfung und Steuerberatung mit je zwei Mandanten; kadmin = Kanzlei-Administrator
+      { id: 'u30', name: 'Dr. Claudia Berger', mail: 'c.berger@muster-revision.de', rolle: 'berater', kanzlei: 'kwp', kadmin: true, mandanten: ['*'], status: 'aktiv', mfa: true, zuletzt: '07.12.2026 18:10' },
+      { id: 'u31', name: 'Jan Wiese', mail: 'j.wiese@muster-revision.de', rolle: 'berater', kanzlei: 'kwp', mandanten: ['wb'], status: 'aktiv', mfa: true, zuletzt: '08.12.2026 08:42' },
+      { id: 'u32', name: 'Henrik Vogel', mail: 'vorstand@muster-antriebstechnik.de', rolle: 'gf', kanzlei: 'kwp', mandanten: ['wa'], status: 'aktiv', mfa: true, zuletzt: '05.12.2026 17:20' },
+      { id: 'u33', name: 'Petra Schmitz', mail: 'einkauf@muster-antriebstechnik.de', rolle: 'bereich', kanzlei: 'kwp', mandanten: ['wa'], status: 'aktiv', mfa: false, zuletzt: '07.12.2026 10:05' },
+      { id: 'u34', name: 'Bernd Kowalski', mail: 'gf@muster-aluminiumsysteme.de', rolle: 'gf', kanzlei: 'kwp', mandanten: ['wb'], status: 'aktiv', mfa: true, zuletzt: '06.12.2026 19:31' },
+      { id: 'u35', name: 'Sandra Elsner', mail: 'fertigung@muster-aluminiumsysteme.de', rolle: 'fert', kanzlei: 'kwp', mandanten: ['wb'], status: 'aktiv', mfa: false, zuletzt: '07.12.2026 06:48' },
+      { id: 'u40', name: 'Michael Hagedorn', mail: 'm.hagedorn@muster-stb-hagedorn.de', rolle: 'berater', kanzlei: 'kstb', kadmin: true, mandanten: ['*'], status: 'aktiv', mfa: true, zuletzt: '08.12.2026 07:55' },
+      { id: 'u41', name: 'Anna Pieper', mail: 'a.pieper@muster-stb-hagedorn.de', rolle: 'berater', kanzlei: 'kstb', mandanten: ['sa', 'sb'], status: 'aktiv', mfa: true, zuletzt: '07.12.2026 16:12' },
+      { id: 'u42', name: 'Jürgen Becker', mail: 'gf@muster-bad-waerme.de', rolle: 'gf', kanzlei: 'kstb', mandanten: ['sa'], status: 'aktiv', mfa: false, zuletzt: '04.12.2026 20:02' },
+      { id: 'u43', name: 'Laura Becker', mail: 'buero@muster-bad-waerme.de', rolle: 'buha', kanzlei: 'kstb', mandanten: ['sa'], status: 'aktiv', mfa: false, zuletzt: '07.12.2026 11:40' },
+      { id: 'u44', name: 'Nina Hartmann', mail: 'gf@muster-wohnen-online.de', rolle: 'gf', kanzlei: 'kstb', mandanten: ['sb'], status: 'aktiv', mfa: true, zuletzt: '07.12.2026 21:15' },
+      { id: 'u45', name: 'Tim Albers', mail: 'einkauf@muster-wohnen-online.de', rolle: 'bereich', kanzlei: 'kstb', mandanten: ['sb'], status: 'aktiv', mfa: false, zuletzt: '06.12.2026 09:27' }
     ],
+    kanzleien: [],
     log: [['30.11.2026 15:40', 'Patrick', 'Anmeldung'], ['28.11.2026 14:02', 'Patrick', 'Firmenkundenberater Sparkasse eingeladen (Rolle Bank, Musterfirma Metallbau)'], ['02.09.2026 11:25', 'Patrick', 'Nadine Arndt deaktiviert']],
     aktiv: 'u1',
     zugriff: { mm: { u5: { kennzahlen: 1 }, u3: { daten: 1 } } },
     zflags: {}
-  });
+  }), { support: musterSupport() });
+  // Muster-Support-Zugriff: die Steuerberatungskanzlei hat Soll-Ist-IQ für einen Mandanten befristet freigegeben (läuft ab Einrichtung 7 Tage)
+  function musterSupport() {
+    const d = new Date(), am = new Date(d.getTime() - 864e5);
+    return [{ id: 's1', kanzlei: 'kstb', mandant: 'sb', ben: 'u2', grund: 'Einrichtung der Kontozuordnung prüfen', bis: new Date(d.getTime() + 6 * 864e5).toISOString(), von: 'Michael Hagedorn',
+      am: am.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + am.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), ende: null }];
+  }
   let U; try { U = JSON.parse(localStorage.getItem('delta-benutzer-v3')) || STANDARD(); } catch (e) { U = STANDARD(); }
   // Neue Funktion Obligo (03.12.2026): gespeicherte Rollen übernehmen das Recht von „Budgets und Freigaben“
   Object.values(U.rollen).forEach((r) => { if (r.rechte && r.rechte.obligo == null) r.rechte.obligo = r.fest ? 2 : r.rechte.budgets === 2 && r.name === 'Fertigungsleitung' ? 1 : r.rechte.budgets || 0; });
@@ -164,26 +186,54 @@
     // Budgets je Branchenpaket (06.12.2026): Rolle Bereichsleitung und Musterbenutzer der Paket-Mandanten (Geschäftsführung, Bereichsleitungen)
     if (!U.migBud) { if (!U.rollen.bereich) U.rollen.bereich = st.rollen.bereich; st.benutzer.filter((b) => +b.id.slice(1) >= 8 && b.id !== 'u19').forEach((b) => { if (!U.benutzer.some((x) => x.id === b.id)) U.benutzer.push(b); }); U.migBud = true; }
     // Mustermandanten für Präsentationen (06.12.2026): Rolle Präsentation und ihr Musterbenutzer
-    if (!U.migPraes) { if (!U.rollen.praes) U.rollen.praes = st.rollen.praes; if (!U.benutzer.some((x) => x.id === 'u19')) U.benutzer.push(st.benutzer.find((b) => b.id === 'u19')); U.migPraes = true; } })();
+    if (!U.migPraes) { if (!U.rollen.praes) U.rollen.praes = st.rollen.praes; if (!U.benutzer.some((x) => x.id === 'u19')) U.benutzer.push(st.benutzer.find((b) => b.id === 'u19')); U.migPraes = true; }
+    // Kanzlei-Ebene (08.12.2026): Musterbenutzer der Muster-Kanzleien, Beschreibung der Rollen, Support-Zugriffe
+    if (!U.migKanzlei) { st.benutzer.filter((b) => b.kanzlei).forEach((b) => { if (!U.benutzer.some((x) => x.id === b.id)) U.benutzer.push(b); });
+      ['admin', 'berater'].forEach((k) => { if (U.rollen[k] && /^Soll-Ist-IQ · /.test(U.rollen[k].beschr)) U.rollen[k].beschr = st.rollen[k].beschr; });
+      U.kanzleien = U.kanzleien || []; U.support = U.support || st.support; U.migKanzlei = true; } })();
   const speichern = () => { try { localStorage.setItem('delta-benutzer-v3', JSON.stringify(U)); } catch (e) {} };
   const jetzt = () => { const d = new Date(); return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
   const ich = () => U.benutzer.find((b) => b.id === U.aktiv) || U.benutzer[0];
-  const protokoll = (txt) => { U.log.unshift([jetzt(), ich().name, txt]); speichern(); };
-  const istAdmin = (b) => (b || ich()).rolle === 'admin';
+  const protokoll = (txt) => { U.log.unshift([jetzt(), ich().name, txt, (ich().kanzlei) || 'sii']); speichern(); };
+  const istAdmin = (b) => (b || ich()).rolle === 'admin';   // Betreiber-Administrator (Soll-Ist-IQ)
+  // ---------- Kanzleien (08.12.2026) ----------
+  // Jeder Mandant und jeder Benutzer gehört zu einer Kanzlei. Der Kanzlei-Administrator (kadmin) verwaltet Mandanten und Benutzer
+  // seiner Kanzlei und hat dort alle Rechte; der Betreiber-Administrator ist es in der Kanzlei des Betreibers. Mandanten anderer
+  // Kanzleien sieht der Betreiber nur als Gast, mit befristetem Support-Zugriff (nur lesen) oder, im Prototyp, als Mustermandanten.
+  const BETREIBER = 'sii';
+  const KZL = () => D.KANZLEIEN.concat(U.kanzleien || []);   // im Prototyp angelegte Kanzleien liegen im Browser
+  const kanzleiObj = (k) => KZL().find((x) => x.id === k) || KZL()[0];
+  const kanzleiVon = (m) => (D.MANDANTEN.find((x) => x.id === m) || {}).kanzlei || BETREIBER;
+  const benKanzlei = (b) => ((b || ich()).kanzlei) || BETREIBER;
+  const istKadmin = (b) => istAdmin(b) || !!(b || ich()).kadmin;
+  const kadminFuer = (b, m) => istKadmin(b) && benKanzlei(b) === kanzleiVon(m || S.mandant);
+  const adminHier = (m) => istAdmin() || kadminFuer(ich(), m);   // Verwaltungsrechte im Mandanten (Betreiber auch auf Mustermandanten)
+  const isoJetzt = () => new Date().toISOString();
+  const supportFuer = (b, m) => (U.support || []).some((x) => x.ben === b.id && !x.ende && x.bis > isoJetzt() && x.kanzlei === kanzleiVon(m) && (!x.mandant || x.mandant === m));
+  const mandantZugeordnet = (b, m) => b.mandanten.includes(m) || ((b.mandanten.includes('*') || b.kadmin) && benKanzlei(b) === kanzleiVon(m));
   // Mustermandanten: Administrator und Präsentation sehen sie immer, andere mit dem Recht „Mustermandanten“ (je Benutzer)
   const istMuster = (id) => !!(D.MANDANTEN.find((x) => x.id === id) || {}).muster;
   const istPraes = (b) => (b || ich()).rolle === 'praes';
   const siehtMuster = (b) => istAdmin(b) || istPraes(b) || !!b.muster;
   const rollenRecht = (b, r) => ((U.rollen[b.rolle] || {}).rechte || {})[r] || 0;
-  const abwRecht = (b, r, m) => (istAdmin(b) ? null : (((U.zugriff || {})[m || S.mandant] || {})[b.id] || {})[r]);
-  const rechtFuer = (b, r, m) => { if (NUR_INTERN[r]) return NUR_INTERN[r].includes(b.rolle) ? 2 : 0; if (r === 'mandanten' || !FNAME[r]) return 2;
-    if (istPraes(b) && istMuster(m || S.mandant) && ROUTE_MOD[r] !== 'admin') return 2;   // Präsentation: auf Mustermandanten alles außer Benutzerverwaltung
+  const abwRecht = (b, r, m) => (istAdmin(b) || kadminFuer(b, m) ? null : (((U.zugriff || {})[m || S.mandant] || {})[b.id] || {})[r]);
+  // Regelwerk: nur Betreiber-Administrator und Berater des Betreibers; Kanzleien: Betreiber und Kanzlei-Administratoren
+  const rechtFuer = (b, r, m) => { if (NUR_INTERN[r]) return NUR_INTERN[r].includes(b.rolle) && benKanzlei(b) === BETREIBER ? 2 : 0;
+    if (r === 'kanzleien') return istKadmin(b) ? 2 : 0;
+    if (r === 'mandanten' || !FNAME[r]) return 2;
+    const mm = m || S.mandant;
+    if (istPraes(b) && istMuster(mm) && ROUTE_MOD[r] !== 'admin') return 2;   // Präsentation: auf Mustermandanten alles außer Benutzerverwaltung
+    if (kadminFuer(b, mm)) return 2;                                         // Kanzlei-Administrator: alle Rechte in seiner Kanzlei
+    if (!mandantZugeordnet(b, mm) && !(istMuster(mm) && siehtMuster(b)) && supportFuer(b, mm)) return r === 'befunde' || ROUTE_MOD[r] === 'admin' ? 0 : 1;   // Support: nur lesen
     const ab = abwRecht(b, r, m); return ab != null ? ab : rollenRecht(b, r); };
   const permR = (r) => rechtFuer(ich(), r);
-  const abwFlag = (b, f, m) => (istAdmin(b) ? null : (((U.zflags || {})[m || S.mandant] || {})[b.id] || {})[f]);
-  const flagFuer = (b, f, m) => { if (istPraes(b) && istMuster(m || S.mandant)) return true; const ab = abwFlag(b, f, m); return ab != null ? ab : !!((U.rollen[b.rolle] || {}).flags || {})[f]; };
+  const abwFlag = (b, f, m) => (istAdmin(b) || kadminFuer(b, m) ? null : (((U.zflags || {})[m || S.mandant] || {})[b.id] || {})[f]);
+  const flagFuer = (b, f, m) => { const mm = m || S.mandant; if (istPraes(b) && istMuster(mm)) return true; if (kadminFuer(b, mm)) return true;
+    if (!mandantZugeordnet(b, mm) && !(istMuster(mm) && siehtMuster(b)) && supportFuer(b, mm)) return false;
+    const ab = abwFlag(b, f, m); return ab != null ? ab : !!((U.rollen[b.rolle] || {}).flags || {})[f]; };
   const flag = (f) => flagFuer(ich(), f);
-  const meineMandanten = () => D.MANDANTEN.filter((m) => ich().mandanten.includes('*') || ich().mandanten.includes(m.id) || (m.muster && siehtMuster(ich())));
+  const mandantSichtbar = (b, x) => mandantZugeordnet(b, x.id) || (x.muster && siehtMuster(b)) || supportFuer(b, x.id);
+  const meineMandanten = () => D.MANDANTEN.filter((m) => mandantSichtbar(ich(), m));
   const RECHT = '<div class="hint"><strong>Keine Berechtigung für Einzelbuchungen.</strong> Ihre Rolle „' + '%R%' + '“ zeigt Summen und Kontosalden, aber keine einzelnen Buchungen oder Bankumsätze. Freigabe über Benutzer und Rollen.</div>';
   const sperre = () => (flag('buch') ? SPERRE : RECHT.replace('%R%', U.rollen[ich().rolle].name));
   const buchOk = () => md().buchungen && flag('buch');
@@ -203,10 +253,17 @@
     const s = e.target.closest && e.target.closest('.side'); if (!s || (e.relatedTarget && s.contains(e.relatedTarget))) return;
     clearTimeout(sideTimer); sideTimer = null; s.classList.remove('auf');
   });
+  // Mandantenauswahl: bei mehreren Kanzleien nach Kanzlei gruppiert
+  function mandantWahl() {
+    const ms = meineMandanten(), ks = [...new Set(ms.map((x) => x.kanzlei || BETREIBER))];
+    const opt = (x) => '<option value="' + x.id + '"' + (x.id === S.mandant ? ' selected' : '') + '>' + esc(x.name) + '</option>';
+    if (ks.length < 2) return select('mandant', ms.map((x) => [x.id, esc(x.name)]), S.mandant, 'Mandant');
+    return '<select class="sel" data-chg="mandant" aria-label="Mandant">' + ks.map((k) => '<optgroup label="' + esc(kanzleiObj(k).name) + '">' + ms.filter((x) => (x.kanzlei || BETREIBER) === k).map(opt).join('') + '</optgroup>').join('') + '</select>';
+  }
   function top(title, crumb, right) {
     const m = md();
     return '<header class="top"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h1>' + title + '</h1><span class="crumb">' + (crumb || '') + '</span></div><div class="right">' + (right || '') +
-      select('mandant', meineMandanten().map((x) => [x.id, x.name]), S.mandant, 'Mandant') + (m.muster ? '<span class="badge gy" title="Mustermandant für Präsentationen: erzeugte Daten, nie in der Datenbank">Muster</span>' : '') + '<span class="badge ' + (m.buchungen ? 'gr' : 'gb') + '" title="Datenstand">' + (m.buchungen ? 'SuSa + Einzelbuchungen' : 'nur SuSa') + '</span><span class="badge wkz" title="Alle Beträge dieses Mandanten in ' + (WKZ[wkz()] || [, wkz()])[1] + ' (' + wkz() + '). Tabellen zeigen sie ohne Währungszeichen.">Währung ' + wkz() + '</span>' + (S.ro ? '<span class="badge gy">nur lesen</span>' : '') +
+      mandantWahl() + (!mandantZugeordnet(ich(), m.id) && !(m.muster && siehtMuster(ich())) && supportFuer(ich(), m.id) ? '<span class="badge wn" title="Befristeter Support-Zugriff, von der Kanzlei erteilt: nur lesen, ohne Befunde, Gehälter und Einzelbuchungen">Support · nur lesen</span>' : '') + (m.muster ? '<span class="badge gy" title="Mustermandant für Präsentationen: erzeugte Daten, nie in der Datenbank">Muster</span>' : '') + '<span class="badge ' + (m.buchungen ? 'gr' : 'gb') + '" title="Datenstand">' + (m.buchungen ? 'SuSa + Einzelbuchungen' : 'nur SuSa') + '</span><span class="badge wkz" title="Alle Beträge dieses Mandanten in ' + (WKZ[wkz()] || [, wkz()])[1] + ' (' + wkz() + '). Tabellen zeigen sie ohne Währungszeichen.">Währung ' + wkz() + '</span>' + (S.ro ? '<span class="badge gy">nur lesen</span>' : '') +
       kontoKopf() + '</div></header>';
   }
 
@@ -325,7 +382,7 @@
 
   V.mandanten = () => {
     const segOk = (m) => rechtFuer(ich(), 'risiko', m.id) >= 1 && rechtFuer(ich(), 'befunde', m.id) >= 1, segs = Object.fromEntries(meineMandanten().filter(segOk).map((m) => [m.id, fwFuer(m.id).seg]));
-    const tiles = meineMandanten().map((m) => {
+    const kachel = (m) => {
       const d = cache[m.id] || (cache[m.id] = D.baue(m, planUeber(m.id)));
       const umsI = sum(M.map((mo, i) => (mo.y === Y0 && i <= iIst ? d.zeileWert('ums', i, 'ist') : 0)));
       const umsP = sum(M.map((mo, i) => (mo.y === Y0 && i <= iIst ? d.zeileWert('ums', i, 'plan') : 0)));
@@ -334,8 +391,16 @@
         '<div><div style="font-size:14px;font-weight:600;color:var(--titel)">' + m.name + '</div><div class="small">' + m.branche + '</div></div>' +
         '<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div class="stat"><span class="small">Liquidität heute</span><b>' + te(d.liq.haupt.ende[iBank]) + ' T' + (WKZ[m.wkz] || [m.wkz])[0] + '</b></div><div class="stat"><span class="small">Umsatz vs. Plan</span><b class="' + cls(umsI - umsP, true) + '">' + sg((umsI / umsP - 1) * 100, nf1.format) + ' %</b></div><div class="stat"><span class="small">Tiefpunkt 6 Mon.</span><b class="' + (min < 0 ? 'neg' : '') + '">' + te(min) + ' T' + (WKZ[m.wkz] || [m.wkz])[0] + '</b></div></div>' +
         '<div class="small" style="border-top:1px solid var(--line2);padding-top:8px;display:flex;justify-content:space-between"><span>SuSa ' + D.IST_ENDE.split('-').reverse().join('/') + '</span><span>' + (m.buchungen ? 'Bank und Buchungen bis ' + deIso(D.HEUTE, true) : 'keine Einzelbuchungen') + '</span></div></a>';
-    }).join('');
-    return { title: 'Mandanten', crumb: 'Beraterzugang Soll-Ist-IQ', html: mandantenFruehwarnung() + '<div class="grid-tiles">' + tiles + '<a class="tile" href="#/daten" style="border:1.5px dashed #C3C9D4;background:transparent;box-shadow:none;align-items:center;justify-content:center;color:var(--ink2)"><b>Neuen Mandanten anlegen</b><span class="small">Stammdaten, Branchenpaket, Datenquellen</span></a></div>' +
+    };
+    // Kanzleien (08.12.2026): je Kanzlei Frühwarnung des Mandantenbestands und Kacheln; neue Mandanten legt die Administration der Kanzlei an
+    const ms = meineMandanten(), ks = [...new Set(ms.map((m) => m.kanzlei || BETREIBER))], neu = '<a class="tile" href="#/daten" style="border:1.5px dashed #C3C9D4;background:transparent;box-shadow:none;align-items:center;justify-content:center;color:var(--ink2)"><b>Neuen Mandanten anlegen</b><span class="small">Stammdaten, Branchenpaket, Datenquellen</span></a>';
+    const block = (k, mit) => { const ls = ms.filter((m) => (m.kanzlei || BETREIBER) === k), K = kanzleiObj(k), adm = istAdmin() ? k === BETREIBER : kadminFuer(ich(), ls[0] && ls[0].id);
+      return (mit ? '<div class="kzl-kopf"><h2>' + esc(K.name) + (K.muster ? ' <span class="badge gy">Muster</span>' : '') + '</h2><span class="small">' + esc(D.KANZLEI_ART[K.art] || '') + ' · ' + ls.length + (ls.length === 1 ? ' Mandant' : ' Mandanten') + (K.betreiber ? ' · Betreiber' : '') + '</span></div>' : '') +
+        mandantenFruehwarnung(ls) + '<div class="grid-tiles">' + ls.map(kachel).join('') + (adm ? neu : '') + '</div>'; };
+    const eigen = kanzleiObj(benKanzlei(ich()));
+    const einzig = kanzleiObj(ks[0] || eigen.id);
+    return { title: 'Mandanten', crumb: ks.length > 1 ? ks.length + ' Kanzleien · ' + ms.length + ' Mandanten' : einzig.betreiber ? 'Beraterzugang Soll-Ist-IQ' : esc(einzig.name),
+      html: (ks.length > 1 ? ks.map((k) => block(k, true)).join('') : block(ks[0] || eigen.id, false)) +
       '<div class="card"><h2>So hängt Delta zusammen</h2><p class="sub" style="line-height:1.6;margin:8px 0 0">Liquidität (Bankumsätze und erwartete Zahlungen) · Controlling (SuSa → BWA, Bilanz, Kennzahlen) · Planung (Szenarien) · Betrieb (Mengen aus ERP/MES). Jeder Wert lässt sich bis auf Konto und, wenn importiert, bis zur einzelnen Buchung oder Zahlung aufklappen.</p></div>' };
   };
 
@@ -3059,7 +3124,7 @@
     const m = md(), d = data();
     const susa = M.filter((x) => x.y === Y0).map((x, n) => { const j = D.idx(x.key); const da = j <= iIst; return '<div style="border:1.5px ' + (da ? 'solid' : 'dashed') + ' #3A5080;border-radius:10px;padding:10px 12px;background:' + (da ? '#1F3052' : 'transparent') + '"><div style="display:flex;justify-content:space-between"><b style="color:#fff;font-size:12px">' + x.lang.split(' ')[0] + '</b><span class="dot" style="background:' + (da ? '#5FA582' : j === iIst + 1 ? '#D4A23A' : '#3A5080') + '"></span></div><div style="font-size:11px;color:#AEB8CC;margin-top:4px">' + (da ? 'importiert, abgestimmt' : j === iIst + 1 ? 'erwartet bis ' + deIso(isoTag(D.HEUTE, 10), true) : 'offen') + '</div></div>'; }).join('');
     const quellen = [['Summen- und Saldenliste', 'Agenda (PDF), DATEV, Excel/CSV', 'monatlich', true, 'SuSa bis ' + M[iIst].lang], ['Einzelbuchungen', 'DATEV-Buchungsstapel (EXTF), Agenda-Buchungsjournal', 'monatlich', m.buchungen, m.buchungen ? 'bis ' + M[iIst].lang + ', ' + sum(Object.values(d.konten).map((k) => sum(Object.values(k.buchungen).map((b) => b.length)))) + ' Buchungen' : 'nicht importiert'], ['Kontoumsätze Bank', 'CAMT.053, MT940; später FinTS/EBICS-Abruf', 'täglich', m.buchungen, m.buchungen ? 'bis ' + deIso(D.HEUTE) + ', ' + d.transaktionen.length + ' Umsätze' : 'nicht importiert'], ['Offene Posten', 'OP-Listen Debitoren und Kreditoren', 'wöchentlich', m.buchungen, m.buchungen ? d.erwartet.length + ' offene Posten' : 'nicht importiert'], ['Obligo (Bestellungen, Eingangsrechnungen)', 'Candis-Export (CSV/Excel), Excel-Vorlage', 'wöchentlich', oblStand().posten.length > 0, oblStand().posten.length ? oblStand().posten.length + ' Belege, ' + (oblStand().quelle ? oblStand().quelle.am.slice(0, 10) : '') : 'nicht importiert'], ['Betriebsdaten', 'CSV aus ERP-Abfragen (SQL)', 'wöchentlich', true, '7 Datenreihen']];
-    const darfW = istAdmin(), vl = (MST[m.id] && MST[m.id].verlauf) || [];
+    const darfW = adminHier(m.id), vl = (MST[m.id] && MST[m.id].verlauf) || [];
     const stamm = '<div class="card"><div class="hd"><h2>Stammdaten des Mandanten</h2><span class="small">gelten für alle Ansichten, Berichte und Exporte</span></div><table class="t" style="max-width:720px"><tbody>' +
       [['Name', esc(m.name)], ['Kürzel', m.kurz], ['Branche', esc(m.branche)], ['Branchenpaket', esc(m.paket || '–')], ['Kontokorrentlinie', eur(m.kkLinie)]].map(([k, v]) => '<tr><td class="l" style="width:220px">' + k + '</td><td class="l">' + v + '</td></tr>').join('') +
       '<tr><td class="l"><b>Währung (WKZ)</b></td><td class="l">' + (darfW ? '<select class="sel eingabe' + (vl.length ? ' man' : '') + '" data-chg="wkz" aria-label="Währung des Mandanten" style="max-width:280px">' + Object.entries(WKZ).map(([k, [, n]]) => '<option value="' + k + '"' + (k === m.wkz ? ' selected' : '') + '>' + k + ' · ' + n + '</option>').join('') + '</select>' : '<b>' + m.wkz + '</b> · ' + (WKZ[m.wkz] || [, ''])[1]) + '</td></tr></tbody></table>' +
@@ -3130,15 +3195,15 @@
 
   V.zugriffe = () => {
     const m = md(), darf = permR('zugriffe') === 2;
-    const nutzer = U.benutzer.filter((b) => b.status !== 'deaktiviert' && (b.mandanten.includes('*') || b.mandanten.includes(m.id)));
+    const nutzer = U.benutzer.filter((b) => b.status !== 'deaktiviert' && mandantZugeordnet(b, m.id));
     const zelle = (b, rt) => {
-      if (istAdmin(b)) return '<td class="l small">Bearbeiten</td>';
+      if (istAdmin(b) || kadminFuer(b, m.id)) return '<td class="l small">Bearbeiten</td>';
       const ab = abwRecht(b, rt, m.id), rv = rollenRecht(b, rt);
       return '<td class="l"><select class="sel zsel' + (ab != null ? ' ov' : '') + '" data-zchg="' + rt + '" data-u="' + b.id + '"' + (darf ? '' : ' disabled') + ' aria-label="' + esc(b.name) + ' ' + FNAME[rt] + '" title="' + (ab != null ? 'Abweichend von der Rolle (Rolle: ' + STUFE[rv] + ')' : 'wie Rolle') + '">' +
         '<option value=""' + (ab == null ? ' selected' : '') + '>wie Rolle: ' + STUFE[rv] + '</option>' + STUFE.map((t, n) => '<option value="' + n + '"' + (ab === n ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></td>';
     };
     const fzelle = (b, f) => {
-      if (istAdmin(b)) return '<td class="l small">erlaubt</td>';
+      if (istAdmin(b) || kadminFuer(b, m.id)) return '<td class="l small">erlaubt</td>';
       const ab = abwFlag(b, f, m.id), rv = !!U.rollen[b.rolle].flags[f];
       return '<td class="l"><select class="sel zsel' + (ab != null ? ' ov' : '') + '" data-zfchg="' + f + '" data-u="' + b.id + '"' + (darf ? '' : ' disabled') + ' aria-label="' + esc(b.name) + '">' +
         '<option value=""' + (ab == null ? ' selected' : '') + '>wie Rolle: ' + (rv ? 'erlaubt' : 'gesperrt') + '</option><option value="1"' + (ab === true ? ' selected' : '') + '>erlaubt</option><option value="0"' + (ab === false ? ' selected' : '') + '>gesperrt</option></select></td>';
@@ -3146,8 +3211,8 @@
     const nAbw = (b) => Object.keys(((U.zugriff || {})[m.id] || {})[b.id] || {}).length + Object.keys(((U.zflags || {})[m.id] || {})[b.id] || {}).length;
     const html = '<div class="hint" style="padding:10px 14px">Die Rolle legt fest, was ein Benutzer standardmäßig sieht. Hier lassen sich für <b>' + esc(m.name) + '</b> einzelne Funktionen je Benutzer zusätzlich freigeben oder sperren. Abweichungen von der Rolle sind bronze umrandet. Rollen selbst werden unter <a href="#/benutzer">Benutzer und Rollen</a> gepflegt.</div>' +
       '<div class="card"><div class="hd"><h2>' + nutzer.length + ' Benutzer mit Zugang zu ' + esc(m.name) + '</h2><span class="small">Änderungen wirken sofort und werden protokolliert</span></div><div class="tbox"><table class="t zmatrix"><thead><tr><th class="l">Funktion</th>' +
-      nutzer.map((b) => '<th class="l">' + esc(b.name) + '<div style="font-weight:400;font-size:10px">' + U.rollen[b.rolle].name + (nAbw(b) ? ' · ' + nAbw(b) + ' Abweichung' + (nAbw(b) > 1 ? 'en' : '') : '') + '</div>' + (!istAdmin(b) && nAbw(b) && darf ? '<button class="mini keep" data-act="zreset" data-u="' + b.id + '" style="margin:4px 0 0">auf Rolle zurücksetzen</button>' : '') + (b.id !== U.aktiv && b.status === 'aktiv' ? '<button class="mini keep" data-act="als" data-id="' + b.id + '" style="margin:4px 0 0 0">Ansicht als</button>' : '') + '</th>').join('') + '</tr></thead><tbody>' +
-      NAV.filter(([g]) => g).map(([g, it]) => '<tr class="h"><td class="l" colspan="' + (nutzer.length + 1) + '">' + g.charAt(0) + g.slice(1).toLowerCase() + '</td></tr>' + it.filter(([rt]) => !NUR_INTERN[rt]).map(([rt, n]) => '<tr><td class="l">' + n + '</td>' + nutzer.map((b) => zelle(b, rt)).join('') + '</tr>').join('')).join('') +
+      nutzer.map((b) => '<th class="l">' + esc(b.name) + '<div style="font-weight:400;font-size:10px">' + U.rollen[b.rolle].name + (nAbw(b) ? ' · ' + nAbw(b) + ' Abweichung' + (nAbw(b) > 1 ? 'en' : '') : '') + '</div>' + (!istAdmin(b) && !kadminFuer(b, m.id) && nAbw(b) && darf ? '<button class="mini keep" data-act="zreset" data-u="' + b.id + '" style="margin:4px 0 0">auf Rolle zurücksetzen</button>' : '') + (b.id !== U.aktiv && b.status === 'aktiv' ? '<button class="mini keep" data-act="als" data-id="' + b.id + '" style="margin:4px 0 0 0">Ansicht als</button>' : '') + '</th>').join('') + '</tr></thead><tbody>' +
+      NAV.filter(([g]) => g).map(([g, it]) => '<tr class="h"><td class="l" colspan="' + (nutzer.length + 1) + '">' + g.charAt(0) + g.slice(1).toLowerCase() + '</td></tr>' + it.filter(([rt]) => !NUR_INTERN[rt] && !FEST_SEITEN[rt]).map(([rt, n]) => '<tr><td class="l">' + n + '</td>' + nutzer.map((b) => zelle(b, rt)).join('') + '</tr>').join('')).join('') +
       '<tr class="h"><td class="l" colspan="' + (nutzer.length + 1) + '">Zusätzliche Rechte</td></tr>' + FLAGS.map(([f, n]) => '<tr><td class="l">' + n + '</td>' + nutzer.map((b) => fzelle(b, f)).join('') + '</tr>').join('') +
       '</tbody></table></div></div>';
     return { title: 'Zugriffe im Mandanten', crumb: esc(m.name) + ' · Funktionen je Benutzer freigeben oder sperren', html };
@@ -3158,28 +3223,147 @@
     const anzAdmin = U.benutzer.filter((b) => b.rolle === 'admin' && b.status === 'aktiv').length;
     let html = '';
     if (tab === 'user') {
-      html = '<div class="card"><div class="hd"><h2>' + U.benutzer.length + ' Benutzer</h2><span class="small">Änderungen wirken sofort und werden protokolliert</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Name</th><th class="l">Rolle</th><th class="l">Mandanten</th><th class="l" title="Mustermandanten für Präsentationen sehen">Muster</th><th class="l">Status</th><th class="l">2FA</th><th class="l">Zuletzt</th><th class="l"></th></tr></thead><tbody>' +
-        U.benutzer.map((b) => '<tr><td class="l"><b>' + esc(b.name) + '</b><div class="small">' + esc(b.mail) + '</div></td><td class="l">' + (b.id === U.aktiv ? R[b.rolle].name + ' <span class="small">(Sie)</span>' : '<select class="sel" data-uchg="rolle" data-id="' + b.id + '" aria-label="Rolle">' + rk.map((k) => '<option value="' + k + '"' + (k === b.rolle ? ' selected' : '') + '>' + R[k].name + '</option>').join('') + '</select>') + '</td>' +
-          '<td class="l">' + (b.rolle === 'admin' ? '<span class="small">alle</span>' : (istPraes(b) ? '<span class="small">alle Mustermandanten</span>' : '') + D.MANDANTEN.filter((m) => !(istPraes(b) && m.muster)).map((m) => '<label class="small" style="display:flex;gap:5px;align-items:center;white-space:nowrap"><input type="checkbox" data-mchk="' + m.id + '" data-id="' + b.id + '"' + (b.mandanten.includes(m.id) ? ' checked' : '') + '>' + m.name + '</label>').join('')) + '</td>' +
-          '<td class="l"><label class="small" style="display:flex;gap:5px;align-items:center" title="' + (istAdmin(b) || istPraes(b) ? 'Fest mit der Rolle verbunden' : 'Mustermandanten für Präsentationen sehen') + '"><input type="checkbox" data-umuster="' + b.id + '"' + (siehtMuster(b) ? ' checked' : '') + (istAdmin(b) || istPraes(b) ? ' disabled' : '') + '>' + (istAdmin(b) || istPraes(b) ? 'fest' : 'sehen') + '</label></td>' +
+      // Kanzleien (08.12.2026): der Betreiber sieht seine Benutzer, die Administration anderer Kanzleien und die Benutzer der Muster-Kanzleien;
+      // ein Kanzlei-Administrator sieht die Benutzer seiner Kanzlei und die Gäste in seinen Mandanten
+      const betr = istAdmin(), eigen = benKanzlei(ich());
+      const sichtbar = (b) => (betr ? benKanzlei(b) === BETREIBER || kanzleiObj(benKanzlei(b)).muster || b.kadmin : benKanzlei(b) === eigen || b.mandanten.some((m) => m !== '*' && kanzleiVon(m) === eigen));
+      const liste = U.benutzer.filter(sichtbar), mehrK = new Set(liste.map(benKanzlei)).size > 1;
+      const darfB = (b) => betr ? (benKanzlei(b) === BETREIBER || kanzleiObj(benKanzlei(b)).muster || b.kadmin) : benKanzlei(b) === eigen;   // Rolle, Status, Mandanten ändern
+      const mfuer = (b) => kzlMandanten(betr ? benKanzlei(b) : eigen);   // zuordenbare Mandanten (Gäste: die der eigenen Kanzlei)
+      const rollenFuer = (b) => rk.filter((k) => k !== 'admin' || (betr && benKanzlei(b) === BETREIBER));
+      html = '<div class="card"><div class="hd"><h2>' + liste.length + ' Benutzer</h2><span class="small">' + (betr ? 'Ihre Kanzlei, Administration anderer Kanzleien und Muster-Kanzleien' : esc(kanzleiObj(eigen).name) + ' und Gäste in Ihren Mandanten') + ' · Änderungen wirken sofort und werden protokolliert</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Name</th>' + (mehrK ? '<th class="l">Kanzlei</th>' : '') + '<th class="l">Rolle</th><th class="l">Mandanten</th><th class="l" title="Verwaltet Mandanten und Benutzer der eigenen Kanzlei">Kanzlei-Admin</th><th class="l" title="Mustermandanten für Präsentationen sehen">Muster</th><th class="l">Status</th><th class="l">2FA</th><th class="l">Zuletzt</th><th class="l"></th></tr></thead><tbody>' +
+        liste.map((b) => { const gast = benKanzlei(b) !== (betr ? benKanzlei(b) : eigen), ed = darfB(b) && b.id !== U.aktiv, fremdKadmin = betr && benKanzlei(b) !== BETREIBER && !kanzleiObj(benKanzlei(b)).muster;
+          return '<tr><td class="l"><b>' + esc(b.name) + '</b>' + (gast ? ' <span class="badge gb">Gast</span>' : '') + '<div class="small">' + esc(b.mail) + '</div></td>' + (mehrK ? '<td class="l small">' + esc(kanzleiObj(benKanzlei(b)).name) + '</td>' : '') +
+          '<td class="l">' + (!ed || fremdKadmin ? esc(R[b.rolle].name) + (b.id === U.aktiv ? ' <span class="small">(Sie)</span>' : '') : '<select class="sel" data-uchg="rolle" data-id="' + b.id + '" aria-label="Rolle">' + rollenFuer(b).map((k) => '<option value="' + k + '"' + (k === b.rolle ? ' selected' : '') + '>' + R[k].name + '</option>').join('') + '</select>') + '</td>' +
+          '<td class="l">' + (b.rolle === 'admin' || b.mandanten.includes('*') || b.kadmin ? '<span class="small">alle der Kanzlei</span>' : (istPraes(b) ? '<span class="small">alle Mustermandanten</span>' : '') + (fremdKadmin ? '<span class="small">–</span>' : mfuer(b).filter((m) => !(istPraes(b) && m.muster)).map((m) => '<label class="small" style="display:flex;gap:5px;align-items:center;white-space:nowrap"><input type="checkbox" data-mchk="' + m.id + '" data-id="' + b.id + '"' + (b.mandanten.includes(m.id) ? ' checked' : '') + (ed || gast ? '' : ' disabled') + '>' + esc(m.name) + '</label>').join(''))) + '</td>' +
+          '<td class="l">' + (benKanzlei(b) === BETREIBER ? '<span class="small">' + (istAdmin(b) ? 'Betreiber' : '–') + '</span>' : '<label class="small" style="display:flex;gap:5px;align-items:center"><input type="checkbox" data-ukadmin="' + b.id + '"' + (b.kadmin ? ' checked' : '') + (ed && !gast ? '' : ' disabled') + '>' + (b.kadmin ? 'ja' : 'nein') + '</label>') + '</td>' +
+          '<td class="l"><label class="small" style="display:flex;gap:5px;align-items:center" title="' + (istAdmin(b) || istPraes(b) ? 'Fest mit der Rolle verbunden' : 'Mustermandanten für Präsentationen sehen') + '"><input type="checkbox" data-umuster="' + b.id + '"' + (siehtMuster(b) ? ' checked' : '') + (istAdmin(b) || istPraes(b) || !betr ? ' disabled' : '') + '>' + (istAdmin(b) || istPraes(b) ? 'fest' : 'sehen') + '</label></td>' +
           '<td class="l"><span class="badge ' + ({ aktiv: 'gr', eingeladen: 'gb', deaktiviert: 'gy' }[b.status]) + '">' + b.status + '</span></td><td class="l">' + (b.mfa ? '<span class="badge gr">an</span>' : '<span class="badge gy">aus</span>') + '</td><td class="l small">' + b.zuletzt + '</td>' +
-          '<td class="l" style="white-space:nowrap">' + (b.id === U.aktiv ? '' : (b.status === 'aktiv' ? '<button class="btn gh keep" data-act="als" data-id="' + b.id + '">Ansicht als</button> <button class="btn gh keep" data-act="ustatus" data-id="' + b.id + '" data-v="deaktiviert">Deaktivieren</button>' : b.status === 'eingeladen' ? '<button class="btn gh keep" data-act="ustatus" data-id="' + b.id + '" data-v="aktiv">Einladung annehmen (Demo)</button>' : '<button class="btn gh keep" data-act="ustatus" data-id="' + b.id + '" data-v="aktiv">Aktivieren</button>')) + '</td></tr>').join('') + '</tbody></table></div></div>' +
-        '<div class="card"><h2>Benutzer einladen</h2><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px"><label class="small">Name<br><input class="search" id="inv-name" placeholder="Vorname Nachname"></label><label class="small">E-Mail<br><input class="search" id="inv-mail" type="email" placeholder="name@firma.de"></label><label class="small">Rolle<br><select class="sel" id="inv-rolle">' + rk.map((k) => '<option value="' + k + '"' + (k === 'gf' ? ' selected' : '') + '>' + R[k].name + '</option>').join('') + '</select></label><span class="small" style="display:flex;flex-direction:column;gap:3px">Mandanten' + D.MANDANTEN.map((m) => '<label style="display:flex;gap:5px"><input type="checkbox" class="inv-m" value="' + m.id + '"' + (m.id === S.mandant ? ' checked' : '') + '>' + m.name + '</label>').join('') + '</span><button class="btn keep" data-act="invite">Einladung senden</button></div><p class="small" id="inv-msg">Die Person erhält eine E-Mail mit Link, legt ihr Passwort selbst fest und richtet die Zwei-Faktor-Anmeldung ein.</p></div>';
+          '<td class="l" style="white-space:nowrap">' + (b.id === U.aktiv ? '' : (b.status === 'aktiv' ? '<button class="btn gh keep" data-act="als" data-id="' + b.id + '">Ansicht als</button>' + (ed ? ' <button class="btn gh keep" data-act="ustatus" data-id="' + b.id + '" data-v="deaktiviert">Deaktivieren</button>' : '') : !ed ? '' : b.status === 'eingeladen' ? '<button class="btn gh keep" data-act="ustatus" data-id="' + b.id + '" data-v="aktiv">Einladung annehmen (Demo)</button>' : '<button class="btn gh keep" data-act="ustatus" data-id="' + b.id + '" data-v="aktiv">Aktivieren</button>')) + '</td></tr>'; }).join('') + '</tbody></table></div></div>' +
+        '<div class="card"><h2>Benutzer einladen</h2><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px"><label class="small">Name<br><input class="search" id="inv-name" placeholder="Vorname Nachname"></label><label class="small">E-Mail<br><input class="search" id="inv-mail" type="email" placeholder="name@firma.de"></label>' +
+        (betr ? '<label class="small">Kanzlei<br><select class="sel" id="inv-k">' + KZL().filter((k) => k.betreiber || k.muster).map((k) => '<option value="' + k.id + '">' + esc(k.name) + '</option>').join('') + '</select></label>' : '') +
+        '<label class="small">Rolle<br><select class="sel" id="inv-rolle">' + rk.filter((k) => k !== 'admin' || betr).map((k) => '<option value="' + k + '"' + (k === 'gf' ? ' selected' : '') + '>' + R[k].name + '</option>').join('') + '</select></label>' +
+        '<span class="small" style="display:flex;flex-direction:column;gap:3px">Mandanten' + (betr ? KZL().filter((k) => k.betreiber || k.muster) : [kanzleiObj(eigen)]).map((k) => (betr ? '<span style="font-weight:600;margin-top:4px">' + esc(k.name) + '</span>' : '') + kzlMandanten(k.id).map((m) => '<label style="display:flex;gap:5px"><input type="checkbox" class="inv-m" value="' + m.id + '"' + (m.id === S.mandant ? ' checked' : '') + '>' + esc(m.name) + '</label>').join('')).join('') + '</span><button class="btn keep" data-act="invite">Einladung senden</button></div><p class="small" id="inv-msg">Die Person erhält eine E-Mail mit Link, legt ihr Passwort selbst fest und richtet die Zwei-Faktor-Anmeldung ein.' + (betr ? ' Die Administration einer anderen Kanzlei lädt ihre Benutzer selbst ein; neue Kanzleien unter <a href="#/kanzleien">Kanzleien</a>.' : '') + '</p></div>';
     } else if (tab === 'rollen') {
-      const sel = (k, rt) => '<select class="sel" data-rchg="' + rt + '" data-r="' + k + '"' + (R[k].fest ? ' disabled' : '') + ' aria-label="' + R[k].name + ' ' + FNAME[rt] + '" style="min-width:110px">' + STUFE.map((t, n) => '<option value="' + n + '"' + ((R[k].rechte[rt] || 0) === n ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
+      const sel = (k, rt) => '<select class="sel" data-rchg="' + rt + '" data-r="' + k + '"' + (R[k].fest || !istAdmin() ? ' disabled' : '') + ' aria-label="' + R[k].name + ' ' + FNAME[rt] + '" style="min-width:110px">' + STUFE.map((t, n) => '<option value="' + n + '"' + ((R[k].rechte[rt] || 0) === n ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
       html = '<div class="card"><div class="hd"><h2>Rollen als Vorlagen je Funktion</h2><span class="small">Kein Zugriff blendet die Funktion aus · Lesen zeigt sie ohne Bearbeitung · Abweichungen je Benutzer und Mandant unter <a href="#/zugriffe">Zugriffe im Mandanten</a></span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Funktion</th>' + rk.map((k) => '<th class="l" style="min-width:130px">' + R[k].name + '<div style="font-weight:400;font-size:10px">' + U.benutzer.filter((b) => b.rolle === k).length + ' Benutzer</div></th>').join('') + '</tr></thead><tbody>' +
-        NAV.filter(([g]) => g).map(([g, it]) => '<tr class="h"><td class="l" colspan="' + (rk.length + 1) + '">' + g.charAt(0) + g.slice(1).toLowerCase() + '</td></tr>' + it.filter(([rt]) => !NUR_INTERN[rt]).map(([rt, n]) => '<tr><td class="l">' + n + '</td>' + rk.map((k) => '<td class="l">' + sel(k, rt) + '</td>').join('') + '</tr>').join('')).join('') +
+        NAV.filter(([g]) => g).map(([g, it]) => '<tr class="h"><td class="l" colspan="' + (rk.length + 1) + '">' + g.charAt(0) + g.slice(1).toLowerCase() + '</td></tr>' + it.filter(([rt]) => !NUR_INTERN[rt] && !FEST_SEITEN[rt]).map(([rt, n]) => '<tr><td class="l">' + n + '</td>' + rk.map((k) => '<td class="l">' + sel(k, rt) + '</td>').join('') + '</tr>').join('')).join('') +
         '<tr class="h"><td class="l" colspan="' + (rk.length + 1) + '">Zusätzliche Rechte</td></tr>' +
-        FLAGS.map(([f, n]) => '<tr><td class="l">' + n + '</td>' + rk.map((k) => '<td class="l"><input type="checkbox" data-fchg="' + f + '" data-r="' + k + '"' + (R[k].flags[f] ? ' checked' : '') + (R[k].fest ? ' disabled' : '') + ' aria-label="' + n + '"></td>').join('') + '</tr>').join('') +
+        FLAGS.map(([f, n]) => '<tr><td class="l">' + n + '</td>' + rk.map((k) => '<td class="l"><input type="checkbox" data-fchg="' + f + '" data-r="' + k + '"' + (R[k].flags[f] ? ' checked' : '') + (R[k].fest || !istAdmin() ? ' disabled' : '') + ' aria-label="' + n + '"></td>').join('') + '</tr>').join('') +
         '<tr><td class="l small">Beschreibung</td>' + rk.map((k) => '<td class="l small">' + R[k].beschr + '</td>').join('') + '</tr></tbody></table></div></div>' +
-        '<div class="card"><h2>Neue Rolle</h2><div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px"><label class="small">Name<br><input class="search" id="rn-name" placeholder="z. B. Controller Mandant"></label><label class="small">Rechte übernehmen von<br><select class="sel" id="rn-von">' + rk.map((k) => '<option value="' + k + '">' + R[k].name + '</option>').join('') + '</select></label><button class="btn keep" data-act="rolleneu">Rolle anlegen</button></div></div>';
+        (istAdmin() ? '<div class="card"><h2>Neue Rolle</h2><div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px"><label class="small">Name<br><input class="search" id="rn-name" placeholder="z. B. Controller Mandant"></label><label class="small">Rechte übernehmen von<br><select class="sel" id="rn-von">' + rk.map((k) => '<option value="' + k + '">' + R[k].name + '</option>').join('') + '</select></label><button class="btn keep" data-act="rolleneu">Rolle anlegen</button></div></div>' : '<div class="hint">Rollen sind gemeinsame Vorlagen für alle Kanzleien; sie pflegt der Betreiber. Abweichungen je Benutzer und Mandant legen Sie unter <a href="#/zugriffe">Zugriffe im Mandanten</a> fest.</div>');
     } else {
-      html = '<div class="card"><div class="hd"><h2>Änderungsprotokoll</h2><button class="btn gh keep" data-act="ureset">Musterdaten wiederherstellen</button></div><table class="t"><thead><tr><th class="l">Zeitpunkt</th><th class="l">Benutzer</th><th class="l">Aktion</th></tr></thead><tbody>' + U.log.slice(0, 200).map((l) => '<tr><td class="l small">' + l[0] + '</td><td class="l">' + esc(l[1]) + '</td><td class="l">' + esc(l[2]) + '</td></tr>').join('') + '</tbody></table></div>';
+      // Protokoll je Kanzlei: der Betreiber sieht seine Einträge und die der Muster-Kanzleien, eine Kanzlei nur ihre eigenen
+      const eigenL = benKanzlei(ich()), logOk = (l) => (istAdmin() ? !l[3] || l[3] === BETREIBER || kanzleiObj(l[3]).muster : l[3] === eigenL);
+      html = '<div class="card"><div class="hd"><h2>Änderungsprotokoll</h2>' + (istAdmin() ? '<button class="btn gh keep" data-act="ureset">Musterdaten wiederherstellen</button>' : '') + '</div><table class="t"><thead><tr><th class="l">Zeitpunkt</th><th class="l">Benutzer</th><th class="l">Aktion</th></tr></thead><tbody>' + U.log.filter(logOk).slice(0, 200).map((l) => '<tr><td class="l small">' + l[0] + '</td><td class="l">' + esc(l[1]) + '</td><td class="l">' + esc(l[2]) + '</td></tr>').join('') + '</tbody></table></div>';
     }
     html += '<div class="hint" style="margin-top:4px"><strong>Prototyp:</strong> Benutzer und Rechte werden hier nur im Browser simuliert und gespeichert. Für den Echtbetrieb braucht Delta eine Anmeldung mit Prüfung auf dem Server (z. B. Supabase Auth mit Zeilenrechten je Mandant oder Netlify Identity mit Functions). Erst dann sind die Rechte tatsächlich geschützt. ' + (anzAdmin < 2 ? 'Es gibt nur einen aktiven Administrator. Ein zweiter als Vertretung ist sinnvoll.' : '') + '</div>';
-    return { title: 'Benutzer und Rollen', crumb: 'Zugänge für Soll-Ist-IQ, Mandanten und Banken', right: pills('admTab', [['user', 'Benutzer'], ['rollen', 'Rollen und Rechte'], ['log', 'Protokoll']], tab), html };
+    return { title: 'Benutzer und Rollen', crumb: istAdmin() ? 'Zugänge für Soll-Ist-IQ, Kanzleien, Mandanten und Banken' : esc(kanzleiObj(benKanzlei(ich())).name) + ' · Zugänge für die Kanzlei, Mandanten und Banken', right: pills('admTab', [['user', 'Benutzer'], ['rollen', 'Rollen und Rechte'], ['log', 'Protokoll']], tab), html };
   };
 
+
+  // ---------- Kanzleien (Vorgabe 08.12.2026) ----------
+  // Betreiber: alle Kanzleien mit Zahl der Mandanten und Benutzer (ohne Namen der Mandanten), neue Kanzlei mit erster Administratorin.
+  // Kanzlei-Administrator: eigene Kanzlei mit Mandanten und Benutzern, Gäste anderer Kanzleien, befristeter Support-Zugriff für Soll-Ist-IQ.
+  const kzlMandanten = (k) => D.MANDANTEN.filter((m) => (m.kanzlei || BETREIBER) === k);
+  const kzlBenutzer = (k) => U.benutzer.filter((b) => benKanzlei(b) === k && b.status !== 'deaktiviert');
+  const kzlAdmins = (k) => kzlBenutzer(k).filter((b) => (k === BETREIBER ? istAdmin(b) : b.kadmin));
+  const zeitTxt = (iso) => { const d = new Date(iso); return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
+  const supportAktiv = (x) => !x.ende && x.bis > isoJetzt();
+  const supportStand = (x) => (x.ende ? '<span class="badge gy">beendet ' + esc(x.ende) + '</span>' : supportAktiv(x) ? '<span class="badge wn">aktiv bis ' + zeitTxt(x.bis) + '</span>' : '<span class="badge gy">abgelaufen ' + zeitTxt(x.bis) + '</span>');
+  const gaeste = (k) => U.benutzer.filter((b) => benKanzlei(b) !== k && b.mandanten.some((m) => m !== '*' && kanzleiVon(m) === k));
+  const kzlBadge = (k) => (k.betreiber ? ' <span class="badge gb">Betreiber</span>' : '') + (k.muster ? ' <span class="badge gy">Muster</span>' : '');
+  V.kanzleien = () => {
+    const betr = istAdmin(), eigen = benKanzlei(ich()), K = kanzleiObj(eigen), ART = D.KANZLEI_ART;
+    let html = '';
+    if (betr) {
+      const ks = KZL();
+      html += '<div class="card"><div class="hd"><h2>' + ks.length + ' Kanzleien</h2><span class="small">Jede Kanzlei verwaltet ihre Mandanten und Benutzer selbst</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Kanzlei</th><th class="l">Art</th><th class="l">Ort</th><th>Mandanten</th><th>Benutzer</th><th class="l">Administration</th><th class="l">Support für Soll-Ist-IQ</th></tr></thead><tbody>' +
+        ks.map((k) => { const sup = (U.support || []).filter((x) => x.kanzlei === k.id && supportAktiv(x)).length;
+          return '<tr><td class="l"><b>' + esc(k.name) + '</b>' + kzlBadge(k) + '</td><td class="l">' + esc(ART[k.art] || k.art) + '</td><td class="l">' + esc(k.ort || '–') + '</td><td>' + kzlMandanten(k.id).length + '</td><td>' + kzlBenutzer(k.id).length + '</td>' +
+            '<td class="l small">' + (kzlAdmins(k.id).map((b) => esc(b.name) + (b.status === 'eingeladen' ? ' (eingeladen)' : '')).join(', ') || '<span class="neg">keine</span>') + '</td><td class="l small">' + (k.betreiber ? '–' : sup ? sup + ' aktiv' : 'keiner') + '</td></tr>'; }).join('') +
+        '</tbody></table></div><p class="small" style="margin-top:8px">Mandanten anderer Kanzleien sieht der Betreiber nicht, weder Zahlen noch Namen. Zugang hat er nur als Gast, den die Kanzlei einem Mandanten zuordnet, oder mit einem befristeten Support-Zugriff, den die Kanzlei erteilt. Ausnahme im Prototyp: Mustermandanten für Präsentationen.</p></div>' +
+        '<div class="card"><h2>Kanzlei anlegen</h2><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">' +
+        '<label class="small">Name der Kanzlei<br><input class="search" id="kz-name" placeholder="z. B. Steuerberatung Muster mbB" style="width:260px"></label>' +
+        '<label class="small">Art<br><select class="sel" id="kz-art">' + Object.entries(ART).filter(([a]) => a !== 'beratung').map(([a, n]) => '<option value="' + a + '">' + n + '</option>').join('') + '<option value="beratung">' + ART.beratung + '</option></select></label>' +
+        '<label class="small">Ort<br><input class="search" id="kz-ort" placeholder="Ort" style="width:130px"></label>' +
+        '<label class="small">Erste Administratorin oder erster Administrator<br><input class="search" id="kz-an" placeholder="Vorname Nachname"></label>' +
+        '<label class="small">E-Mail<br><input class="search" id="kz-am" type="email" placeholder="name@kanzlei.de"></label><button class="btn keep" data-act="kzlneu">Kanzlei anlegen und einladen</button></div>' +
+        '<p class="small" id="kz-msg">Die Administration der Kanzlei legt danach ihre Mandanten und Benutzer selbst an. Für Kanzleien braucht es einen Vertrag zur Auftragsverarbeitung und eine Verschwiegenheitsvereinbarung in Textform.</p></div>';
+    }
+    // Eigene Kanzlei
+    const ms = kzlMandanten(eigen), bs = kzlBenutzer(eigen);
+    html += '<div class="card"><div class="hd"><h2>' + (betr ? 'Ihre Kanzlei: ' : '') + esc(K.name) + kzlBadge(K) + '</h2><span class="small">' + esc(ART[K.art] || '') + (K.ort ? ' · ' + esc(K.ort) : '') + ' · ' + ms.length + ' Mandanten · ' + bs.length + ' Benutzer</span></div>' +
+      '<div class="tbox"><table class="t"><thead><tr><th class="l">Mandant</th><th class="l">Branchenpaket</th><th class="l">Benutzer der Kanzlei</th><th class="l">Benutzer des Mandanten</th><th class="l">Gäste</th></tr></thead><tbody>' +
+      ms.map((m) => { const zu = U.benutzer.filter((b) => b.status !== 'deaktiviert' && mandantZugeordnet(b, m.id)), kz = zu.filter((b) => benKanzlei(b) === eigen && (b.mandanten.includes('*') || b.kadmin || ['berater', 'admin'].includes(b.rolle))), ma = zu.filter((b) => benKanzlei(b) === eigen && !kz.includes(b)), ga = zu.filter((b) => benKanzlei(b) !== eigen);
+        return '<tr><td class="l"><b class="click" data-act="rmand" data-v="' + m.id + '">' + esc(m.name) + '</b>' + (m.muster ? ' <span class="badge gy">Muster</span>' : '') + '</td><td class="l">' + esc(m.paket || '–') + '</td><td class="l small">' + (kz.map((b) => esc(b.name)).join(', ') || '–') + '</td><td class="l small">' + (ma.map((b) => esc(b.name)).join(', ') || '–') + '</td><td class="l small">' + (ga.map((b) => esc(b.name) + ' (' + esc(kanzleiObj(benKanzlei(b)).name) + ')').join(', ') || '–') + '</td></tr>'; }).join('') +
+      (ms.length ? '' : '<tr><td class="l small" colspan="5">Noch keine Mandanten. Neue Mandanten legt die Administration der Kanzlei unter „Mandanten“ an.</td></tr>') + '</tbody></table></div>' +
+      '<p class="small" style="margin-top:8px">Benutzer, Rollen und Mandanten je Benutzer unter <a href="#/benutzer">Benutzer und Rollen</a>.</p></div>';
+    if (!K.betreiber) {
+      // Gäste anderer Kanzleien
+      const gs = gaeste(eigen);
+      html += '<div class="card"><div class="hd"><h2>Gäste</h2><span class="small">Benutzer anderer Kanzleien, z. B. Soll-Ist-IQ, in einzelnen Mandanten</span></div>' +
+        (gs.length ? '<table class="t"><thead><tr><th class="l">Gast</th><th class="l">Kanzlei</th><th class="l">Rolle</th><th class="l">Mandanten</th><th class="l"></th></tr></thead><tbody>' + gs.map((b) => '<tr><td class="l">' + esc(b.name) + '<div class="small">' + esc(b.mail) + '</div></td><td class="l">' + esc(kanzleiObj(benKanzlei(b)).name) + '</td><td class="l">' + esc(U.rollen[b.rolle].name) + '</td><td class="l small">' +
+          b.mandanten.filter((m) => m !== '*' && kanzleiVon(m) === eigen).map((m) => esc(mandObj(m).name) + ' <button class="mini keep" data-act="gastweg" data-u="' + b.id + '" data-m="' + m + '" title="Gastzugang entfernen">entfernen</button>').join('<br>') + '</td><td></td></tr>').join('') + '</tbody></table>' : '<p class="small">Keine Gäste.</p>') +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px"><label class="small">E-Mail des Gasts<br><input class="search" id="ga-mail" type="email" placeholder="name@sollistiq.com"></label><label class="small">Mandant<br><select class="sel" id="ga-m">' + ms.map((m) => '<option value="' + m.id + '">' + esc(m.name) + '</option>').join('') + '</select></label><button class="btn gh keep" data-act="gastneu">Als Gast zuordnen</button></div>' +
+        '<p class="small" id="ga-msg">Der Gast arbeitet im Mandanten mit seiner Rolle. Benutzer anderer Kanzleien sind für Sie nur sichtbar, wenn sie Gast in einem Ihrer Mandanten sind.</p></div>';
+      // Support-Zugriff
+      const sp = (U.support || []).filter((x) => x.kanzlei === eigen).slice().reverse();
+      html += '<div class="card"><div class="hd"><h2>Support-Zugriff für Soll-Ist-IQ</h2><span class="small">befristet, höchstens 14 Tage, nur lesen</span></div>' +
+        '<p class="sub" style="margin:0 0 10px">Soll-Ist-IQ betreibt Delta, sieht Ihre Mandanten aber nur, wenn Sie es erlauben: befristet, nur lesen, ohne Befunde, ohne Gehälter und ohne Einzelbuchungen. Erteilen und Beenden stehen im Protokoll.</p>' +
+        (sp.length ? '<table class="t"><thead><tr><th class="l">Benutzer</th><th class="l">Mandant</th><th class="l">Grund</th><th class="l">Erteilt</th><th class="l">Stand</th><th class="l"></th></tr></thead><tbody>' + sp.map((x) => { const b = U.benutzer.find((y) => y.id === x.ben) || { name: '?' };
+          return '<tr><td class="l">' + esc(b.name) + '</td><td class="l">' + (x.mandant ? esc(mandObj(x.mandant).name) : 'alle Mandanten der Kanzlei') + '</td><td class="l small" style="white-space:normal">' + esc(x.grund) + '</td><td class="l small">' + esc(x.am) + ' · ' + esc(x.von) + '</td><td class="l">' + supportStand(x) + '</td><td class="l">' + (supportAktiv(x) ? '<button class="btn gh keep" data-act="supende" data-id="' + x.id + '">Beenden</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="small">Bisher kein Support-Zugriff.</p>') +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px"><label class="small">E-Mail bei Soll-Ist-IQ<br><input class="search" id="sp-mail" type="email" placeholder="name@sollistiq.com"></label>' +
+        '<label class="small">Mandant<br><select class="sel" id="sp-m"><option value="">alle Mandanten der Kanzlei</option>' + ms.map((m) => '<option value="' + m.id + '">' + esc(m.name) + '</option>').join('') + '</select></label>' +
+        '<label class="small">Dauer<br><select class="sel" id="sp-t">' + [1, 3, 7, 14].map((t) => '<option value="' + t + '"' + (t === 3 ? ' selected' : '') + '>' + t + (t === 1 ? ' Tag' : ' Tage') + '</option>').join('') + '</select></label>' +
+        '<label class="small">Grund<br><input class="search" id="sp-g" placeholder="z. B. Import der SuSa prüfen" style="width:240px"></label><button class="btn keep" data-act="supneu">Zugriff erteilen</button></div><p class="small" id="sp-msg"></p></div>';
+    }
+    return { title: 'Kanzleien', crumb: betr ? 'Betreiber Soll-Ist-IQ · Kanzleien, Administration und Support' : esc(K.name) + ' · Mandanten, Gäste und Support', html };
+  };
+  function kanzleiAktion(a, el) {
+    const msg = (id, t, ok) => { const x = document.getElementById(id); if (x) x.innerHTML = '<span class="' + (ok ? 'pos' : 'neg') + '">' + t + '</span>'; };
+    const wert = (id) => ((document.getElementById(id) || {}).value || '').trim(), mailOk = (m) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m);
+    if (a === 'kzlneu') {
+      if (!istAdmin()) return true;
+      const n = wert('kz-name'), art = wert('kz-art'), ort = wert('kz-ort'), an = wert('kz-an'), am = wert('kz-am');
+      if (!n || !an || !mailOk(am)) { msg('kz-msg', 'Bitte Name der Kanzlei, Name und gültige E-Mail der Administration angeben.'); return true; }
+      if (KZL().some((k) => k.name.toLowerCase() === n.toLowerCase())) { msg('kz-msg', 'Diese Kanzlei gibt es schon.'); return true; }
+      if (U.benutzer.some((b) => b.mail.toLowerCase() === am.toLowerCase())) { msg('kz-msg', 'Diese E-Mail ist schon angelegt.'); return true; }
+      const id = 'k' + Date.now(), kurz = n.split(/\s+/).filter((w) => /^[A-ZÄÖÜ]/.test(w)).map((w) => w[0]).join('').slice(0, 4) || 'K';
+      U.kanzleien = U.kanzleien || []; U.kanzleien.push({ id, name: n, kurz, art, ort, angelegt: jetzt() });
+      U.benutzer.push({ id: 'u' + Date.now(), name: an, mail: am, rolle: 'berater', kanzlei: id, kadmin: true, mandanten: ['*'], status: 'eingeladen', mfa: false, zuletzt: '–' });
+      protokoll('Kanzlei „' + n + '“ angelegt, ' + an + ' als Administration eingeladen'); render(); return true;
+    }
+    const eigen = benKanzlei(ich());
+    if (!istKadmin() || kanzleiObj(eigen).betreiber) return false;
+    if (a === 'gastneu') {
+      const mail = wert('ga-mail'), m = wert('ga-m'), b = U.benutzer.find((x) => x.mail.toLowerCase() === mail.toLowerCase() && x.status === 'aktiv');
+      if (!m || kanzleiVon(m) !== eigen) return true;
+      if (!b) { msg('ga-msg', 'Kein aktiver Benutzer mit dieser E-Mail-Adresse.'); return true; }
+      if (benKanzlei(b) === eigen) { msg('ga-msg', esc(b.name) + ' gehört zu Ihrer Kanzlei; die Mandanten ordnen Sie unter „Benutzer und Rollen“ zu.'); return true; }
+      if (!b.mandanten.includes(m)) b.mandanten.push(m);
+      protokoll(b.name + ' (' + kanzleiObj(benKanzlei(b)).name + ') als Gast in ' + mandObj(m).name); render(); return true;
+    }
+    if (a === 'gastweg') {
+      const b = U.benutzer.find((x) => x.id === el.dataset.u), m = el.dataset.m; if (!b || kanzleiVon(m) !== eigen) return true;
+      b.mandanten = b.mandanten.filter((x) => x !== m); protokoll('Gastzugang von ' + b.name + ' für ' + mandObj(m).name + ' entfernt'); render(); return true;
+    }
+    if (a === 'supneu') {
+      const mail = wert('sp-mail'), m = wert('sp-m'), t = Math.min(14, Math.max(1, +wert('sp-t') || 3)), g = wert('sp-g');
+      const b = U.benutzer.find((x) => x.mail.toLowerCase() === mail.toLowerCase() && x.status === 'aktiv' && benKanzlei(x) === BETREIBER);
+      if (!b) { msg('sp-msg', 'Kein aktiver Benutzer von Soll-Ist-IQ mit dieser E-Mail-Adresse.'); return true; }
+      if (!g) { msg('sp-msg', 'Bitte einen Grund angeben.'); return true; }
+      if (m && kanzleiVon(m) !== eigen) return true;
+      const bis = new Date(Date.now() + t * 864e5).toISOString();
+      U.support = U.support || []; U.support.push({ id: 's' + Date.now(), kanzlei: eigen, mandant: m || null, ben: b.id, grund: g, bis, von: ich().name, am: jetzt(), ende: null });
+      protokoll('Support-Zugriff für ' + b.name + ' (Soll-Ist-IQ) erteilt: ' + (m ? mandObj(m).name : 'alle Mandanten der Kanzlei') + ', nur lesen, bis ' + zeitTxt(bis) + ', Grund: ' + g); render(); return true;
+    }
+    if (a === 'supende') {
+      const x = (U.support || []).find((y) => y.id === el.dataset.id && y.kanzlei === eigen); if (!x || !supportAktiv(x)) return true;
+      x.ende = jetzt(); protokoll('Support-Zugriff für ' + ((U.benutzer.find((y) => y.id === x.ben) || {}).name || '?') + ' beendet'); render(); return true;
+    }
+    return false;
+  }
 
   // ---------- Budgets und Freigaben ----------
   // Struktur: Budgets je KOST1 (Kostenstelle, Filiale, Bereich) und KOST2 (Projekt, Warengruppe, Baustelle), darunter Kostenarten.
@@ -3203,7 +3387,7 @@
   const angebotNoetig = (a) => BS().regeln.angebot >= 0 && a.betrag >= BS().regeln.angebot;
   const hatAngebot = (a) => (a.anlagen || []).some((x) => x.art !== 'sonstiges');
   const darfAnlage = () => permR('budgets') === 2;
-  const darfAnlageLoeschen = (a, x) => darfAnlage() && !a.schritte.length && (x.vonId === ich().id || istAdmin());
+  const darfAnlageLoeschen = (a, x) => darfAnlage() && !a.schritte.length && (x.vonId === ich().id || adminHier());
   const anlTyp = (t) => (t === 'application/pdf' ? 'PDF' : t === 'image/png' ? 'PNG' : 'JPG');
   let ANL_NEU = [], ANL_URL = null;
 
@@ -3379,7 +3563,7 @@
   }
   const status = (a) => a.status;
   const naechster = (a) => (status(a) === 'offen' ? weg(a)[a.schritte.length] : null);
-  const darfEntscheiden = (a) => { const n = naechster(a); return !!n && permR('budgets') === 2 && (n.wer === ich().id || istAdmin()); };
+  const darfEntscheiden = (a) => { const n = naechster(a); return !!n && permR('budgets') === 2 && (n.wer === ich().id || adminHier()); };
   // Anteil einer Anfrage, der in das Budgetjahr fällt (geschrieben: nur Dezember 2026, also 1 / Anzahl Monate)
   const anteilJahr = (vert) => { const n = +vert || 1; return Math.min(n, JI(BUDJAHR, 12) - VSTART() + 1) / n; };
   // Werte je Budget und Kostenart, Monate 0–11 des Budgetjahres
@@ -3409,12 +3593,14 @@
     const r = rnd(b.id + ka + 'buch' + m), lief = (b.lief || {})[ka] || (BM().lief || {})[ka] || [['Diverse Lieferanten', KA()[ka]]], mo = M[BJ0 + m];
     const n = ka === 'invest' ? 1 : ka === 'energie' ? lief.length : Math.max(1, Math.min(8, Math.round(cent / 1100000)));
     const w = Array.from({ length: n }, () => 0.4 + r()), sw = sum(w), tage = new Date(mo.y, mo.m + 1, 0).getDate();
+    // Belegnummer vierstellig, ohne Werte, die wie Jahreszahlen aussehen (1990–2099)
+    const belegNr = (rr) => { const n = 1000 + Math.floor(rr() * 8999); return String(n >= 1990 && n < 2100 ? n + 110 : n); };
     let rest = cent;
     return w.map((x, j) => {
       const c = j === n - 1 ? rest : Math.round(cent * x / sw); rest -= c;
       let t = 2 + Math.floor(r() * (tage - 2)); const wd = new Date(mo.y, mo.m, t).getDay(); if (wd === 0) t -= 2; else if (wd === 6) t -= 1; t = Math.max(1, t);
       const [l, txt] = lief[(j + Math.floor(r() * lief.length)) % lief.length];
-      return { b: b.id, ka, tag: t, datum: String(t).padStart(2, '0') + '.' + String(mo.m + 1).padStart(2, '0') + '.' + mo.y, beleg: 'ER-' + String(mo.y).slice(2) + '-' + String(1000 + Math.floor(r() * 8999)),
+      return { b: b.id, ka, tag: t, datum: String(t).padStart(2, '0') + '.' + String(mo.m + 1).padStart(2, '0') + '.' + mo.y, beleg: 'ER-' + String(mo.y).slice(2) + '-' + belegNr(r),
         text: l + ', ' + txt, konto: kaKonto(ka), gegen: kreditor(l), kost1: b.art === 'kst' ? b.code.replace(/\D/g, '') : b.kost1 || '', kost2: b.art === 'proj' ? b.code.replace(/\D/g, '') : '', betrag: c / 100 };
     }).sort((x, y) => x.tag - y.tag);
   }
@@ -3430,7 +3616,7 @@
 
   V.budgets = () => {
     if (!hatBudgets()) return { title: 'Budgets und Freigaben', crumb: esc(md().name), html: '<div class="card"><h2>Budgetmodul nicht eingerichtet</h2><p class="small" style="margin-top:6px">Für diesen Mandanten sind keine Budgets angelegt. Budgets entstehen aus der Planung je ' + BA('kst') + ' und ' + BA('proj') + '. Im Prototyp ist je Branchenpaket ein Mustermandant mit Budgets hinterlegt: Musterfirma Metallbau, Muster Profiltechnik, Muster Sport und Outdoor, Muster Heimtextil Online und Muster Haustechnik.</p></div>' };
-    const vis = sichtbar(), offenMir = BS().anfragen.filter((a) => darfEntscheiden(a) && (naechster(a).wer === ich().id || istAdmin()));
+    const vis = sichtbar(), offenMir = BS().anfragen.filter((a) => darfEntscheiden(a) && (naechster(a).wer === ich().id || adminHier()));
     const tabs = pills('budTab', [['uebersicht', 'Übersicht'], ['anfragen', 'Anfragen und Freigaben' + (offenMir.length ? ' (' + offenMir.length + ')' : '')], ['regeln', 'Regeln']], S.budTab);
     const crumb = 'Budget ' + BUDJAHR + ' = Plan „' + esc(gTitel(BUDJAHR)) + '“ · Ist bis ' + M[iIst].kurz + ' aus Buchungen mit KOST1/KOST2 · zugesagt aus Bestellungen, Freigaben und Eingangsrechnungen' + (flag('allebud') ? '' : ' · Sie sehen nur Ihre eigenen Budgets');
     if (!vis.length) return { title: 'Budgets und Freigaben', crumb, right: tabs, html: '<div class="card"><h2>Keine Budgets zugeordnet</h2><p class="small" style="margin-top:6px">Ihnen ist noch kein Budget als Verantwortliche/r zugeordnet.</p></div>' };
@@ -3506,7 +3692,7 @@
   document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.bfeld) wirkungVorschau(); });
 
   function budRegeln() {
-    const darf = istAdmin() || (permR('budgets') === 2 && flag('allebud')), r = BS().regeln;
+    const darf = adminHier() || (permR('budgets') === 2 && flag('allebud')), r = BS().regeln;
     const sel = (k, opts) => '<select class="sel eingabe" data-brchg="' + k + '"' + (darf ? '' : ' disabled') + '>' + opts.map(([v, l]) => '<option value="' + v + '"' + (String(r[k]) === String(v) ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
     return '<div class="card"><div class="hd"><h2>Regeln für ' + esc(md().name) + '</h2><span class="small">' + (darf ? 'Änderungen wirken sofort und werden protokolliert' : 'Nur Lesen') + '</span></div><table class="t"><tbody>' +
       '<tr><td class="l">Warnung, wenn die Hochrechnung erreicht</td><td class="l">' + sel('warn', [[80, '80 % des Budgets'], [85, '85 % des Budgets'], [90, '90 % des Budgets'], [95, '95 % des Budgets']]) + '</td></tr>' +
@@ -4296,7 +4482,10 @@
   const themaKnopf = () => { const d = thema.aktiv() === 'dunkel', t = d ? 'Helle Darstellung' : 'Dunkle Darstellung'; return '<button class="thema-knopf keep" data-act="thema" data-v="wechsel" title="' + t + '" aria-label="' + t + '" aria-pressed="' + d + '">' + THEMA_ICO[d ? 'dunkel' : 'hell'] + '</button>'; };
   function kontoKopf() {
     // Wer als Administrator angemeldet ist, kann jederzeit zur eigenen Ansicht zurück (auch aus „Ansicht als“ Präsentation)
-    const live = LIVE(), demoSel = select('als', U.benutzer.filter((b) => b.status === 'aktiv').map((b) => [b.id, b.name + ' · ' + U.rollen[b.rolle].name]), U.aktiv, live ? 'Ansicht als (Demo)' : 'Angemeldet als (Demo)');
+    // Ansicht als: Benutzer nach Kanzlei gruppiert, Kanzlei-Administration gekennzeichnet
+    const aktive = U.benutzer.filter((b) => b.status === 'aktiv'), ksA = [...new Set(aktive.map(benKanzlei))];
+    const optA = (b) => '<option value="' + b.id + '"' + (b.id === U.aktiv ? ' selected' : '') + '>' + esc(b.name) + ' · ' + (b.kadmin ? 'Kanzlei-Administration' : esc(U.rollen[b.rolle].name)) + '</option>';
+    const live = LIVE(), demoSel = '<select class="sel" data-chg="als" aria-label="' + (live ? 'Ansicht als (Demo)' : 'Angemeldet als (Demo)') + '">' + ksA.map((k) => '<optgroup label="' + esc(kanzleiObj(k).name) + '">' + aktive.filter((b) => benKanzlei(b) === k).map(optA).join('') + '</optgroup>').join('') + '</select>';
     const kreis = (t) => '<span style="width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">' + t + '</span>';
     if (!live) return themaKnopf() + '<span style="display:flex;align-items:center;gap:6px;border-left:1px solid var(--line);padding-left:10px">' + kreis(kuerzel(ich().name)) + demoSel + '</span>';
     return themaKnopf() + '<span style="display:flex;align-items:center;gap:8px;border-left:1px solid var(--line);padding-left:10px">' + (istAdmin() || live.ist_admin ? demoSel : '') +
@@ -5013,8 +5202,8 @@
   };
 
   // ---------- Startseite: Frühwarnung über alle Mandanten ----------
-  function mandantenFruehwarnung() {
-    const ms = meineMandanten().filter((m) => rechtFuer(ich(), 'risiko', m.id) >= 1 && rechtFuer(ich(), 'befunde', m.id) >= 1);
+  function mandantenFruehwarnung(liste) {
+    const ms = (liste || meineMandanten()).filter((m) => rechtFuer(ich(), 'risiko', m.id) >= 1 && rechtFuer(ich(), 'befunde', m.id) >= 1);
     if (!ms.length) return '';
     const zeilen = ms.map((m) => ({ m, fw: fwFuer(m.id) }));
     const k = (fw, id) => fw.kz.find((x) => x.id === id) || { st: 'na', txt: '–' };
@@ -5546,14 +5735,18 @@
     if (a === 'bwatog') { S.bwaOpen[el.dataset.k] = !S.bwaOpen[el.dataset.k]; render(); return; }
     if (a === 'liqcell') { const id = el.dataset.id, i = +el.dataset.i; return hkZeigen(() => liqDrawer(id, i), false); }
     if (a === 'bestand') return bestandDrawer(+el.dataset.i);
+    if (['kzlneu', 'gastneu', 'gastweg', 'supneu', 'supende'].includes(a)) { kanzleiAktion(a, el); return; }
     if (a === 'als') { U.aktiv = el.dataset.id; protokoll('Ansicht gewechselt zu ' + ich().name); S.erledigt = {}; location.hash = '#/mandanten'; render(); return; }
     if (a === 'ustatus') { const b = U.benutzer.find((x) => x.id === el.dataset.id); b.status = el.dataset.v; if (el.dataset.v === 'aktiv' && b.zuletzt === '–') b.zuletzt = jetzt(); protokoll(b.name + ': Status ' + el.dataset.v); render(); return; }
     if (a === 'invite') { const n = document.getElementById('inv-name').value.trim(), m = document.getElementById('inv-mail').value.trim(), r = document.getElementById('inv-rolle').value, ms = [...document.querySelectorAll('.inv-m:checked')].map((x) => x.value);
       if (!n || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { document.getElementById('inv-msg').innerHTML = '<span class="neg">Bitte Name und gültige E-Mail angeben.</span>'; return; }
       if (U.benutzer.some((b) => b.mail.toLowerCase() === m.toLowerCase())) { document.getElementById('inv-msg').innerHTML = '<span class="neg">Diese E-Mail ist schon angelegt.</span>'; return; }
-      U.benutzer.push({ id: 'u' + Date.now(), name: n, mail: m, rolle: r, mandanten: r === 'admin' ? ['*'] : ms, status: 'eingeladen', mfa: false, zuletzt: '–' }); protokoll(n + ' eingeladen (Rolle ' + U.rollen[r].name + ')'); render(); return; }
-    if (a === 'rolleneu') { const n = document.getElementById('rn-name').value.trim(), von = document.getElementById('rn-von').value; if (!n) return; const k = 'r' + Date.now(); U.rollen[k] = JSON.parse(JSON.stringify(U.rollen[von])); U.rollen[k].name = n; U.rollen[k].fest = false; U.rollen[k].beschr = 'Kopie von ' + U.rollen[von].name; protokoll('Rolle „' + n + '“ angelegt'); render(); return; }
-    if (a === 'ureset') { U = STANDARD(); speichern(); render(); return; }
+      const kz = istAdmin() ? ((document.getElementById('inv-k') || {}).value || BETREIBER) : benKanzlei(ich());
+      if (r === 'admin' && (!istAdmin() || kz !== BETREIBER)) { document.getElementById('inv-msg').innerHTML = '<span class="neg">Die Rolle Administrator gibt es nur beim Betreiber.</span>'; return; }
+      if (ms.some((x) => kanzleiVon(x) !== kz)) { document.getElementById('inv-msg').innerHTML = '<span class="neg">Bitte nur Mandanten der Kanzlei „' + esc(kanzleiObj(kz).name) + '“ auswählen.</span>'; return; }
+      U.benutzer.push(Object.assign({ id: 'u' + Date.now(), name: n, mail: m, rolle: r, mandanten: r === 'admin' ? ['*'] : ms, status: 'eingeladen', mfa: false, zuletzt: '–' }, kz !== BETREIBER ? { kanzlei: kz } : {})); protokoll(n + ' eingeladen (Rolle ' + U.rollen[r].name + (kz !== BETREIBER ? ', ' + kanzleiObj(kz).name : '') + ')'); render(); return; }
+    if (a === 'rolleneu') { if (!istAdmin()) return; const n = document.getElementById('rn-name').value.trim(), von = document.getElementById('rn-von').value; if (!n) return; const k = 'r' + Date.now(); U.rollen[k] = JSON.parse(JSON.stringify(U.rollen[von])); U.rollen[k].name = n; U.rollen[k].fest = false; U.rollen[k].beschr = 'Kopie von ' + U.rollen[von].name; protokoll('Rolle „' + n + '“ angelegt'); render(); return; }
+    if (a === 'ureset') { if (!istAdmin()) return; U = STANDARD(); speichern(); render(); return; }
     if (a === 'treetog') { const o = el.dataset.o, pth = el.dataset.p; S[o][pth] = !S[o][pth]; render(); return; }
     if (a === 'kachel') { S.kachel = S.kachel === el.dataset.k ? '' : el.dataset.k; render(); return; }
     if (a === 'kbuch') return kontoBuchungen(el.dataset.nr, +el.dataset.von, +el.dataset.bis, el.dataset.art);
@@ -5867,16 +6060,21 @@
       render(); return;
     }
     if (el.dataset.chg === 'wkz') {
-      const m = md(), alt = m.wkz, neu = el.value; if (!istAdmin() || alt === neu) return render();
+      const m = md(), alt = m.wkz, neu = el.value; if (!adminHier() || alt === neu) return render();
       m.wkz = neu; const e = MST[m.id] = MST[m.id] || {}; e.wkz = neu; (e.verlauf = e.verlauf || []).push({ alt, neu, wer: ich().name, am: jetzt() }); mstSpeichern();
       protokoll(m.name + ': Währung ' + alt + ' → ' + neu); render(); return;
     }
     if (el.dataset.chg === 'als') { U.aktiv = el.value; protokoll('Ansicht gewechselt zu ' + ich().name); speichern(); render(); return; }
-    if (el.dataset.uchg === 'rolle') { const b = U.benutzer.find((x) => x.id === el.dataset.id); if (b.rolle === 'admin' && U.benutzer.filter((x) => x.rolle === 'admin' && x.status === 'aktiv').length < 2) { alertHint('Der letzte aktive Administrator kann nicht geändert werden.'); return; } b.rolle = el.value; if (el.value === 'admin') b.mandanten = ['*']; else if (b.mandanten.includes('*')) b.mandanten = D.MANDANTEN.map((m) => m.id); protokoll(b.name + ': Rolle ' + U.rollen[el.value].name); render(); return; }
+    if (el.dataset.uchg === 'rolle') { const b = U.benutzer.find((x) => x.id === el.dataset.id);
+      if (!b || (!istAdmin() && benKanzlei(b) !== benKanzlei(ich())) || (el.value === 'admin' && (!istAdmin() || benKanzlei(b) !== BETREIBER))) { alertHint('Diese Rolle können Sie hier nicht vergeben.'); return render(); }
+      if (b.rolle === 'admin' && U.benutzer.filter((x) => x.rolle === 'admin' && x.status === 'aktiv').length < 2) { alertHint('Der letzte aktive Administrator kann nicht geändert werden.'); return; } b.rolle = el.value; if (el.value === 'admin') b.mandanten = ['*']; else if (b.mandanten.includes('*') && !b.kadmin) b.mandanten = kzlMandanten(benKanzlei(b)).map((m) => m.id); protokoll(b.name + ': Rolle ' + U.rollen[el.value].name); render(); return; }
     if (el.dataset.umuster) { const b = U.benutzer.find((x) => x.id === el.dataset.umuster); if (!b || istAdmin(b) || istPraes(b)) { render(); return; } b.muster = el.checked; protokoll(b.name + ': Mustermandanten ' + (el.checked ? 'freigegeben' : 'entzogen')); render(); return; }
+    if (el.dataset.ukadmin) { const b = U.benutzer.find((x) => x.id === el.dataset.ukadmin); if (!b || b.id === U.aktiv || benKanzlei(b) === BETREIBER || !(istAdmin() || (b.kanzlei === benKanzlei(ich()) && istKadmin()))) return render();
+      b.kadmin = el.checked; if (b.kadmin && !b.mandanten.includes('*')) b.mandanten = ['*']; protokoll(b.name + ': Kanzlei-Administration ' + (el.checked ? 'übertragen' : 'entzogen')); render(); return; }
+    if (el.dataset.mchk && !(istAdmin() || kadminFuer(ich(), el.dataset.mchk))) return render();
     if (el.dataset.mchk) { const b = U.benutzer.find((x) => x.id === el.dataset.id); b.mandanten = el.checked ? b.mandanten.concat(el.dataset.mchk) : b.mandanten.filter((m) => m !== el.dataset.mchk); protokoll(b.name + ': Mandant ' + D.MANDANTEN.find((m) => m.id === el.dataset.mchk).name + (el.checked ? ' zugeordnet' : ' entzogen')); render(); return; }
-    if (el.dataset.rchg) { const r = U.rollen[el.dataset.r]; r.rechte[el.dataset.rchg] = +el.value; protokoll('Rolle ' + r.name + ': ' + FNAME[el.dataset.rchg] + ' → ' + STUFE[+el.value]); render(); return; }
-    if (el.dataset.fchg) { const r = U.rollen[el.dataset.r]; r.flags[el.dataset.fchg] = el.checked; protokoll('Rolle ' + r.name + ': ' + FLAGS.find((f) => f[0] === el.dataset.fchg)[1] + (el.checked ? ' erlaubt' : ' entzogen')); render(); return; }
+    if (el.dataset.rchg) { if (!istAdmin()) return render(); const r = U.rollen[el.dataset.r]; r.rechte[el.dataset.rchg] = +el.value; protokoll('Rolle ' + r.name + ': ' + FNAME[el.dataset.rchg] + ' → ' + STUFE[+el.value]); render(); return; }
+    if (el.dataset.fchg) { if (!istAdmin()) return render(); const r = U.rollen[el.dataset.r]; r.flags[el.dataset.fchg] = el.checked; protokoll('Rolle ' + r.name + ': ' + FLAGS.find((f) => f[0] === el.dataset.fchg)[1] + (el.checked ? ' erlaubt' : ' entzogen')); render(); return; }
     if (el.dataset.chg) { const k = el.dataset.chg; S[k] = isNaN(+el.value) || k === 'mandant' || el.value === '' ? el.value : +el.value; if (k === 'mandant') { S.erledigt = {}; ZEV = null; } render(); }
     if (el.dataset.chk === 'buchungen') { md().buchungen = el.checked; render(); }
     else if (el.dataset.chk) { S[el.dataset.chk] = el.checked; render(); }

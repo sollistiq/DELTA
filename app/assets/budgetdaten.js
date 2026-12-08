@@ -318,7 +318,217 @@
         { anfrage: 'A-0103', id: 'M-mw-A0103-1', name: 'Nachtragsangebot NA-14 Rohrbau Kemper.pdf', art: 'angebot', von: 'Tobias Kordes (Bauleitung)', am: '26.11.2026 16:40', firma: 'Rohrbau Kemper GmbH', nr: 'NA-14 zu Auftrag 26-018', ort: 'Finnentrop, 25.11.2026', an: 'Muster Haustechnik GmbH, Bauleitung Wohnanlage Lennetal', pos: [['Strangsanierung Haus C, Steigleitungen Trinkwasser', 14200], ['Strangsanierung Haus C, Abwasser', 5600], ['Brandschutzabschottungen', 1600]], lieferung: 'Ausführung: KW 50 und 51 · Zahlungsziel 14 Tage netto', ust: 0 },
         { anfrage: 'A-0105', id: 'M-mw-A0105-1', name: 'Angebot 2026-3381 Wärmepumpen Vertrieb West.pdf', art: 'angebot', von: 'Tobias Kordes (Bauleitung)', am: '01.12.2026 17:28', firma: 'Wärmepumpen Vertrieb West GmbH', nr: '2026-3381', ort: 'Siegen, 01.12.2026', an: 'Muster Haustechnik GmbH, Bauleitung Mehrfamilienhaus Hömberg', pos: [['Pufferspeicher 800 l statt Kombispeicher, 3 Stück (Mehrpreis)', 4950], ['Zusätzliche Hydraulikgruppe und Fühler', 1250]], lieferung: 'Lieferzeit: 10 Werktage · Zahlungsziel 30 Tage netto' }
       ]
+    },
+
+    // ---------------------------------------------------------------------------------------------------
+    // Muster-Kanzleien (08.12.2026). Wirtschaftsprüfung: Muster Antriebstechnik AG (Metall) und Muster Aluminiumsysteme GmbH
+    // (Weiterverarbeitung); Steuerberatung: Muster Bad und Wärme GmbH (Handwerk) und Muster Wohnen Online GmbH (E-Commerce)
+    // ---------------------------------------------------------------------------------------------------
+    wa: {
+      quelle: 'ERP-Export und Rechnungseingang (Musterdaten)',
+      regeln: { warn: 90, grenze: 100, stufe2: 25000, ueber: 'gf', eskal: 3, angebot: 15000 },
+      budgets: [
+        { id: 'k100', art: 'kst', code: 'KST 100', name: 'Dreherei und Verzahnung', owner: 'u33', sub: { mat: 1120000, fremd: 210000, inst: 168000, energie: 142000, sonst: 26000 }, f: 0.87 },
+        { id: 'k200', art: 'kst', code: 'KST 200', name: 'Schweißbaugruppen', owner: 'u33', sub: { mat: 760000, fremd: 150000, inst: 74000, energie: 81000, sonst: 21000 }, f: 0.9 },
+        { id: 'k300', art: 'kst', code: 'KST 300', name: 'Härterei', owner: 'u33', sub: { energie: 236000, inst: 96000, fremd: 58000 }, f: 1.06 },
+        { id: 'k400', art: 'kst', code: 'KST 400', name: 'Montage und Prüffeld', owner: 'u33', sub: { mat: 340000, fremd: 120000, inst: 31000 }, f: 0.84 },
+        { id: 'k500', art: 'kst', code: 'KST 500', name: 'Vertrieb', owner: 'u32', sub: { reise: 92000, mark: 64000, it: 12000, sonst: 18000 }, f: 0.86 },
+        { id: 'k600', art: 'kst', code: 'KST 600', name: 'Verwaltung', owner: 'u32', sub: { it: 88000, fremd: 96000, reise: 9000, sonst: 74000 }, f: 0.86 },
+        { id: 'p2601', art: 'proj', code: 'P-2601', name: 'Verzahnungsmaschine (Investition)', owner: 'u32', sub: { invest: 310000, fremd: 28000 }, w: [0, 0, 0, 0, 0, 0, 0, 0, 0.45, 0, 0.55, 0], f: 1, kost1: '100' },
+        { id: 'p2605', art: 'proj', code: 'P-2605', name: 'Messe Hannover Messe 2026', owner: 'u32', sub: { mark: 82000, reise: 16000 }, w: [0, 0.2, 0.5, 0.3, 0, 0, 0, 0, 0, 0, 0, 0], f: 0.97, kost1: '500' },
+        { id: 'p2607', art: 'proj', code: 'P-2607', name: 'Serienauftrag Fördertechnik Nordwest', owner: 'u33', sub: { mat: 420000, fremd: 130000, reise: 8000 }, w: [0, 0, 0, 0.06, 0.08, 0.1, 0.12, 0.12, 0.14, 0.14, 0.12, 0.12], f: 0.86, kost1: '200' }
+      ],
+      bestell: [
+        ['B-26-4410', 'k100', 'mat', 'Edelstahlwerk Hagen GmbH', 'Vergütungsstahl 34CrNiMo6, Rundmaterial 26 t', 71400],
+        ['B-26-4416', 'k100', 'inst', 'Werkzeugbau Kessler', 'Wälzfräser und Wendeplatten Verzahnung', 18600],
+        ['B-26-4421', 'k200', 'mat', 'Blechcenter Ruhr GmbH', 'Bleche S355 und S690, 31 t', 58800],
+        ['B-26-4425', 'k200', 'fremd', 'Strahltechnik Hellmann GmbH', 'Strahlen und Grundieren Schweißgruppen', 16400],
+        ['B-26-4430', 'k300', 'energie', 'Gasversorgung Südwestfalen', 'Erdgas Härterei, Abschlag Dezember', 19800],
+        ['B-26-4433', 'k400', 'mat', 'Wälzlager Vertrieb Süd GmbH', 'Kegelrollenlager für Getriebewellen', 23500],
+        ['B-26-4438', 'k600', 'it', 'Softwarehaus Sieger GmbH', 'ERP-Wartung 2027, Vorauszahlung', 14200],
+        ['B-26-4402', 'p2601', 'invest', 'Verzahnungstechnik Pfauter (fiktiv)', 'Anzahlung Verzahnungsmaschine, 2. Rate', 186000],
+        ['B-26-4440', 'p2607', 'mat', 'Edelstahlwerk Hagen GmbH', 'Wellenrohlinge Serie Fördertechnik', 48700]
+      ],
+      anfragen: [
+        { id: 'A-0201', status: 'freigegeben', budget: 'k100', ka: 'inst', text: 'Messmaschine Kalibrierung und Software-Update', lieferant: 'Messtechnik Ruhr GmbH', betrag: 9400, vert: '1', von: 'Ralf Winter (Qualitätssicherung)', am: '20.11.2026 08:30', schritte: [{ wer: 'u33', am: '20.11.2026 13:15', ok: true }] },
+        { id: 'A-0202', status: 'offen', budget: 'k300', ka: 'inst', text: 'Neue Retorte für den Kammerofen', lieferant: 'Industrieofenbau Lenne GmbH', betrag: 38500, vert: '1', von: 'Mehmet Yilmaz (Leitung Härterei)', am: '26.11.2026 10:05', schritte: [{ wer: 'u33', am: '27.11.2026 07:40', ok: true }] },
+        { id: 'A-0203', status: 'offen', budget: 'k500', ka: 'reise', text: 'Kundenbesuche Skandinavien, 2 Personen, 4 Tage', lieferant: 'Reisebüro Siegen', betrag: 4800, vert: '1', von: 'Kathrin Lohmann (Vertrieb)', am: '01.12.2026 15:20', schritte: [] },
+        { id: 'A-0204', status: 'abgelehnt', budget: 'k600', ka: 'fremd', text: 'Beratung Einführung Schichtplanungssoftware', lieferant: 'Unternehmensberatung Kreis', betrag: 12500, vert: '1', von: 'Personalabteilung', am: '18.11.2026 09:00', schritte: [{ wer: 'u32', am: '19.11.2026 17:45', ok: false, grund: 'Nach dem Jahresabschluss erneut vorlegen, zuerst Angebot der ERP-Anbieter einholen.' }] },
+        { id: 'A-0205', status: 'offen', budget: 'k200', ka: 'mat', text: 'Vorziehen Blechbestellung vor Preiserhöhung Januar', lieferant: 'Blechcenter Ruhr GmbH', betrag: 27600, vert: '1', von: 'Petra Schmitz (Einkauf)', am: '02.12.2026 09:40', schritte: [] }
+      ],
+      lief: {
+        mat: [['Edelstahlwerk Hagen GmbH', 'Vergütungsstahl und Wellenrohlinge'], ['Blechcenter Ruhr GmbH', 'Bleche S355 und S690'], ['Wälzlager Vertrieb Süd GmbH', 'Wälzlager'], ['Schrauben Lange KG', 'Normteile']],
+        fremd: [['Strahltechnik Hellmann GmbH', 'Strahlen und Grundieren'], ['Lohnhärterei Wittgenstein', 'Lohnhärten Spitzenlast'], ['Laserzuschnitt Hoppe GmbH', 'Laserzuschnitt'], ['Muster Revision WPG mbH', 'Prüfung Jahresabschluss']],
+        inst: [['Werkzeugbau Kessler', 'Werkzeuge und Wendeplatten'], ['Industrieofenbau Lenne GmbH', 'Wartung Härteöfen'], ['Messtechnik Ruhr GmbH', 'Messmittel und Kalibrierung'], ['Elektro Schmelzer GmbH', 'Elektroinstandsetzung']],
+        energie: [['Stadtwerke Siegen', 'Strom, Abschlag'], ['Gasversorgung Südwestfalen', 'Erdgas Härterei, Abschlag']],
+        it: [['Softwarehaus Sieger GmbH', 'ERP-Pflege'], ['IT-Service Siegen', 'IT-Betreuung'], ['Telekom Deutschland', 'Telefon und Internet']],
+        reise: [['Reisekostenabrechnung', 'Reisekosten Mitarbeiter'], ['DB Fernverkehr AG', 'Bahnfahrten'], ['Reisebüro Siegen', 'Flüge und Hotels']],
+        mark: [['Deutsche Messe AG', 'Standmiete Hannover Messe'], ['Agentur Brinkmann', 'Anzeigen und Gestaltung'], ['Druckerei Linnepe', 'Drucksachen']],
+        sonst: [['Bürobedarf Thiele', 'Büromaterial'], ['Arbeitsschutz Becker GmbH', 'Arbeitsschutzkleidung'], ['Versicherungskammer', 'Versicherungsbeiträge']],
+        invest: [['Verzahnungstechnik Pfauter (fiktiv)', 'Verzahnungsmaschine, Anzahlung']]
+      },
+      obligo: [
+        { kst: '100', ka: 'mat', lieferant: 'Edelstahlwerk Hagen GmbH', art: 'Rechnung', nr: 'RE-EH-26-7781', bezug: 'B-26-4410', datum: '2026-11-25', faellig: '2026-12-25', netto: 35700, ust: 19, status: 'frei', quelle: 'Rechnungseingang', text: 'Vergütungsstahl, erste Teillieferung 13 t' },
+        { kst: '100', ka: 'inst', lieferant: 'Messtechnik Ruhr GmbH', art: 'Rechnung', nr: 'MR-2026-552', bezug: 'A-0201', datum: '2026-11-28', faellig: '2026-12-12', netto: 9400, ust: 19, status: 'freigabe', quelle: 'Rechnungseingang', text: 'Kalibrierung Messmaschine, Software-Update' },
+        { kst: '200', ka: 'mat', lieferant: 'Blechcenter Ruhr GmbH', art: 'Rechnung', nr: 'RE-BR-78044', bezug: 'B-26-4421', datum: '2026-11-20', faellig: '2026-12-20', netto: 58800, ust: 19, status: 'gebucht', periode: '2026-11', quelle: 'Rechnungseingang', text: 'Bleche S355 und S690' },
+        { kst: '200', ka: 'fremd', lieferant: 'Strahltechnik Hellmann GmbH', art: 'Rechnung', nr: 'SH-26-1190', bezug: 'B-26-4425', datum: '2026-11-27', faellig: '2026-12-11', netto: 8200, ust: 19, status: 'frei', quelle: 'Rechnungseingang', text: 'Strahlen und Grundieren, erste Hälfte' },
+        { kst: '300', ka: 'energie', lieferant: 'Gasversorgung Südwestfalen', art: 'Rechnung', nr: 'GS-11-2026-4410', datum: '2026-11-30', faellig: '2026-12-14', netto: 19800, ust: 19, status: 'freigabe', quelle: 'Rechnungseingang', text: 'Erdgas Härterei, Abschlag Dezember' },
+        { kst: '400', ka: 'mat', lieferant: 'Wälzlager Vertrieb Süd GmbH', art: 'Bestellung', nr: 'BE-26-0981', datum: '2026-11-26', liefer: '2026-12-16', ziel: 30, netto: 23500, ust: 19, status: 'bestellt', quelle: 'ERP', text: 'Kegelrollenlager für Getriebewellen' },
+        { kst: '600', ka: 'fremd', lieferant: 'Muster Revision WPG mbH', art: 'Rechnung', nr: 'MRW-2026-0412', datum: '2026-11-24', faellig: '2026-12-08', netto: 18500, ust: 19, status: 'frei', quelle: 'Rechnungseingang', text: 'Abschlag Prüfung Jahresabschluss 2026' },
+        { kst: '600', ka: 'it', lieferant: 'Softwarehaus Sieger GmbH', art: 'Rechnung', nr: 'SS-26-3307', bezug: 'B-26-4438', datum: '2026-12-01', faellig: '2026-12-31', netto: 14200, ust: 19, status: 'freigabe', quelle: 'Rechnungseingang', text: 'ERP-Wartung 2027' },
+        { proj: 'P-2601', kst: '100', ka: 'invest', lieferant: 'Verzahnungstechnik Pfauter (fiktiv)', art: 'Rechnung', nr: 'VP-26-0071', bezug: 'B-26-4402', datum: '2026-11-29', faellig: '2026-12-29', netto: 186000, ust: 19, status: 'freigabe', quelle: 'Rechnungseingang', text: 'Anzahlung Verzahnungsmaschine, 2. Rate' },
+        { proj: 'P-2607', kst: '200', ka: 'mat', lieferant: 'Edelstahlwerk Hagen GmbH', art: 'Rechnung', nr: 'RE-EH-26-7802', bezug: 'B-26-4440', datum: '2026-11-30', faellig: '2026-12-30', netto: 24300, ust: 19, status: 'frei', quelle: 'Rechnungseingang', text: 'Wellenrohlinge Serie Fördertechnik, Teillieferung' }
+      ],
+      anlagen: [
+        { anfrage: 'A-0202', id: 'M-wa-A0202-1', name: 'Angebot 26-0877 Industrieofenbau Lenne.pdf', art: 'angebot', von: 'Mehmet Yilmaz (Leitung Härterei)', am: '26.11.2026 10:02', firma: 'Industrieofenbau Lenne GmbH', nr: '26-0877', ort: 'Lennestadt, 25.11.2026', an: 'Muster Antriebstechnik AG, Härterei', pos: [['Retorte für Kammerofen, hitzebeständiger Stahl 1.4841', 31800], ['Aus- und Einbau, Dichtheitsprüfung', 4900], ['Inbetriebnahme mit Probecharge', 1800]], lieferung: 'Lieferzeit: 6 Wochen nach Auftrag · Zahlungsziel 30 Tage netto' }
+      ]
+    },
+
+    wb: {
+      quelle: 'Candis-Export (Musterdaten)',
+      regeln: { warn: 90, grenze: 100, stufe2: 8000, ueber: 'gf', eskal: 3, angebot: 8000 },
+      budgets: [
+        { id: 'k100', art: 'kst', code: 'KST 100', name: 'Zuschnitt und Sägen', owner: 'u35', sub: { inst: 24000, energie: 31000, sonst: 6000 }, f: 0.86 },
+        { id: 'k200', art: 'kst', code: 'KST 200', name: 'CNC-Bearbeitung', owner: 'u35', sub: { inst: 30000, energie: 42000, fremd: 38000, sonst: 5000 }, f: 0.88 },
+        { id: 'k300', art: 'kst', code: 'KST 300', name: 'Montage und Versand', owner: 'u35', sub: { fracht: 118000, inst: 4000, sonst: 9000 }, f: 1.1 },
+        { id: 'k400', art: 'kst', code: 'KST 400', name: 'Einkauf und Arbeitsvorbereitung', owner: 'u34', sub: { vormat: 3460000, fremd: 330000, bezug: 64000 }, f: 0.99 },
+        { id: 'k500', art: 'kst', code: 'KST 500', name: 'Vertrieb', owner: 'u34', sub: { mark: 15000, reise: 14000, sonst: 4000 }, f: 0.8 },
+        { id: 'k600', art: 'kst', code: 'KST 600', name: 'Verwaltung', owner: 'u34', sub: { it: 26000, beratung: 34000, sonst: 21000 }, f: 0.95 },
+        { id: 'p2604', art: 'proj', code: 'P-2604', name: 'Fassade Siegen-Weidenau (Großauftrag)', owner: 'u34', sub: { vormat: 290000, fremd: 52000 }, w: [0, 0, 0, 0, 0, 0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.25], f: 1.0, kost1: '400', lief: { vormat: [['Aluminium Werke Rheinland GmbH', 'Fassadenprofile Serie FA-50']], fremd: [['Pulverbeschichtung Sauer KG', 'Pulverbeschichtung RAL 7016']] } },
+        { id: 'p2608', art: 'proj', code: 'P-2608', name: 'Biegeanlage für Profile (Investition)', owner: 'u35', sub: { invest: 120000 }, w: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], f: 0, kost1: '100' }
+      ],
+      bestell: [
+        ['B-26-5102', 'k400', 'vormat', 'Aluminium Werke Rheinland GmbH', 'Strangpressprofile EN AW-6060, 9 t', 44100],
+        ['B-26-5107', 'k400', 'fremd', 'Eloxalwerk Iserlohn GmbH', 'Eloxieren E6/EV1, Charge Dezember', 9600],
+        ['B-26-5110', 'k300', 'fracht', 'Spedition Siegerland Logistik', 'Teilladungen Dezember', 8700],
+        ['B-26-5098', 'p2604', 'vormat', 'Aluminium Werke Rheinland GmbH', 'Fassadenprofile Serie FA-50, zweiter Abruf', 61500]
+      ],
+      anfragen: [
+        { id: 'A-0301', status: 'freigegeben', budget: 'k200', ka: 'inst', text: 'Spannbacken und Fräser für Fassadenprofile', lieferant: 'Maschinenservice Kuhlmann', betrag: 3800, vert: '1', von: 'Sandra Elsner (Fertigung)', am: '19.11.2026 07:50', schritte: [{ wer: 'u35', am: '19.11.2026 09:10', ok: true }] },
+        { id: 'A-0302', status: 'abgelehnt', budget: 'k500', ka: 'mark', text: 'Messestand BAU München, Gemeinschaftsstand', lieferant: 'Messebau Lohmann GmbH', betrag: 14800, vert: '1', von: 'Vertrieb Innendienst', am: '21.11.2026 10:30', schritte: [{ wer: 'u34', am: '21.11.2026 16:05', ok: false, grund: 'Nicht in der aktuellen Lage; Kundenbesuche statt Messe.' }] },
+        { id: 'A-0303', status: 'offen', budget: 'k400', ka: 'vormat', text: 'Lagerprofile Serie FS-70 auf Vorrat', lieferant: 'Aluminium Werke Rheinland GmbH', betrag: 18200, vert: '1', von: 'Einkauf', am: '01.12.2026 08:20', schritte: [] },
+        { id: 'A-0304', status: 'offen', budget: 'k600', ka: 'beratung', text: 'Begleitung Bankgespräch und 13-Wochen-Plan', lieferant: 'Muster Revision WPG mbH', betrag: 6500, vert: '1', von: 'Bernd Kowalski (Geschäftsführung)', am: '02.12.2026 18:10', schritte: [] }
+      ],
+      lief: {
+        vormat: [['Aluminium Werke Rheinland GmbH', 'Strangpressprofile'], ['Stahlrohr Handel Hagen KG', 'Präzisionsstahlrohre'], ['Blechcenter Ruhr GmbH', 'Aluminiumbleche']],
+        fremd: [['Eloxalwerk Iserlohn GmbH', 'Eloxieren'], ['Pulverbeschichtung Sauer KG', 'Pulverbeschichtung']],
+        bezug: [['Spedition Siegerland Logistik', 'Eingangsfracht']],
+        energie: [['Stadtwerke Siegen', 'Strom, Abschlag']],
+        inst: [['Maschinenservice Kuhlmann', 'Wartung Bearbeitungszentren'], ['Sägetechnik Brenner GmbH', 'Sägeblätter und Service']],
+        fracht: [['Spedition Siegerland Logistik', 'Ausgangsfracht Teilladungen'], ['Paketdienst West', 'Paketversand']],
+        mark: [['Druckerei Linnepe', 'Profilkatalog']],
+        reise: [['Reisekostenabrechnung', 'Kundenbesuche Außendienst']],
+        it: [['IT-Service Siegen', 'IT-Betreuung'], ['Softwarehaus Sieger GmbH', 'ERP-Pflege']],
+        beratung: [['Muster Revision WPG mbH', 'Prüfung Jahresabschluss'], ['Zertifizierungsstelle Westfalen', 'Werkseigene Produktionskontrolle']],
+        sonst: [['Bürobedarf Thiele', 'Büromaterial'], ['Arbeitsschutz Becker GmbH', 'Arbeitsschutzkleidung']],
+        invest: [['Biegetechnik Olpe GmbH', 'Biegeanlage, Anzahlung']]
+      },
+      obligo: [
+        { kst: '400', ka: 'vormat', lieferant: 'Aluminium Werke Rheinland GmbH', art: 'Rechnung', nr: 'RE-AWR-26-6012', datum: '2026-10-28', faellig: '2026-11-27', netto: 46300, ust: 19, status: 'frei', quelle: 'Candis', text: 'Strangpressprofile September, zweite Mahnung' },
+        { kst: '400', ka: 'vormat', lieferant: 'Aluminium Werke Rheinland GmbH', art: 'Rechnung', nr: 'RE-AWR-26-6188', bezug: 'B-26-5102', datum: '2026-11-26', faellig: '2026-12-26', netto: 44100, ust: 19, status: 'freigabe', quelle: 'Candis', text: 'Strangpressprofile EN AW-6060, 9 t' },
+        { kst: '400', ka: 'fremd', lieferant: 'Eloxalwerk Iserlohn GmbH', art: 'Rechnung', nr: 'RE-26-11-341', datum: '2026-11-21', faellig: '2026-12-05', netto: 9150, ust: 19, status: 'gebucht', periode: '2026-11', quelle: 'Candis', text: 'Eloxieren, Charge November' },
+        { kst: '300', ka: 'fracht', lieferant: 'Spedition Siegerland Logistik', art: 'Rechnung', nr: 'SSL-26-2201', datum: '2026-11-30', faellig: '2026-12-14', netto: 10240, ust: 19, status: 'freigabe', quelle: 'Candis', text: 'Ausgangsfrachten November' },
+        { kst: '200', ka: 'inst', lieferant: 'Maschinenservice Kuhlmann', art: 'Rechnung', nr: 'RE-K-3402', bezug: 'A-0301', datum: '2026-11-27', faellig: '2026-12-11', netto: 3800, ust: 19, status: 'frei', quelle: 'Candis', text: 'Spannbacken und Fräser' },
+        { proj: 'P-2604', kst: '400', ka: 'vormat', lieferant: 'Aluminium Werke Rheinland GmbH', art: 'Bestellung', nr: 'BE-C-0611', bezug: 'B-26-5098', datum: '2026-11-24', liefer: '2026-12-15', ziel: 30, netto: 61500, ust: 19, status: 'bestellt', quelle: 'Candis', text: 'Fassadenprofile Serie FA-50, zweiter Abruf' },
+        { kst: '600', ka: 'beratung', lieferant: 'Muster Revision WPG mbH', art: 'Rechnung', nr: 'MRW-2026-0431', datum: '2026-11-25', faellig: '2026-12-09', netto: 7800, ust: 19, status: 'frei', quelle: 'Candis', text: 'Abschlag Prüfung Jahresabschluss 2026' }
+      ],
+      anlagen: [
+        { anfrage: 'A-0304', id: 'M-wb-A0304-1', name: 'Angebot MRW-AN-2026-118 Muster Revision.pdf', art: 'angebot', von: 'Bernd Kowalski (Geschäftsführung)', am: '02.12.2026 18:05', firma: 'Muster Revision WPG mbH', nr: 'MRW-AN-2026-118', ort: 'Siegen, 02.12.2026', an: 'Muster Aluminiumsysteme GmbH, Geschäftsführung', pos: [['13-Wochen-Liquiditätsplan mit Maßnahmen, Durchsicht', 3900], ['Vorbereitung und Teilnahme Bankgespräch', 2600]], lieferung: 'Leistungszeitraum: Dezember 2026 und Januar 2027 · Zahlungsziel 14 Tage netto' }
+      ]
+    },
+
+    sa: {
+      quelle: 'Export Handwerkersoftware und Rechnungseingang (Musterdaten)',
+      regeln: { warn: 90, grenze: 100, stufe2: 3000, ueber: 'gf', eskal: 3, angebot: 3000 },
+      budgets: [
+        { id: 'k100', art: 'kst', code: 'KST 100', name: 'Heizung und Wärmepumpen', owner: 'u42', sub: { mat: 168000, werkz: 5000, sonst: 2500 }, f: 0.86 },
+        { id: 'k200', art: 'kst', code: 'KST 200', name: 'Badsanierung', owner: 'u42', sub: { mat: 96000, sub: 31000, werkz: 2500 }, f: 1.05 },
+        { id: 'k300', art: 'kst', code: 'KST 300', name: 'Kundendienst', owner: 'u42', sub: { mat: 52000, kfz: 11000, werkz: 3000 }, f: 0.84 },
+        { id: 'k400', art: 'kst', code: 'KST 400', name: 'Fahrzeuge und Lager', owner: 'u43', sub: { kfz: 46000, werkz: 4000, sonst: 3500 }, f: 0.9 },
+        { id: 'k600', art: 'kst', code: 'KST 600', name: 'Büro', owner: 'u43', sub: { it: 8500, mark: 9000, sonst: 13000 }, f: 0.82 },
+        { id: 'p2603', art: 'proj', code: 'B-2603', name: 'Mehrfamilienhaus Attendorn, Heizungstausch', owner: 'u42', sub: { mat: 74000, sub: 9000 }, w: [0, 0, 0, 0, 0.08, 0.12, 0.15, 0.15, 0.15, 0.1, 0.2, 0.05], f: 0.95, kost1: '100', lief: { mat: [['Haustechnik Großhandel Südwestfalen', 'Wärmepumpen und Heizungsmaterial Attendorn']] } },
+        { id: 'p2610', art: 'proj', code: 'B-2610', name: 'Arztpraxis Lennestadt, Sanitär', owner: 'u42', sub: { mat: 28000, sub: 12000 }, w: [0, 0, 0, 0, 0, 0, 0, 0, 0.2, 0.4, 0.3, 0.1], f: 0.85, kost1: '200', lief: { mat: [['Sanitär Großhandel Olpe', 'Sanitärobjekte Arztpraxis']], sub: [['Fliesen Becker GmbH', 'Fliesenarbeiten Arztpraxis (§ 13b UStG)']] } }
+      ],
+      bestell: [
+        ['B-26-0611', 'p2603', 'mat', 'Haustechnik Großhandel Südwestfalen', 'Luft-Wasser-Wärmepumpe 16 kW mit Speicher', 14800],
+        ['B-26-0615', 'k200', 'mat', 'Sanitär Großhandel Olpe', 'Badmöbel und Armaturen für 2 Bäder', 6200],
+        ['B-26-0618', 'p2610', 'sub', 'Fliesen Becker GmbH', 'Fliesenarbeiten Arztpraxis, zweiter Abschnitt', 5400],
+        ['B-26-0620', 'k400', 'kfz', 'Autohaus Lennestadt', 'Winterreifen und Inspektion, 3 Fahrzeuge', 2900]
+      ],
+      anfragen: [
+        { id: 'A-0401', status: 'freigegeben', budget: 'k300', ka: 'werkz', text: 'Lecksuchgerät für den Kundendienst', lieferant: 'Werkzeughandel Sauerland', betrag: 1900, vert: '1', von: 'Dennis Kaiser (Kundendienst)', am: '18.11.2026 07:30', schritte: [{ wer: 'u42', am: '18.11.2026 19:05', ok: true }] },
+        { id: 'A-0402', status: 'offen', budget: 'k100', ka: 'werkz', text: 'Pressmaschine mit Backensatz', lieferant: 'Werkzeughandel Sauerland', betrag: 3900, vert: '1', von: 'Stefan Wurm (Obermonteur)', am: '30.11.2026 06:55', schritte: [] },
+        { id: 'A-0403', status: 'offen', budget: 'k600', ka: 'it', text: 'Tablet-Lizenzen für die mobile Zeiterfassung', lieferant: 'Handwerkersoftware Service', betrag: 1400, vert: '1', von: 'Laura Becker (Büro)', am: '02.12.2026 10:15', schritte: [] }
+      ],
+      lief: {
+        mat: [['Haustechnik Großhandel Südwestfalen', 'Heizungsmaterial'], ['Sanitär Großhandel Olpe', 'Sanitärmaterial']],
+        sub: [['Fliesen Becker GmbH', 'Fliesenarbeiten (§ 13b UStG)'], ['Elektro Schmelzer GmbH', 'Elektroanschluss Wärmepumpe (§ 13b UStG)']],
+        werkz: [['Werkzeughandel Sauerland', 'Werkzeuge'], ['Gerätevermietung Bigge', 'Mietgeräte']],
+        kfz: [['Autohaus Lennestadt', 'Wartung Servicefahrzeuge'], ['Tankstelle Kirchhundem', 'Kraftstoff']],
+        mark: [['Druckerei Linnepe', 'Flyer und Fahrzeugbeschriftung']],
+        it: [['Handwerkersoftware Service', 'Softwarepflege']],
+        sonst: [['Bürobedarf Thiele', 'Büromaterial'], ['Muster Steuerberatung Hagedorn und Partner mbB', 'Buchhaltung und Lohn'], ['Entsorgung Lennetal', 'Bauschutt und Altgeräte']]
+      },
+      obligo: [
+        { proj: 'B-2603', kst: '100', ka: 'mat', lieferant: 'Haustechnik Großhandel Südwestfalen', art: 'Rechnung', nr: 'HG-26-302877', bezug: 'B-26-0611', datum: '2026-11-25', faellig: '2026-12-25', netto: 14800, ust: 19, status: 'freigabe', quelle: 'Rechnungseingang', text: 'Wärmepumpe 16 kW mit Speicher' },
+        { kst: '200', ka: 'mat', lieferant: 'Sanitär Großhandel Olpe', art: 'Rechnung', nr: 'SGO-556901', bezug: 'B-26-0615', datum: '2026-11-27', faellig: '2026-12-11', netto: 6200, ust: 19, status: 'frei', quelle: 'Rechnungseingang', text: 'Badmöbel und Armaturen' },
+        { proj: 'B-2610', kst: '200', ka: 'sub', lieferant: 'Fliesen Becker GmbH', art: 'Rechnung', nr: 'FB-26-0402', datum: '2026-11-20', faellig: '2026-12-04', netto: 6600, ust: 0, status: 'gebucht', periode: '2026-11', quelle: 'Rechnungseingang', text: 'Fliesenarbeiten Arztpraxis, erster Abschnitt (§ 13b UStG)' },
+        { kst: '300', ka: 'werkz', lieferant: 'Werkzeughandel Sauerland', art: 'Rechnung', nr: 'WS-26-9104', bezug: 'A-0401', datum: '2026-11-24', faellig: '2026-12-08', netto: 1900, ust: 19, status: 'frei', quelle: 'Rechnungseingang', text: 'Lecksuchgerät' },
+        { kst: '400', ka: 'kfz', lieferant: 'Tankstelle Kirchhundem', art: 'Rechnung', nr: 'TK-2611-B', datum: '2026-11-30', faellig: '2026-12-10', netto: 1840, ust: 19, status: 'freigabe', quelle: 'Rechnungseingang', text: 'Kraftstoff November' },
+        { kst: '600', ka: 'sonst', lieferant: 'Muster Steuerberatung Hagedorn und Partner mbB', art: 'Rechnung', nr: 'MSH-2026-1183', datum: '2026-11-28', faellig: '2026-12-12', netto: 1450, ust: 19, status: 'frei', quelle: 'Rechnungseingang', text: 'Finanzbuchhaltung und Lohn November' }
+      ],
+      anlagen: [
+        { anfrage: 'A-0402', id: 'M-sa-A0402-1', name: 'Angebot 26-2219 Werkzeughandel Sauerland.pdf', art: 'angebot', von: 'Stefan Wurm (Obermonteur)', am: '30.11.2026 06:52', firma: 'Werkzeughandel Sauerland', nr: '26-2219', ort: 'Meschede, 29.11.2026', an: 'Muster Bad und Wärme GmbH, Montage', pos: [['Akku-Pressmaschine mit 2 Akkus', 2650], ['Backensatz 15–35 mm, 5 Backen', 1250]], lieferung: 'Lieferzeit: ab Lager, 3 Werktage · Zahlungsziel 14 Tage netto' }
+      ]
+    },
+
+    sb: {
+      quelle: 'Export Warenwirtschaft und Rechnungseingang (Musterdaten)',
+      regeln: { warn: 90, grenze: 100, stufe2: 6000, ueber: 'gf', eskal: 3, angebot: 6000 },
+      budgets: [
+        { id: 'k100', art: 'kst', code: 'KST 100', name: 'Eigener Shop', owner: 'u45', sub: { werb: 215000, it: 26000 }, f: 0.95 },
+        { id: 'k200', art: 'kst', code: 'KST 200', name: 'Marktplätze', owner: 'u45', sub: { werb: 70000, markt: 158000 }, f: 0.86 },
+        { id: 'k300', art: 'kst', code: 'KST 300', name: 'Lager und Versand', owner: 'u45', sub: { fracht: 236000, retoure: 61000, verp: 39000 }, f: 1.06 },
+        { id: 'k400', art: 'kst', code: 'KST 400', name: 'Einkauf und Sortiment', owner: 'u44', sub: { ware: 1310000, bezug: 118000 }, f: 0.88 },
+        { id: 'k600', art: 'kst', code: 'KST 600', name: 'Verwaltung', owner: 'u44', sub: { it: 36000, sonst: 26000 }, f: 0.84 },
+        { id: 'p2606', art: 'proj', code: 'P-2606', name: 'Weihnachtssortiment 2026', owner: 'u45', sub: { ware: 180000, werb: 30000 }, w: [0, 0, 0, 0, 0, 0, 0, 0.1, 0.25, 0.3, 0.3, 0.05], f: 0.88, kost1: '400', lief: { ware: [['Deko Import Rotterdam B.V.', 'Weihnachtsdekoration']] } },
+        { id: 'p2611', art: 'proj', code: 'P-2611', name: 'Neuer Shop auf Marktplatz-Schnittstelle', owner: 'u44', sub: { software: 32000, it: 6000 }, w: [0, 0, 0, 0, 0, 0, 0.2, 0.2, 0.2, 0.2, 0.1, 0.1], f: 0.92, kost1: '100' }
+      ],
+      bestell: [
+        ['B-26-7104', 'k400', 'ware', 'Textilwerk Anatolia A.Ş.', 'Kissenhüllen und Plaids, 1 Container', 31200],
+        ['B-26-7109', 'p2606', 'ware', 'Deko Import Rotterdam B.V.', 'Weihnachtsdekoration, Nachorder', 12400],
+        ['B-26-7111', 'k300', 'verp', 'Verpackung Lennetal GmbH', 'Versandkartons und Füllmaterial', 5600]
+      ],
+      anfragen: [
+        { id: 'A-0501', status: 'freigegeben', budget: 'k100', ka: 'werb', text: 'Zusatzbudget Suchmaschinenwerbung Black Week', lieferant: 'Agentur Klickwerk', betrag: 6500, vert: '1', von: 'Tim Albers (Marketing)', am: '17.11.2026 09:40', schritte: [{ wer: 'u44', am: '17.11.2026 12:10', ok: true }] },
+        { id: 'A-0502', status: 'offen', budget: 'k300', ka: 'fracht', text: 'Zweite Spedition für Sperrgut (Testmonat)', lieferant: 'Spedition Sauerland Express', betrag: 4200, vert: '1', von: 'Lager', am: '28.11.2026 15:05', schritte: [] },
+        { id: 'A-0503', status: 'offen', budget: 'k400', ka: 'ware', text: 'Vororder Frühjahrskollektion Leinen', lieferant: 'Home Fabrics Portugal Lda.', betrag: 27800, vert: '1', von: 'Nina Hartmann (Geschäftsführung)', am: '02.12.2026 11:20', schritte: [] }
+      ],
+      lief: {
+        ware: [['Textilwerk Anatolia A.Ş.', 'Heimtextilien'], ['Home Fabrics Portugal Lda.', 'Bettwäsche und Leinen'], ['Deko Import Rotterdam B.V.', 'Dekoration']],
+        bezug: [['Spedition Lennetal Logistik', 'Fracht und Zoll']],
+        werb: [['Agentur Klickwerk', 'Suchmaschinenwerbung'], ['Meta Platforms Ireland', 'Werbung Social Media']],
+        markt: [['Amazon EU S.à r.l.', 'Verkaufsgebühren'], ['OTTO Market', 'Provision']],
+        fracht: [['DHL Paket', 'Paketversand'], ['Spedition Sauerland Express', 'Sperrgut']],
+        retoure: [['DHL Paket', 'Retourenlabels']],
+        verp: [['Verpackung Lennetal GmbH', 'Versandkartons']],
+        it: [['Shopsoftware Nord GmbH', 'Shop-Lizenz'], ['IT-Service Olpe', 'IT-Betreuung']],
+        sonst: [['Muster Steuerberatung Hagedorn und Partner mbB', 'Buchhaltung und Jahresabschluss'], ['Bürobedarf Thiele', 'Büromaterial']],
+        software: [['Shopsoftware Nord GmbH', 'Schnittstelle Marktplätze']]
+      },
+      obligo: [
+        { kst: '400', ka: 'ware', lieferant: 'Textilwerk Anatolia A.Ş.', art: 'Rechnung', nr: 'TA-2026-3381', bezug: 'B-26-7104', datum: '2026-11-22', faellig: '2026-12-22', netto: 31200, ust: 0, status: 'freigabe', quelle: 'Rechnungseingang', text: 'Kissenhüllen und Plaids (Einfuhr, Einfuhrumsatzsteuer gesondert)' },
+        { proj: 'P-2606', kst: '400', ka: 'ware', lieferant: 'Deko Import Rotterdam B.V.', art: 'Rechnung', nr: 'DIR-88214', bezug: 'B-26-7109', datum: '2026-11-26', faellig: '2026-12-10', netto: 12400, ust: 0, status: 'frei', quelle: 'Rechnungseingang', text: 'Weihnachtsdekoration, Nachorder (innergemeinschaftlicher Erwerb)' },
+        { kst: '100', ka: 'werb', lieferant: 'Agentur Klickwerk', art: 'Rechnung', nr: 'AK-26-1130', bezug: 'A-0501', datum: '2026-11-30', faellig: '2026-12-14', netto: 6500, ust: 19, status: 'frei', quelle: 'Rechnungseingang', text: 'Suchmaschinenwerbung Black Week' },
+        { kst: '300', ka: 'fracht', lieferant: 'DHL Paket', art: 'Rechnung', nr: 'DHL-11-2026-58201', datum: '2026-11-30', faellig: '2026-12-15', netto: 24800, ust: 19, status: 'freigabe', quelle: 'Rechnungseingang', text: 'Paketversand November' },
+        { kst: '300', ka: 'verp', lieferant: 'Verpackung Lennetal GmbH', art: 'Bestellung', nr: 'BE-26-0442', bezug: 'B-26-7111', datum: '2026-11-28', liefer: '2026-12-09', ziel: 30, netto: 5600, ust: 19, status: 'bestellt', quelle: 'Warenwirtschaft', text: 'Versandkartons und Füllmaterial' },
+        { kst: '600', ka: 'sonst', lieferant: 'Muster Steuerberatung Hagedorn und Partner mbB', art: 'Rechnung', nr: 'MSH-2026-1191', datum: '2026-11-28', faellig: '2026-12-12', netto: 2100, ust: 19, status: 'frei', quelle: 'Rechnungseingang', text: 'Finanzbuchhaltung November' }
+      ],
+      anlagen: [
+        { anfrage: 'A-0503', id: 'M-sb-A0503-1', name: 'Angebot HF-2026-0912 Home Fabrics Portugal.pdf', art: 'angebot', von: 'Nina Hartmann (Geschäftsführung)', am: '02.12.2026 11:18', firma: 'Home Fabrics Portugal Lda.', nr: 'HF-2026-0912', ort: 'Guimarães, 01.12.2026', an: 'Muster Wohnen Online GmbH, Einkauf', ust: 0, pos: [['Leinen-Bettwäsche, 4 Farben, 1.200 Garnituren', 22800], ['Leinen-Tischdecken, 600 Stück', 5000]], lieferung: 'Lieferung: Februar 2027, frei Lager Olpe · Zahlungsziel 60 Tage netto' }
+      ]
     }
+
   };
   // Musterdaten laufen mit dem Kalender mit (zeit.js): Datumsangaben, Monate und Monatsnamen in Texten
   window.DELTA_ZEIT.verschiebe(window.DELTA_BUDGETS);

@@ -45,6 +45,14 @@
 - Datenschutz: nur Summen je Abteilung, keine Namen. Abteilungen mit weniger als drei Mitarbeitenden zeigen Stunden und Quoten nur mit Recht „Gehälter“ (Gehälter und Zeitdaten einzelner Personen); in den Summen zählen sie mit.
 - Mustermandanten erzeugen die Zeiterfassung im Browser bis zum Vormonat (`zeMuster`); Importe dort bleiben im Browser (`delta-zeit-1`) und werden mit „Mustermandanten zurücksetzen“ verworfen.
 
+## Kanzleien und Verschwiegenheit (08.12.2026, Vorgabe von Patrick)
+
+- Delta wird auch Steuerberatern und Wirtschaftsprüfern angeboten. Jeder Mandant und jeder Benutzer gehört genau einer Kanzlei; Soll-Ist-IQ betreibt Delta und ist selbst eine Kanzlei (Betreiber). Mandantenkürzel sind je Kanzlei eindeutig, ein Mandant wechselt die Kanzlei nicht.
+- Der Kanzlei-Administrator verwaltet Mandanten und Benutzer seiner Kanzlei und hat dort alle Rechte. Rollen bleiben gemeinsame Vorlagen, die der Betreiber pflegt; das Regelwerk sieht nur der Betreiber (Administrator und Berater von Soll-Ist-IQ).
+- Der Betreiber sieht Mandanten anderer Kanzleien nicht, weder Zahlen noch Namen; in der Übersicht nur Zahl der Mandanten und Benutzer. Zugang nur als Gast (die Kanzlei ordnet einen Benutzer einem Mandanten zu, über die E-Mail-Adresse) oder mit befristetem Support-Zugriff, den die Kanzlei erteilt: höchstens 14 Tage, nur lesen, ohne Befunde und Sonderrechte, nur fortschreibbar und im Protokoll. Das Protokoll ist je Kanzlei getrennt.
+- Im Code Sichtbarkeit und Rechte nur über `mandantZugeordnet()`, `mandantSichtbar()`, `kadminFuer()`, `adminHier()` und `supportFuer()` prüfen, nicht über `istAdmin()` allein; in der Datenbank über `delta.ist_admin_fuer()`, `delta.ist_kanzlei_admin()` und `delta.support_aktiv()`.
+- Muster-Kanzleien (Wirtschaftsprüfung und Steuerberatung mit je zwei Mustermandanten und eigenen Musterbenutzern) zeigen in Präsentationen, wie eine Kanzlei nur ihre Mandanten sieht („Ansicht als“). Für Mustermandanten gilt die Ausnahme aus „Mustermandanten für Präsentationen“: Der Betreiber sieht sie.
+
 ## Grundsatz Risikomodul: Prüfanlass statt Feststellung (05.12.2026)
 
 - Delta zeigt Warnsignale und Prüfanlässe. Ob ein Insolvenzgrund vorliegt, beurteilen Geschäftsführung und Rechtsanwalt, nicht Delta. Keine Wörter wie „zahlungsunfähig“ oder „überschuldet“ als Ergebnis einer Berechnung.

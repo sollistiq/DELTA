@@ -18,3 +18,4 @@
 15|Teilplan Personal|to_regclass('delta.plan_personal') is not null
 16|Teilplan Leistung und Mengen, Formeln je Mandant|to_regclass('delta.plan_leistung') is not null
 17|Personal: Beschäftigungsarten, Vollzeitäquivalente, Zeiterfassung|to_regclass('delta.zeiterfassung') is not null
+18|Kanzlei-Ebene (Kanzleien, Kanzlei-Administratoren, Support-Zugriff)|to_regclass('delta.kanzleien') is not null
