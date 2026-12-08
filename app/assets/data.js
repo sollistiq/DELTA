@@ -170,6 +170,15 @@
     tilgung: ['Sparkasse Olpe Darlehen 4711', 'Volksbank Darlehen 0815'], zinsen: ['Sparkasse Olpe Darlehen 4711', 'Volksbank Darlehen 0815']
   };
 
+  // Kanzleien (08.12.2026): Jeder Mandant gehört genau einer Kanzlei. Soll-Ist-IQ betreibt Delta und ist selbst eine Kanzlei.
+  // Muster-Kanzleien (muster: true) zeigen in Präsentationen, wie Wirtschaftsprüfer und Steuerberater mit ihren Mandanten arbeiten.
+  const KANZLEI_ART = { beratung: 'Unternehmensberatung', steuerberatung: 'Steuerberatung', wirtschaftspruefung: 'Wirtschaftsprüfung', rechtsberatung: 'Rechtsberatung' };
+  const KANZLEIEN = [
+    { id: 'sii', name: 'Soll-Ist-IQ', kurz: 'SII', art: 'beratung', ort: 'Kirchhundem', betreiber: true },
+    { id: 'kwp', muster: true, name: 'Muster Revision Wirtschaftsprüfungsgesellschaft mbH', kurz: 'MRW', art: 'wirtschaftspruefung', ort: 'Siegen' },
+    { id: 'kstb', muster: true, name: 'Muster Steuerberatung Hagedorn und Partner mbB', kurz: 'MSH', art: 'steuerberatung', ort: 'Olpe' }
+  ];
+
   // Mustermandanten (muster: true): für Präsentationen immer erhalten, im Browser erzeugt, nie in der Datenbank
   const MANDANTEN = [
     { id: 'mm', muster: true, wkz: 'EUR', name: 'Musterfirma Metallbau GmbH', kurz: 'MM', branche: 'Herstellung von Metallerzeugnissen', paket: 'Metall', pk: 'metall', faktor: 1, seed: 11, buchungen: true, kkLinie: 1000000, start: 640000 },
@@ -182,8 +191,25 @@
     { id: 'mp', muster: true, wkz: 'EUR', name: 'Muster Profiltechnik GmbH', kurz: 'MP', branche: 'Zuschnitt und Bearbeitung von Aluminium- und Stahlprofilen', paket: 'Weiterverarbeitung', pk: 'weiter', faktor: 1, seed: 61, buchungen: true, kkLinie: 700000, start: 420000 },
     { id: 'mh', muster: true, wkz: 'EUR', name: 'Muster Sport und Outdoor GmbH', kurz: 'MH', branche: 'Einzelhandel mit Sportartikeln, drei Filialen', paket: 'Handel stationär', pk: 'handel', faktor: 1, seed: 73, buchungen: true, kkLinie: 400000, start: 310000 },
     { id: 'me', muster: true, wkz: 'EUR', name: 'Muster Heimtextil Online GmbH', kurz: 'ME', branche: 'Versand- und Internet-Einzelhandel mit Heimtextilien', paket: 'Handel E-Commerce', pk: 'ecom', faktor: 1, seed: 89, buchungen: true, kkLinie: 300000, start: 190000 },
-    { id: 'mw', muster: true, wkz: 'EUR', name: 'Muster Haustechnik GmbH', kurz: 'MW', branche: 'Sanitär-, Heizungs- und Klimainstallation', paket: 'Handwerk', pk: 'handwerk', faktor: 1, seed: 97, buchungen: true, kkLinie: 150000, start: 95000 }
+    { id: 'mw', muster: true, wkz: 'EUR', name: 'Muster Haustechnik GmbH', kurz: 'MW', branche: 'Sanitär-, Heizungs- und Klimainstallation', paket: 'Handwerk', pk: 'handwerk', faktor: 1, seed: 97, buchungen: true, kkLinie: 150000, start: 95000 },
+    // Mandanten der Muster-Kanzleien (08.12.2026): Wirtschaftsprüfung (Industrie, ein gesunder und ein angespannter Mandant) und
+    // Steuerberatung (Handwerk und Online-Handel). Größe über faktor, eigene Banken und Investition über struktur.
+    { id: 'wa', muster: true, kanzlei: 'kwp', wkz: 'EUR', name: 'Muster Antriebstechnik AG', kurz: 'MA', branche: 'Wellen, Zahnräder und Schweißbaugruppen für den Maschinenbau', paket: 'Metall', pk: 'metall', faktor: 1.6, seed: 103, buchungen: true, kkLinie: 1500000, start: 1020000,
+      profil: { ums: 0.03, fc: 0.3 },
+      struktur: { investName: 'Verzahnungsmaschine', investText: 'der Verzahnungsmaschine', tilgungName: 'Tilgung Darlehen 6620 und 4410',
+        banken: [{ id: 'spk', name: 'Sparkasse Siegen', iban: 'DE41 4605 0001 •••• 2207', anteil: 0.55 }, { id: 'cb', name: 'Commerzbank Siegen', iban: 'DE63 4604 0033 •••• 7710', anteil: 0.45 }] } },
+    { id: 'wb', muster: true, kanzlei: 'kwp', wkz: 'EUR', name: 'Muster Aluminiumsysteme GmbH', kurz: 'AS', branche: 'Bearbeitung von Aluminiumprofilen für den Fenster- und Fassadenbau', paket: 'Weiterverarbeitung', pk: 'weiter', faktor: 0.8, seed: 113, buchungen: true, kkLinie: 600000, start: 210000,
+      profil: { ums: -0.09, mat: 0.07, kunde: 0.55, lief: 0.4, fc: 0.6 }, btr: { pos_termintreu: -0.04 },
+      struktur: { investName: 'Biegeanlage für Profile', investText: 'der Biegeanlage', tilgungName: 'Tilgung Darlehen 7781',
+        banken: [{ id: 'vb', name: 'Volksbank Siegerland', iban: 'DE29 4606 0040 •••• 5512', anteil: 0.75 }, { id: 'spk', name: 'Sparkasse Siegen', iban: 'DE41 4605 0001 •••• 9034', anteil: 0.25 }] } },
+    { id: 'sa', muster: true, kanzlei: 'kstb', wkz: 'EUR', name: 'Muster Bad und Wärme GmbH', kurz: 'BW', branche: 'Sanitär, Heizung und Badsanierung', paket: 'Handwerk', pk: 'handwerk', faktor: 0.6, seed: 127, buchungen: true, kkLinie: 100000, start: 62000,
+      profil: { ums: 0.02, fc: 0.2 }, struktur: { tilgungName: 'Tilgung Darlehen 5530', banken: [{ id: 'vb', name: 'Volksbank Bigge-Lenne', iban: 'DE17 4606 2817 •••• 5530', anteil: 1 }] } },
+    { id: 'sb', muster: true, kanzlei: 'kstb', wkz: 'EUR', name: 'Muster Wohnen Online GmbH', kurz: 'WO', branche: 'Versand- und Internet-Einzelhandel mit Wohnaccessoires und Heimtextilien', paket: 'Handel E-Commerce', pk: 'ecom', faktor: 0.65, seed: 131, buchungen: true, kkLinie: 175000, start: 118000,
+      profil: { ums: -0.03, mat: 0.02, fc: 0.3 },
+      struktur: { banken: [{ id: 'spk', name: 'Sparkasse Olpe', iban: 'DE12 4625 0049 •••• 6218', anteil: 0.8 }, { id: 'pp', name: 'PayPal Geschäftskonto', iban: 'Zahlungsdienst · Auszahlung täglich', anteil: 0.2 }] } }
   ];
+
+  MANDANTEN.forEach((m) => { m.kanzlei = m.kanzlei || 'sii'; });
 
   // ---------- Branchenpakete (pakete.js) ----------
   const PK_DATEI = window.DELTA_PAKETE || { PAKETE: {}, formel: null };
@@ -245,6 +271,8 @@
     });
     // Einzelbuchungen je Konto und Ist-Monat
     let beleg = 1000;
+    // fortlaufend, ohne Nummern, die wie Jahreszahlen aussehen (1990–2099)
+    const naechsterBeleg = () => { if (beleg === 1990) beleg = 2100; return beleg++; };
     Object.values(konten).forEach((k) => {
       k.ist.forEach((v, i) => {
         if (v == null) return;
@@ -255,7 +283,7 @@
           const tag = Math.min(28, 1 + Math.floor(r() * 28));
           const partner = k.partner[j % k.partner.length];
           const pre = k.zeile === 'ums' ? 'AR' : k.gegen === '3300' ? 'ER' : k.zeile === 'pers' ? 'LO' : 'BU';
-          return { datum: String(tag).padStart(2, '0') + '.' + String(mo.m + 1).padStart(2, '0') + '.' + mo.y, beleg: pre + '-' + String(mo.y).slice(2) + '-' + (beleg++), text: (k.zeile === 'ums' ? 'Rechnung ' : k.zeile === 'pers' ? '' : '') + partner, partner, betrag: b, gegen: k.gegen };
+          return { datum: String(tag).padStart(2, '0') + '.' + String(mo.m + 1).padStart(2, '0') + '.' + mo.y, beleg: pre + '-' + String(mo.y).slice(2) + '-' + naechsterBeleg(), text: (k.zeile === 'ums' ? 'Rechnung ' : k.zeile === 'pers' ? '' : '') + partner, partner, betrag: b, gegen: k.gegen };
         }).sort((a, b) => a.datum.localeCompare(b.datum));
       });
     });
@@ -726,6 +754,102 @@
         ['R-04', 'Kunden', 'Zahlungsausfall eines Bauträgers', 'Stefan Lange', 'Bauhandwerkersicherung verlangen, Abschläge eng takten', 'top1', [['2026-Q3', 2, 80000], ['2026-Q4', 2, 80000]]],
         ['R-05', 'Recht', 'Gewährleistung bei Wärmepumpen', 'Meister', 'Inbetriebnahmeprotokolle, Herstellerschulung', '', [['2026-Q3', 2, 40000], ['2026-Q4', 2, 40000]]]],
       massnahmen: [], befunde: []
+    },
+    // Mandanten der Muster-Kanzleien (08.12.2026)
+    wa: {
+      gf: 'Henrik Vogel',
+      finanzierungen: [
+        { id: 'f1', bank: 'Sparkasse Siegen', art: 'kk', bez: 'Kontokorrentkredit', linie: 900000, zins: 7.6, bis: 'Prolongation 30.09.2027', sich: 'Globalzession anteilig' },
+        { id: 'f2', bank: 'Commerzbank Siegen', art: 'kk', bez: 'Kontokorrentkredit', linie: 600000, zins: 7.9, bis: 'bis auf Weiteres', sich: 'Globalzession anteilig' },
+        { id: 'f3', bank: 'Sparkasse Siegen', art: 'darlehen', bez: 'Darlehen 6620 · Hallenerweiterung', anteil: 0.6, zins: 3.4, tilgung: 18200, bis: '31.03.2035', sich: 'Grundschuld 3,2 Mio. €' },
+        { id: 'f4', bank: 'Commerzbank Siegen', art: 'darlehen', bez: 'Darlehen 4410 · Härterei', anteil: 0.4, zins: 3.95, tilgung: 15400, bis: '30.06.2031', sich: 'Sicherungsübereignung Härteanlage' }],
+      covenants: [
+        { id: 'c1', bank: 'Sparkasse Siegen', k: 'ekq', grenze: 30, richtung: 'min', takt: 'quartalsweise', quelle: 'Darlehensvertrag 6620, Nr. 8.1' },
+        { id: 'c2', bank: 'Commerzbank Siegen', k: 'nfv', grenze: 2.75, richtung: 'max', takt: 'jährlich', quelle: 'Kreditvertrag 4410, Anlage 3' },
+        { id: 'c3', bank: 'Commerzbank Siegen', k: 'dscr', grenze: 1.25, richtung: 'min', takt: 'jährlich', quelle: 'Kreditvertrag 4410, Anlage 3' }],
+      auffaellig: [],
+      risiken: [
+        ['R-01', 'Kunden', 'Abhängigkeit von zwei Getriebeherstellern', 'Henrik Vogel', 'Neukunden in der Fördertechnik, Rahmenverträge mit Preisgleitung', 'top1', [['2026-Q1', 3, 650000], ['2026-Q2', 3, 650000], ['2026-Q3', 3, 700000], ['2026-Q4', 3, 700000]]],
+        ['R-02', 'Lieferanten', 'Stahlpreise und Legierungszuschläge', 'Petra Schmitz', 'Zuschlagsklauseln in allen Rahmenverträgen, Einkauf über zwei Werke', 'roh', [['2026-Q1', 3, 420000], ['2026-Q2', 4, 480000], ['2026-Q3', 3, 480000], ['2026-Q4', 3, 450000]]],
+        ['R-03', 'Produktion', 'Ausfall der Härterei', 'Fertigungsleitung', 'Wartungsvertrag, Ausweichkapazität bei einer Lohnhärterei vereinbart', '', [['2026-Q1', 2, 380000], ['2026-Q2', 2, 380000], ['2026-Q3', 2, 380000], ['2026-Q4', 2, 380000]]],
+        ['R-04', 'Personal', 'Nachfolge in der Arbeitsvorbereitung', 'Henrik Vogel', 'Zwei Techniker in Weiterbildung, Wissen in Arbeitsplänen festhalten', '', [['2026-Q2', 3, 220000], ['2026-Q3', 3, 220000], ['2026-Q4', 3, 220000]]],
+        ['R-05', 'Finanzierung', 'Finanzierung der Verzahnungsmaschine März 2027', 'Henrik Vogel', 'Investitionskredit zugesagt, Fördermittel beantragt', 'liq', [['2026-Q2', 3, 830000], ['2026-Q3', 2, 830000], ['2026-Q4', 1, 830000]]],
+        ['R-06', 'IT', 'Angriff auf die Fertigungssteuerung', 'IT-Leitung', 'Fertigungsnetz vom Büronetz getrennt, Notfallübung im Oktober', '', [['2026-Q3', 3, 300000], ['2026-Q4', 2, 300000]]],
+        ['R-07', 'Recht', 'Produkthaftung bei Getriebewellen', 'Qualitätsleitung', 'Rückverfolgbarkeit je Charge, Versicherungssumme angepasst', '', [['2026-Q1', 2, 250000], ['2026-Q2', 2, 250000], ['2026-Q3', 2, 250000], ['2026-Q4', 2, 250000]]]],
+      massnahmen: [],
+      befunde: [
+        { nr: 'B-2026-21', titel: 'Vorräte und Kreditauflage Nettofinanzverschuldung', status: 'erledigt', verantw: 'Dr. Claudia Berger', wv: '', eintraege: [
+          ['erfasst', '09.10.2026 10:15', 'Dr. Claudia Berger', 'Zwischenprüfung: Vorräte deutlich über Vorjahr, die Nettofinanzverschuldung nähert sich der Auflage der Commerzbank (höchstens 2,75).', 'SuSa Aug 26', 'Bilanz, Banken und Covenants'],
+          ['eingestuft', '09.10.2026 10:20', 'Dr. Claudia Berger', 'Warnsignal: im Rahmen der Abschlussprüfung beobachten.', '', '', 1],
+          ['rueckfrage', '12.10.2026 14:00', 'Jan Wiese', 'Anfrage an den Vorstand: Wie entwickelt sich der Bestand an Wellenrohlingen bis zum Jahresende?', '', ''],
+          ['reaktion', '14.10.2026 09:30', 'Jan Wiese', '„Wir haben vor der Preiserhöhung Material vorgezogen und bauen das bis Dezember ab.“', '', 'E-Mail des Vorstands'],
+          ['abschluss', '20.11.2026 16:40', 'Dr. Claudia Berger', 'Bestand sinkt seit Oktober, Auflage zum Quartal eingehalten. Weiter im Jahresabschluss prüfen.', 'SuSa Okt 26', 'Banken und Covenants']] }]
+    },
+    wb: {
+      gf: 'Bernd Kowalski',
+      finanzierungen: [
+        { id: 'f1', bank: 'Volksbank Siegerland', art: 'kk', bez: 'Kontokorrentkredit', linie: 450000, zins: 8.7, bis: 'Prolongation 31.03.2027', sich: 'Globalzession' },
+        { id: 'f2', bank: 'Sparkasse Siegen', art: 'kk', bez: 'Kontokorrentkredit', linie: 150000, zins: 9, bis: 'Prolongation offen, Gespräch im Januar', sich: 'Globalzession anteilig' },
+        { id: 'f3', bank: 'Volksbank Siegerland', art: 'darlehen', bez: 'Darlehen 7781 · Bearbeitungszentren', anteil: 1, zins: 4.3, tilgung: 9800, bis: '30.06.2030', sich: 'Sicherungsübereignung Bearbeitungszentren' }],
+      covenants: [
+        { id: 'c1', bank: 'Volksbank Siegerland', k: 'ekq', grenze: 20, richtung: 'min', takt: 'quartalsweise', quelle: 'Kreditvertrag 7781, Nr. 6' },
+        { id: 'c2', bank: 'Volksbank Siegerland', k: 'kka', grenze: 90, richtung: 'max', takt: 'monatlich', quelle: 'Kontokorrentvereinbarung, Nr. 3' }],
+      auffaellig: [
+        ['2026-10-29', 'sv', 'verspaetet', 'Beiträge Oktober an die AOK zwei Tage nach Fälligkeit gezahlt', 0, 'Kontoumsätze', '2026-10-27', '2026-10-29'],
+        ['2026-11-13', 'fa', 'saeumnis', 'USt-Voranmeldung September drei Tage nach Fälligkeit bezahlt, Säumniszuschlag', 52, 'Steuerkonto Finanzamt Siegen', '2026-11-10', '2026-11-13'],
+        ['2026-11-25', 'lief', 'mahnung', 'Zweite Mahnung eines Profillieferanten über Rechnungen aus September', 46300, 'Posteingang']],
+      risiken: [
+        ['R-01', 'Kunden', 'Fensterbauer bestellen weniger (Wohnungsbau)', 'Bernd Kowalski', 'Fassadenbau und Industrie als zweites Standbein, Angebote mit kürzerer Lieferzeit', 'top1', [['2026-Q1', 3, 380000], ['2026-Q2', 4, 450000], ['2026-Q3', 4, 520000], ['2026-Q4', 4, 520000]]],
+        ['R-02', 'Lieferanten', 'Aluminiumpreise und Lieferung gegen Vorkasse', 'Bernd Kowalski', 'Zweiten Profillieferanten freigeben, Preisgleitklausel in Angeboten', 'roh', [['2026-Q2', 3, 260000], ['2026-Q3', 4, 300000], ['2026-Q4', 4, 300000]]],
+        ['R-03', 'Finanzierung', 'Kontokorrent der Sparkasse, Prolongation offen', 'Bernd Kowalski', 'Bankgespräch mit 13-Wochen-Plan und Maßnahmen vorbereiten', 'kk', [['2026-Q3', 3, 150000], ['2026-Q4', 4, 150000]]],
+        ['R-04', 'Kunden', 'Zahlungsziele der Kunden werden länger', 'Bernd Kowalski', 'Mahnlauf wöchentlich, Abschläge bei Großaufträgen', 'dso', [['2026-Q2', 3, 140000], ['2026-Q3', 4, 160000], ['2026-Q4', 4, 160000]]],
+        ['R-05', 'Produktion', 'Termintreue sinkt durch Engpass an der Säge', 'Sandra Elsner', 'Zweischichtbetrieb an der Säge, Reihenfolge nach Liefertermin', '', [['2026-Q3', 3, 90000], ['2026-Q4', 3, 90000]]]],
+      massnahmen: [
+        { id: 'M1', titel: 'Abschlag Großauftrag Fassade Siegen-Weidenau', betrag: 38000, woche: 2, status: 'zugesagt', verantw: 'Bernd Kowalski', nachweis: 'Auftragsbestätigung mit Abschlagsplan vom 26.11.2026' },
+        { id: 'M2', titel: 'Ratenzahlung Profillieferant (Rechnungen September)', betrag: 23000, woche: 3, status: 'verhandelt', verantw: 'Bernd Kowalski', nachweis: 'Vorschlag per E-Mail, Antwort offen' },
+        { id: 'M3', titel: 'Verkauf einer stillgelegten Doppelgehrungssäge', betrag: 14000, woche: 6, status: 'idee', verantw: 'Sandra Elsner', nachweis: '' }],
+      befunde: [
+        { nr: 'B-2026-27', titel: 'Rohertrag, Forderungslaufzeit und Kontokorrent', status: 'offen', verantw: 'Dr. Claudia Berger', wv: '2026-12-14', eintraege: [
+          ['erfasst', '17.11.2026 08:50', 'Jan Wiese', 'Frühwarnung: Rohertragsmarge unter Vorjahr, Forderungslaufzeit länger, Kontokorrent zeitweise über 90 % der Linie; Umsatzsteuer September verspätet.', 'SuSa Okt 26', 'Frühwarn-Kennzahlen, Steuerkonto'],
+          ['eingestuft', '17.11.2026 09:10', 'Dr. Claudia Berger', 'Rückfrageanlass: Die Signale passen zusammen und sind vor der Prüfungsplanung zu klären; kein Hinweisanlass.', '', '', 2],
+          ['rueckfrage', '19.11.2026 11:00', 'Dr. Claudia Berger', 'Gespräch mit Bernd Kowalski: Auftragsbestand, Zahlungseingänge und Gespräche mit den Banken bis Ende Januar.', '', ''],
+          ['reaktion', '19.11.2026 11:40', 'Dr. Claudia Berger', '„Der Fassadenauftrag bringt im Dezember einen Abschlag. Mit der Sparkasse sprechen wir im Januar über die Linie.“', '', 'Gesprächsnotiz'],
+          ['wiedervorlage', '19.11.2026 11:45', 'Dr. Claudia Berger', 'Mit der SuSa November Rohertrag, Forderungslaufzeit und 13-Wochen-Vorschau prüfen; vor dem Jahresabschluss die Annahme der Unternehmensfortführung mit dem Mandanten besprechen.', '', '']] }]
+    },
+    sa: {
+      gf: 'Jürgen Becker',
+      finanzierungen: [
+        { id: 'f1', bank: 'Volksbank Bigge-Lenne', art: 'kk', bez: 'Kontokorrentkredit', linie: 100000, zins: 9.2, bis: 'bis auf Weiteres', sich: 'Globalzession' },
+        { id: 'f2', bank: 'Volksbank Bigge-Lenne', art: 'darlehen', bez: 'Darlehen 5530 · Servicefahrzeuge', anteil: 1, zins: 4.8, tilgung: 2600, bis: '30.06.2029', sich: 'Sicherungsübereignung Fahrzeuge' }],
+      covenants: [],
+      auffaellig: [],
+      risiken: [
+        ['R-01', 'Personal', 'Zwei Monteure gehen 2027 in Rente', 'Jürgen Becker', 'Auszubildenden übernehmen, Stellenanzeige über die Innung', '', [['2026-Q2', 3, 70000], ['2026-Q3', 4, 70000], ['2026-Q4', 4, 70000]]],
+        ['R-02', 'Kunden', 'Förderung für Wärmepumpen ändert sich', 'Jürgen Becker', 'Kunden zur Antragstellung beraten, Aufträge mit Förderzusage einplanen', '', [['2026-Q3', 3, 60000], ['2026-Q4', 3, 60000]]],
+        ['R-03', 'Finanzierung', 'Späte Schlussrechnungen bei Badsanierungen', 'Laura Becker', 'Abschläge nach Baufortschritt, Schlussrechnung binnen 10 Tagen', 'dso', [['2026-Q2', 3, 35000], ['2026-Q3', 3, 35000], ['2026-Q4', 2, 35000]]],
+        ['R-04', 'Lieferanten', 'Lieferzeiten für Badkeramik', 'Jürgen Becker', 'Bestellung bei Auftrag, Ausweichsortiment festlegen', '', [['2026-Q3', 2, 25000], ['2026-Q4', 2, 25000]]]],
+      massnahmen: [],
+      befunde: []
+    },
+    sb: {
+      gf: 'Nina Hartmann',
+      finanzierungen: [
+        { id: 'f1', bank: 'Sparkasse Olpe', art: 'kk', bez: 'Kontokorrentkredit', linie: 175000, zins: 8.8, bis: 'Prolongation 30.06.2027', sich: 'Globalzession, Raumsicherung Lager' },
+        { id: 'f2', bank: 'Sparkasse Olpe', art: 'darlehen', bez: 'Darlehen 8812 · Lager und Shop-System', anteil: 1, zins: 4.4, tilgung: 3900, bis: '31.12.2030', sich: 'Sicherungsübereignung Lagertechnik' }],
+      covenants: [
+        { id: 'c1', bank: 'Sparkasse Olpe', k: 'ekq', grenze: 15, richtung: 'min', takt: 'jährlich', quelle: 'Darlehensvertrag 8812, Nr. 4' }],
+      auffaellig: [],
+      risiken: [
+        ['R-01', 'Markt', 'Werbekosten je Bestellung steigen', 'Tim Albers', 'Budget je Kanal monatlich steuern, Newsletter ausbauen', 'roh', [['2026-Q2', 3, 70000], ['2026-Q3', 4, 80000], ['2026-Q4', 4, 80000]]],
+        ['R-02', 'Kunden', 'Retourenquote bei Heimtextilien', 'Tim Albers', 'Größen- und Farbangaben verbessern, Rücksendegrund auswerten', '', [['2026-Q2', 3, 50000], ['2026-Q3', 3, 50000], ['2026-Q4', 3, 50000]]],
+        ['R-03', 'IT', 'Abhängigkeit von Marktplätzen und Shop-System', 'Nina Hartmann', 'Eigenen Shop stärken, Datensicherung extern', '', [['2026-Q3', 2, 60000], ['2026-Q4', 2, 60000]]],
+        ['R-04', 'Lieferanten', 'Lieferverzug aus Fernost vor dem Weihnachtsgeschäft', 'Tim Albers', 'Bestellungen vorziehen, zweite Spedition', 'dpo', [['2026-Q3', 3, 45000], ['2026-Q4', 3, 45000]]]],
+      massnahmen: [],
+      befunde: [
+        { nr: 'B-2026-08', titel: 'Rohertrag im Online-Handel', status: 'offen', verantw: 'Anna Pieper', wv: '2026-12-18', eintraege: [
+          ['erfasst', '20.11.2026 15:30', 'Anna Pieper', 'Bei der Buchhaltung Oktober aufgefallen: Rohertragsmarge unter Vorjahr, Werbekosten und Versand steigen schneller als der Umsatz.', 'SuSa Okt 26', 'BWA, Frühwarn-Kennzahlen'],
+          ['eingestuft', '20.11.2026 15:40', 'Michael Hagedorn', 'Warnsignal: beim Jahresgespräch mit der Geschäftsführung ansprechen.', '', '', 1],
+          ['wiedervorlage', '20.11.2026 15:45', 'Anna Pieper', 'Mit der Buchhaltung November prüfen, ob das Weihnachtsgeschäft den Rohertrag stabilisiert.', '', '']] }]
     }
   };
   Z.verschiebe(RISIKO);   // Musterdaten laufen mit dem Kalender mit (zeit.js)
@@ -733,18 +857,24 @@
   // ---------- Festlegungen aus der Einrichtung der Mustermandanten (05.12.2026) ----------
   // Umsatzsteuersatz je Konto, soweit der Kontenrahmen keinen festen Satz kennt: [Satz, Grund, wer, wann]
   const BH = (wer) => (s, g) => [s, g || 'Steuerschlüssel laut Buchhaltung', wer, Z.vText('01.12.2026 09:00')];
-  const mmB = BH('Sabine Hesse'), lv = BH('Lisa Vogt');
+  const mmB = BH('Sabine Hesse'), lv = BH('Lisa Vogt'), jw = BH('Jan Wiese'), ap = BH('Anna Pieper');
   const metall = { 5100: mmB(19), 5190: mmB(19), 5900: mmB(19) };
   const UST_FEST = {
     mm: metall, ms: { 5100: lv(19), 5190: lv(19), 5900: lv(19) }, mg: { 5100: lv(19), 5190: lv(19), 5900: lv(19) },
     mp: { 4405: lv(19, 'Zuschläge werden mit der Lieferung abgerechnet'), 5100: lv(19), 5190: lv(19), 5800: lv(19), 5900: lv(19) },
     mh: { 5200: lv(19), 5730: lv(19, 'Skonti und Boni auf Wareneinkauf zu 19 %'), 5800: lv(19) },
     me: { 4125: lv(20, 'Fernverkäufe in andere EU-Länder (OSS): Satz des Bestimmungslands, überwiegend Österreich'), 5200: lv(19), 5800: lv(19, 'überwiegend Frachten zu 19 %, Zölle ohne Umsatzsteuer') },
-    mw: { 5100: lv(19), 5900: lv(0, 'Bauleistungen von Subunternehmern: Steuerschuld beim Leistungsempfänger (§ 13b UStG), Rechnungen ohne Umsatzsteuer') }
+    mw: { 5100: lv(19), 5900: lv(0, 'Bauleistungen von Subunternehmern: Steuerschuld beim Leistungsempfänger (§ 13b UStG), Rechnungen ohne Umsatzsteuer') },
+    // Mandanten der Muster-Kanzleien: festgelegt von der jeweiligen Kanzlei
+    wa: { 5100: jw(19), 5190: jw(19), 5900: jw(19) },
+    wb: { 4405: jw(19, 'Zuschläge werden mit der Lieferung abgerechnet'), 5100: jw(19), 5190: jw(19), 5800: jw(19), 5900: jw(19) },
+    sa: { 5100: ap(19), 5900: ap(0, 'Bauleistungen von Subunternehmern: Steuerschuld beim Leistungsempfänger (§ 13b UStG), Rechnungen ohne Umsatzsteuer') },
+    sb: { 4125: ap(20, 'Fernverkäufe in andere EU-Länder (OSS): Satz des Bestimmungslands, überwiegend Österreich'), 5200: ap(19), 5800: ap(19, 'überwiegend Frachten zu 19 %, Zölle ohne Umsatzsteuer') }
   };
   // Mindestliquidität: mit der Geschäftsführung festgelegt, Ausgangspunkt waren die Pflichtzahlungen zum Monatswechsel laut Planung
-  const MIND_FEST = { mm: 450000, ms: 250000, mg: 200000, mp: 250000, mh: 200000, me: 175000, mw: 125000 };
-  Object.entries(MIND_FEST).forEach(([m, v]) => { if (!RISIKO[m]) return; RISIKO[m].schwellen = { liq13: [v, 0] }; RISIKO[m].schwellenLog = [{ id: 'liq13', am: Z.vText('01.12.2026 09:00'), wer: 'Lisa Vogt', alt: [null, 0], neu: [v, 0] }]; });
+  const MIND_FEST = { mm: 450000, ms: 250000, mg: 200000, mp: 250000, mh: 200000, me: 175000, mw: 125000, wa: 700000, wb: 180000, sa: 70000, sb: 110000 };
+  const MIND_WER = { wa: 'Dr. Claudia Berger', wb: 'Jan Wiese', sa: 'Anna Pieper', sb: 'Anna Pieper' };
+  Object.entries(MIND_FEST).forEach(([m, v]) => { if (!RISIKO[m]) return; RISIKO[m].schwellen = { liq13: [v, 0] }; RISIKO[m].schwellenLog = [{ id: 'liq13', am: Z.vText('01.12.2026 09:00'), wer: MIND_WER[m] || 'Lisa Vogt', alt: [null, 0], neu: [v, 0] }]; });
 
-  window.DELTA = { MONATE, idx, KONTEN, BWA, SUMMEN, bwaBau, KATEGORIEN, BLAETTER, MANDANTEN, IST_ENDE, BANK_ENDE, HEUTE, baue, SAISON, PARTNER_STAMM, RISIKO, PAKETE, paket, struktur, FORMEL, UST_FEST };
+  window.DELTA = { MONATE, idx, KONTEN, BWA, SUMMEN, bwaBau, KATEGORIEN, BLAETTER, MANDANTEN, KANZLEIEN, KANZLEI_ART, IST_ENDE, BANK_ENDE, HEUTE, baue, SAISON, PARTNER_STAMM, RISIKO, PAKETE, paket, struktur, FORMEL, UST_FEST };
 })();

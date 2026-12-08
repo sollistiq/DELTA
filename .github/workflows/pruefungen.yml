@@ -59,6 +59,7 @@ jobs:
           grep -q "Personal: alle Tests bestanden" ergebnis.txt
           grep -q "Leistung und Mengen: alle Tests bestanden" ergebnis.txt
           grep -q "Personal-Kennzahlen und Zeiterfassung: alle Tests bestanden" ergebnis.txt
+          grep -q "Kanzlei-Ebene: alle Tests bestanden" ergebnis.txt
           ! grep -q "FEHLER" ergebnis.txt
       - name: Nachtrag für Supabase aktuell und aus jedem Zwischenstand lauffähig
         run: |
