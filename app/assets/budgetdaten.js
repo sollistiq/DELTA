@@ -19,7 +19,7 @@
         { id: 'k400', art: 'kst', code: 'KST 400', name: 'Instandhaltung und Technik', owner: 'u5', sub: { inst: 145000, fremd: 38000, energie: 12000, sonst: 9000 }, f: 1.09 },
         { id: 'k500', art: 'kst', code: 'KST 500', name: 'Vertrieb', owner: 'u3', sub: { reise: 48000, mark: 36000, it: 8000, sonst: 14000 }, f: 0.81 },
         { id: 'k600', art: 'kst', code: 'KST 600', name: 'Verwaltung', owner: 'u4', sub: { it: 42000, fremd: 31000, reise: 6000, sonst: 56000 }, f: 0.86 },
-        { id: 'p2602', art: 'proj', code: 'P-2602', name: 'Laserschneidanlage (Investition)', owner: 'u5', sub: { invest: 480000, fremd: 25000 }, w: [0, 0, 0, 0, 0, 0.33, 0, 0, 0.3, 0, 0, 0.25], f: 1, kost1: '100' },
+        { id: 'p2602', art: 'proj', code: 'P-2602', name: 'Abkantpresse (Investition)', owner: 'u5', sub: { invest: 480000, fremd: 25000 }, w: [0, 0, 0, 0, 0, 0.33, 0, 0, 0.3, 0, 0, 0.25], f: 1, kost1: '100' },
         { id: 'p2604', art: 'proj', code: 'P-2604', name: 'Messe EuroBLECH Hannover', owner: 'u3', sub: { mark: 64000, reise: 12000 }, w: [0, 0, 0.25, 0, 0, 0, 0.15, 0, 0.28, 0.32, 0, 0], f: 1.04, kost1: '500' },
         { id: 'p2608', art: 'proj', code: 'P-2608', name: 'ERP-Einführung', owner: 'u4', sub: { it: 95000, fremd: 70000 }, w: [0, 0, 0, 0.08, 0.08, 0.08, 0.08, 0.08, 0.1, 0.1, 0.1, 0.3], f: 0.85, kost1: '600' },
         { id: 'p2611', art: 'proj', code: 'P-2611', name: 'Großauftrag Nordic Crane', owner: 'u3', sub: { mat: 310000, fremd: 95000, reise: 9000 }, w: [0, 0, 0, 0, 0, 0.12, 0.16, 0.18, 0.2, 0.2, 0.08, 0.06], f: 0.84, kost1: '200' }
@@ -34,7 +34,7 @@
         ['B-26-1168', 'k400', 'inst', 'Werkzeugbau Kessler', 'Generalüberholung Drehmaschine', 28500],
         ['B-26-1199', 'k500', 'mark', 'Druckerei Lennetal', 'Imagebroschüre, 2.000 Stück', 6800],
         ['B-26-1201', 'k600', 'it', 'IT-Service Olpe', 'Microsoft-365-Lizenzen Verlängerung', 7900],
-        ['B-26-1102', 'p2602', 'invest', 'Lasertechnik Bergmann GmbH', 'Schlussrate Laserschneidanlage', 120000],
+        ['B-26-1102', 'p2602', 'invest', 'Biegetechnik Bergmann GmbH', 'Schlussrate Abkantpresse', 120000],
         ['B-26-1190', 'p2608', 'it', 'Softwarehaus Sieger GmbH', 'ERP-Lizenzen Jahresgebühr', 19000],
         ['B-26-1185', 'p2611', 'mat', 'Stahlhandel Westfalen GmbH', 'Profile HEB 300 für Kranbahn', 52000]
       ],
@@ -55,7 +55,7 @@
         reise: [['Reisekostenabrechnung', 'Reisekosten Mitarbeiter'], ['DB Fernverkehr AG', 'Bahnfahrten'], ['Hotel Lindenhof Hannover', 'Übernachtungen']],
         mark: [['Druckerei Linnepe', 'Drucksachen'], ['Deutsche Messe AG', 'Standmiete und Nebenkosten'], ['Agentur Brinkmann', 'Anzeigen und Gestaltung']],
         sonst: [['Bürobedarf Thiele', 'Büromaterial'], ['Arbeitsschutz Becker GmbH', 'Arbeitsschutzkleidung'], ['Versicherungskammer', 'Versicherungsbeiträge']],
-        invest: [['Lasertechnik Bergmann GmbH', 'Laserschneidanlage, Abschlagsrechnung']]
+        invest: [['Biegetechnik Bergmann GmbH', 'Abkantpresse, Abschlagsrechnung']]
       },
       obligo: [
         { kst: '200', ka: 'mat', lieferant: 'Blechcenter Ruhr GmbH', art: 'Rechnung', nr: 'RE-BR-77120', bezug: 'B-26-1176', datum: '2026-11-24', faellig: '2026-12-24', netto: 41200, ust: 19, status: 'frei', quelle: 'Candis', text: 'Bleche S355, 24 t' },

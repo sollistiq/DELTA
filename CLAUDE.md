@@ -72,6 +72,15 @@
 - Die Musterdaten laufen mit dem Kalender mit (`app/assets/zeit.js`, Stand der Texte: Dezember 2026). SuSa bis zum Vor-Vormonat, Bank und offene Posten bis zum Ende des Vormonats; alle Datumsangaben rücken je Monat um einen Monat, Quartale um ganze Quartale, Planjahre und Jahreszahlen folgen dem Jahr des letzten SuSa-Monats (`Y0`). Bei neuem Datenstand verfallen Änderungen an Mustermandanten im Browser; neue Speicher je Mandant gehören in die Liste in `app.js` (`delta-muster-stand`).
 - Neue Musterdaten oder Texte mit Datum nie fest schreiben: Monate über `Z.vk`/`VM()`, Tage über `Z.vt`, Texte über `Z.vText`, Strukturen über `Z.verschiebe`, Stichtage aus `D.HEUTE`, `T21`, `T42`, Jahre aus `Y0` bzw. `BUDJAHR`. Bei `delta-heute` = `2026-12` muss alles exakt wie geschrieben erscheinen; Tests setzen diesen Monat fest (`localStorage 'delta-heute'`), `t-zeit` prüft spätere Monate.
 
+## Controlling-Report (28.12.2026, Vorgabe von Patrick)
+
+- Ausgabe → Controlling-Report (`V.berichte`) folgt dem Grundgerüst des Controlling-Berichts aus DATEV und Agenda und ergänzt die Kennzahlen des Branchenpakets: Deckblatt, Auf einen Blick, Erfolgsrechnung (Paket-BWA), Planerreichung und Hochrechnung, Liquidität und Kapitalfluss, Kostenstruktur, Finanzkennzahlen, Branchenkennzahlen, Personal, Kunden und Lieferanten, Erläuterungen. Bausteine an und aus, Zeitraum (Monat oder kumuliert seit Januar), zwei Vergleiche (Vorjahr, Plan, Vormonat nur in der Monatssicht).
+- Vorlagen je Mandant und Empfänger (Geschäftsführung, Gesellschafter und Beirat, Bank) speichern Bausteine, Zeitraum und Vergleiche (`delta-report-1`, mit „Mustermandanten zurücksetzen“ verworfen). Die Rolle Bank sieht nur die Vorlage für die Bank. Der Report enthält keine Befunde; Kunden und Lieferanten nur mit dem Recht „Einzelbuchungen“.
+- Alle Zahlen kommen aus `crDaten()`: dieselben Werte für Vorschau, PDF und Datenexport. In der Vorschau öffnet jeder Wert seine Herkunft (Klick im Rahmen wird als Aktion an Delta weitergereicht); Kennzahlen öffnen sich für Monat und Zeitraum des Reports (`KZX`).
+- PDF: A4 quer, Inter 18pt eingebunden, Seitenfuß mit Datenstand. Jede Seite mit Ergebniszahlen trägt den Hinweis zum vorläufigen Ergebnis; zweiter Satz wörtlich: „Weitere Buchungen wie Korrekturen, Abschluss- oder Abgrenzungsbuchungen u. a. können das vorläufige Ergebnis noch verändern.“
+- Excel ist kein Abbild des Reports, sondern ein Datenexport im Langformat (Baustein, Position, Wertart, Zeitraum, Wert, Einheit, Quelle) zum Filtern und Weiterrechnen.
+- Hochrechnung = Ist bis zum Berichtsmonat + Plan der Restmonate. Tendenz ↑/↓ ab 2 % Abweichung zum Vergleich, sonst →. Neue Bausteine nutzen vorhandene Rechenwege (BWA, `kennzahlen()`, Liquidität, Zeiterfassung) und rechnen nichts doppelt.
+
 ## Regelwerk pflegen (05.12.2026)
 
 - Das Regelwerk sammelt alle Regeln, nach denen Delta die Lage eines Mandanten beurteilt, und alle Formeln. Es wird aus dem Code erzeugt (`app/regelwerk/regelwerk.json` und `app/regelwerk/Delta-Regelwerk.xlsx`), nie von Hand bearbeitet.
