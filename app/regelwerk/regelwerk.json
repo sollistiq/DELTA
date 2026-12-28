@@ -1,6 +1,6 @@
 {
- "stand": "08.12.2026",
- "fassung": "614f0fe5",
+ "stand": "28.12.2026",
+ "fassung": "8d919f1e",
  "aenderungen": [
   [
    "05.12.2026",
@@ -57,9 +57,31 @@
   [
    "08.12.2026",
    "Kanzlei-Ebene: Mandanten und Benutzer gehören zu einer Kanzlei; der Betreiber sieht Mandanten anderer Kanzleien nur als Gast oder mit befristetem Support-Zugriff der Kanzlei (G-06). Muster-Kanzleien Wirtschaftsprüfung und Steuerberatung mit vier Mustermandanten (A-25)."
+  ],
+  [
+   "28.12.2026",
+   "Controlling-Report nach dem Grundgerüst von DATEV und Agenda mit Branchenkennzahlen, Vorlagen je Empfänger und Mandant, PDF und Datenexport im Langformat (G-07); Hochrechnung, Abweichung, Kapitalfluss aus Bankumsätzen und Planerreichung (F-CR-HOCHR, F-CR-ABW, F-CR-KF, F-CR-ERREICHT); Tendenz ab 2 % (CR-TENDENZ). Kennzahlen öffnen sich aus dem Report für dessen Monat und Zeitraum."
   ]
  ],
  "regeln": [
+  {
+   "id": "G-07",
+   "bereich": "Grundsatz",
+   "titel": "Controlling-Report",
+   "bedingung": "Report für Geschäftsführung, Gesellschafter und Beirat oder Bank, monatlich oder kumuliert seit Januar.",
+   "ergebnis": "Bausteine wie im Controlling-Bericht aus DATEV und Agenda, ergänzt um die Branchenkennzahlen des Pakets und Personal. Alle Zahlen aus denselben Rechenwegen wie die Ansichten; jeder Wert öffnet in Delta seine Herkunft. Die Bankfassung enthält keine Befunde und standardmäßig keine Kunden- und Lieferantennamen. Jede Seite mit Ergebniszahlen nennt den Buchungsstand und weist darauf hin, dass Korrekturen, Abschluss- oder Abgrenzungsbuchungen das vorläufige Ergebnis noch verändern können.",
+   "gilt": "alle Pakete",
+   "einstellbar": "Bausteine, Zeitraum und Vergleiche je Mandant und Empfänger",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "claude:Controlling-Report",
+    "app:crCfg",
+    "app:crEmpfErlaubt",
+    "app:crVorlText"
+   ],
+   "auto": false
+  },
   {
    "id": "G-01",
    "bereich": "Grundsatz",
@@ -759,6 +781,21 @@
     "db:ansatz_faktor"
    ],
    "auto": true
+  },
+  {
+   "id": "CR-TENDENZ",
+   "bereich": "Berichte",
+   "titel": "Tendenz im Controlling-Report",
+   "bedingung": "Kachel auf „Auf einen Blick“ mit Vergleichswert.",
+   "ergebnis": "↑ bzw. ↓, wenn der Wert um 2 % oder mehr vom Vergleichswert abweicht, sonst →. Grün, wenn die Richtung der Zielrichtung entspricht (Erlöse und Ergebnis höher, Kosten niedriger), rot im umgekehrten Fall.",
+   "gilt": "alle Pakete",
+   "einstellbar": "nein",
+   "datenbank": "",
+   "hinweis": "",
+   "quellen": [
+    "app:crTendenz"
+   ],
+   "auto": false
   },
   {
    "id": "LQ-MIND",
@@ -2367,6 +2404,52 @@
    "einheit": "Datum",
    "quellen": [
     "app:oblPosten"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-CR-HOCHR",
+   "bereich": "Berichte",
+   "name": "Hochrechnung",
+   "formel": "Ist Januar bis Berichtsmonat + Plan der Restmonate des Jahres, je BWA-Zeile",
+   "einheit": "Währung",
+   "quellen": [
+    "app:crDaten",
+    "app:crHrDrawer"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-CR-ERREICHT",
+   "bereich": "Berichte",
+   "name": "Planerreichung",
+   "formel": "Ist Januar bis Berichtsmonat / Plan des ganzen Jahres × 100",
+   "einheit": "%",
+   "quellen": [
+    "app:crDaten"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-CR-ABW",
+   "bereich": "Berichte",
+   "name": "Abweichung im Report",
+   "formel": "Ist − Vergleich; in % = (Ist − Vergleich) / |Vergleich| × 100; bei Quoten in Prozentpunkten",
+   "einheit": "Währung, %, Pp",
+   "quellen": [
+    "app:crDaten"
+   ]
+  },
+  {
+   "hinweis": "",
+   "id": "F-CR-KF",
+   "bereich": "Berichte",
+   "name": "Kapitalfluss (direkte Methode)",
+   "formel": "Bankbestand am Anfang + Ein- und Auszahlungen je Kategorie der Bankumsätze (laufende Geschäftstätigkeit, Investitionen, Finanzierung) = Bankbestand am Ende; + Kontokorrentlinie = freie Liquidität; Plan = Budget der Liquiditätsplanung",
+   "einheit": "Währung",
+   "quellen": [
+    "app:crDaten",
+    "app:crLiqDrawer"
    ]
   },
   {
@@ -5325,6 +5408,41 @@
    "summe": "81c8c8d39320"
   },
   {
+   "ref": "app:crCfg",
+   "ort": "app/assets/app.js · crCfg",
+   "summe": "be89f6bed05d"
+  },
+  {
+   "ref": "app:crDaten",
+   "ort": "app/assets/app.js · crDaten",
+   "summe": "6ab70b1bfe23"
+  },
+  {
+   "ref": "app:crEmpfErlaubt",
+   "ort": "app/assets/app.js · crEmpfErlaubt",
+   "summe": "e72d5a576e4b"
+  },
+  {
+   "ref": "app:crHrDrawer",
+   "ort": "app/assets/app.js · crHrDrawer",
+   "summe": "ea7d8970c01f"
+  },
+  {
+   "ref": "app:crLiqDrawer",
+   "ort": "app/assets/app.js · crLiqDrawer",
+   "summe": "42b8725df09e"
+  },
+  {
+   "ref": "app:crTendenz",
+   "ort": "app/assets/app.js · crTendenz",
+   "summe": "db9f8041941c"
+  },
+  {
+   "ref": "app:crVorlText",
+   "ort": "app/assets/app.js · crVorlText",
+   "summe": "56f7628add63"
+  },
+  {
    "ref": "app:dPlan",
    "ort": "app/assets/app.js · dPlan",
    "summe": "c7977d077709"
@@ -5868,6 +5986,11 @@
    "ref": "claude:BWA je Branchenpaket",
    "ort": "CLAUDE.md · BWA je Branchenpaket",
    "summe": "aaa57c796f1b"
+  },
+  {
+   "ref": "claude:Controlling-Report",
+   "ort": "CLAUDE.md · Controlling-Report",
+   "summe": "44de370f3c25"
   },
   {
    "ref": "claude:Grundsatz Nachvollziehbarkeit",

@@ -18,7 +18,7 @@
   let musterNeu = false;
   (() => { try { const k = 'delta-muster-stand', alt = localStorage.getItem(k); if (alt === Z.IST_ENDE) return; localStorage.setItem(k, Z.IST_ENDE); if (!alt) return;
     const ids = D.MANDANTEN.filter((m) => m.muster).map((m) => m.id); musterNeu = true;
-    ['delta-plan-1', 'delta-mandanten-1', 'delta-obligo-1', 'delta-risiko-1', 'delta-budgets-2', 'delta-kommentare-2', 'delta-zeit-1'].forEach((sk) => { const o = JSON.parse(localStorage.getItem(sk) || 'null'); if (!o) return; Object.keys(o).forEach((x) => { if (ids.includes(x.split(':')[0])) delete o[x]; }); localStorage.setItem(sk, JSON.stringify(o)); });
+    ['delta-plan-1', 'delta-mandanten-1', 'delta-obligo-1', 'delta-risiko-1', 'delta-budgets-2', 'delta-kommentare-2', 'delta-zeit-1', 'delta-report-1'].forEach((sk) => { const o = JSON.parse(localStorage.getItem(sk) || 'null'); if (!o) return; Object.keys(o).forEach((x) => { if (ids.includes(x.split(':')[0])) delete o[x]; }); localStorage.setItem(sk, JSON.stringify(o)); });
   } catch (e) { /* ohne Speicher nichts zu tun */ } })();
   const S = {
     mandant: 'mm', szen: 'haupt', liqRange: 'std', liqOpen: { ein: 1, aus: 1 }, bwaMonat: D.IST_ENDE, bwaModus: 'einzel', v1: 'vm', v2: 'vj', bwaOpen: {},
@@ -98,7 +98,7 @@
     ['RISIKO', [['risiko', 'Frühwarnung', 'risk'], ['finanzstatus', 'Finanzstatus', 'fst'], ['vorschau', 'Liquiditätsvorschau', 'vor'], ['risikoinventar', 'Risikoinventar', 'inv'], ['banken', 'Banken und Covenants', 'bank'], ['befunde', 'Befunde', 'akte'], ['risikobericht', 'Auswertungspaket', 'pak']]],
     ['PLANUNG', [['planung', 'Pläne und Szenarien', 'plan'], ['budgets', 'Budgets und Freigaben', 'bud'], ['obligo', 'Obligo', 'obl'], ['personal', 'Personal', 'pers']]],
     ['BETRIEB', [['betrieb', 'Betriebskennzahlen', 'betr', 1]]],
-    ['AUSGABE', [['berichte', 'Berichte', 'ber'], ['dashboards', 'Dashboards', 'dash']]],
+    ['AUSGABE', [['berichte', 'Controlling-Report', 'ber'], ['dashboards', 'Dashboards', 'dash']]],
     ['DATEN', [['daten', 'Daten und Import', 'daten']]],
     ['VERWALTUNG', [['zugriffe', 'Zugriffe im Mandanten', 'pers'], ['benutzer', 'Benutzer und Rollen', 'lock'], ['kanzleien', 'Kanzleien', 'home'], ['regelwerk', 'Regelwerk', 'regel']]]
   ];
@@ -978,13 +978,13 @@
   };
 
   function kpiDrawer(id) {
-    const k = kennzahlen(iIst, S.kzBasis).find((x) => x.id === id);
-    const verlauf = []; for (let j = iIst - 11; j <= iIst; j++) verlauf.push([M[j].kurz, kennzahlen(j, S.kzBasis).find((x) => x.id === id).v]);
+    const k = kennzahlen(kzI(), kzB()).find((x) => x.id === id);
+    const verlauf = []; for (let j = kzI() - 11; j <= kzI(); j++) verlauf.push([M[j].kurz, kennzahlen(j, kzB()).find((x) => x.id === id).v]);
     const mx = Math.max(...verlauf.map((v) => v[1]), k.ziel[1]) * 1.1;
-    drawer(k.name, 'Stand ' + M[iIst].lang + ' · ' + k.txt(k.v), (HK.stapel.length ? '<button class="mini keep hk-zurueck" data-act="hkback">← zurück</button>' : '') + '<p class="sub" style="line-height:1.55">' + k.text + '</p>' +
+    drawer(k.name, 'Stand ' + M[kzI()].lang + ' · ' + k.txt(k.v), (HK.stapel.length ? '<button class="mini keep hk-zurueck" data-act="hkback">← zurück</button>' : '') + '<p class="sub" style="line-height:1.55">' + k.text + '</p>' +
       '<h2 style="font-size:13px;margin:16px 0 8px">Verlauf 12 Monate</h2><div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:120px;border-bottom:1px solid var(--line);position:relative">' + verlauf.map((v) => '<div title="' + v[0] + ': ' + k.txt(v[1]) + '" style="height:' + Math.max(2, v[1] / mx * 116) + 'px;background:#55688C;border-radius:3px 3px 0 0"></div>').join('') + '</div><div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:9.5px;color:var(--mut);text-align:center">' + verlauf.map((v) => '<span>' + v[0].slice(0, 3) + '</span>').join('') + '</div>' +
       '<table class="t" style="margin-top:14px"><tr><td class="l">Ist</td><td>' + k.txt(k.v) + '</td></tr><tr><td class="l">Plan</td><td>' + k.txt(k.plan) + '</td></tr><tr><td class="l">Branchenmittel</td><td>' + k.txt(k.bra) + '</td></tr><tr><td class="l">Zielbereich (anpassbar)</td><td>' + k.txt(k.ziel[0]) + ' bis ' + k.txt(k.ziel[1]) + '</td></tr></table>' + (k.pk ? pkBlock(k) : '') + kpiExtra(k) +
-      '<details class="fdet"><summary>Formeldetails</summary><table class="t"><tr><td class="l">Formel</td><td style="white-space:normal">' + k.formel + '</td></tr><tr><td class="l">Berechnungsbasis</td><td style="white-space:normal">' + ({ 1: 'aktueller Monat', 3: 'letzte 3 Monate', 6: 'letzte 6 Monate', 12: 'letzte 12 Monate' }[S.kzBasis] || S.kzBasis + ' Monate') + ', Stand ' + M[iIst].lang + '</td></tr><tr><td class="l">Datenquelle</td><td style="white-space:normal">' + (k.ber === 'fer' ? (k.quelle || 'Betriebsdaten (ERP/MES)') : 'Summen- und Saldenliste') + '</td></tr><tr><td class="l">Zielrichtung</td><td style="white-space:normal">' + (k.dir > 0 ? 'höher ist besser' : 'niedriger ist besser') + '</td></tr></table></details>');
+      '<details class="fdet"><summary>Formeldetails</summary><table class="t"><tr><td class="l">Formel</td><td style="white-space:normal">' + k.formel + '</td></tr><tr><td class="l">Berechnungsbasis</td><td style="white-space:normal">' + (KZX ? (KZX.basis > 1 ? M[KZX.i - KZX.basis + 1].kurz + ' – ' + M[KZX.i].kurz + ' (' + KZX.basis + ' Monate, Controlling-Report)' : M[KZX.i].lang + ' (Controlling-Report)') : { 1: 'aktueller Monat', 3: 'letzte 3 Monate', 6: 'letzte 6 Monate', 12: 'letzte 12 Monate' }[kzB()] || kzB() + ' Monate') + ', Stand ' + M[kzI()].lang + '</td></tr><tr><td class="l">Datenquelle</td><td style="white-space:normal">' + (k.ber === 'fer' ? (k.quelle || 'Betriebsdaten (ERP/MES)') : 'Summen- und Saldenliste') + '</td></tr><tr><td class="l">Zielrichtung</td><td style="white-space:normal">' + (k.dir > 0 ? 'höher ist besser' : 'niedriger ist besser') + '</td></tr></table></details>');
   }
 
   // ---------- Planung in Delta: Delta ist führend (Vorgabe 06.12.2026) ----------
@@ -3089,17 +3089,6 @@
     return { title: titel, crumb, right, html: karten + dimKarten + reihen + formeln + schnitt };
   };
 
-  V.berichte = () => {
-    const T = [['monat', 'Monatsbericht', 'Ist gegen Plan und Vorjahr mit Kommentar'], ['zeugnis', 'Monatszeugnis', 'Eine Seite mit Ampeln für die Geschäftsführung'], ['liq', 'Liquiditätsbericht', 'Bestand, 13-Wochen-Sicht, Szenarien'], ['betrieb', 'Betriebsbericht', 'Branchenkennzahlen aus Betriebsdaten'], ['forecast', 'Ergebnis-Forecast', 'Hochrechnung Jahresende'], ['bank', 'Bankers Perspective', 'Kapitaldienst, Verschuldung, Rating'], ['potenzial', 'Potenzialbericht', 'Verbesserungspotenzial gegenüber Branche'], ['mehrjahr', 'Mehrjahresplanung', 'Plan-GuV, -Bilanz, -Cashflow']];
-    const t = T.find((x) => x[0] === S.berTyp);
-    const d = data(), i = iIst;
-    const kp = [['Umsatz kum.', te(kumW('ums', i, 'ist')) + ' ' + TW(), sg((kumW('ums', i, 'ist') / kumW('ums', i, 'plan') - 1) * 100, nf1.format) + ' %'], ['EBIT kum.', te(kumW('ebit', i, 'ist')) + ' ' + TW(), sg((kumW('ebit', i, 'ist') / kumW('ebit', i, 'plan') - 1) * 100, nf1.format) + ' %'], ['Liquidität', te(d.liq.haupt.ende[iBank]) + ' ' + TW(), deIso(D.HEUTE)]];
-    return { title: 'Berichte', crumb: 'Im Branding von Soll-Ist-IQ · PDF und Excel',
-      html: '<div class="row"><div class="card" style="flex:1 1 260px;display:flex;flex-direction:column;gap:6px"><h2>Berichtstyp</h2>' + T.map((x) => '<button class="kpi" data-act="set" data-k="berTyp" data-v="' + x[0] + '" style="' + (S.berTyp === x[0] ? 'background:var(--navy);color:#fff;border-color:var(--titel)' : '') + '"><b style="font-size:12.5px">' + x[1] + '</b><span class="small" style="' + (S.berTyp === x[0] ? 'color:#C8D0DE' : '') + '">' + x[2] + '</span></button>').join('') + '</div>' +
-        '<div class="card" style="flex:2 1 320px;display:flex;flex-direction:column;gap:12px"><h2>' + t[1] + ' konfigurieren</h2><label class="small">Ist-Stand<br>' + select('bwaMonat', [[D.IST_ENDE, M[iIst].lang]], D.IST_ENDE) + '</label><label class="small">Zusammenfassung für den Mandanten<textarea style="width:100%;border:1px solid #DADDE2;border-radius:8px;padding:8px;margin-top:4px" rows="4">Umsatz kumuliert ' + kp[0][2] + ' zum Budget, EBIT ' + kp[1][2] + '. Liquidität ' + deIso(D.HEUTE, true) + ': ' + kp[2][1] + '.</textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Bericht erstellen</button>' + (flag('export') ? '<button class="btn gh">PDF</button><button class="btn gh">Excel</button>' : '') + (flag('frei') ? '<button class="btn gh">Für Mandant freigeben</button>' : '') + '</div></div>' +
-        '<div style="flex:2 1 320px"><div class="papier" style="background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(23,37,63,.12);aspect-ratio:1/1.414;padding:26px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;border-bottom:2px solid var(--navy);padding-bottom:8px"><img src="assets/soll-ist-iq-logo.png" alt="Soll-Ist-IQ" style="height:20px;width:auto"><span class="small">' + t[1] + ' · ' + M[iIst].lang + '</span></div><b style="font-size:16px;color:var(--titel)">' + t[1] + ' ' + M[iIst].lang + '</b><span class="small">' + md().name + '</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + kp.map((k) => '<div style="background:#F5F6F8;border-radius:6px;padding:8px"><div class="small">' + k[0] + '</div><b style="color:var(--titel)">' + k[1] + '</b><div class="small">' + k[2] + '</div></div>').join('') + '</div>' + ['Überblick', 'Abweichungen', 'Kennzahlen', 'Maßnahmen'].map((x, j) => '<div><b style="font-size:9.5px;letter-spacing:.06em;color:var(--bronze)">' + x.toUpperCase() + '</b><div style="height:5px;background:#E8EAEE;border-radius:3px;margin-top:5px;width:' + (90 - j * 6) + '%"></div><div style="height:5px;background:#E8EAEE;border-radius:3px;margin-top:5px;width:' + (70 - j * 5) + '%"></div></div>').join('') + '<span class="small" style="margin-top:auto">Soll-Ist-IQ · Seite 1</span></div></div></div>' };
-  };
-
   V.dashboards = () => {
     const d = data(), L = d.liq.haupt;
     const ue = d.erwartet.filter((e) => e.ueberfaellig);
@@ -4016,6 +4005,9 @@
   // Herkunft berechneter Werte: Jede Summe lässt sich per Klick aufschlüsseln
   // (Grundsatz: Controlling braucht den Detailblick – was ist passiert?)
   // =====================================================================
+  // Kennzahlen-Kontext (28.12.2026): Der Controlling-Report öffnet Kennzahlen für seinen Monat und Zeitraum; sonst gelten aktueller Monat und Berechnungsbasis der Ansicht
+  let KZX = null;
+  const kzI = () => (KZX ? KZX.i : iIst), kzB = () => (KZX ? KZX.basis : +S.kzBasis);
   const HK = { stapel: [], aktuell: null, kto: false };
   let W13 = null;
   function hkZeigen(fn, vonDrawer) {
@@ -4042,8 +4034,8 @@
   // ---------- Branchenkennzahlen der Pakete: Herkunft bis zur Datenreihe je Monat bzw. bis zum Konto ----------
   const trTxt = (def, v) => (v == null || !isFinite(v) ? '–' : def.einheit === '{W}' ? eur(v) : (Math.abs(v) < 100 && v % 1 ? nf1.format(v) : z0(v)) + ' ' + def.einheit);
   const pkZeit = (von, bis) => (von === bis ? M[bis].lang : M[von].kurz + ' – ' + M[bis].kurz);
-  const pkQuelle = (blatt) => 'Import „' + esc(PK().vorlage || 'Importvorlage') + '“' + (blatt ? ', Blatt ' + esc(blatt) : '') + ' · ' + esc(PK().quelle || 'Betriebsdaten') + ' · Stand ' + M[iIst].lang + '. Im Prototyp Musterwerte; im Echtbetrieb kommen sie aus dem Import.';
-  const pkKz = (id) => kennzahlen(iIst, +S.kzBasis).find((x) => x.id === id);
+  const pkQuelle = (blatt) => 'Import „' + esc(PK().vorlage || 'Importvorlage') + '“' + (blatt ? ', Blatt ' + esc(blatt) : '') + ' · ' + esc(PK().quelle || 'Betriebsdaten') + ' · Stand ' + M[kzI()].lang + '. Im Prototyp Musterwerte; im Echtbetrieb kommen sie aus dem Import.';
+  const pkKz = (id) => kennzahlen(kzI(), kzB()).find((x) => x.id === id);
   // Bestandteile einer Formel mit Plan und Ist; jeder Bestandteil führt eine Ebene tiefer
   function pkTeileTabelle(kd, a, p, dk, d) {
     const B = data().betrieb;
@@ -4058,22 +4050,22 @@
   function pkDimTabelle(k, dk, basis) {
     const B = data().betrieb, dim = B.dimensionen[dk];
     return '<h2 style="font-size:13px;margin:18px 0 8px">Nach ' + dim.name + '</h2><table class="t"><thead><tr><th class="l">' + dim.name + '</th><th>Plan</th><th>Ist</th></tr></thead><tbody>' + dim.werte.map((w, n) => {
-      const v = B.kennzahl(k.pk, iIst, basis, 'ist', dk, n).v, p = k.pk.planFix != null ? k.pk.planFix : B.kennzahl(k.pk, iIst, basis, 'plan', dk, n).v, act = attr({ act: 'pkkz', id: k.id, dk, d: n });
+      const v = B.kennzahl(k.pk, kzI(), basis, 'ist', dk, n).v, p = k.pk.planFix != null ? k.pk.planFix : B.kennzahl(k.pk, kzI(), basis, 'plan', dk, n).v, act = attr({ act: 'pkkz', id: k.id, dk, d: n });
       return '<tr><td class="l click" ' + act + ' title="Herkunft anzeigen">' + esc(w) + '</td><td class="small">' + k.txt(p) + '</td><td class="click" ' + act + ' title="Herkunft anzeigen">' + k.txt(v) + '</td></tr>';
     }).join('') + '<tr class="s"><td class="l">Gesamt</td><td>' + k.txt(k.plan) + '</td><td>' + k.txt(k.v) + '</td></tr></tbody></table><p class="small" style="margin-top:6px">Der Gesamtwert ist die Formel auf den Gesamtwerten der Datenreihen, kein Durchschnitt der Zeilen.</p>';
   }
   // Abschnitt „Herkunft“ im Kennzahl-Detail
   function pkBlock(k) {
-    const B = data().betrieb, kd = k.pk, basis = +S.kzBasis, a = B.kennzahl(kd, iIst, basis, 'ist'), p = B.kennzahl(kd, iIst, basis, 'plan'), dk = B.dimVon(kd);
+    const B = data().betrieb, kd = k.pk, basis = kzB(), a = B.kennzahl(kd, kzI(), basis, 'ist'), p = B.kennzahl(kd, kzI(), basis, 'plan'), dk = B.dimVon(kd);
     return '<h2 style="font-size:13px;margin:18px 0 8px">Herkunft · ' + pkZeit(a.von, a.bis) + '</h2><div class="hk-formel"><b>' + esc(k.name) + '</b> = ' + esc(kd.worte) + '<br><code>' + esc(kd.formel) + '</code></div>' +
       pkTeileTabelle(kd, a, p, '', null) + (kd.planFix != null ? '<p class="small" style="margin-top:6px">Der Planwert dieser Kennzahl ist fest hinterlegt: ' + k.txt(kd.planFix) + '.</p>' : '') + (dk ? pkDimTabelle(k, dk, basis) : '') + '<p class="hk-quelle"><b>Quelle:</b> ' + pkQuelle() + '</p>';
   }
   // Kennzahl für einen Wert der Dimension (z. B. eine Warengruppe)
   function pkKzDrawer(id, dk, d) {
     const k = pkKz(id); if (!k || !k.pk) return;
-    const B = data().betrieb, kd = k.pk, basis = +S.kzBasis, dim = B.dimensionen[dk], a = B.kennzahl(kd, iIst, basis, 'ist', dk, d), p = B.kennzahl(kd, iIst, basis, 'plan', dk, d);
+    const B = data().betrieb, kd = k.pk, basis = kzB(), dim = B.dimensionen[dk], a = B.kennzahl(kd, kzI(), basis, 'ist', dk, d), p = B.kennzahl(kd, kzI(), basis, 'plan', dk, d);
     const plan = kd.planFix != null ? kd.planFix : p.v;
-    const verlauf = []; for (let j = Math.max(0, iIst - 11); j <= iIst; j++) verlauf.push(j);
+    const verlauf = []; for (let j = Math.max(0, kzI() - 11); j <= kzI(); j++) verlauf.push(j);
     hkDrawer(esc(k.name) + ' · ' + esc(dim.werte[d]), dim.name + ' · ' + pkZeit(a.von, a.bis) + ' · ' + k.txt(a.v) + ' (Plan ' + k.txt(plan) + ', gesamt ' + k.txt(k.v) + ')', {
       formel: '<b>' + esc(k.name) + '</b> = ' + esc(kd.worte) + '<br><code>' + esc(kd.formel) + '</code>',
       vor: pkTeileTabelle(kd, a, p, dk, d),
@@ -4084,8 +4076,8 @@
   // Datenreihe: Monate im Zeitraum, darunter die Aufschlüsselung nach der Dimension (Summen stimmen exakt)
   function pkTreiberDrawer(key, dk, d, von, bis) {
     const B = data().betrieb, t = B.tr[key]; if (!t) return;
-    const def = t.def, basis = +S.kzBasis;
-    if (bis == null) { bis = iIst; von = Math.max(0, iIst - basis + 1); }
+    const def = t.def, basis = kzB();
+    if (bis == null) { bis = kzI(); von = Math.max(0, kzI() - basis + 1); }
     if (d != null && def.dim !== dk) d = null;
     const dim = def.dim ? B.dimensionen[def.dim] : null, reihe = d != null ? t.dim[d] : t, ms = mon(von, bis);
     const wie = def.art === 'stamm' ? 'fester Stammwert' : def.art === 'bestand' ? 'Durchschnitt der Monatswerte' : 'Summe der Monatswerte';
@@ -4561,10 +4553,10 @@
   // Mustermandanten auf den Ausgangsstand: alle Speicher je Mandant leeren; beim Neuladen entstehen sie aus den Musterdaten neu
   function musterZuruecksetzen() {
     const ids = D.MANDANTEN.filter((m) => m.muster).map((m) => m.id), muster = (key) => ids.includes(String(key).split(':')[0]);
-    ids.forEach((k) => { delete PLS[k]; delete MST[k]; delete OBL[k]; delete RS[k]; delete BUDA[k]; delete ZEF[k]; delete cache[k]; });
+    ids.forEach((k) => { delete PLS[k]; delete MST[k]; delete OBL[k]; delete RS[k]; delete BUDA[k]; delete ZEF[k]; delete CRS[k]; delete cache[k]; });
     Object.keys(KOMM).filter(muster).forEach((key) => { delete KOMM[key]; });
     Object.entries(KOMM_MUSTER()).filter(([key]) => muster(key)).forEach(([key, v]) => { KOMM[key] = v; });
-    planGeaendert(); mstSpeichern(); oblSpeichern(); rsSpeichern(); budSpeichern(); kommSpeichern(); zefSpeichern();
+    planGeaendert(); mstSpeichern(); oblSpeichern(); rsSpeichern(); budSpeichern(); kommSpeichern(); zefSpeichern(); crSpeichern();
     protokoll('Mustermandanten auf den Ausgangsstand zurückgesetzt');
     location.reload();
   }
@@ -5573,7 +5565,7 @@
     return B;
   }
   // Logos mit absoluter Adresse: funktionieren in der Vorschau, beim Drucken und in archivierten Fassungen
-  const LOGO = { sii: new URL('assets/soll-ist-iq-logo.png', location.href).href, delta: new URL('assets/delta-logo.png', location.href).href, inter: new URL('assets/InterVariable.woff2', location.href).href };
+  const LOGO = { sii: new URL('assets/soll-ist-iq-logo.png', location.href).href, delta: new URL('assets/delta-logo.png', location.href).href, inter: new URL('assets/InterVariable.woff2', location.href).href, dneg: new URL('assets/delta-logo-negativ.png', location.href).href };
   const rbZahl = (v) => (typeof v === 'number' ? (Math.abs(v) >= 100 || Number.isInteger(v) ? z0(v) : nf1.format(v)) : esc(v));
   function berichtHtml(empf, teile, text) {
     const m = md(), E = RB_EMPF[empf], bl = rbDaten(empf, teile), stand = STAND_TXT();
@@ -5665,7 +5657,458 @@
   });
   document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.rbtext) { S.rbText = { _e: (S.rbEmpf || 'gf') + S.mandant, t: e.target.value }; clearTimeout(window.__rbt); window.__rbt = setTimeout(() => { const f = document.querySelector('.rb-vorschau'); const { empf, teile } = rbAuswahl(); if (f) f.srcdoc = berichtHtml(empf, teile, S.rbText.t); }, 600); } });
 
+  // =====================================================================
+  // Controlling-Report (28.12.2026, Vorgabe von Patrick)
+  // Grundgerüst wie der Controlling-Bericht in DATEV und Agenda (Übersicht, Erfolg, Planerreichung, Liquidität,
+  // Kostenverteilung, Kennzahlen, Debitoren und Kreditoren), ergänzt um die Branchenkennzahlen des Pakets und Personal.
+  // Bausteine an und aus, Vorlagen je Empfänger und Mandant, PDF (A4 quer), Datenexport als flache Tabelle.
+  // In Delta ist jeder Wert anklickbar und öffnet seine Herkunft; im PDF stehen Datenstand und Aussagequalität.
+  // =====================================================================
+  const CR_TEILE = [['deck', 'Deckblatt und Inhalt'], ['ueber', 'Auf einen Blick'], ['erfolg', 'Erfolgsrechnung (BWA)'], ['plan', 'Planerreichung und Hochrechnung'],
+    ['liq', 'Liquidität und Kapitalfluss'], ['kosten', 'Kostenstruktur'], ['kz', 'Finanzkennzahlen'], ['branche', 'Branchenkennzahlen'], ['pers', 'Personal'],
+    ['partner', 'Kunden, Lieferanten, offene Posten'], ['anhang', 'Erläuterungen']];
+  const CR_EMPF = {
+    gf: { name: 'Geschäftsführung', teile: CR_TEILE.map(([k]) => k) },
+    gesell: { name: 'Gesellschafter und Beirat', teile: ['deck', 'ueber', 'erfolg', 'plan', 'liq', 'kosten', 'kz', 'branche', 'pers', 'anhang'] },
+    bank: { name: 'Bank', teile: ['deck', 'ueber', 'erfolg', 'plan', 'liq', 'kz', 'branche', 'anhang'] }
+  };
+  const CR_VGL = [['vj', 'Vorjahr'], ['plan', 'Plan'], ['vm', 'Vormonat'], ['', 'keiner']];
+  const CR_KEY = 'delta-report-1';
+  let CRS; try { CRS = JSON.parse(localStorage.getItem(CR_KEY)) || {}; } catch (e) { CRS = {}; }
+  const crSpeichern = () => { try { localStorage.setItem(CR_KEY, JSON.stringify(CRS)); } catch (e) {} };
+  const crStore = (m) => { const k = m || S.mandant; return CRS[k] || (CRS[k] = { vorlagen: {}, archiv: [] }); };
+  const crDarf = () => permR('berichte') === 2;
+  // Die Rolle Bank sieht nur die Vorlage für die Bank
+  const crEmpfErlaubt = () => (ich().rolle === 'bank' ? ['bank'] : Object.keys(CR_EMPF));
+  function crCfg() {
+    const ok = crEmpfErlaubt(), empf = ok.includes(S.crEmpf) ? S.crEmpf : ok[0];
+    const v = crStore().vorlagen[empf] || {}, i = S.crMonat != null && S.crMonat <= iIst && S.crMonat >= JI(Y0, 1) ? S.crMonat : iIst;
+    const sicht = v.sicht || 'kum', v1 = v.v1 != null ? v.v1 : 'vj', v2 = v.v2 != null ? v.v2 : 'plan';
+    const teile = CR_TEILE.map(([k]) => k).filter((k) => (v.teile ? v.teile.includes(k) : CR_EMPF[empf].teile.includes(k)));
+    const von = sicht === 'kum' ? JI(M[i].y, 1) : i;
+    return { empf, i, von, bis: i, sicht, basis: i - von + 1, v1: sicht === 'kum' && v1 === 'vm' ? 'vj' : v1, v2: sicht === 'kum' && v2 === 'vm' ? 'plan' : v2, teile };
+  }
+  function crVorlageSetzen(k, wert) {
+    if (!crDarf()) return; const c = crCfg(), st = crStore(), v = (st.vorlagen[c.empf] = st.vorlagen[c.empf] || {});
+    if (!v.teile) v.teile = c.teile.slice();
+    if (k === 'teil') { v.teile = wert[1] ? v.teile.concat(v.teile.includes(wert[0]) ? [] : [wert[0]]) : v.teile.filter((x) => x !== wert[0]); }
+    else v[k] = wert;
+    crSpeichern();
+  }
+  // Zeitraum und Vergleich: [von, bis, Art, Bezeichnung]
+  const crZeit = (von, bis) => (von === bis ? M[bis].lang : MLANG_(von) + '–' + M[bis].lang);
+  const crKurz = (von, bis) => (von === bis ? M[bis].kurz : M[von].kurz.slice(0, 3) + '–' + M[bis].kurz);
+  function crVgl(c, v) {
+    if (v === 'vj') return c.von - 12 >= 0 ? { von: c.von - 12, bis: c.bis - 12, art: 'ist', name: 'Vorjahr', lang: 'Vorjahr ' + crZeit(c.von - 12, c.bis - 12) } : null;
+    if (v === 'plan') return { von: c.von, bis: c.bis, art: 'plan', name: 'Plan', lang: 'Plan ' + crZeit(c.von, c.bis) };
+    if (v === 'vm') return { von: c.von - 1, bis: c.bis - 1, art: 'ist', name: 'Vormonat', lang: 'Vormonat ' + M[c.bis - 1].lang };
+    return null;
+  }
+  const crPlanDa = (c) => mon(JI(M[c.bis].y, 1), JI(M[c.bis].y, 12)).some((j) => Math.abs(bwaW('gl', j, 'plan')) > 0.5);
+  // Tendenz: ↑ bzw. ↓ ab 2 % Abweichung zum Vergleichswert, sonst →; Farbe nach Zielrichtung (Regelwerk)
+  function crTendenz(v, c, dir) {
+    if (c == null || !isFinite(c) || !isFinite(v)) return { p: '', cls: '', txt: '' };
+    const rel = c ? (v - c) / Math.abs(c) * 100 : v ? (v > 0 ? 100 : -100) : 0;
+    const p = Math.abs(rel) < 2 ? '→' : rel > 0 ? '↑' : '↓', gut = dir === 0 ? null : (rel > 0) === (dir > 0);
+    return { p, rel, cls: p === '→' || gut == null ? 'neu' : gut ? 'gut' : 'schl', txt: c ? (rel >= 0 ? '+' : '−') + nf1.format(Math.abs(rel)) + ' %' : '' };
+  }
+  const crVorlText = (c) => 'Das vorläufige Ergebnis beruht auf der Buchhaltung bis ' + M[c.bis].lang + ' (Summen- und Saldenliste' + (c.bis === iIst && md().gebuchtBis && md().gebuchtBis !== D.IST_ENDE ? ', Buchungsstand vorläufig' : '') + '). Weitere Buchungen wie Korrekturen, Abschluss- oder Abgrenzungsbuchungen u. a. können das vorläufige Ergebnis noch verändern.';
+
+  // ---------- Daten der Bausteine: dieselben Zahlen für Vorschau, PDF und Datenexport ----------
+  // Zelle: { v: Zahl, f: 'b' Betrag | 'q' Prozent | 'pp' Prozentpunkte | 'x' eigene Formatierung (txt), hk: Herkunft (data-Attribute) }
+  const crZ = (v, f, hk, o) => Object.assign({ v, f: f || 'b', hk: hk || null }, o || {});
+  const crHkB = (key, art, von, bis) => ({ act: 'herkunft', k: key, art, von, bis });
+  function crDaten(c) {
+    const d = data(), BX = BWAZ(), V1 = crVgl(c, c.v1), V2 = crVgl(c, c.v2), out = [], flach = [];
+    const W = (key, v) => wertSpanne(key, v ? v.von : c.von, v ? v.bis : c.bis, v ? v.art : 'ist');
+    const gl = W('gl');
+    // Datenexport im Langformat: eine Zeile je Baustein, Position, Wertart und Zeitraum
+    const add = (o) => { out.push(o); (o.flach || []).forEach((r) => r.werte.forEach(([art, zeit, v]) => { if (v != null && isFinite(v)) flach.push([o.titel, r.pos, art, zeit, v, r.einh, r.quelle === 'SuSa' && /Plan/.test(art) ? (/^Abweichung/.test(art) ? 'SuSa und Plan in Delta' : 'Plan in Delta') : r.quelle]); })); };
+    const flW = (pos, werte, einh, quelle) => ({ pos, werte, einh, quelle });
+    const fl = (pos, ist, v1, v2, einh, quelle) => flW(pos, [['Ist', crZeit(c.von, c.bis), ist]].concat(V1 ? [[V1.name, crZeit(V1.von, V1.bis), v1], ['Abweichung zum ' + V1.name, crZeit(c.von, c.bis), v1 != null && ist != null ? ist - v1 : null]] : []).concat(V2 ? [[V2.name, crZeit(V2.von, V2.bis), v2], ['Abweichung zum ' + V2.name, crZeit(c.von, c.bis), v2 != null && ist != null ? ist - v2 : null]] : []), einh, quelle);
+
+    // Auf einen Blick
+    if (c.teile.includes('ueber')) {
+      const L = d.liq.haupt, kk = md().kkLinie || 0, endeV = (v) => (v ? L.ende[v.bis] : null);
+      const kach = [['gl', 'Gesamtleistung', 1], ['roh', 'Rohertrag', 1], ['ebitda', 'EBITDA', 1], ['jue', 'Vorläufiges Ergebnis', 1]].map(([k, n, dir]) => ({ name: n, v: W(k), c1: V1 ? W(k, V1) : null, c2: V2 ? W(k, V2) : null, dir, hk: crHkB(k, 'ist', c.von, c.bis), q: k !== 'gl' && gl ? W(k) / gl * 100 : null }));
+      kach.push({ name: 'Bankbestand ' + deIso(new Date(Date.UTC(M[c.bis].y, M[c.bis].m + 1, 0)).toISOString().slice(0, 10)), v: L.ende[c.bis], c1: V1 && V1.art === 'ist' ? endeV(V1) : null, c2: V2 && V2.art === 'ist' ? endeV(V2) : null, dir: 1, hk: { act: 'bestand', i: c.bis }, sub: 'frei inkl. Kontokorrentlinie ' + eur(L.ende[c.bis] + kk) });
+      const y = M[c.bis].y, ms = mon(JI(y, 1), JI(y, 12));
+      // Ampeln: Lieblingskennzahlen des Pakets und die ersten Branchenkennzahlen (höchstens acht)
+      const kzA = kennzahlen(c.bis, c.basis), fv = PK().favs || ['roh', 'ebitda', 'dso', 'liq2'];
+      const ampeln = kzA.filter((k) => fv.includes(k.id)).concat(kzA.filter((k) => k.ber === 'fer' && !fv.includes(k.id))).slice(0, 8).map(bewerte);
+      add({ id: 'ueber', titel: 'Auf einen Blick', kacheln: kach, ampeln, charts: [
+        { titel: 'Gesamtleistung je Monat ' + y, svg: crBalken(ms.map((j) => (j <= c.bis ? bwaW('gl', j, 'ist') : null)), ms.map((j) => (j - 12 >= 0 ? bwaW('gl', j - 12, 'ist') : null)), crPlanDa(c) ? ms.map((j) => bwaW('gl', j, 'plan')) : null, ms.map((j) => M[j].kurz.slice(0, 3))) },
+        { titel: 'Ergebnis kumuliert ' + y + (crPlanDa(c) ? ' mit Hochrechnung' : ''), svg: crLinie(ms, 'jue', c, crPlanDa(c)) }],
+        flach: kach.map((k) => fl(k.name, k.v, k.c1, k.c2, WS(), k.hk.act === 'bestand' ? 'Bankumsätze' : 'SuSa')) });
+    }
+
+    // Erfolgsrechnung
+    if (c.teile.includes('erfolg')) {
+      const zeilen = BX.zeilen.map(({ key, name, art, dir, ebene }) => {
+        const q = art === 'q', v = W(key), a = V1 ? W(key, V1) : null, b = V2 ? W(key, V2) : null;
+        return { name, art, ebene, dir, zellen: [crZ(v, q ? 'q' : 'b', crHkB(key, 'ist', c.von, c.bis)), q ? null : crZ(gl ? v / gl * 100 : NaN, 'q'),
+          V1 ? crZ(a, q ? 'q' : 'b', crHkB(key, V1.art, V1.von, V1.bis)) : undefined, V1 ? crZ(q ? v - a : v - a, q ? 'pp' : 'b', null, { dir }) : undefined, V1 && !q ? crZ(a ? (v - a) / Math.abs(a) * 100 : NaN, 'q', null, { dir }) : V1 ? null : undefined,
+          V2 ? crZ(b, q ? 'q' : 'b', crHkB(key, V2.art, V2.von, V2.bis)) : undefined, V2 ? crZ(v - b, q ? 'pp' : 'b', null, { dir }) : undefined, V2 && !q ? crZ(b ? (v - b) / Math.abs(b) * 100 : NaN, 'q', null, { dir }) : V2 ? null : undefined].filter((x) => x !== undefined), fl: fl(name, v, a, b, q ? '%' : WS(), 'SuSa') };
+      });
+      const kopf = [crKurz(c.von, c.bis), '% GL'].concat(V1 ? [V1.name, 'Abw.', 'Abw. %'] : []).concat(V2 ? [V2.name, 'Abw.', 'Abw. %'] : []);
+      add({ id: 'erfolg', titel: 'Erfolgsrechnung', sub: 'BWA' + (BX.paket ? ' des Pakets „' + PK().name + '“' : '') + ' · ' + (c.sicht === 'kum' ? 'kumuliert ' : '') + crZeit(c.von, c.bis) + ' · Beträge in ' + wkz(), tab: { kopf, zeilen }, vorl: true, flach: zeilen.map((z) => z.fl) });
+    }
+
+    // Planerreichung und Hochrechnung: Ist bis zum Berichtsmonat + Plan der Restmonate
+    if (c.teile.includes('plan')) {
+      const y = M[c.bis].y, j0 = JI(y, 1), j12 = JI(y, 12);
+      if (!crPlanDa(c)) add({ id: 'plan', titel: 'Planerreichung und Hochrechnung', leer: 'Für ' + y + ' ist kein Plan erfasst. Ohne Plan entfallen Planerreichung und Hochrechnung; die Grundlage legst du unter Planung → Pläne und Szenarien fest.' });
+      else {
+        const zeilen = BX.zeilen.filter((z) => z.art !== 'q').map(({ key, name, art, dir, ebene }) => {
+          const pj = wertSpanne(key, j0, j12, 'plan'), vjj = j0 - 12 >= 0 ? wertSpanne(key, j0 - 12, j12 - 12, 'ist') : null, ik = wertSpanne(key, j0, c.bis, 'ist'), pk = wertSpanne(key, j0, c.bis, 'plan'), rp = c.bis < j12 ? wertSpanne(key, c.bis + 1, j12, 'plan') : 0, hr = ik + rp;
+          return { name, art, ebene, dir, zellen: [crZ(pj, 'b', crHkB(key, 'plan', j0, j12)), crZ(ik, 'b', crHkB(key, 'ist', j0, c.bis)), crZ(pk, 'b', crHkB(key, 'plan', j0, c.bis)), crZ(ik - pk, 'b', null, { dir }),
+            crZ(rp, 'b', c.bis < j12 ? crHkB(key, 'plan', c.bis + 1, j12) : null), crZ(hr, 'b', { act: 'crhr', k: key, bis: c.bis }), crZ(vjj, 'b', j0 - 12 >= 0 ? crHkB(key, 'ist', j0 - 12, j12 - 12) : null), crZ(pj ? ik / pj * 100 : NaN, 'q')],
+            fl: flW(name, [['Plan', crZeit(j0, j12), pj], ['Ist', crZeit(j0, c.bis), ik], ['Plan', crZeit(j0, c.bis), pk], ['Plan der Restmonate', c.bis < j12 ? crZeit(c.bis + 1, j12) : '–', rp], ['Hochrechnung', crZeit(j0, j12), hr], ['Vorjahr', j0 - 12 >= 0 ? crZeit(j0 - 12, j12 - 12) : '–', vjj]], WS(), 'Hochrechnung = Ist + Plan der Restmonate') };
+        });
+        add({ id: 'plan', titel: 'Planerreichung und Hochrechnung', sub: 'Jahr ' + y + ' · Ist bis ' + M[c.bis].lang + ' · Hochrechnung = Ist + Plan der Restmonate · erreicht = Ist / Plan des Jahres · Beträge in ' + wkz(),
+          tab: { kopf: ['Plan ' + y, 'Ist ' + crKurz(j0, c.bis), 'Plan ' + crKurz(j0, c.bis), 'Abw.', 'Plan ' + (c.bis < j12 ? crKurz(c.bis + 1, j12) : '–'), 'Hochrechnung ' + y, 'Ist ' + (y - 1), 'erreicht'], zeilen }, vorl: true, flach: zeilen.map((z) => z.fl) });
+      }
+    }
+
+    // Liquidität: Kapitalfluss aus den Bankumsätzen (direkte Methode), Bestand und Ausblick
+    if (c.teile.includes('liq')) {
+      const L = d.liq.haupt, kk = md().kkLinie || 0, bisB = Math.min(c.bis, iBank);
+      const f = (id, v) => { const a = v ? v.art : 'ist', vo = v ? v.von : c.von, bi = v ? v.bis : c.bis; return sum(mon(vo, bi).map((j) => (a === 'plan' ? sum(blattUnter(id).map((b) => L.budget[b.id][j])) : liqWert(id, j, 'haupt')))); };
+      const anf = (v) => (v && v.art === 'plan' ? null : L.ende[(v ? v.von : c.von) - 1]), ende = (v) => (v && v.art === 'plan' ? null : L.ende[v ? v.bis : c.bis]);
+      const P = [['kunden', '+'], ['sonst_ein', '+'], ['lieferanten', '−'], ['loehne', '−'], ['sozial', '−'], ['miete', '−'], ['betrieb', '−'], ['ust', '−'], ['ertragst', '−']];
+      const gr = [['Laufende Geschäftstätigkeit', P], ['Investitionen', [['anlagenverkauf', '+'], ['invest', '−']]], ['Finanzierung', [['kredit_ein', '+'], ['tilgung', '−'], ['zinsen', '−']]]];
+      const zeile = (name, fn, hk, o) => { const v = fn(null), a = V1 ? fn(V1) : null, b = V2 ? fn(V2) : null;
+        return Object.assign({ name, zellen: [crZ(v, 'b', hk ? hk(null) : null)].concat(V1 ? [crZ(a, 'b', hk && a != null ? hk(V1) : null), crZ(a == null ? null : v - a, 'b', null, { dir: 1 })] : []).concat(V2 ? [crZ(b, 'b', hk && b != null ? hk(V2) : null), crZ(b == null ? null : v - b, 'b', null, { dir: 1 })] : []), fl: fl(name, v, a, b, WS(), 'Bankumsätze') }, o || {}); };
+      const lhk = (id) => (v) => ({ act: 'crliq', id, von: v ? v.von : c.von, bis: v ? v.bis : c.bis, art: v ? v.art : 'ist' });
+      const zeilen = [zeile('Bankbestand am Anfang', anf, (v) => ({ act: 'bestand', i: (v ? v.von : c.von) - 1 }), { art: 's' })];
+      gr.forEach(([gname, ps]) => {
+        ps.forEach(([id, vz]) => zeilen.push(zeile(vz + ' ' + KAT_NAME[id], (v) => (vz === '+' ? 1 : -1) * f(id, v), lhk(id), { ebene: 1 })));
+        zeilen.push(zeile('= Cashflow ' + gname, (v) => sum(ps.map(([id, vz]) => (vz === '+' ? 1 : -1) * f(id, v))), null, { art: 's' }));
+      });
+      zeilen.push(zeile('Bankbestand am Ende', ende, (v) => ({ act: 'bestand', i: v ? v.bis : c.bis }), { art: 's' }));
+      zeilen.push(zeile('+ Kontokorrentlinie', (v) => (v && v.art === 'plan' ? null : kk), null, { ebene: 1 }));
+      zeilen.push(zeile('= Freie Liquidität am Ende', (v) => (v && v.art === 'plan' ? null : ende(v) + kk), null, { art: 's' }));
+      const y = M[c.bis].y, ms = mon(JI(y, 1), JI(y, 12)), v13 = vorschau13(), kz = kennzahlen(c.bis, c.basis).find((k) => k.id === 'liq2');
+      const kopf = [crKurz(c.von, c.bis)].concat(V1 ? [V1.name, 'Abw.'] : []).concat(V2 ? [V2.name, 'Abw.'] : []);
+      add({ id: 'liq', titel: 'Liquidität und Kapitalfluss', sub: 'Aus den Bankumsätzen (direkte Methode) · ' + crZeit(c.von, c.bis) + ' · Beträge in ' + wkz() + (V1 && V1.art === 'plan' || V2 && V2.art === 'plan' ? ' · Plan = Budget der Liquiditätsplanung' : ''), tab: { kopf, zeilen },
+        charts: [{ titel: 'Bankbestand am Monatsende ' + y, svg: crBestand(ms.map((j) => (j <= bisB ? L.ende[j] : null)), ms.map((j) => (j - 12 >= 0 ? L.ende[j - 12] : null)), -kk, ms.map((j) => M[j].kurz.slice(0, 3))) }],
+        info: [['Liquidität 2. Grades ' + crZeit(c.von, c.bis), kz ? kz.txt(kz.v) : '–', kz ? { act: 'kpi', id: 'liq2', kzi: c.bis, kzb: c.basis } : null], ['Freie Liquidität in 13 Wochen, tiefster Stand (Ausblick ab ' + deIso(D.HEUTE) + ')', eur(v13.min), { act: 'rhk', t: 'v13', f: 'basis' }]],
+        flach: zeilen.map((z) => z.fl) });
+    }
+
+    // Kostenstruktur: Aufwandszeilen der BWA mit Anteil an Gesamtleistung und an den Kosten
+    if (c.teile.includes('kosten')) {
+      const std = (key) => (D.BWA.find((b) => b[0] === key) ? key : ((zeileKonten(key)[0] || {}).zeile || ''));
+      const kz = BX.zeilen.filter((z) => z.art === 'p' && z.dir < 0 && ['mat', 'pers', 'raum', 'inst', 'kfz', 'sonst', 'afa'].includes(std(z.key)));
+      const ges = sum(kz.map((z) => W(z.key))), gesV = V1 ? sum(kz.map((z) => W(z.key, V1))) : null;
+      const zeilen = kz.map(({ key, name, ebene }) => { const v = W(key), a = V1 ? W(key, V1) : null;
+        return { name, ebene, zellen: [crZ(v, 'b', crHkB(key, 'ist', c.von, c.bis)), crZ(gl ? v / gl * 100 : NaN, 'q'), crZ(ges ? v / ges * 100 : NaN, 'q')].concat(V1 ? [crZ(a, 'b', crHkB(key, V1.art, V1.von, V1.bis)), crZ(v - a, 'b', null, { dir: -1 }), crZ(a ? (v - a) / Math.abs(a) * 100 : NaN, 'q', null, { dir: -1 })] : []), anteil: ges ? v / ges * 100 : 0, anteilV: gesV ? a / gesV * 100 : null, abw: a != null ? v - a : 0, fl: fl(name, v, a, null, WS(), 'SuSa') }; });
+      zeilen.push({ name: 'Summe der Kosten', art: 's', zellen: [crZ(ges), crZ(gl ? ges / gl * 100 : NaN, 'q'), crZ(100, 'q')].concat(V1 ? [crZ(gesV), crZ(ges - gesV, 'b', null, { dir: -1 }), crZ(gesV ? (ges - gesV) / Math.abs(gesV) * 100 : NaN, 'q', null, { dir: -1 })] : []), fl: fl('Summe der Kosten', ges, gesV, null, WS(), 'SuSa') });
+      const gross = zeilen.filter((z) => z.art !== 's' && V1).sort((a, b) => Math.abs(b.abw) - Math.abs(a.abw)).slice(0, 3).filter((z) => Math.abs(z.abw) >= 0.5);
+      add({ id: 'kosten', titel: 'Kostenstruktur', sub: crZeit(c.von, c.bis) + ' · Material, Personal und Sachkosten mit Abschreibungen, ohne Zinsen und Steuern · Beträge in ' + wkz(),
+        tab: { kopf: [crKurz(c.von, c.bis), '% GL', '% Kosten'].concat(V1 ? [V1.name, 'Abw.', 'Abw. %'] : []), zeilen }, vorl: true,
+        charts: [{ titel: 'Anteil an den Kosten' + (V1 ? ' (Strich: ' + V1.name + ')' : ''), svg: crAnteile(zeilen.filter((z) => z.art !== 's')) }],
+        text: gross.length ? 'Größte Veränderungen zum ' + V1.name + ': ' + gross.map((z) => z.name + ' ' + sg(z.abw) + ' ' + WS()).join(', ') + '.' : '', flach: zeilen.map((z) => z.fl) });
+    }
+
+    // Finanz- und Branchenkennzahlen: Ist, Vergleich, Plan, Branche, Zielbereich, Ampel (Abweichung zum Plan)
+    const kzTab = (liste, titel, id, sub) => {
+      const vj = c.bis - 12 >= 0 ? kennzahlen(c.bis - 12, c.basis) : [];
+      const zeilen = liste.map((k0) => { const k = bewerte(k0), a = (vj.find((x) => x.id === k.id) || {}).v;
+        return { name: k.name, zellen: [crZ(k.v, 'x', { act: 'kpi', id: k.id, kzi: c.bis, kzb: c.basis }, { txt: k.txt(k.v) }), crZ(a, 'x', null, { txt: a == null ? '–' : k.txt(a) }), crZ(k.plan, 'x', null, { txt: k.txt(k.plan) }), crZ(k.bra, 'x', null, { txt: k.bra == null ? '–' : k.txt(k.bra) }),
+          crZ(null, 'x', null, { txt: k.ziel ? k.txt(k.ziel[0]) + ' – ' + k.txt(k.ziel[1]) : '–' }), crZ(null, 'amp', null, { st: isFinite(k.plan) && k.plan ? k.st : null })], text: k.text, formel: k.formel, fl: flW(k.name, [['Ist', crZeit(c.von, c.bis), k.v], ['Vorjahr', c.bis - 12 >= 0 ? crZeit(c.von - 12, c.bis - 12) : '–', a], ['Plan', crZeit(c.von, c.bis), k.plan], ['Branche', '–', k.bra]], k.txt(0).replace(/^[−\d.,\s]+/, '').trim(), String(k.formel).replace(/<[^>]+>/g, '')) }; });
+      add({ id, titel, sub, tab: { kopf: ['Ist', 'Vorjahr', 'Plan', 'Branche', 'Zielbereich', 'Ampel'], zeilen, kz: true }, vorl: id === 'kz', flach: zeilen.map((z) => z.fl) });
+    };
+    if (c.teile.includes('kz')) kzTab(kennzahlen(c.bis, c.basis).filter((k) => k.ber !== 'fer'), 'Finanzkennzahlen', 'kz', 'Rentabilität, Kapitalbindung und Finanzierung · ' + crZeit(c.von, c.bis) + ' · Ampel nach der Abweichung zum Plan');
+    if (c.teile.includes('branche')) {
+      const l = kennzahlen(c.bis, c.basis).filter((k) => k.ber === 'fer');
+      if (l.length) kzTab(l, 'Branchenkennzahlen', 'branche', 'Paket „' + PK().name + '“ · ' + crZeit(c.von, c.bis) + ' · Soll = Plan der Betriebsdaten · ' + esc(PK().quelle || 'Betriebsdaten'));
+      else add({ id: 'branche', titel: 'Branchenkennzahlen', leer: 'Für diesen Mandanten ist kein Branchenpaket mit Branchenkennzahlen hinterlegt.' });
+    }
+
+    // Personal: Kosten aus der SuSa, Köpfe und FTE aus dem Plan, Quoten aus der Zeiterfassung (nur Summen)
+    if (c.teile.includes('pers')) {
+      const m = S.mandant, VJ = crVgl(c, 'vj'), z = zeSpanne(m, c.von, c.bis), zv = VJ ? zeSpanne(m, VJ.von, VJ.bis) : null, gP = grundPlan(M[c.bis].y), Kp = gP && gP.pers ? persKz(gP) : null, jP = c.bis - pI0(M[c.bis].y), n = c.bis - c.von + 1;
+      const pk = W('pers'), pkV = VJ ? W('pers', VJ) : null, pkP = W('pers', { von: c.von, bis: c.bis, art: 'plan' });
+      const zeilen = [
+        { name: 'Personalkosten', zellen: [crZ(pk, 'b', crHkB('pers', 'ist', c.von, c.bis)), crZ(pkV, 'b', VJ ? crHkB('pers', 'ist', VJ.von, VJ.bis) : null), crZ(pkP, 'b', crHkB('pers', 'plan', c.von, c.bis)), crZ(null, 'x', null, { txt: '' })] },
+        { name: 'Personalkostenquote', zellen: [crZ(gl ? pk / gl * 100 : NaN, 'q'), crZ(VJ && W('gl', VJ) ? pkV / W('gl', VJ) * 100 : NaN, 'q'), crZ(W('gl', { von: c.von, bis: c.bis, art: 'plan' }) ? pkP / W('gl', { von: c.von, bis: c.bis, art: 'plan' }) * 100 : NaN, 'q'), crZ(null, 'x', null, { txt: '' })] },
+        { name: 'Mitarbeitende ' + (z.last ? M[z.last.i].kurz : ''), zellen: [crZ(z.ma, 'x', z.last ? { act: 'zehk', e: 'f', f: 'ma', i: z.last.i, n: 1, abt: '' } : null, { txt: zeFmt('ma', z.ma) }), crZ(zv && zv.ma, 'x', null, { txt: zv ? zeFmt('ma', zv.ma) : '–' }), crZ(null, 'x', null, { txt: Kp ? persK(Kp.koepfe[jP]) + ' Köpfe' : '–' }), crZ(null, 'x', null, { txt: Kp && Kp.fte ? nf2.format(Kp.fte[jP]) + ' FTE laut Plan' : '' })] }
+      ].concat([['kq', 'krank'], ['oq', 'ueber'], ['uq', null]].map(([q, sk]) => { const s = sk ? persSatz(sk).satz : null;
+        return { name: ZE_QUOTEN[q][1], zellen: [crZ(z[q], 'q', z.ms.length ? { act: 'zehk', e: 'q', f: q, i: c.bis, n, abt: '' } : null), crZ(zv ? zv[q] : null, 'q'), crZ(null, 'x', null, { txt: s == null ? (sk ? 'Soll fehlt' : '–') : 'Soll ' + persSatzTxt(s) }), crZ(null, 'x', null, { txt: s != null && z[q] != null ? fpp(z[q] - s) + ' zum Soll' : '' })] }; }))
+        .concat([{ name: 'Stundensaldo am Ende', zellen: [crZ(z.saldo, 'x', z.last ? { act: 'zehk', e: 'f', f: 'saldo', i: z.last.i, n: 1, abt: '' } : null, { txt: zeStd(z.saldo) + ' Std.' }), crZ(zv && zv.saldo, 'x', null, { txt: zv ? zeStd(zv.saldo) + ' Std.' : '–' }), crZ(null, 'x', null, { txt: '' }), crZ(null, 'x', null, { txt: '' })] }])
+        .concat(Kp && Kp.fte ? [{ name: 'Personalkosten je FTE ' + M[c.bis].y + ' (Plan)', zellen: [crZ(null, 'x', null, { txt: '' }), crZ(null, 'x', null, { txt: '' }), crZ(persJeFte(Kp, 'jahr'), 'b', persHkO(gP, 'pkfte', 'kz', 'jahr')), crZ(null, 'x', null, { txt: 'Kosten / Ø-FTE' })] }] : []);
+      add({ id: 'pers', titel: 'Personal', sub: crZeit(c.von, c.bis) + ' · Kosten aus der SuSa, Köpfe und FTE aus dem Plan, Quoten aus der Zeiterfassung (Summen aller Abteilungen) · Beträge in ' + wkz(),
+        tab: { kopf: ['Ist', 'Vorjahr', 'Plan bzw. Soll', ''], zeilen },
+        hinweis: z.fehlen > 0 ? 'Für ' + z.fehlen + ' Monat(e) im Zeitraum fehlt die Zeiterfassung; die Quoten rechnen nur mit den vorhandenen Monaten.' : '',
+        flach: zeilen.map((r) => flW(r.name, [['Ist', crZeit(c.von, c.bis), r.zellen[0].v], ['Vorjahr', VJ ? crZeit(VJ.von, VJ.bis) : '–', r.zellen[1].v], ['Plan bzw. Soll', crZeit(c.von, c.bis), r.zellen[2].v]], r.zellen[0].f === 'q' ? '%' : r.zellen[0].f === 'b' ? WS() : '', 'SuSa, Plan, Zeiterfassung')) });
+    }
+
+    // Kunden, Lieferanten und offene Posten (nur mit Einzelbuchungen und Recht „Einzelbuchungen“)
+    if (c.teile.includes('partner')) {
+      if (!buchOk()) add({ id: 'partner', titel: 'Kunden, Lieferanten, offene Posten', leer: md().buchungen ? 'Nur mit dem Recht „Einzelbuchungen und Bankumsätze sehen“.' : 'Dafür werden Einzelbuchungen und die OP-Liste gebraucht; für diesen Mandanten ist nur die SuSa importiert.' });
+      else {
+        const top = (zeile) => { const j = partnerJahr(kontenNr(zeile), c.von, c.bis), ges = sum(Object.values(j)); return { ges, liste: Object.entries(j).filter(([p]) => !istSammel(p)).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([p, v]) => ({ p, v, a: ges ? v / ges * 100 : 0 })) }; };
+        const ku = top('ums'), li = top('mat'), op = d.erwartet, heute = D.HEUTE;
+        const opS = (vz, ue) => sum(op.filter((e) => (vz > 0 ? e.betrag > 0 : e.betrag < 0) && (!ue || e.faellig < heute)).map((e) => Math.abs(e.betrag)));
+        const top3 = sum(ku.liste.slice(0, 3).map((x) => x.a));
+        add({ id: 'partner', titel: 'Kunden, Lieferanten, offene Posten', sub: crZeit(c.von, c.bis) + ' · Umsatz bzw. Material und Fremdleistungen netto aus den Einzelbuchungen · offene Posten zum ' + deIso(heute),
+          listen: [{ titel: 'Die 10 größten Kunden', kopf: ['Kunde', 'Umsatz', 'Anteil'], zeilen: ku.liste.map((x) => [x.p, crZ(x.v, 'b', { act: 'partner', p: x.p }), crZ(x.a, 'q')]) },
+            { titel: 'Die 10 größten Lieferanten', kopf: ['Lieferant', 'Einkauf', 'Anteil'], zeilen: li.liste.map((x) => [x.p, crZ(x.v, 'b', { act: 'partner', p: x.p }), crZ(x.a, 'q')]) }],
+          info: [['Anteil der drei größten Kunden am Umsatz', p1(top3), null], ['Offene Forderungen (brutto), davon überfällig', eur(opS(1)) + ' · ' + eur(opS(1, 1)), { act: 'crop', vz: 1 }], ['Offene Verbindlichkeiten (brutto), davon überfällig', eur(opS(-1)) + ' · ' + eur(opS(-1, 1)), { act: 'crop', vz: -1 }]],
+          flach: ku.liste.map((x) => flW('Kunde ' + x.p, [['Umsatz', crZeit(c.von, c.bis), x.v]], WS(), 'Einzelbuchungen')).concat(li.liste.map((x) => flW('Lieferant ' + x.p, [['Einkauf', crZeit(c.von, c.bis), x.v]], WS(), 'Einzelbuchungen'))) });
+      }
+    }
+    return { teile: out, flach, V1, V2 };
+  }
+  const persHkO = (g, art, k, j) => { const a = persHkA(g, art, k, j); const o = {}; a.replace(/data-([a-z0-9]+)="([^"]*)"/g, (x, n, v) => { o[n] = v.replace(/&quot;/g, '"').replace(/&amp;/g, '&'); }); return o; };
+
+  // ---------- Diagramme (SVG, Schrift der Seite, ohne Hover; im PDF identisch) ----------
+  const CRF = { ist: '#17253F', vj: '#C5CBD5', plan: '#B07A45', grund: '#E8EBF0', text: '#5A6372' };
+  const crAchse = (mx, mn) => { const roh = (mx - mn) / 4 || 1, p10 = Math.pow(10, Math.floor(Math.log10(roh))), st = [1, 2, 2.5, 5, 10].map((f) => f * p10).find((x) => x >= roh); return { st, top: Math.ceil(mx / st) * st, bot: Math.floor(Math.min(0, mn) / st) * st }; };
+  const crT = (x, y, t, a, c, b) => '<text x="' + x + '" y="' + y + '" font-size="9" text-anchor="' + (a || 'middle') + '" fill="' + (c || CRF.text) + '"' + (b ? ' font-weight="600"' : '') + '>' + t + '</text>';
+  const crLeg = (l) => '<div class="leg">' + l.map(([n, f, s]) => '<span><i style="background:' + (s ? 'none;border-top:2px ' + s + ' ' + f + ';height:0' : f) + '"></i>' + n + '</span>').join('') + '</div>';
+  function crRaster(W, H, pl, pt, pb, ax, y) {
+    let s = ''; for (let v = ax.bot; v <= ax.top + 1e-9; v += ax.st) s += '<line x1="' + pl + '" x2="' + (W - 6) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (Math.abs(v) < 1e-9 ? '#9AA3B2' : CRF.grund) + '"/>' + crT(pl - 5, y(v) + 3, te(v), 'end');
+    return s + crT(pl - 5, pt - 8, TW(), 'end');
+  }
+  function crBalken(ist, vj, plan, lab) {
+    const W = 520, H = 210, pl = 46, pt = 22, pb = 20, n = lab.length, cw = (W - pl - 6) / n, alle = ist.concat(vj, plan || []).filter((v) => v != null && isFinite(v));
+    const ax = crAchse(Math.max(...alle, 0), Math.min(...alle, 0)), y = (v) => pt + (ax.top - v) / (ax.top - ax.bot) * (H - pt - pb), bw = Math.min(14, cw * 0.32);
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Balkendiagramm">' + crRaster(W, H, pl, pt, pb, ax, y);
+    const bar = (x, v, f) => (v == null ? '' : '<rect x="' + x + '" y="' + Math.min(y(v), y(0)) + '" width="' + bw + '" height="' + Math.max(0.5, Math.abs(y(v) - y(0))) + '" rx="1.5" fill="' + f + '"/>');
+    lab.forEach((l, j) => { const x0 = pl + j * cw + cw / 2; s += bar(x0 - bw - 1, vj[j], CRF.vj) + bar(x0 + 1, ist[j], CRF.ist) + crT(x0, H - 6, l); });
+    if (plan) { const p = plan.map((v, j) => (pl + j * cw + cw / 2) + ',' + y(v)).join(' '); s += '<polyline points="' + p + '" fill="none" stroke="' + CRF.plan + '" stroke-width="2" stroke-dasharray="4 3"/>' + plan.map((v, j) => '<circle cx="' + (pl + j * cw + cw / 2) + '" cy="' + y(v) + '" r="2.5" fill="' + CRF.plan + '"/>').join(''); }
+    return s + '</svg>' + crLeg([['Ist', CRF.ist], ['Vorjahr', CRF.vj]].concat(plan ? [['Plan', CRF.plan, 'dashed']] : []));
+  }
+  // Kumulierter Verlauf einer BWA-Zeile: Ist bis zum Berichtsmonat, danach Hochrechnung (Ist + Plan), Plan und Vorjahr
+  function crLinie(ms, key, c, hr) {
+    const kum = (f) => { let s = 0; return ms.map((j) => { const v = f(j); if (v == null) return null; s += v; return s; }); };
+    const ist = kum((j) => (j <= c.bis ? bwaW(key, j, 'ist') : null)), pl = crPlanDa(c) ? kum((j) => bwaW(key, j, 'plan')) : null, vj = kum((j) => (j - 12 >= 0 ? bwaW(key, j - 12, 'ist') : null));
+    const hoch = hr ? ms.map((j, n) => (j < c.bis ? null : ist[ms.indexOf(c.bis)] + sum(ms.filter((x) => x > c.bis && x <= j).map((x) => bwaW(key, x, 'plan'))))) : null;
+    const W = 520, H = 210, pL = 46, pt = 22, pb = 20, n = ms.length, cw = (W - pL - 6) / n, alle = ist.concat(pl || [], vj, hoch || []).filter((v) => v != null && isFinite(v));
+    const ax = crAchse(Math.max(...alle, 0), Math.min(...alle, 0)), y = (v) => pt + (ax.top - v) / (ax.top - ax.bot) * (H - pt - pb), x = (j) => pL + j * cw + cw / 2;
+    const lin = (w, f, st) => { const p = w.map((v, j) => (v == null ? null : x(j) + ',' + y(v))).filter(Boolean); return p.length ? '<polyline points="' + p.join(' ') + '" fill="none" stroke="' + f + '" stroke-width="2"' + (st ? ' stroke-dasharray="' + st + '"' : '') + '/>' : ''; };
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Liniendiagramm">' + crRaster(W, H, pL, pt, pb, ax, y);
+    s += lin(vj, CRF.vj) + (pl ? lin(pl, CRF.plan, '4 3') : '') + (hoch ? lin(hoch, CRF.ist, '2 3') : '') + lin(ist, CRF.ist);
+    const k = ms.indexOf(c.bis); if (k >= 0 && ist[k] != null) s += '<circle cx="' + x(k) + '" cy="' + y(ist[k]) + '" r="3" fill="' + CRF.ist + '"/>' + crT(x(k), y(ist[k]) - 7, te(ist[k]), 'middle', CRF.ist, 1);
+    ms.forEach((j, m) => { s += crT(x(m), H - 6, M[j].kurz.slice(0, 3)); });
+    return s + '</svg>' + crLeg([['Ist', CRF.ist]].concat(hoch ? [['Hochrechnung', CRF.ist, 'dotted']] : []).concat(pl ? [['Plan', CRF.plan, 'dashed']] : []).concat([['Vorjahr', CRF.vj]]));
+  }
+  function crBestand(ist, vj, linie, lab) {
+    const W = 520, H = 210, pl = 46, pt = 22, pb = 20, n = lab.length, cw = (W - pl - 6) / n, alle = ist.concat(vj, [linie]).filter((v) => v != null && isFinite(v));
+    const ax = crAchse(Math.max(...alle, 0), Math.min(...alle, 0)), y = (v) => pt + (ax.top - v) / (ax.top - ax.bot) * (H - pt - pb), x = (j) => pl + j * cw + cw / 2;
+    const lin = (w, f, st) => { const p = w.map((v, j) => (v == null ? null : x(j) + ',' + y(v))).filter(Boolean); return '<polyline points="' + p.join(' ') + '" fill="none" stroke="' + f + '" stroke-width="2"' + (st ? ' stroke-dasharray="' + st + '"' : '') + '/>'; };
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Bankbestand">' + crRaster(W, H, pl, pt, pb, ax, y);
+    s += '<line x1="' + pl + '" x2="' + (W - 6) + '" y1="' + y(linie) + '" y2="' + y(linie) + '" stroke="#A23B2A" stroke-dasharray="5 4"/>' + crT(W - 8, y(linie) - 5, 'Kontokorrentlinie', 'end', '#A23B2A');
+    s += lin(vj, CRF.vj) + lin(ist, CRF.ist) + ist.map((v, j) => (v == null ? '' : '<circle cx="' + x(j) + '" cy="' + y(v) + '" r="2.5" fill="' + CRF.ist + '"/>')).join('');
+    lab.forEach((l, j) => { s += crT(x(j), H - 6, l); });
+    return s + '</svg>' + crLeg([['Ist', CRF.ist], ['Vorjahr', CRF.vj]]);
+  }
+  function crAnteile(zeilen) {
+    const W = 520, zh = 22, H = zeilen.length * zh + 8, pl = 170, mx = Math.max(...zeilen.map((z) => Math.max(z.anteil, z.anteilV || 0)), 1), b = (v) => (W - pl - 50) * v / mx;
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Anteile an den Kosten">';
+    zeilen.forEach((z, j) => { const y0 = 4 + j * zh;
+      s += crT(pl - 8, y0 + 14, esc(z.name.length > 30 ? z.name.slice(0, 29) + '…' : z.name), 'end', '#1F2733') + '<rect x="' + pl + '" y="' + (y0 + 5) + '" width="' + Math.max(1, b(z.anteil)) + '" height="11" rx="2" fill="' + CRF.ist + '"/>' +
+        (z.anteilV != null ? '<line x1="' + (pl + b(z.anteilV)) + '" x2="' + (pl + b(z.anteilV)) + '" y1="' + (y0 + 2) + '" y2="' + (y0 + 19) + '" stroke="' + CRF.plan + '" stroke-width="2"/>' : '') + crT(pl + b(Math.max(z.anteil, z.anteilV || 0)) + 6, y0 + 14, nf1.format(z.anteil) + ' %', 'start', '#1F2733'); });
+    return s + '</svg>';
+  }
+
+  // ---------- Zusammenfassung (Entwurf, im Report änderbar) ----------
+  function crZusammenfassung(c) {
+    const V1 = crVgl(c, c.v1), W = (k, v) => wertSpanne(k, v ? v.von : c.von, v ? v.bis : c.bis, v ? v.art : 'ist'), t = [];
+    const vg = (k) => [crVgl(c, c.v1), crVgl(c, c.v2)].filter(Boolean).map((v) => { const a = W(k, v); return a ? sg((W(k) - a) / Math.abs(a) * 100, nf1.format) + ' % zum ' + v.name : ''; }).filter(Boolean).join(', ');
+    t.push((c.sicht === 'kum' ? 'Von ' + crZeit(c.von, c.bis) : 'Im ' + M[c.bis].lang) + ' betrug die Gesamtleistung ' + eur(W('gl')) + (vg('gl') ? ' (' + vg('gl') + ')' : '') + '.');
+    const gl = W('gl'); t.push('Der Rohertrag lag bei ' + eur(W('roh')) + (gl ? ' (' + p1(W('roh') / gl * 100) + ' der Gesamtleistung)' : '') + ', das vorläufige Ergebnis bei ' + eur(W('jue')) + (vg('jue') ? ' (' + vg('jue') + ')' : '') + '.');
+    if (c.teile.includes('plan') && crPlanDa(c)) { const y = M[c.bis].y, j12 = JI(y, 12), hr = wertSpanne('jue', JI(y, 1), c.bis, 'ist') + (c.bis < j12 ? wertSpanne('jue', c.bis + 1, j12, 'plan') : 0), pj = wertSpanne('jue', JI(y, 1), j12, 'plan'); t.push('Hochgerechnet mit dem Plan der Restmonate ergibt sich für ' + y + ' ein Ergebnis von ' + eur(hr) + ' (Plan ' + eur(pj) + ').'); }
+    const L = data().liq.haupt; t.push('Der Bankbestand lag Ende ' + M[c.bis].lang + ' bei ' + eur(L.ende[c.bis]) + (V1 && V1.art === 'ist' ? ' (' + V1.name + ' ' + eur(L.ende[V1.bis]) + ')' : '') + '.');
+    return t.join(' ');
+  }
+
+  // ---------- Report als HTML-Dokument (A4 quer): Vorschau in Delta und Druckansicht für das PDF ----------
+  const crFmt = (z) => { if (!z) return ''; if (z.f === 'x') return esc(z.txt || ''); if (z.f === 'amp') return z.st ? '<span class="amp ' + z.st + '"><i></i>' + AMPEL[z.st][0] + '</span>' : '–'; if (z.v == null || !isFinite(z.v)) return '–';
+    if (z.f === 'q') return (z.dir != null ? (z.v >= 0 ? '+' : '−') + nf1.format(Math.abs(z.v)) : nf1.format(z.v).replace('-', '−')) + ' %'; if (z.f === 'pp') return fpp(z.v); return z.dir != null ? sg(z.v) : z0(z.v); };
+  const crKl = (z) => (!z || z.dir == null || z.v == null || !isFinite(z.v) || Math.abs(z.v) < 0.5 ? '' : (z.v > 0) === (z.dir >= 0) ? ' gut' : ' schl');
+  function crHtml(c, text, o) {
+    const m = md(), E = CR_EMPF[c.empf], R = crDaten(c), klick = o && o.klick, stand = STAND_TXT();
+    const hk = (z) => (klick && z && z.hk ? ' k" ' + attr(z.hk) + ' title="Herkunft anzeigen' : '');
+    const td = (z, n) => (z === null ? '<td></td>' : '<td class="z' + crKl(z) + hk(z) + '">' + crFmt(z) + '</td>');
+    const titel = 'Controlling-Report ' + crZeit(c.von, c.bis);
+    const fussTxt = (m.name + ' · Controlling-Report ' + crZeit(c.von, c.bis) + ' · für ' + E.name + ' · Datenstand ' + stand).replace(/["\\]/g, '');
+    // Zahlen tabellarisch (gleich breite Ziffern); Fließtext ohne, sonst setzt Inter auch Bindestriche in Ziffernbreite
+    const SCHRIFT = "font-family:Inter,'Segoe UI',Arial,sans-serif;font-optical-sizing:none;font-variation-settings:'opsz' 18";
+    const css = "@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:block;src:url('" + LOGO.inter + "') format('woff2')}" +
+      'td.z,.kachel .w,.kachel .v,svg text,.meta td{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}' +
+      '@page{size:A4 landscape;margin:11mm 13mm 14mm;@bottom-left{content:"' + fussTxt + '";' + SCHRIFT + ';font-size:7pt;color:#5A6372}@bottom-right{content:"Seite " counter(page) " von " counter(pages);' + SCHRIFT + ';font-size:7pt;color:#5A6372;white-space:nowrap;width:24mm}}' +
+      '*{box-sizing:border-box}html,body{margin:0}body{' + SCHRIFT + ';font-size:8.5pt;color:#1F2733;line-height:1.35}svg text{font-family:inherit;font-variation-settings:inherit}' +
+      '.seite{break-after:page;position:relative}.seite:last-child{break-after:auto}' +
+      '.kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid #17253F;padding-bottom:5px;margin-bottom:10px}.kopf h1{font-size:15pt;color:#17253F;margin:0;font-weight:650;letter-spacing:-.01em}.kopf .nr{color:#795B42;margin-right:8px}.kopf .rechts{text-align:right;font-size:7.5pt;color:#5A6372}.kopf img{height:6.5mm;width:auto;display:block;margin-left:auto;margin-bottom:3px}' +
+      '.sub{font-size:7.5pt;color:#5A6372;margin:-5px 0 9px}' +
+      '.raster{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:7mm;align-items:start}.raster.voll{grid-template-columns:1fr}.raster.drei{grid-template-columns:repeat(3,minmax(0,1fr));gap:5mm}' +
+      'table{width:100%;border-collapse:collapse}th{font-weight:600;text-align:right;padding:3px 5px;font-size:7pt;color:#5A6372;border-bottom:1.5px solid #17253F;white-space:nowrap;vertical-align:bottom}th.l{text-align:left}' +
+      'td{padding:2.1px 5px;border-bottom:.5px solid #E3E6EB;font-size:7.8pt;white-space:nowrap}td.l{text-align:left;white-space:normal}td.z{text-align:right}tr.s td{font-weight:650;border-top:1px solid #9AA3B2;background:#F4F5F7}tr.e1 td.l{padding-left:14px}tr.q td{color:#5A6372;font-style:normal;font-size:7.3pt}tr{break-inside:avoid}' +
+      '.gut{color:#2F6B4F}.schl{color:#A23B2A}.k{cursor:pointer;text-decoration:underline dotted #9AA3B2;text-underline-offset:2px}.k:hover{background:#FBF7EF}' +
+      '.kacheln{display:grid;grid-template-columns:repeat(5,1fr);gap:4mm;margin-bottom:6mm}.kachel{border:1px solid #E3E6EB;border-top:3px solid #17253F;border-radius:4px;padding:3mm 3.5mm}.kachel .n{font-size:7.5pt;color:#5A6372}.kachel .w{font-size:14pt;font-weight:650;color:#17253F;margin:1.5mm 0 1mm;display:block}.kachel .v{font-size:7.3pt;color:#5A6372}.kachel .v b{font-weight:600}' +
+      '.pf{font-weight:700;margin-right:3px}.ampeln{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 4mm;margin:-2mm 0 5mm}.ampk{display:grid;grid-template-columns:1fr auto;gap:0 3mm;padding:1.6mm 2.5mm;border:1px solid #E3E6EB;border-radius:3px;font-size:7.5pt;text-decoration:none}.ampk .n{color:#1F2733}.ampk b{text-align:right;font-variant-numeric:tabular-nums}.ampk .p{color:#5A6372;font-size:7pt;font-variant-numeric:tabular-nums}.ampk .amp{justify-self:end;font-size:7pt}' +
+      '.chart{border:1px solid #E3E6EB;border-radius:4px;padding:3mm 3mm 2mm;margin-bottom:4mm;break-inside:avoid}.chart h3{font-size:8pt;margin:0 0 2mm;color:#17253F}.leg{display:flex;gap:10px;font-size:7pt;color:#5A6372;margin-top:1mm;flex-wrap:wrap}.leg i{display:inline-block;width:11px;height:7px;border-radius:1.5px;margin-right:4px;vertical-align:middle}' +
+      '.text{background:#F4F5F7;border-left:3px solid #795B42;padding:3mm 4mm;margin:0 0 4mm;line-height:1.5;font-size:8.3pt}.info td{font-size:7.8pt}.info{margin-top:3mm}' +
+      '.vorl{font-size:7pt;color:#5A6372;border-top:.5px solid #D7DBE2;margin-top:4mm;padding-top:2mm}.leer{padding:8mm;border:1px dashed #C5CBD5;border-radius:4px;color:#5A6372;text-align:center}' +
+      '.amp{display:inline-flex;align-items:center;gap:4px}.amp i{width:7px;height:7px;border-radius:50%;display:inline-block}.amp.gut i{background:#2F6B4F}.amp.warn i{background:#B07A12}.amp.warn{color:#8A5A00}.amp.krit i{background:#A23B2A}.amp.krit{color:#A23B2A}' +
+      '.deck{height:176mm;display:grid;grid-template-columns:1.05fr 1fr;gap:12mm}.deck .band{background:#17253F;color:#fff;border-radius:4px;padding:14mm 12mm;display:flex;flex-direction:column}.deck .band .marke{font-size:8pt;letter-spacing:.16em;color:#D9C7B4;font-weight:600}.deck .band h1{font-size:28pt;margin:auto 0 3mm;line-height:1.1;font-weight:650;letter-spacing:-.015em}.deck .band .zr{font-size:13pt;color:#D9C7B4}.deck .band .mn{font-size:11pt;margin-top:8mm}.deck .band .lg{display:flex;align-items:center;gap:6px;margin-top:10mm;font-size:7.5pt;color:#AEB8CC}.deck .band .lg img{height:5mm}' +
+      '.deck .rechts{display:flex;flex-direction:column;gap:5mm;padding-top:2mm}.deck .rechts img.sii{height:13mm;width:auto;align-self:flex-start}.meta td{padding:2.5px 0;border-bottom:.5px solid #E3E6EB}.meta td:first-child{color:#5A6372;width:34mm}.inh{columns:1}.inh div{display:flex;gap:6px;padding:1.6px 0;font-size:8.3pt}.inh b{color:#795B42;width:6mm}' +
+      '.aussage{border:1px solid #D9C7B4;background:#FBF7EF;border-radius:4px;padding:3mm 4mm;font-size:7.5pt;line-height:1.45}' +
+      '.anh h3{font-size:8.5pt;color:#17253F;margin:4mm 0 1.5mm}.anh td.l{white-space:normal}.anh td{vertical-align:top}' +
+      '.fuss{display:none}@media screen{html{background:#E9ECF1}body{padding:14px}.seite{background:#fff;width:297mm;min-height:210mm;margin:0 auto 14px;padding:11mm 13mm 16mm;box-shadow:0 2px 10px rgba(23,37,63,.14)}.fuss{display:flex;justify-content:space-between;position:absolute;left:13mm;right:13mm;bottom:6mm;font-size:7pt;color:#5A6372}}';
+    const teile = R.teile, nr = {}; let n = 0; teile.forEach((t) => { nr[t.id] = ++n; });
+    const seiten = [];
+    const kopf = (t) => '<div class="kopf"><h1><span class="nr">' + nr[t.id] + '</span>' + esc(t.titel) + '</h1><div class="rechts"><img src="' + LOGO.sii + '" alt="Soll-Ist-IQ">' + esc(m.name) + ' · ' + crZeit(c.von, c.bis) + '</div></div>' + (t.sub ? '<div class="sub">' + esc(t.sub) + '</div>' : '');
+    const fuss = '<div class="fuss"><span>' + esc(fussTxt) + '</span><span>Seite</span></div>';
+    const tabelle = (t) => {
+      const T = t.tab; if (!T) return '';
+      return '<table><thead><tr><th class="l">' + (T.kz ? 'Kennzahl' : 'Bezeichnung') + '</th>' + T.kopf.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+        T.zeilen.map((z) => '<tr class="' + (z.art === 's' ? 's' : z.art === 'q' ? 'q' : '') + (z.ebene ? ' e1' : '') + '"><td class="l">' + esc(z.name) + (T.kz && z.text ? '' : '') + '</td>' + z.zellen.map((x, k) => (x && x.f === 'amp' ? '<td class="z">' + crFmt(x) + '</td>' : td(x, k))).join('') + '</tr>').join('') + '</tbody></table>';
+    };
+    const info = (t) => (t.info ? '<table class="info">' + t.info.map(([a, b, h]) => '<tr><td class="l">' + esc(a) + '</td><td class="z' + (klick && h ? ' k" ' + attr(h) + ' title="Herkunft anzeigen' : '') + '">' + esc(b) + '</td></tr>').join('') + '</table>' : '');
+    const charts = (t) => (t.charts || []).map((x) => '<div class="chart"><h3>' + esc(x.titel) + '</h3>' + x.svg + '</div>').join('');
+    // Deckblatt
+    if (c.teile.includes('deck')) {
+      seiten.push('<section class="seite"><div class="deck"><div class="band"><span class="marke">SOLL·IST·IQ</span><h1>Controlling-Report</h1><div class="zr">' + (c.sicht === 'kum' ? 'kumuliert ' : '') + crZeit(c.von, c.bis) + '</div><div class="mn">' + esc(m.name) + '</div><div class="lg">erstellt mit <img src="' + LOGO.dneg + '" alt="Delta"></div></div>' +
+        '<div class="rechts"><img class="sii" src="' + LOGO.sii + '" alt="Soll-Ist-IQ"><table class="meta">' + [['Mandant', esc(m.name)], ['Zeitraum', (c.sicht === 'kum' ? 'kumuliert ' : 'Monat ') + crZeit(c.von, c.bis)], ['Vergleich', [R.V1, R.V2].filter(Boolean).map((v) => v.lang).join(' · ') || 'keiner'], ['Empfänger', E.name], ['Branchenpaket', esc(m.paket || '–')], ['Beträge', 'in ' + wkz()], ['Datenstand', esc(stand)], ['Erstellt', jetzt() + ' von ' + esc(ich().name)]].map(([a, b]) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>').join('') + '</table>' +
+        '<div><b style="font-size:8pt;color:#17253F">Inhalt</b><div class="inh" style="margin-top:2mm">' + teile.map((t) => '<div><b>' + nr[t.id] + '</b>' + esc(t.titel) + '</div>').join('') + (c.teile.includes('anhang') ? '<div><b>' + (n + 1) + '</b>Erläuterungen</div>' : '') + '</div></div>' +
+        '<div class="aussage"><b>Aussagequalität:</b> ' + AUSSAGE + ' ' + esc(crVorlText(c)) + '</div></div></div>' + fuss + '</section>');
+    }
+    teile.forEach((t) => {
+      let h = kopf(t);
+      if (t.leer) h += '<div class="leer">' + esc(t.leer) + '</div>';
+      else if (t.id === 'ueber') {
+        h += '<div class="kacheln">' + t.kacheln.map((k) => { const t1 = crTendenz(k.v, k.c1, k.dir), t2 = crTendenz(k.v, k.c2, k.dir);
+          return '<div class="kachel"><span class="n">' + esc(k.name) + '</span><span class="w' + (klick ? ' k" ' + attr(k.hk) + ' title="Herkunft anzeigen' : '') + '">' + te(k.v) + ' ' + TW() + '</span>' +
+            [[R.V1, k.c1, t1], [R.V2, k.c2, t2]].filter(([v, x]) => v && x != null).map(([v, x, tt]) => '<div class="v"><span class="pf ' + tt.cls + '">' + tt.p + '</span>' + v.name + ' ' + te(x) + ' ' + TW() + (tt.txt ? ' · <b class="' + tt.cls + '">' + tt.txt + '</b>' : '') + '</div>').join('') +
+            (k.q != null ? '<div class="v">' + nf1.format(k.q) + ' % der Gesamtleistung</div>' : '') + (k.sub ? '<div class="v">' + esc(k.sub) + '</div>' : '') + '</div>'; }).join('') + '</div>' +
+          (t.ampeln.length ? '<div class="ampeln">' + t.ampeln.map((k) => '<div class="ampk' + (klick ? ' k" ' + attr({ act: 'kpi', id: k.id, kzi: c.bis, kzb: c.basis }) + ' title="Herkunft anzeigen' : '') + '"><span class="n">' + esc(k.name) + '</span><b>' + esc(k.txt(k.v)) + '</b><span class="p">Plan ' + esc(k.txt(k.plan)) + '</span>' + (isFinite(k.plan) && k.plan ? '<span class="amp ' + k.st + '"><i></i>' + AMPEL[k.st][0] + '</span>' : '') + '</div>').join('') + '</div>' : '') + '<div class="raster drei"><div class="text">' + esc(text).replace(/\n/g, '<br>') + '</div><div>' + charts({ charts: t.charts.slice(0, 1) }) + '</div><div>' + charts({ charts: t.charts.slice(1) }) + '</div></div><div class="vorl">' + esc(crVorlText(c)) + '</div>';
+      } else if (t.listen) {
+        h += '<div class="raster" style="grid-template-columns:1fr 1fr">' + t.listen.map((l) => '<div><b style="font-size:8pt;color:#17253F">' + l.titel + '</b><table style="margin-top:2mm"><thead><tr>' + l.kopf.map((x, k) => '<th class="' + (k ? '' : 'l') + '">' + x + '</th>').join('') + '</tr></thead><tbody>' + (l.zeilen.length ? l.zeilen.map((r) => '<tr><td class="l">' + esc(r[0]) + '</td>' + td(r[1]) + td(r[2]) + '</tr>').join('') : '<tr><td class="l" colspan="3">keine Buchungen im Zeitraum</td></tr>') + '</tbody></table></div>').join('') + '</div>' + info(t);
+      } else {
+        const rechts = charts(t) + (t.text ? '<div class="text">' + esc(t.text) + '</div>' : '') + info(t);
+        h += '<div class="raster' + (rechts ? '' : ' voll') + '"><div>' + tabelle(t) + (t.hinweis ? '<p class="sub" style="margin-top:2mm">' + esc(t.hinweis) + '</p>' : '') + '</div>' + (rechts ? '<div>' + rechts + '</div>' : '') + '</div>' + (t.vorl ? '<div class="vorl">' + esc(crVorlText(c)) + '</div>' : '');
+      }
+      seiten.push('<section class="seite">' + h + fuss + '</section>');
+    });
+    // Erläuterungen: Formeln in Worten, Quellen, Vergleiche und Regeln des Reports
+    if (c.teile.includes('anhang')) {
+      const kzs = kennzahlen(c.bis, c.basis).filter((k) => (c.teile.includes('kz') && k.ber !== 'fer') || (c.teile.includes('branche') && k.ber === 'fer'));
+      seiten.push('<section class="seite anh"><div class="kopf"><h1><span class="nr">' + (n + 1) + '</span>Erläuterungen</h1><div class="rechts"><img src="' + LOGO.sii + '" alt="Soll-Ist-IQ">' + esc(m.name) + ' · ' + crZeit(c.von, c.bis) + '</div></div><div class="raster" style="grid-template-columns:1fr 1fr">' +
+        '<div><h3>Datengrundlage</h3><table><tbody>' + [['Ist', 'Summen- und Saldenliste bis ' + M[iIst].lang + ', Zuordnung der Konten zu den BWA-Zeilen' + (data().bwa.paket ? ' des Pakets „' + esc(PK().name) + '“' : '')], ['Plan', grundPlan(M[c.bis].y) ? 'Grundlage „' + esc(grundPlan(M[c.bis].y).titel) + '“ in Delta' : 'kein Plan ' + M[c.bis].y], ['Liquidität', 'Kontoumsätze der Bank bis ' + deIso(D.HEUTE) + '; Plan = Budget der Liquiditätsplanung'], ['Personal', 'Zeiterfassung je Monat und Abteilung (nur Summen), Stellenplan der Grundlage'], ['Datenstand', esc(stand)]].map(([a, b]) => '<tr><td class="l" style="width:26mm;color:#5A6372">' + a + '</td><td class="l">' + b + '</td></tr>').join('') + '</tbody></table>' +
+        '<h3>Regeln des Reports</h3><table><tbody>' + [['Vergleiche', 'Vorjahr = derselbe Zeitraum ein Jahr früher; Plan = Planwerte desselben Zeitraums; Vormonat nur in der Monatssicht.'], ['Abweichung', 'Ist − Vergleich; in % bezogen auf den Betrag des Vergleichs. Grün, wenn die Abweichung in die gewünschte Richtung geht (Erlöse höher, Kosten niedriger).'], ['Tendenz', '↑ bzw. ↓ ab 2 % Abweichung zum Vergleich, sonst →.'], ['Hochrechnung', 'Ist bis zum Berichtsmonat + Plan der Restmonate des Jahres.'], ['Ampel', 'Abweichung der Kennzahl vom Plan in Zielrichtung: bis −2 % im Plan, bis −8 % beobachten, darunter handeln. Prüfanlass, keine Feststellung.'], ['Quoten', 'Über mehrere Monate Summe der Zähler / Summe der Nenner.']].map(([a, b]) => '<tr><td class="l" style="width:26mm;color:#5A6372">' + a + '</td><td class="l">' + b + '</td></tr>').join('') + '</tbody></table>' +
+        '<div class="aussage" style="margin-top:4mm"><b>Aussagequalität:</b> ' + AUSSAGE + ' ' + esc(crVorlText(c)) + '</div></div>' +
+        '<div><h3>Kennzahlen</h3>' + (kzs.length ? '<table><tbody>' + kzs.map((k) => '<tr><td class="l" style="width:42mm"><b>' + esc(k.name) + '</b></td><td class="l">' + esc(String(k.formel).replace(/<[^>]+>/g, '')) + '</td></tr>').join('') + '</tbody></table>' : '<p class="sub">Keine Kennzahlen im Report.</p>') + '</div></div>' + fuss + '</section>');
+    }
+    return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>' + esc(titel + ' ' + m.name) + '</title><style>' + css + '</style></head><body>' + seiten.join('') + '</body></html>';
+  }
+
+  // ---------- Datenexport: eine flache Tabelle zum Weiterrechnen (eine Zeile je Position und Zeitraum) ----------
+  function crExcel(c) {
+    const R = crDaten(c), m = md(), V1 = R.V1, V2 = R.V2;
+    const kopf = ['Baustein', 'Position', 'Wertart', 'Zeitraum', 'Wert', 'Einheit', 'Quelle bzw. Hinweis'];
+    const zelle = (v) => (typeof v === 'number' && isFinite(v) ? { n: Math.round(v * 100) / 100, st: 3, dez: !Number.isInteger(Math.round(v * 100) / 100) && Math.abs(v) < 1000 } : v == null || (typeof v === 'number') ? { t: '' } : { t: String(v) });
+    const zeilen = [[{ t: 'Controlling-Report · Daten', st: 1 }], [{ t: m.name + ' · ' + (c.sicht === 'kum' ? 'kumuliert ' : '') + crZeit(c.von, c.bis) + ' · für ' + CR_EMPF[c.empf].name + ' · Beträge in ' + wkz() }], [{ t: 'Datenstand: ' + STAND_TXT() + ' · erstellt ' + jetzt() + ' von ' + ich().name }], [], kopf.map((h) => ({ t: h, st: 2 }))]
+      .concat(R.flach.map((r) => r.map(zelle))).concat([[], [{ t: crVorlText(c) }], [{ t: 'Aussagequalität: ' + AUSSAGE }]]);
+    const breite = [28, 44, 24, 26, 16, 10, 60];
+    const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + breite.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' +
+      zeilen.map((z, ri) => '<row r="' + (ri + 1) + '">' + z.map((x, ci) => { const ref = spaltName(ci) + (ri + 1); if (x.n != null) return '<c r="' + ref + '" s="' + (x.dez ? 5 : 3) + '"><v>' + x.n + '</v></c>'; return x.t ? '<c r="' + ref + '" t="inlineStr" s="' + (x.st || 0) + '"><is><t xml:space="preserve">' + xesc(x.t) + '</t></is></c>' : ''; }).join('') + '</row>').join('') +
+      '</sheetData><autoFilter ref="A5:G' + (5 + R.flach.length) + '"/></worksheet>';
+    const dateien = [
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Daten" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Daten!$A$5:$G$' + (5 + R.flach.length) + '</definedName></definedNames></workbook>'],
+      ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', XLSX_STIL], ['xl/worksheets/sheet1.xml', sheet]];
+    const a = document.createElement('a'); a.href = URL.createObjectURL(zip(dateien));
+    a.download = ('Delta Controlling-Report Daten ' + m.kurz + ' ' + M[c.bis].key).replace(/\s+/g, '_') + '.xlsx';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    protokoll('Controlling-Report Datenexport: ' + m.name + ' ' + crZeit(c.von, c.bis));
+  }
+
+  // ---------- Herkunft für Werte, die es nur im Report gibt ----------
+  function crHrDrawer(key, bis) {
+    const y = M[bis].y, j0 = JI(y, 1), j12 = JI(y, 12), ik = wertSpanne(key, j0, bis, 'ist'), rp = bis < j12 ? wertSpanne(key, bis + 1, j12, 'plan') : 0;
+    hkDrawer('Hochrechnung ' + bwaName(key) + ' ' + y, 'Ist bis ' + M[bis].lang + ' + Plan der Restmonate · ' + eur(ik + rp), { formel: '<b>Hochrechnung</b> = Ist ' + crZeit(j0, bis) + ' + Plan ' + (bis < j12 ? crZeit(bis + 1, j12) : '(keine Restmonate)'),
+      zeilen: [{ zellen: ['Ist ' + crZeit(j0, bis), eur(ik)], act: attr(crHkB(key, 'ist', j0, bis)) }].concat(bis < j12 ? [{ zellen: ['+ Plan ' + crZeit(bis + 1, j12), eur(rp)], act: attr(crHkB(key, 'plan', bis + 1, j12)) }] : []), summe: ik + rp, summeLabel: '= Hochrechnung', quelle: QUELLE.ist() + ' · ' + QUELLE.plan() });
+  }
+  function crLiqDrawer(id, von, bis, art) {
+    const L = data().liq.haupt, ws = mon(von, bis).map((j) => [j, art === 'plan' ? sum(blattUnter(id).map((b) => L.budget[b.id][j])) : liqWert(id, j, 'haupt')]);
+    hkDrawer(KAT_NAME[id] || id, crZeit(von, bis) + ' · ' + (art === 'plan' ? 'Budget der Liquiditätsplanung' : 'Ist aus Bankumsätzen') + ' · ' + eur(sum(ws.map((x) => x[1]))), { kopf: ['Monat', 'Betrag'],
+      zeilen: ws.map(([j, v]) => ({ zellen: [M[j].lang, eur(v)], act: art === 'plan' ? '' : 'data-act="liqcell" data-id="' + id + '" data-i="' + j + '"' })), summe: sum(ws.map((x) => x[1])), quelle: art === 'plan' ? 'Budget je Kategorie und Monat in der Liquiditätsplanung.' : 'Kontoumsätze je Kategorie; Klick auf einen Monat zeigt die Umsätze.' });
+  }
+  function crOpDrawer(vz) {
+    const xs = data().erwartet.filter((e) => (vz > 0 ? e.betrag > 0 : e.betrag < 0)).sort((a, b) => a.faellig.localeCompare(b.faellig));
+    hkDrawer(vz > 0 ? 'Offene Forderungen' : 'Offene Verbindlichkeiten', 'OP-Liste · Stand ' + deIso(D.HEUTE), { kopf: ['Posten', 'fällig', 'Betrag'], links: [1],
+      zeilen: xs.map((e) => ({ zellen: [esc(e.text) + (e.faellig < D.HEUTE ? ' <span class="badge gb">überfällig</span>' : ''), dat(e.faellig), eur(Math.abs(e.betrag))], act: 'data-act="partner" data-p="' + esc(e.partner) + '"' })), summe: sum(xs.map((e) => Math.abs(e.betrag))), quelle: 'OP-Listen Debitoren und Kreditoren, brutto.' });
+  }
+
+  // ---------- Ansicht ----------
+  V.berichte = () => {
+    const c = crCfg(), st = crStore(), darf = crDarf(), empfOk = crEmpfErlaubt();
+    const tk = c.empf + ':' + S.mandant + ':' + c.bis + ':' + c.sicht, text = S.crText && S.crText.k === tk ? S.crText.t : crZusammenfassung(c);
+    const arch = st.archiv.filter((r) => empfOk.includes(r.empf));
+    const archiv = '<div class="card"><div class="hd"><h2>Freigegebene Reports</h2><span class="small">unveränderte Fassung zum Zeitpunkt der Freigabe</span></div>' + (arch.length ? '<div class="tbox"><table class="t"><thead><tr><th class="l">Freigegeben</th><th class="l">Zeitraum</th><th class="l">Empfänger</th><th class="l">Datenstand</th><th class="l"></th></tr></thead><tbody>' +
+      arch.slice().reverse().map((r) => '<tr><td class="l">' + r.am + '<div class="small">' + esc(r.von) + '</div></td><td class="l">' + esc(r.zeit) + '</td><td class="l">' + CR_EMPF[r.empf].name + '</td><td class="l small">' + esc(r.stand) + '</td><td class="l"><button class="btn gh" data-act="crarch" data-id="' + r.id + '">Öffnen</button>' + (flag('export') ? ' <button class="btn gh" data-act="crarchdruck" data-id="' + r.id + '">PDF</button>' : '') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="small">Noch kein Report freigegeben.</p>') + '</div>';
+    const ms = M.map((x, j) => [x, j]).filter(([x, j]) => j <= iIst && j >= JI(Y0, 1)).reverse();
+    const vglSel = (k, cur) => '<select class="sel" data-crset="' + k + '"' + (darf ? '' : ' disabled') + ' aria-label="' + (k === 'v1' ? '1. Vergleich' : '2. Vergleich') + '">' + CR_VGL.filter(([v]) => !(v === 'vm' && c.sicht === 'kum')).map(([v, l]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
+    const konf = '<div class="card cr-konf"><h2>Report zusammenstellen</h2>' +
+      (empfOk.length > 1 ? '<div><span class="small">Vorlage für</span>' + pills('crEmpf', empfOk.map((k) => [k, CR_EMPF[k].name]), c.empf) + '</div>' : '<p class="small">Vorlage für ' + CR_EMPF[c.empf].name + '</p>') +
+      '<div class="cr-zeile"><label class="small">Berichtsmonat<br><select class="sel" data-crmonat="1" aria-label="Berichtsmonat">' + ms.map(([x, j]) => '<option value="' + j + '"' + (j === c.bis ? ' selected' : '') + '>' + x.lang + '</option>').join('') + '</select></label>' +
+      '<label class="small">Zeitraum<br><select class="sel" data-crset="sicht"' + (darf ? '' : ' disabled') + ' aria-label="Zeitraum"><option value="kum"' + (c.sicht === 'kum' ? ' selected' : '') + '>kumuliert seit Januar</option><option value="monat"' + (c.sicht === 'monat' ? ' selected' : '') + '>nur der Monat</option></select></label></div>' +
+      '<div class="cr-zeile"><label class="small">1. Vergleich<br>' + vglSel('v1', c.v1) + '</label><label class="small">2. Vergleich<br>' + vglSel('v2', c.v2) + '</label></div>' +
+      '<div><span class="small">Bausteine</span><div class="rbteile">' + CR_TEILE.map(([k, n]) => '<label class="small"><input type="checkbox" data-crteil="' + k + '"' + (c.teile.includes(k) ? ' checked' : '') + (darf ? '' : ' disabled') + '> ' + n + '</label>').join('') + '</div></div>' +
+      '<label class="small">Zusammenfassung auf „Auf einen Blick“<textarea class="eingabe" id="cr-text" rows="6" data-crtext="1"' + (darf ? '' : ' readonly') + '>' + esc(text) + '</textarea></label>' +
+      (S.crText && S.crText.k === tk ? '<button class="mini" data-act="crtextneu">Entwurf neu aus den Zahlen</button>' : '') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (flag('export') ? '<button class="btn" data-act="crdruck">PDF</button><button class="btn gh" data-act="crxlsx" title="Eine Zeile je Position und Zeitraum, zum Filtern und Weiterrechnen">Daten als Excel</button>' : '<span class="small">Export nicht freigeschaltet</span>') + (flag('frei') && darf ? '<button class="btn br" data-act="crfrei">Freigeben und archivieren</button>' : '') + '</div>' +
+      '<p class="small">' + (darf ? 'Bausteine, Zeitraum und Vergleiche speichert Delta je Mandant als Vorlage für ' + CR_EMPF[c.empf].name + '. ' : '') + 'In der Vorschau öffnet jeder unterstrichene Wert seine Herkunft. Das PDF trägt Datenstand und Aussagequalität auf jeder Seite.</p></div>';
+    const vorschau = '<div class="card cr-vorschau"><iframe class="rb-vorschau cr-frame" title="Vorschau des Controlling-Reports" srcdoc="' + esc(crHtml(c, text, { klick: true })) + '"></iframe></div>';
+    return { title: 'Controlling-Report', crumb: esc(md().name) + ' · Grundgerüst wie der Controlling-Bericht aus DATEV und Agenda, mit den Kennzahlen des Branchenpakets · PDF und Daten als Excel',
+      html: '<div class="row cr-row">' + konf + vorschau + '</div>' + archiv };
+  };
+  // Vorschau: Seiten auf die Breite einpassen; Klick auf einen Wert in der Vorschau löst dieselbe Aktion in Delta aus
+  function crRahmen() {
+    const f = document.querySelector('.cr-frame'); if (!f || f.__cr) return; f.__cr = 1;
+    const an = () => { const doc = f.contentDocument; if (!doc || !doc.body) return;
+      const pass = () => { const b = doc.querySelector('.seite'); if (!b) return; const z = Math.min(1, (f.clientWidth - 30) / (b.offsetWidth || 1123)); doc.body.style.zoom = z; };
+      pass(); new ResizeObserver(pass).observe(f);
+      doc.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (!el) return; e.preventDefault();
+        const t = document.createElement('span'); Object.entries(el.dataset).forEach(([k, v]) => { t.dataset[k] = v; }); t.hidden = true; document.body.appendChild(t); t.click(); t.remove(); }); };
+    f.addEventListener('load', an); if (f.contentDocument && f.contentDocument.readyState === 'complete') an();
+  }
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const a = el.dataset.act;
+    if (a === 'crhr') return hkZeigen(() => crHrDrawer(el.dataset.k, +el.dataset.bis), !!el.closest('#drawer'));
+    if (a === 'crliq') return hkZeigen(() => crLiqDrawer(el.dataset.id, +el.dataset.von, +el.dataset.bis, el.dataset.art), !!el.closest('#drawer'));
+    if (a === 'crop') return hkZeigen(() => crOpDrawer(+el.dataset.vz), !!el.closest('#drawer'));
+    if (!['crdruck', 'crxlsx', 'crfrei', 'crarch', 'crarchdruck', 'crtextneu'].includes(a)) return;
+    const c = crCfg(), text = (document.getElementById('cr-text') || {}).value || crZusammenfassung(c);
+    if (a === 'crtextneu') { S.crText = null; render(); return; }
+    if (a === 'crdruck' && flag('export')) { berichtDrucken(crHtml(c, text)); protokoll('Controlling-Report PDF: ' + md().name + ' ' + crZeit(c.von, c.bis) + ' für ' + CR_EMPF[c.empf].name); return; }
+    if (a === 'crxlsx' && flag('export')) return crExcel(c);
+    if (a === 'crfrei' && flag('frei') && crDarf()) {
+      const r = { id: 'CR-' + Date.now().toString(36), empf: c.empf, zeit: (c.sicht === 'kum' ? 'kumuliert ' : '') + crZeit(c.von, c.bis), teile: c.teile, am: jetzt(), von: ich().name, stand: STAND_TXT(), html: crHtml(c, text) };
+      const ar = crStore().archiv; ar.push(r); while (ar.length > 12) ar.shift(); crSpeichern();
+      protokoll('Controlling-Report freigegeben: ' + md().name + ' ' + r.zeit + ' für ' + CR_EMPF[c.empf].name); render(); alertHint('Report freigegeben und archiviert.'); return;
+    }
+    const r = crStore().archiv.find((x) => x.id === el.dataset.id); if (!r || !crEmpfErlaubt().includes(r.empf)) return;
+    if (a === 'crarch') return drawer('Controlling-Report ' + r.zeit, CR_EMPF[r.empf].name + ' · freigegeben ' + r.am + ' von ' + esc(r.von), '<iframe class="rb-vorschau" style="height:78vh" title="Freigegebener Report" srcdoc="' + esc(r.html) + '"></iframe>', true);
+    if (a === 'crarchdruck' && flag('export')) berichtDrucken(r.html);
+  });
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.dataset.crmonat) { S.crMonat = +el.value; render(); return; }
+    if (el.dataset.crset) { crVorlageSetzen(el.dataset.crset, el.value); render(); return; }
+    if (el.dataset.crteil) { crVorlageSetzen('teil', [el.dataset.crteil, el.checked]); render(); }
+  });
+  document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.crtext) { const c = crCfg(); S.crText = { k: c.empf + ':' + S.mandant + ':' + c.bis + ':' + c.sicht, t: e.target.value }; clearTimeout(window.__crt); window.__crt = setTimeout(() => { const f = document.querySelector('.cr-frame'); if (f) { f.__cr = 0; f.srcdoc = crHtml(crCfg(), S.crText.t, { klick: true }); crRahmen(); } }, 700); } });
+
   function render() {
+    KZX = null;   // Kennzahlen wieder für den aktuellen Monat der Ansicht
     const route = (location.hash.replace('#/', '') || 'mandanten').split('?')[0];
     const mm = meineMandanten(); if (!mm.find((x) => x.id === S.mandant) && mm.length) S.mandant = mm[0].id;
     const recht = permR(route);
@@ -5676,7 +6119,7 @@
     document.title = 'Delta – ' + v.title;
     document.getElementById('app').classList.toggle('eng', !!S.eng);
     const pg = document.querySelector('main.page'); if (pg) { tipsAus(document.getElementById('app')); ohneWaehrung(pg); tabellenAusbauen(pg, route); wirkungVorschau(); }
-    fitChart(); fitVcharts();
+    fitChart(); fitVcharts(); crRahmen();
   }
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
@@ -5685,7 +6128,7 @@
     if (['bhk', 'w13', 'w13s', 'w13b', 'bil', 'bilkto', 'ohk', 'hkback', 'pkkz', 'pktr', 'pkbwa', 'pkkto', 'ustb', 'mindvs', 'wcw', 'wcb'].includes(a)) return herkunftAktion(a, el);
     if (['konto', 'abmelden', 'mfa-ein', 'mfa-ok', 'mfa-aus', 'thema'].includes(a)) { kontoAktion(a, el); return; }
     if (a === 'musterreset') { if (!siehtMuster(ich())) return; drawer('Mustermandanten zurücksetzen', 'Ausgangsstand für die nächste Präsentation',
-      '<p>Alle Änderungen an den Mustermandanten in diesem Browser gehen verloren: Pläne und Teilpläne, Budgets, Regeln und Anfragen, Obligo, Risiko und Befunde, Kommentare, Stammdaten wie Umsatzsteuersätze. Echte Mandanten, Benutzer und das Protokoll bleiben unverändert.</p>' +
+      '<p>Alle Änderungen an den Mustermandanten in diesem Browser gehen verloren: Pläne und Teilpläne, Budgets, Regeln und Anfragen, Obligo, Risiko und Befunde, Kommentare, Vorlagen und freigegebene Controlling-Reports, Stammdaten wie Umsatzsteuersätze. Echte Mandanten, Benutzer und das Protokoll bleiben unverändert.</p>' +
       '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-act="musterja">Jetzt zurücksetzen</button><button class="btn gh keep" data-act="close">Abbrechen</button></div>'); return; }
     if (a === 'musterja') { if (!siehtMuster(ich())) return; musterZuruecksetzen(); return; }
     if (a === 'menue') { S.eng = !S.eng; try { localStorage.setItem('delta-menue', S.eng ? 'eng' : 'weit'); } catch (x) {} render(); return; }
@@ -5755,7 +6198,10 @@
     if (a === 'buchungen') return buchungenDrawer(el.dataset.nr, +el.dataset.i);
     if (a === 'kontojahr') { return kontoBuchungen(el.dataset.nr, JI(Y0, 1), iIst, 'ist'); }
     if (a === 'kontojahr_alt') { const k = data().konten[el.dataset.nr]; const ms = M.map((m, j) => [m, j]).filter(([m, j]) => m.y === Y0 && j <= iIst); drawer('Konto ' + k.nr + ' · ' + esc(k.name), Y0 + ' je Monat · Klick auf einen Monat zeigt die Buchungen', '<table class="t"><thead><tr><th class="l">Monat</th><th>Plan</th><th>Ist</th><th>Δ</th></tr></thead><tbody>' + ms.map(([m, j]) => '<tr><td class="l">' + m.lang + '</td><td class="small">' + eur(k.plan[j]) + '</td><td class="click" data-act="buchungen" data-nr="' + k.nr + '" data-i="' + j + '">' + eur(k.ist[j]) + '</td><td>' + sg(k.ist[j] - k.plan[j]) + '</td></tr>').join('') + '<tr class="s"><td class="l">Summe</td><td>' + eur(sum(ms.map(([m, j]) => k.plan[j]))) + '</td><td>' + eur(sum(ms.map(([m, j]) => k.ist[j]))) + '</td><td></td></tr></tbody></table>'); return; }
-    if (a === 'kpi') { e.preventDefault(); if (e.target.closest('[data-act="fav"]')) return; const kid = el.dataset.id; return hkZeigen(() => kpiDrawer(kid), !!el.closest('#drawer')); }
+    if (a === 'kpi') { e.preventDefault(); if (e.target.closest('[data-act="fav"]')) return; const kid = el.dataset.id, imDr = !!el.closest('#drawer');
+      // Kennzahl aus dem Controlling-Report: Monat und Zeitraum des Reports; aus einem Detailfenster heraus bleibt der Kontext, sonst gilt die Ansicht
+      const kx = el.dataset.kzi != null ? { i: +el.dataset.kzi, basis: +el.dataset.kzb } : imDr ? KZX : null;
+      return hkZeigen(() => { KZX = kx; kpiDrawer(kid); }, imDr); }
     if (a === 'fav') { e.stopPropagation(); favs()[el.dataset.id] = !favs()[el.dataset.id]; render(); return; }
     if (a === 'erledigt') { S.erledigt[el.dataset.v] = true; render(); return; }
     if (a === 'kat') { const t = data().transaktionen.find((x) => x.id === el.dataset.id); t.unkat = false; render(); return; }

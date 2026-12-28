@@ -30,6 +30,7 @@ module.exports = {
     ['07.12.2026', 'BWA je Branchenpaket: Das Paket verfeinert die Standard-BWA mit eigenen Bezeichnungen, Unterzeilen nach Konten, Zwischensummen (z. B. Deckungsbeitrag II und III) und Quoten; Rohertrag und EBITDA bis Ergebnis bleiben gleich, sonst gilt die Standard-BWA (BWA-PAKET, F-BWA-QUOTE). Die Zeilen je Paket stehen im Blatt „Pakete“.'],
     ['07.12.2026', 'Personal: Beschäftigungsarten (Vollzeit, Teilzeit, Minijob, Auszubildende, Aushilfen und Werkstudenten) mit Wochenstunden je Stelle; Vollzeitäquivalente und Personalkosten je FTE (PE-ART, F-PE-FTE, F-PE-KOSTFTE); Vollzeit-Wochenstunden und Sollquoten je Mandant mit Verlauf (PE-VORGABE). Zeiterfassung je Monat und Abteilung als Import mit Krankenquote, Urlaubsquote, Überstundenquote und Stundensaldo gegen die Sollquoten (PE-ZEIT, F-PE-QUOTE, F-PE-SALDO); Zeitdaten von Abteilungen mit weniger als drei Mitarbeitenden nur mit Recht „Gehälter“ (PE-SCHUTZ). Musterdaten A-24.'],
     ['08.12.2026', 'Kanzlei-Ebene: Mandanten und Benutzer gehören zu einer Kanzlei; der Betreiber sieht Mandanten anderer Kanzleien nur als Gast oder mit befristetem Support-Zugriff der Kanzlei (G-06). Muster-Kanzleien Wirtschaftsprüfung und Steuerberatung mit vier Mustermandanten (A-25).'],
+    ['28.12.2026', 'Controlling-Report nach dem Grundgerüst von DATEV und Agenda mit Branchenkennzahlen, Vorlagen je Empfänger und Mandant, PDF und Datenexport im Langformat (G-07); Hochrechnung, Abweichung, Kapitalfluss aus Bankumsätzen und Planerreichung (F-CR-HOCHR, F-CR-ABW, F-CR-KF, F-CR-ERREICHT); Tendenz ab 2 % (CR-TENDENZ). Kennzahlen öffnen sich aus dem Report für dessen Monat und Zeitraum.'],
   ],
 
   // -------------------------------------------------------------------------------------------------------------
@@ -38,6 +39,15 @@ module.exports = {
   // -------------------------------------------------------------------------------------------------------------
   regeln: [
     // Grundsätze
+    { id: 'G-07', bereich: 'Grundsatz', titel: 'Controlling-Report',
+      bedingung: 'Report für Geschäftsführung, Gesellschafter und Beirat oder Bank, monatlich oder kumuliert seit Januar.',
+      ergebnis: 'Bausteine wie im Controlling-Bericht aus DATEV und Agenda, ergänzt um die Branchenkennzahlen des Pakets und Personal. Alle Zahlen aus denselben Rechenwegen wie die Ansichten; jeder Wert öffnet in Delta seine Herkunft. Die Bankfassung enthält keine Befunde und standardmäßig keine Kunden- und Lieferantennamen. Jede Seite mit Ergebniszahlen nennt den Buchungsstand und weist darauf hin, dass Korrekturen, Abschluss- oder Abgrenzungsbuchungen das vorläufige Ergebnis noch verändern können.',
+      gilt: 'alle Pakete', einstellbar: 'Bausteine, Zeitraum und Vergleiche je Mandant und Empfänger',
+      quellen: ['claude:Controlling-Report', 'app:crCfg', 'app:crEmpfErlaubt', 'app:crVorlText'] },
+    { id: 'CR-TENDENZ', bereich: 'Berichte', titel: 'Tendenz im Controlling-Report',
+      bedingung: 'Kachel auf „Auf einen Blick“ mit Vergleichswert.',
+      ergebnis: '↑ bzw. ↓, wenn der Wert um 2 % oder mehr vom Vergleichswert abweicht, sonst →. Grün, wenn die Richtung der Zielrichtung entspricht (Erlöse und Ergebnis höher, Kosten niedriger), rot im umgekehrten Fall.',
+      gilt: 'alle Pakete', einstellbar: 'nein', quellen: ['app:crTendenz'] },
     { id: 'G-01', bereich: 'Grundsatz', titel: 'Prüfanlass statt Feststellung',
       bedingung: 'Gilt für jede Ampel, jedes Segment und jeden Bericht.',
       ergebnis: 'Delta zeigt Warnsignale und Prüfanlässe. Ob ein Insolvenzgrund vorliegt, beurteilen Geschäftsführung und Rechtsanwalt. Ergebnisse einer Berechnung lauten nie „zahlungsunfähig“ oder „überschuldet“.',
@@ -358,6 +368,10 @@ module.exports = {
 
     // Obligo
     { id: 'F-OB-FAELL', bereich: 'Obligo', name: 'Fälligkeit', formel: 'Fälligkeitsdatum laut Beleg; sonst Liefer- bzw. Belegdatum + Zahlungsziel (Vorgabe 30 Tage)', einheit: 'Datum', quellen: ['app:oblPosten'] },
+    { id: 'F-CR-HOCHR', bereich: 'Berichte', name: 'Hochrechnung', formel: 'Ist Januar bis Berichtsmonat + Plan der Restmonate des Jahres, je BWA-Zeile', einheit: 'Währung', quellen: ['app:crDaten', 'app:crHrDrawer'] },
+    { id: 'F-CR-ERREICHT', bereich: 'Berichte', name: 'Planerreichung', formel: 'Ist Januar bis Berichtsmonat / Plan des ganzen Jahres × 100', einheit: '%', quellen: ['app:crDaten'] },
+    { id: 'F-CR-ABW', bereich: 'Berichte', name: 'Abweichung im Report', formel: 'Ist − Vergleich; in % = (Ist − Vergleich) / |Vergleich| × 100; bei Quoten in Prozentpunkten', einheit: 'Währung, %, Pp', quellen: ['app:crDaten'] },
+    { id: 'F-CR-KF', bereich: 'Berichte', name: 'Kapitalfluss (direkte Methode)', formel: 'Bankbestand am Anfang + Ein- und Auszahlungen je Kategorie der Bankumsätze (laufende Geschäftstätigkeit, Investitionen, Finanzierung) = Bankbestand am Ende; + Kontokorrentlinie = freie Liquidität; Plan = Budget der Liquiditätsplanung', einheit: 'Währung', quellen: ['app:crDaten', 'app:crLiqDrawer'] },
     { id: 'F-OB-BRUTTO', bereich: 'Obligo', name: 'Brutto', formel: 'netto × (1 + Umsatzsteuersatz; Vorgabe 19 %)', einheit: 'Währung', quellen: ['app:oblPosten'] },
     { id: 'F-OB-ZAEHLT', bereich: 'Obligo', name: 'Zählt im Obligo', formel: 'nicht im Ist (gebucht und Periode bis zum letzten SuSa-Monat, oder als gebucht geklärt), nicht doppelt aus ERP und Candis, einem Budget zugeordnet; Bestellungen zählen nur mit dem Rest, den keine Rechnung belegt', einheit: '', quellen: ['app:oblPosten', 'app:zelle', 'db:budget_stand'] }
   ],

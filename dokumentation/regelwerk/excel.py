@@ -113,7 +113,7 @@ fo = [[b['id'], 'BWA', b['name'], b['name'] + ' = ' + b['formel'], 'Währung', '
 fo += [[f['id'], f['bereich'], f['name'], f['formel'], f['einheit'], f.get('hinweis', ''), quellen(f['quellen'])] for f in j['formeln']]
 blatt('Formeln', ['ID', 'Bereich', 'Größe', 'Formel in Worten', 'Einheit', 'Hinweis', 'Quelle im Code'],
       fo, [14, 26, 34, 80, 10, 36, 44], 'Formeln',
-      'Berechnungen hinter Frühwarnung, Finanzstatus, Liquiditätsvorschau, Stresstest, Kreditauflagen, Risikoinventar, Budgets, Obligo und BWA. Feste Werte in den Formeln stehen zusätzlich im Blatt „Annahmen“.')
+      'Berechnungen hinter Frühwarnung, Finanzstatus, Liquiditätsvorschau, Stresstest, Kreditauflagen, Risikoinventar, Budgets, Obligo, Controlling-Report und BWA. Feste Werte in den Formeln stehen zusätzlich im Blatt „Annahmen“.')
 
 # ---------------------------------------------------------------- Pakete
 pk = []
@@ -171,7 +171,7 @@ inhalt = [
     ('Beurteilungsregeln', 'Ampeln, Schwellen, Segmente, Stufen, Finanzstatus, Planung, Risikomatrix, Budgetstatus', 'Beurteilungsregeln', 3),
     ('Kennzahlen', 'Finanzkennzahlen mit Formel, Zielbereich, Branchenwert und erster Reaktion', 'Kennzahlen', 3),
     ('Branchenkennzahlen', 'Formeln der Branchenpakete', 'Branchenkennzahlen', 3),
-    ('Formeln', 'Berechnungen hinter Frühwarnung, Finanzstatus, Vorschau, Stresstest, Budgets, Obligo und BWA', 'Formeln', 3),
+    ('Formeln', 'Berechnungen hinter Frühwarnung, Finanzstatus, Vorschau, Stresstest, Budgets, Obligo, Controlling-Report und BWA', 'Formeln', 3),
     ('Pakete', 'Je Branchenpaket: Frühwarnung (nicht anwendbar, Bezeichnungen, Sammelkonten) und BWA-Zeilen', 'Pakete', 3),
     ('Paketwerte', 'Zielbereiche und Branchenwerte der Finanzkennzahlen je Paket', 'Paketwerte', 3),
     ('Kreditauflagen', 'Kreditauflagen der Mustermandanten', 'Kreditauflagen', 3),

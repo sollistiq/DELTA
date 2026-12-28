@@ -510,3 +510,9 @@ tr.pq td{font-style:italic;color:var(--ink2);font-size:12px}
 tr.pq td.click{font-style:italic}
 .tplan .leist-info{white-space:normal;max-width:300px;line-height:1.4}
 .ptab tr.panp td.l{font-style:italic}
+/* Controlling-Report (28.12.2026) */
+.cr-row{align-items:flex-start}
+.cr-konf{flex:1 1 300px;max-width:380px;display:flex;flex-direction:column;gap:12px}
+.cr-zeile{display:flex;gap:10px;flex-wrap:wrap}.cr-zeile label{flex:1 1 140px}.cr-zeile .sel{width:100%;margin-top:3px}
+.cr-vorschau{flex:3 1 620px;min-width:0;padding:0;overflow:hidden}
+.cr-frame{height:calc(100vh - 150px);min-height:620px}
