@@ -516,3 +516,10 @@ tr.pq td.click{font-style:italic}
 .cr-zeile{display:flex;gap:10px;flex-wrap:wrap}.cr-zeile label{flex:1 1 140px}.cr-zeile .sel{width:100%;margin-top:3px}
 .cr-vorschau{flex:3 1 620px;min-width:0;padding:0;overflow:hidden}
 .cr-frame{height:calc(100vh - 150px);min-height:620px}
+/* Ebenen-Knöpfe wie die Gliederung in Excel (29.12.2026) */
+.ebenen{display:inline-flex;align-items:center;gap:3px;margin-left:auto}
+.card > .ebenen{display:flex;justify-content:flex-end;margin:0 0 6px}
+.ebenen .small{margin-right:3px}
+.ebenen .eb{min-width:22px;height:22px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg-FFFFFF);color:var(--titel);font:inherit;font-size:11.5px;font-variant-numeric:tabular-nums;cursor:pointer}
+.ebenen .eb:hover{border-color:var(--bronze)}
+.ebenen .eb.on{background:var(--titel);border-color:var(--titel);color:var(--bg-FFFFFF)}
