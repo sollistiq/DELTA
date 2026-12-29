@@ -6069,7 +6069,10 @@
       (S.crText && S.crText.k === tk ? '<button class="mini" data-act="crtextneu">Entwurf neu aus den Zahlen</button>' : '') +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (flag('export') ? '<button class="btn" data-act="crdruck">PDF</button><button class="btn gh" data-act="crxlsx" title="Eine Zeile je Position und Zeitraum, zum Filtern und Weiterrechnen">Daten als Excel</button>' : '<span class="small">Export nicht freigeschaltet</span>') + (flag('frei') && darf ? '<button class="btn br" data-act="crfrei">Freigeben und archivieren</button>' : '') + '</div>' +
       '<p class="small">' + (darf ? 'Bausteine, Zeitraum und Vergleiche speichert Delta je Mandant als Vorlage für ' + CR_EMPF[c.empf].name + '. ' : '') + 'In der Vorschau öffnet jeder unterstrichene Wert seine Herkunft. Das PDF trägt Datenstand und Aussagequalität auf jeder Seite.</p></div>';
-    const vorschau = '<div class="card cr-vorschau"><iframe class="rb-vorschau cr-frame" title="Vorschau des Controlling-Reports" srcdoc="' + esc(crHtml(c, text, { klick: true })) + '"></iframe></div>';
+    const zm = S.crZoom || 'breite', zp = zm === 'breite' ? '' : Math.round(zm * 100) + ' %';
+    const zoomLeiste = '<div class="cr-zoom" role="group" aria-label="Zoom der Vorschau"><span class="cr-blatt"><button class="eb" data-act="crseite" data-d="-1" title="Vorige Seite" aria-label="Vorige Seite">‹</button><span class="small cr-seitenr">Seite 1</span><button class="eb" data-act="crseite" data-d="1" title="Nächste Seite" aria-label="Nächste Seite">›</button></span><button class="eb" data-act="crzoom" data-z="-" title="Verkleinern" aria-label="Verkleinern">−</button><span class="small cr-zoomwert">' + (zp || 'Fensterbreite') + '</span><button class="eb" data-act="crzoom" data-z="+" title="Vergrößern" aria-label="Vergrößern">+</button>' +
+      '<button class="eb' + (zm === 'breite' ? ' on' : '') + '" data-act="crzoom" data-z="breite" title="Seiten so breit wie das Vorschaufenster">Fensterbreite</button><button class="eb' + (zm === 1 ? ' on' : '') + '" data-act="crzoom" data-z="1" title="Originalgröße (A4 quer)">100 %</button></div>';
+    const vorschau = '<div class="card cr-vorschau">' + zoomLeiste + '<iframe class="rb-vorschau cr-frame" title="Vorschau des Controlling-Reports" srcdoc="' + esc(crHtml(c, text, { klick: true })) + '"></iframe></div>';
     return { title: 'Controlling-Report', crumb: esc(md().name) + ' · Grundgerüst wie der Controlling-Bericht aus DATEV und Agenda, mit den Kennzahlen des Branchenpakets · PDF und Daten als Excel',
       html: '<div class="row cr-row">' + konf + vorschau + '</div>' + archiv };
   };
@@ -6077,7 +6080,16 @@
   function crRahmen() {
     const f = document.querySelector('.cr-frame'); if (!f || f.__cr) return; f.__cr = 1;
     const an = () => { const doc = f.contentDocument; if (!doc || !doc.body) return;
-      const pass = () => { const b = doc.querySelector('.seite'); if (!b) return; const z = Math.min(1, (f.clientWidth - 30) / (b.offsetWidth || 1123)); doc.body.style.zoom = z; };
+      // Zoom: „Fensterbreite“ passt die Seiten an die Breite des Vorschaufensters an (auch größer als A4), sonst fester Faktor
+      const pass = () => { const b = doc.querySelector('.seite'); if (!b) return; const breit = (f.clientWidth - 30) / (b.offsetWidth || 1123), zm = S.crZoom || 'breite';
+        const z = zm === 'breite' ? breit : zm; doc.body.style.zoom = z;
+        // In Fensterbreite ist das Vorschaufenster genau eine A4-Seite hoch (210 mm + Rand); geblättert wird Seite für Seite
+        f.style.height = zm === 'breite' ? Math.round((210 / 25.4 * 96 + 28) * z) + 'px' : ''; const w = document.querySelector('.cr-zoomwert'); if (w) w.textContent = zm === 'breite' ? 'Fensterbreite · ' + Math.round(z * 100) + ' %' : Math.round(z * 100) + ' %'; };
+      f.__pass = pass;
+      const seiteNr = () => { const ss = [...doc.querySelectorAll('.seite')], y = doc.scrollingElement.scrollTop + 40; let k = 0; ss.forEach((x, i) => { if (x.getBoundingClientRect().top + doc.scrollingElement.scrollTop <= y * 1) k = i; }); return [k, ss.length]; };
+      const zeigeNr = () => { const [k, n] = seiteNr(), w = document.querySelector('.cr-seitenr'); if (w) w.textContent = 'Seite ' + (k + 1) + ' von ' + n; };
+      f.__blatt = (d) => { const ss = doc.querySelectorAll('.seite'), [k] = seiteNr(), z = ss[Math.max(0, Math.min(ss.length - 1, k + d))]; if (z) doc.scrollingElement.scrollTo({ top: z.offsetTop * (parseFloat(doc.body.style.zoom) || 1) - 2, behavior: 'smooth' }); };
+      doc.addEventListener('scroll', zeigeNr, { passive: true }); zeigeNr();
       pass(); new ResizeObserver(pass).observe(f);
       doc.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (!el) return; e.preventDefault();
         const t = document.createElement('span'); Object.entries(el.dataset).forEach(([k, v]) => { t.dataset[k] = v; }); t.hidden = true; document.body.appendChild(t); t.click(); t.remove(); }); };
@@ -6089,6 +6101,12 @@
     if (a === 'crhr') return hkZeigen(() => crHrDrawer(el.dataset.k, +el.dataset.bis), !!el.closest('#drawer'));
     if (a === 'crliq') return hkZeigen(() => crLiqDrawer(el.dataset.id, +el.dataset.von, +el.dataset.bis, el.dataset.art), !!el.closest('#drawer'));
     if (a === 'crop') return hkZeigen(() => crOpDrawer(+el.dataset.vz), !!el.closest('#drawer'));
+    if (a === 'crseite') { const f = document.querySelector('.cr-frame'); if (f && f.__blatt) f.__blatt(+el.dataset.d); return; }
+    if (a === 'crzoom') { const f = document.querySelector('.cr-frame'), b = f && f.contentDocument && f.contentDocument.querySelector('.seite'); const aktuell = S.crZoom && S.crZoom !== 'breite' ? S.crZoom : (b ? (f.clientWidth - 30) / (b.offsetWidth || 1123) : 1);
+      const stufen = [0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2], z = el.dataset.z;
+      S.crZoom = z === 'breite' ? 'breite' : z === '1' ? 1 : z === '+' ? (stufen.find((x) => x > aktuell + 0.01) || 2) : ([...stufen].reverse().find((x) => x < aktuell - 0.01) || 0.5);
+      document.querySelectorAll('.cr-zoom .eb[data-z="breite"], .cr-zoom .eb[data-z="1"]').forEach((x) => x.classList.toggle('on', String(S.crZoom) === x.dataset.z));
+      if (f && f.__pass) f.__pass(); return; }
     if (!['crdruck', 'crxlsx', 'crfrei', 'crarch', 'crarchdruck', 'crtextneu'].includes(a)) return;
     const c = crCfg(), text = (document.getElementById('cr-text') || {}).value || crZusammenfassung(c);
     if (a === 'crtextneu') { S.crText = null; render(); return; }

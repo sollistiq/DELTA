@@ -515,7 +515,7 @@ tr.pq td.click{font-style:italic}
 .cr-konf{flex:1 1 300px;max-width:380px;display:flex;flex-direction:column;gap:12px}
 .cr-zeile{display:flex;gap:10px;flex-wrap:wrap}.cr-zeile label{flex:1 1 140px}.cr-zeile .sel{width:100%;margin-top:3px}
 .cr-vorschau{flex:3 1 620px;min-width:0;padding:0;overflow:hidden}
-.cr-frame{height:calc(100vh - 150px);min-height:620px}
+.cr-frame{height:calc(100vh - 192px);min-height:600px}
 /* Ebenen-Knöpfe wie die Gliederung in Excel (29.12.2026) */
 .ebenen{display:inline-flex;align-items:center;gap:3px;margin-left:auto}
 .card > .ebenen{display:flex;justify-content:flex-end;margin:0 0 6px}
@@ -525,3 +525,10 @@ tr.pq td.click{font-style:italic}
 .ebenen .eb.on{background:var(--titel);border-color:var(--titel);color:var(--bg-FFFFFF)}
 /* Plan außerhalb des Zielbereichs (29.12.2026) */
 .planaus{display:inline-block;margin-left:4px;padding:0 5px;border-radius:3px;font-size:10px;line-height:15px;color:var(--bronze);border:1px solid var(--bronze);white-space:nowrap;vertical-align:1px}
+/* Zoom der Report-Vorschau (29.12.2026) */
+.cr-zoom{display:flex;align-items:center;gap:4px;justify-content:flex-end;padding:8px 10px;border-bottom:1px solid var(--line)}
+.cr-zoom .eb{min-width:26px;height:24px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg-FFFFFF);color:var(--titel);font:inherit;font-size:12px;cursor:pointer}
+.cr-zoom .eb:hover{border-color:var(--bronze)}.cr-zoom .eb.on{background:var(--titel);border-color:var(--titel);color:var(--bg-FFFFFF)}
+.cr-zoom .cr-zoomwert{min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
+.cr-zoom .cr-blatt{display:flex;align-items:center;gap:4px;margin-right:auto}
+.cr-zoom .cr-seitenr{min-width:88px;text-align:center;font-variant-numeric:tabular-nums}
