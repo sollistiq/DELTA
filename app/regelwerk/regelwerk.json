@@ -1,6 +1,6 @@
 {
  "stand": "28.12.2026",
- "fassung": "babced7e",
+ "fassung": "38873902",
  "aenderungen": [
   [
    "05.12.2026",
@@ -60,7 +60,7 @@
   ],
   [
    "29.12.2026",
-   "Kreditorenlaufzeit: kürzer ist besser (Richtung −1), passend zur Frühwarnung, die eine steigende Kreditorenlaufzeit als Warnsignal wertet. Die Ampel bleibt allein gegen den Plan; der Zielbereich steht als eigene Spanne daneben."
+   "Kreditorenlaufzeit: kürzer ist besser (Richtung −1), passend zur Frühwarnung, die eine steigende Kreditorenlaufzeit als Warnsignal wertet. Die Ampel bleibt allein gegen den Plan; der Zielbereich steht als eigene Spanne daneben. Liegt der Plan außerhalb des Zielbereichs, markiert Delta ihn (Kennzahlen, Detailfenster, Controlling-Report)."
   ],
   [
    "28.12.2026",
@@ -5419,7 +5419,7 @@
   {
    "ref": "app:crDaten",
    "ort": "app/assets/app.js · crDaten",
-   "summe": "6ab70b1bfe23"
+   "summe": "72c54a728ce1"
   },
   {
    "ref": "app:crEmpfErlaubt",
