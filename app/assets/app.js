@@ -6107,6 +6107,46 @@
   });
   document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.crtext) { const c = crCfg(); S.crText = { k: c.empf + ':' + S.mandant + ':' + c.bis + ':' + c.sicht, t: e.target.value }; clearTimeout(window.__crt); window.__crt = setTimeout(() => { const f = document.querySelector('.cr-frame'); if (f) { f.__cr = 0; f.srcdoc = crHtml(crCfg(), S.crText.t, { klick: true }); crRahmen(); } }, 700); } });
 
+  // =====================================================================
+  // Ebenen-Knöpfe (29.12.2026, Wunsch von Patrick): Jede Tabelle mit aufklappbaren Zeilen bekommt oben „Ebenen 1 · 2 (· 3)“
+  // wie die Gliederung in Excel. 1 = nur Überschriften und Summen, 2 = dazu die erste Ebene, 3 = auch die zweite (Planung, Cockpit).
+  // Einzelne Zeilen bleiben per Klick auf- und zuklappbar; danach ist kein Knopf mehr hervorgehoben.
+  // =====================================================================
+  const EB_SPEICHER = { budtog: (d) => [S.budOpen, d.k], bwatog: (d) => [S.bwaOpen, d.k], erwtog: (d) => [S.erwOpen, d.p], liqtog: (d) => [S.liqOpen, d.id], treetog: (d) => [S[d.o], d.p] };
+  const ebTiefe = (b) => ((b.dataset.act === 'treetog' && ['planOpen', 'cockOpen', 'kachOpen'].includes(b.dataset.o)) || b.dataset.act === 'liqtog' ? 3 : 2);
+  const ebSetzen = (b, v) => { const f = EB_SPEICHER[b.dataset.act]; if (!f) return false; const [o, k] = f(b.dataset); if (!o || !!o[k] === v) return false; o[k] = v; return true; };
+  const ebKarten = () => [...document.querySelectorAll('main .card')].filter((c) => c.querySelector('button.tog'));
+  const ebTogs = (c) => [...c.querySelectorAll('button.tog')].filter((b) => EB_SPEICHER[b.dataset.act]);
+  // Ebene n: alles zu, dann Schicht für Schicht öffnen, bis Ebene n sichtbar ist; tiefere Zeilen bleiben zu
+  function ebeneSetzen(nr, n) {
+    let c = ebKarten()[nr]; if (!c) return;
+    ebTogs(c).forEach((b) => ebSetzen(b, false)); render();
+    const gesehen = new Set();
+    for (let d = 0; d < 4; d++) {
+      c = ebKarten()[nr]; if (!c) return;
+      const neu = ebTogs(c).filter((b) => { const k = b.dataset.act + '|' + (b.dataset.o || '') + '|' + (b.dataset.k || b.dataset.p || b.dataset.id); if (gesehen.has(k)) return false; gesehen.add(k); return true; });
+      if (!neu.length) break;
+      let geaendert = false; neu.forEach((b) => { if (ebSetzen(b, d < n - 1)) geaendert = true; });
+      if (geaendert) render(); if (d >= n - 1) break;
+    }
+    S.ebene = { r: location.hash, nr, n }; render();
+  }
+  function ebenenKnoepfe() {
+    ebKarten().forEach((c, nr) => {
+      if (c.querySelector('.ebenen')) return;
+      const max = Math.max(...ebTogs(c).map(ebTiefe), 2), akt = S.ebene && S.ebene.r === location.hash && S.ebene.nr === nr ? S.ebene.n : 0;
+      const txt = { 1: 'nur Überschriften und Summen', 2: 'mit der ersten Ebene (z. B. Konten)', 3: c.querySelector('[data-o="planOpen"]') ? 'alle Ebenen bis KOST1 und KOST2' : 'alle Ebenen aufgeklappt' };
+      const box = document.createElement('div'); box.className = 'ebenen'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Ebenen aufklappen');
+      box.innerHTML = '<span class="small">Ebenen</span>' + [1, 2, 3].filter((n) => n <= max).map((n) => '<button class="eb' + (akt === n ? ' on' : '') + '" data-act="ebene" data-nr="' + nr + '" data-n="' + n + '" title="Ebene ' + n + ': ' + (n === max && n === 2 ? 'alle Zeilen aufgeklappt' : txt[n]) + '" aria-pressed="' + (akt === n) + '">' + n + '</button>').join('');
+      const hd = c.querySelector(':scope > .hd'); if (hd) hd.appendChild(box); else c.insertBefore(box, c.firstChild);
+    });
+  }
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    if (el.dataset.act === 'ebene') { e.preventDefault(); ebeneSetzen(+el.dataset.nr, +el.dataset.n); return; }
+    if (EB_SPEICHER[el.dataset.act]) S.ebene = null;   // Handarbeit: kein Knopf mehr hervorgehoben
+  }, true);
+
   function render() {
     KZX = null;   // Kennzahlen wieder für den aktuellen Monat der Ansicht
     const route = (location.hash.replace('#/', '') || 'mandanten').split('?')[0];
@@ -6119,7 +6159,7 @@
     document.title = 'Delta – ' + v.title;
     document.getElementById('app').classList.toggle('eng', !!S.eng);
     const pg = document.querySelector('main.page'); if (pg) { tipsAus(document.getElementById('app')); ohneWaehrung(pg); tabellenAusbauen(pg, route); wirkungVorschau(); }
-    fitChart(); fitVcharts(); crRahmen();
+    fitChart(); fitVcharts(); crRahmen(); ebenenKnoepfe();
   }
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
