@@ -1,6 +1,6 @@
 {
  "stand": "28.12.2026",
- "fassung": "8d919f1e",
+ "fassung": "babced7e",
  "aenderungen": [
   [
    "05.12.2026",
@@ -57,6 +57,10 @@
   [
    "08.12.2026",
    "Kanzlei-Ebene: Mandanten und Benutzer gehören zu einer Kanzlei; der Betreiber sieht Mandanten anderer Kanzleien nur als Gast oder mit befristetem Support-Zugriff der Kanzlei (G-06). Muster-Kanzleien Wirtschaftsprüfung und Steuerberatung mit vier Mustermandanten (A-25)."
+  ],
+  [
+   "29.12.2026",
+   "Kreditorenlaufzeit: kürzer ist besser (Richtung −1), passend zur Frühwarnung, die eine steigende Kreditorenlaufzeit als Warnsignal wertet. Die Ampel bleibt allein gegen den Plan; der Zielbereich steht als eigene Spanne daneben."
   ],
   [
    "28.12.2026",
@@ -1473,9 +1477,9 @@
    "name": "Kreditorenlaufzeit",
    "bereich": "Bilanz und Working Capital",
    "formel": "Verbindlichkeiten aus LuL / Materialaufwand brutto × Tage; brutto je Materialkonto mit dessen Umsatzsteuersatz",
-   "text": "Wie lange das Unternehmen Lieferanten im Schnitt bezahlt.",
+   "text": "Wie lange das Unternehmen Lieferanten im Schnitt bezahlt. Kürzer ist besser: Skonto wird genutzt, Lieferanten bleiben verlässlich. Eine steigende Laufzeit kann auf knappe Liquidität hindeuten (siehe Frühwarnung).",
    "einheit": "Tage",
-   "richtung": "höher ist besser",
+   "richtung": "niedriger ist besser",
    "ziel": [
     25,
     45
@@ -5515,7 +5519,7 @@
   {
    "ref": "app:kennzahlen",
    "ort": "app/assets/app.js · kennzahlen",
-   "summe": "8c07b58a5c8f"
+   "summe": "407c0a3f7d66"
   },
   {
    "ref": "app:kkMonat",
