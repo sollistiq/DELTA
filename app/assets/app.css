@@ -5,11 +5,34 @@ body{font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);backgroun
 a{color:var(--bronze);text-decoration:none}a:hover{color:var(--fg-5C4432)}
 button,select,input,textarea{font-family:inherit;font-size:inherit}
 button{cursor:pointer}
-.app{display:flex;min-height:100vh}
+.app{min-height:100vh}
 /* Seitenleiste */
-.side{flex:0 0 220px;background:var(--leiste);color:#C8D0DE;display:flex;flex-direction:column;padding:18px 12px;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
-.side .logo{display:block;padding:2px 8px 16px}
-.side .logo img{height:22px;display:block}
+.side{display:none;background:var(--leiste);color:#C8D0DE;flex-direction:column;padding:12px 12px 18px;gap:4px;overflow-y:auto;width:250px}
+/* Leiste oben mit Menüknopf (wie ZIFF3RN) */
+.leiste{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 20px 6px 12px;background:var(--leiste);color:#fff;flex-wrap:wrap}
+.leiste .logo img{height:20px;display:block}
+.menue-knopf{width:40px;height:40px;border-radius:8px;border:1px solid transparent;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.menue-knopf:hover,.menue-knopf[aria-expanded="true"]{background:rgba(255,255,255,.12)}
+.menue-knopf:focus-visible,.leiste a:focus-visible,.leiste button:focus-visible,.leiste select:focus-visible{outline:2px solid #E0B88F;outline-offset:2px}
+.leiste-r{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.leiste .thema-knopf{background:transparent;border-color:rgba(255,255,255,.28);color:#fff}
+.leiste .thema-knopf:hover{background:rgba(255,255,255,.12)}
+.leiste .sel{background:transparent;border-color:rgba(255,255,255,.28);color:#fff;max-width:260px}
+.leiste .sel option,.leiste .sel optgroup{background:#17253F;color:#fff}
+.leiste .konto-knopf{color:#fff}
+.leiste .konto-knopf:hover{background:rgba(255,255,255,.12)}
+.wer{display:flex;align-items:center;gap:8px;border-left:1px solid rgba(255,255,255,.22);padding-left:10px}
+.kreis{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rumpf{display:flex;min-height:calc(100vh - 52px)}
+.app.menue-auf .side{display:flex;position:fixed;top:52px;left:0;bottom:0;z-index:29;box-shadow:14px 0 40px rgba(0,0,0,.28)}
+.app.menue-pin .side{display:flex;position:sticky;top:52px;height:calc(100vh - 52px);flex:0 0 240px;width:240px}
+.menue-bg{display:none}
+.app.menue-auf .menue-bg{display:block;position:fixed;top:52px;left:0;right:0;bottom:0;z-index:28;background:rgba(11,17,27,.18)}
+.pin-knopf{display:none;margin:14px 4px 0;height:32px;border-radius:8px;border:1px solid #2E4168;background:transparent;color:#C8D0DE;font-size:12px}
+.pin-knopf:hover{background:#1F3052;color:#fff}
+@media (min-width:1100px){.pin-knopf{display:block}}
+@media (max-width:700px){.leiste{flex-wrap:nowrap;padding:6px 10px 6px 6px;gap:6px}.leiste-r{flex-wrap:nowrap;gap:6px}.leiste .sel{max-width:120px}.wer{padding-left:6px}.leiste .konto-knopf>span:last-child{display:none}}
+@media (max-width:1099px){.app.menue-pin .side{display:flex;position:fixed;top:52px;left:0;bottom:0;z-index:29;height:auto;box-shadow:14px 0 40px rgba(0,0,0,.28)}}
 .side .grp{font-size:10px;letter-spacing:.12em;color:#8F9AAE;margin:12px 8px 4px;font-weight:600}
 .side a.nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:#C8D0DE;font-size:12.5px;font-weight:500}
 .side a.nav:hover{background:#1F3052;color:#fff}
@@ -19,7 +42,7 @@ button{cursor:pointer}
 .side .foot{margin-top:auto;font-size:10.5px;color:#8F9AAE;padding:12px 8px 0;line-height:1.5}
 /* Inhalt */
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
-.top{background:var(--bg-FFFFFF);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 24px;box-shadow:0 1px 0 var(--line);position:sticky;top:0;z-index:5}
+.top{background:var(--bg-FFFFFF);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 24px;box-shadow:0 1px 0 var(--line);position:sticky;top:52px;z-index:5}
 .top h1{margin:0;font-size:16px;font-weight:600;color:var(--titel)}
 .top .crumb{font-size:12px;color:var(--mut)}
 .top .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
@@ -62,8 +85,8 @@ table.t tr.open>td{background:var(--bronze-l)}
 .ind1{padding-left:22px!important}.ind2{padding-left:40px!important}.ind3{padding-left:58px!important}
 .neg{color:var(--krit)}.pos{color:var(--gut)}.wn{color:var(--warn)}
 /* Schublade */
-.drawer-bg{position:fixed;inset:0;background:rgba(23,37,63,.25);z-index:20;display:none}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg-FFFFFF);z-index:21;box-shadow:-8px 0 30px rgba(23,37,63,.18);transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column}
+.drawer-bg{position:fixed;inset:0;background:rgba(23,37,63,.25);z-index:40;display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg-FFFFFF);z-index:41;box-shadow:-8px 0 30px rgba(23,37,63,.18);transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column}
 .drawer.on{transform:none}.drawer-bg.on{display:block}
 .drawer .dh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .drawer .db{padding:14px 20px 24px;overflow-y:auto;flex:1}
@@ -91,7 +114,7 @@ input.cell{width:84px;border:1px solid transparent;border-radius:4px;text-align:
 input.cell:hover,input.cell:focus{border-color:var(--bd-DADDE2);background:var(--bg-FFFFFF);outline:none}
 input.cell.man{background:var(--bronze-l);color:var(--fg-5C4432)}
 .search{height:32px;border:1px solid var(--bd-DADDE2);border-radius:999px;padding:0 12px;min-width:220px}
-@media (max-width:860px){.side{position:static;height:auto;flex:1 1 100%;flex-direction:row;flex-wrap:wrap}.app{flex-wrap:wrap}.side .grp,.side .foot{display:none}}
+
 .drawer .db{overflow-x:auto}
 .drawer table.t{width:100%;table-layout:auto}
 .drawer table.t td,.drawer table.t th{white-space:normal;font-size:12px;padding-left:6px;padding-right:6px}
@@ -175,28 +198,8 @@ tr.psel .pname{color:var(--bronze);font-weight:600}
 
 /* ---- Erweiterungen 03.12.2026 ---- */
 /* Einklappbare Seitenleiste */
-.side{transition:flex-basis .15s ease}
-.side-kopf{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 0 12px}
-.side .logo{padding:2px 8px 4px}
-.side .logo-k{display:none;color:#B08A68;font-size:24px;font-weight:300;line-height:1}
-.eng-tog{width:28px;height:28px;flex-shrink:0;border-radius:8px;border:1px solid #2E4168;background:transparent;color:#C8D0DE;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.eng-tog:hover{background:#1F3052;color:#fff}
-.app.eng .side{flex-basis:64px;padding:18px 8px}
-.app.eng .side-kopf{flex-direction:column;gap:10px}
-.app.eng .side .logo img{display:none}
-.app.eng .side .logo-k{display:block}
-.app.eng .side .lbl,.app.eng .side .grp,.app.eng .side .foot,.app.eng .side .neu{display:none}
-.app.eng .side a.nav{justify-content:center;padding:9px 0}
-.app.eng .side .grp+a.nav,.app.eng .side a.nav{margin-top:2px}
 /* Eingeklapptes Menü: beim Darüberfahren (oder per Tastatur) über dem Inhalt aufklappen; der Inhalt bleibt stehen.
    Symbole, Logo und Knopf bleiben dabei exakt an ihrer Stelle, nur die Beschriftungen kommen rechts dazu. */
-.app.eng .side{z-index:22;overflow-x:hidden;transition:flex-basis .15s ease,margin-right .15s ease,box-shadow .15s ease}
-.app.eng .side-kopf{width:48px}
-.app.eng .side a.nav{white-space:nowrap}
-.app.eng .side.auf,.app.eng .side:focus-within{flex-basis:244px;margin-right:-180px;box-shadow:10px 0 28px rgba(23,37,63,.30)}
-.app.eng .side.auf .lbl,.app.eng .side.auf .neu,.app.eng .side:focus-within .lbl,.app.eng .side:focus-within .neu{display:inline}
-.app.eng .side.auf a.nav,.app.eng .side:focus-within a.nav{justify-content:flex-start;padding:9px 16px}
-@media (prefers-reduced-motion:reduce){.app.eng .side{transition:none}}
 /* Werte beim Überfahren */
 #tip{position:fixed;z-index:200;pointer-events:none;background:var(--navy);color:#fff;font-size:12px;line-height:1.4;padding:6px 9px;border-radius:6px;box-shadow:0 4px 14px rgba(23,37,63,.25);max-width:320px;opacity:0;transition:opacity .08s}
 #tip.on{opacity:1}
@@ -419,7 +422,6 @@ html[data-thema="dunkel"] .card,html[data-thema="dunkel"] .tile{box-shadow:0 1px
 html[data-thema="dunkel"] .drawer{box-shadow:-8px 0 30px rgba(0,0,0,.5)}
 html[data-thema="dunkel"] .drawer-bg{background:rgba(0,0,0,.5)}
 html[data-thema="dunkel"] .btn.br,html[data-thema="dunkel"] .stufe.s4,html[data-thema="dunkel"] .fbtn.on,html[data-thema="dunkel"] .fstufe.jetzt>span:first-child{color:#10151D}
-html[data-thema="dunkel"] .side .logo-k{color:#C49A73}
 html[data-thema="dunkel"] svg [fill="#17253F" i]{fill:#9DB3DA}html[data-thema="dunkel"] svg [stroke="#17253F" i]{stroke:#9DB3DA}
 html[data-thema="dunkel"] svg [fill="#795B42" i]{fill:#C49A73}html[data-thema="dunkel"] svg [stroke="#795B42" i]{stroke:#C49A73}
 html[data-thema="dunkel"] svg [fill="#176350" i]{fill:#6CC79A}html[data-thema="dunkel"] svg [stroke="#176350" i]{stroke:#6CC79A}

@@ -24,7 +24,7 @@
     mandant: 'mm', szen: 'haupt', liqRange: 'std', liqOpen: { ein: 1, aus: 1 }, bwaMonat: D.IST_ENDE, bwaModus: 'einzel', v1: 'vm', v2: 'vj', bwaOpen: {},
     cockTab: 'ueb', cockOpen: {}, kachel: '', kachOpen: {}, prgOpen: {}, kzBasis: 1, kzRef: 'plan', kzBer: 'fav', txMonat: D.BANK_ENDE, txKat: '', txKonto: '', txQ: '', txUnkat: false, txTab: 'liste',
     erwTab: 'alle', budMonat: 'kum', bilMonat: D.IST_ENDE, plan: '', teil: 'erg', planOpen: {}, pneu: null, manuell: {}, perTab: 'ma', berTyp: 'monat', prgJahr: Y0, posLine: 'ums',
-    favsPk: {}, erledigt: {}, eng: (() => { try { return localStorage.getItem('delta-menue') === 'eng'; } catch (e) { return false; } })(),
+    favsPk: {}, erledigt: {}, menueAuf: false, menuePin: (() => { try { return localStorage.getItem('delta-menue') === 'angeheftet'; } catch (e) { return false; } })(),
     erwRicht: 'ein', erwSicht: 'posten', erwOpen: {}, kuli: 'kunden', budTab: 'uebersicht', budDim: 'kst', budOpen: {}, anfF: 'mir',
     man: {}, meta: {}, pz: '', pab: 'jahr', leistOffen: {},
     oblTab: 'uebersicht', oblWoche: 1, oblF: 'alle'
@@ -238,21 +238,19 @@
   const sperre = () => (flag('buch') ? SPERRE : RECHT.replace('%R%', U.rollen[ich().rolle].name));
   const buchOk = () => md().buchungen && flag('buch');
 
+  // Menü wie in ZIFF3RN (02.01.2027, Wunsch von Patrick): Leiste oben, links der Knopf mit den drei Strichen.
+  // Das Menü legt sich über den Inhalt und schließt nach der Auswahl; angeheftet bleibt es links stehen (ab 1100 px Breite).
   function side(route) {
-    return '<nav class="side" aria-label="Hauptnavigation"><div class="side-kopf"><a class="logo" href="#/mandanten"><img src="assets/delta-logo-negativ.png" alt="Delta"><span class="logo-k" aria-hidden="true">Λ</span></a><button class="eng-tog" data-act="menue" aria-label="' + (S.eng ? 'Menü dauerhaft ausklappen' : 'Menü einklappen') + '" title="' + (S.eng ? 'Menü dauerhaft ausklappen' : 'Menü einklappen') + '" aria-expanded="' + !S.eng + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="' + (S.eng ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6') + '"/></svg></button></div>' +
+    return '<nav class="side" id="hauptmenue" aria-label="Hauptnavigation">' +
       NAV.map(([g, it]) => { const items = it.filter(([r]) => permR(r) >= 1); return items.length ? (g ? '<div class="grp">' + g + '</div>' : '') + items.map(([r, l, i, neu]) => '<a class="nav' + (route === r ? ' on' : '') + '" href="#/' + r + '">' + ico(i) + '<span class="lbl">' + l + '</span>' + (neu ? '<span class="neu">DELTA</span>' : '') + '</a>').join('') : ''; }).join('') +
+      '<button class="pin-knopf keep" data-act="menuepin" aria-pressed="' + !!S.menuePin + '">' + (S.menuePin ? 'Menü lösen' : 'Menü anheften') + '</button>' +
       '<div class="foot">Soll-Ist-IQ · Delta Prototyp<br>Alle Werte sind Musterdaten.</div></nav>';
   }
-  // Eingeklapptes Menü: beim Darüberfahren kurz verzögert aufklappen und über dem Inhalt liegen; der Inhalt bleibt stehen
-  let sideTimer = null;
-  document.addEventListener('pointerover', (e) => {
-    if (!S.eng || e.pointerType === 'touch' || sideTimer) return; const s = e.target.closest && e.target.closest('.side'); if (!s || s.classList.contains('auf')) return;
-    sideTimer = setTimeout(() => { sideTimer = null; const n = document.querySelector('.app.eng .side'); if (n && n.matches(':hover')) n.classList.add('auf'); }, 120);
-  });
-  document.addEventListener('pointerout', (e) => {
-    const s = e.target.closest && e.target.closest('.side'); if (!s || (e.relatedTarget && s.contains(e.relatedTarget))) return;
-    clearTimeout(sideTimer); sideTimer = null; s.classList.remove('auf');
-  });
+  function leiste() {
+    const offen = !!(S.menueAuf || S.menuePin), t = offen ? 'Menü schließen' : 'Menü öffnen';
+    return '<header class="leiste"><button class="menue-knopf keep" data-act="menue" aria-controls="hauptmenue" aria-expanded="' + offen + '" aria-label="' + t + '"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>' +
+      '<a class="logo" href="#/mandanten"><img src="assets/delta-logo-negativ.png" alt="Delta"></a><div class="leiste-r">' + kontoKopf() + '</div></header>';
+  }
   // Mandantenauswahl: bei mehreren Kanzleien nach Kanzlei gruppiert
   function mandantWahl() {
     const ms = meineMandanten(), ks = [...new Set(ms.map((x) => x.kanzlei || BETREIBER))];
@@ -264,7 +262,7 @@
     const m = md();
     return '<header class="top"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h1>' + title + '</h1><span class="crumb">' + (crumb || '') + '</span></div><div class="right">' + (right || '') +
       mandantWahl() + (!mandantZugeordnet(ich(), m.id) && !(m.muster && siehtMuster(ich())) && supportFuer(ich(), m.id) ? '<span class="badge wn" title="Befristeter Support-Zugriff, von der Kanzlei erteilt: nur lesen, ohne Befunde, Gehälter und Einzelbuchungen">Support · nur lesen</span>' : '') + (m.muster ? '<span class="badge gy" title="Mustermandant für Präsentationen: erzeugte Daten, nie in der Datenbank">Muster</span>' : '') + '<span class="badge ' + (m.buchungen ? 'gr' : 'gb') + '" title="Datenstand">' + (m.buchungen ? 'SuSa + Einzelbuchungen' : 'nur SuSa') + '</span><span class="badge wkz" title="Alle Beträge dieses Mandanten in ' + (WKZ[wkz()] || [, wkz()])[1] + ' (' + wkz() + '). Tabellen zeigen sie ohne Währungszeichen.">Währung ' + wkz() + '</span>' + (S.ro ? '<span class="badge gy">nur lesen</span>' : '') +
-      kontoKopf() + '</div></header>';
+      '</div></header>';
   }
 
   // ---------- Schublade ----------
@@ -4482,9 +4480,9 @@
     const aktive = U.benutzer.filter((b) => b.status === 'aktiv'), ksA = [...new Set(aktive.map(benKanzlei))];
     const optA = (b) => '<option value="' + b.id + '"' + (b.id === U.aktiv ? ' selected' : '') + '>' + esc(b.name) + ' · ' + (b.kadmin ? 'Kanzlei-Administration' : esc(U.rollen[b.rolle].name)) + '</option>';
     const live = LIVE(), demoSel = '<select class="sel" data-chg="als" aria-label="' + (live ? 'Ansicht als (Demo)' : 'Angemeldet als (Demo)') + '">' + ksA.map((k) => '<optgroup label="' + esc(kanzleiObj(k).name) + '">' + aktive.filter((b) => benKanzlei(b) === k).map(optA).join('') + '</optgroup>').join('') + '</select>';
-    const kreis = (t) => '<span style="width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">' + t + '</span>';
-    if (!live) return themaKnopf() + '<span style="display:flex;align-items:center;gap:6px;border-left:1px solid var(--line);padding-left:10px">' + kreis(kuerzel(ich().name)) + demoSel + '</span>';
-    return themaKnopf() + '<span style="display:flex;align-items:center;gap:8px;border-left:1px solid var(--line);padding-left:10px">' + (istAdmin() || live.ist_admin ? demoSel : '') +
+    const kreis = (t) => '<span class="kreis">' + t + '</span>';
+    if (!live) return themaKnopf() + '<span class="wer">' + kreis(kuerzel(ich().name)) + demoSel + '</span>';
+    return themaKnopf() + '<span class="wer">' + (istAdmin() || live.ist_admin ? demoSel : '') +
       '<button class="konto-knopf" data-act="konto" title="Ihr Konto" aria-label="Ihr Konto: ' + esc(live.name) + '">' + kreis(kuerzel(live.name)) + '<span>' + esc(live.name) + '</span></button></span>';
   }
   async function kontoDrawer(neu) {
@@ -6179,9 +6177,10 @@
     S.ro = recht === 1;
     const view = recht < 1 ? V.keinzugriff : V[route] || V.mandanten;
     const v = view();
-    document.getElementById('app').innerHTML = side(route) + '<div class="main">' + top(v.title, v.crumb, v.right) + '<main class="page' + (S.ro ? ' ro' : '') + '">' + (S.ro ? '<div class="hint" style="padding:8px 12px">Nur-Lese-Zugriff: Ihre Rolle „' + U.rollen[ich().rolle].name + '“ kann diesen Bereich ansehen, aber nicht ändern.</div>' : '') + v.html + '</main></div>';
+    document.getElementById('app').innerHTML = leiste() + '<div class="rumpf">' + side(route) + '<div class="menue-bg" data-act="menuezu"></div><div class="main">' + top(v.title, v.crumb, v.right) + '<main class="page' + (S.ro ? ' ro' : '') + '">' + (S.ro ? '<div class="hint" style="padding:8px 12px">Nur-Lese-Zugriff: Ihre Rolle „' + U.rollen[ich().rolle].name + '“ kann diesen Bereich ansehen, aber nicht ändern.</div>' : '') + v.html + '</main></div></div>';
     document.title = 'Delta – ' + v.title;
-    document.getElementById('app').classList.toggle('eng', !!S.eng);
+    document.getElementById('app').classList.toggle('menue-auf', !!S.menueAuf && !S.menuePin);
+    document.getElementById('app').classList.toggle('menue-pin', !!S.menuePin);
     const pg = document.querySelector('main.page'); if (pg) { tipsAus(document.getElementById('app')); ohneWaehrung(pg); tabellenAusbauen(pg, route); wirkungVorschau(); }
     fitChart(); fitVcharts(); crRahmen(); ebenenKnoepfe();
   }
@@ -6195,7 +6194,9 @@
       '<p>Alle Änderungen an den Mustermandanten in diesem Browser gehen verloren: Pläne und Teilpläne, Budgets, Regeln und Anfragen, Obligo, Risiko und Befunde, Kommentare, Vorlagen und freigegebene Controlling-Reports, Stammdaten wie Umsatzsteuersätze. Echte Mandanten, Benutzer und das Protokoll bleiben unverändert.</p>' +
       '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-act="musterja">Jetzt zurücksetzen</button><button class="btn gh keep" data-act="close">Abbrechen</button></div>'); return; }
     if (a === 'musterja') { if (!siehtMuster(ich())) return; musterZuruecksetzen(); return; }
-    if (a === 'menue') { S.eng = !S.eng; try { localStorage.setItem('delta-menue', S.eng ? 'eng' : 'weit'); } catch (x) {} render(); return; }
+    if (a === 'menue') { if (S.menuePin) { S.menuePin = false; S.menueAuf = false; try { localStorage.setItem('delta-menue', 'zu'); } catch (x) {} } else S.menueAuf = !S.menueAuf; render(); if (S.menueAuf) { const f = document.querySelector('#hauptmenue a.nav.on') || document.querySelector('#hauptmenue a.nav'); if (f) f.focus(); } return; }
+    if (a === 'menuezu') { S.menueAuf = false; render(); return; }
+    if (a === 'menuepin') { S.menuePin = !S.menuePin; S.menueAuf = false; try { localStorage.setItem('delta-menue', S.menuePin ? 'angeheftet' : 'zu'); } catch (x) {} render(); return; }
     if (a === 'erwtog') { S.erwOpen[el.dataset.p] = !S.erwOpen[el.dataset.p]; render(); return; }
     if (a === 'ksicht') { if (KB) kontoBuchungen(KB.nr, KB.von, KB.bis, KB.art, el.dataset.v, KB.zurueck); return; }
     if (a === 'kmon') { if (KB) kontoBuchungen(KB.nr, +el.dataset.j, +el.dataset.j, 'ist', 'buch', { label: M[KB.von].kurz + ' – ' + M[KB.bis].kurz, nr: KB.nr, von: KB.von, bis: KB.bis, art: KB.art, sicht: KB.sicht }); return; }
@@ -6597,8 +6598,10 @@
     }
   });
   let tmr; document.addEventListener('input', (e) => { if (e.target.dataset.inp === 'txQ') { clearTimeout(tmr); const pos = e.target.selectionStart; tmr = setTimeout(() => { S.txQ = e.target.value; render(); const n = document.querySelector('[data-inp="txQ"]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); } });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (S.menueAuf) { S.menueAuf = false; render(); const k = document.querySelector('.menue-knopf'); if (k) k.focus(); return; } closeDrawer(); });
   document.getElementById('drawer-bg').addEventListener('click', closeDrawer);
-  window.addEventListener('hashchange', () => { closeDrawer(); render(); window.scrollTo(0, 0); });
+  // Auswahl im Menü schließt es, auch wenn die Ansicht schon offen ist
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('#hauptmenue a.nav'); if (a && S.menueAuf && a.getAttribute('href') === location.hash) { S.menueAuf = false; render(); } });
+  window.addEventListener('hashchange', () => { closeDrawer(); S.menueAuf = false; render(); window.scrollTo(0, 0); });
   render();
 })();
