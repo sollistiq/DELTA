@@ -1,6 +1,6 @@
 {
- "stand": "28.12.2026",
- "fassung": "38873902",
+ "stand": "02.01.2027",
+ "fassung": "adf5ef99",
  "aenderungen": [
   [
    "05.12.2026",
@@ -65,6 +65,10 @@
   [
    "28.12.2026",
    "Controlling-Report nach dem Grundgerüst von DATEV und Agenda mit Branchenkennzahlen, Vorlagen je Empfänger und Mandant, PDF und Datenexport im Langformat (G-07); Hochrechnung, Abweichung, Kapitalfluss aus Bankumsätzen und Planerreichung (F-CR-HOCHR, F-CR-ABW, F-CR-KF, F-CR-ERREICHT); Tendenz ab 2 % (CR-TENDENZ). Kennzahlen öffnen sich aus dem Report für dessen Monat und Zeitraum."
+  ],
+  [
+   "02.01.2027",
+   "Kräftigere Farben der Oberfläche (Ampel, Schrift, Linien, Hintergrund). Nur die Darstellung ändert sich; Regeln, Schwellen und Formeln bleiben gleich."
   ]
  ],
  "regeln": [
@@ -5354,7 +5358,7 @@
   {
    "ref": "app:AMP",
    "ort": "app/assets/app.js · AMP",
-   "summe": "9811635210bc"
+   "summe": "bbd63f41ad5c"
   },
   {
    "ref": "app:ANSATZ",
@@ -5799,7 +5803,7 @@
   {
    "ref": "app:SEGMENT",
    "ort": "app/assets/app.js · SEGMENT",
-   "summe": "95b8b6ee42e1"
+   "summe": "33eb256184bc"
   },
   {
    "ref": "app:sKlassen",
@@ -5869,7 +5873,7 @@
   {
    "ref": "app:V.wochen",
    "ort": "app/assets/app.js · V.wochen",
-   "summe": "0c4916e4bc22"
+   "summe": "7f85c85a64e6"
   },
   {
    "ref": "app:verteile",

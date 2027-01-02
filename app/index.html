@@ -38,7 +38,7 @@ document.documentElement.classList.add('pruefe');
     window.dispatchEvent(new CustomEvent('delta:angemeldet', { detail: ich }));
   } catch (e) {
     document.documentElement.classList.remove('pruefe');
-    document.body.innerHTML = '<p style="font:14px Inter,system-ui,sans-serif;padding:40px;color:#A23B2A">' + String(e.message).replace(/[<>&]/g, '') + ' <a href="anmeldung.html">Zur Anmeldung</a></p>';
+    document.body.innerHTML = '<p style="font:14px Inter,system-ui,sans-serif;padding:40px;color:#B3211A">' + String(e.message).replace(/[<>&]/g, '') + ' <a href="anmeldung.html">Zur Anmeldung</a></p>';
   }
 })();
 </script>

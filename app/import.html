@@ -8,7 +8,7 @@
 <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#1B2230;background:#EDEFF3;font-size:13px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#15253E;background:#F2F0ED;font-size:13px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 a{color:#795B42;text-decoration:none}a:hover{color:#5C4432}
 button,select,input{font-family:inherit}
 .shell{min-height:100vh;display:flex;flex-wrap:wrap}
@@ -16,10 +16,10 @@ button,select,input{font-family:inherit}
 .rail a.item{width:64px;padding:8px 0;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#AEB8CC;font-size:10px;font-weight:500}
 .rail a.item.on{background:#2C4270;color:#fff}
 .content{flex:999 1 640px;min-width:0;display:flex;flex-direction:column}
-header{background:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 24px;box-shadow:0 1px 0 #E3E6EB}
+header{background:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 24px;box-shadow:0 1px 0 #D8DBE1}
 h1{margin:0;font-size:16px;font-weight:600;color:#17253F}
 h2{margin:0;font-size:13px;font-weight:600;color:#17253F}
-.sub{font-size:12px;color:#6B7383}
+.sub{font-size:12px;color:#566073}
 main{padding:20px 24px 32px;display:flex;flex-direction:column;gap:18px}
 .card{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(23,37,63,.06);padding:16px 18px}
 .drop{border:1.5px dashed #9AA5BA;border-radius:14px;background:#17253F;color:#fff;padding:28px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
@@ -30,18 +30,18 @@ main{padding:20px 24px 32px;display:flex;flex-direction:column;gap:18px}
 .grid{display:flex;flex-wrap:wrap;gap:18px}
 .grid>.card{flex:1 1 300px}
 dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:10px 0 0;font-size:12.5px}
-dt{color:#6B7383}dd{margin:0;font-weight:500}
+dt{color:#566073}dd{margin:0;font-weight:500}
 .check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #F1F2F4;font-size:12.5px;line-height:1.45}
 .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
-.ok{background:#2F6B4F}.warn{background:#B07A12}.err{background:#A23B2A}.info{background:#8E9AB0}
+.ok{background:#176350}.warn{background:#B07A12}.err{background:#B3211A}.info{background:#8E9AB0}
 .tablebox{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:980px}
-th{font-size:11px;font-weight:500;color:#6B7383;text-align:right;padding:6px 8px;border-bottom:1px solid #E3E6EB;white-space:nowrap}
+th{font-size:11px;font-weight:500;color:#566073;text-align:right;padding:6px 8px;border-bottom:1px solid #D8DBE1;white-space:nowrap}
 th.l,td.l{text-align:left}
 td{padding:5px 8px;border-bottom:1px solid #F1F2F4;text-align:right;white-space:nowrap}
 tr.sum td{font-weight:600;background:#F7F5F1}
 tr.grp td{font-weight:600;color:#795B42;background:#fff;padding-top:12px}
-@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('assets/InterVariable.woff2') format('woff2')}body{font-optical-sizing:none;font-variation-settings:'opsz' 18}select,input,button{font-variation-settings:inherit}select.pos{height:28px;border:1px solid #E2D8CA;border-radius:6px;font-size:12px;padding:0 6px;background-color:#FAF7F2;max-width:250px;color:#1B2230}select.pos:hover{border-color:#CDBFAC}select.pos:focus{outline:2px solid #795B42;outline-offset:-1px;border-color:#795B42}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('assets/InterVariable.woff2') format('woff2')}body{font-optical-sizing:none;font-variation-settings:'opsz' 18}select,input,button{font-variation-settings:inherit}select.pos{height:28px;border:1px solid #E2D8CA;border-radius:6px;font-size:12px;padding:0 6px;background-color:#FAF7F2;max-width:250px;color:#15253E}select.pos:hover{border-color:#CDBFAC}select.pos:focus{outline:2px solid #795B42;outline-offset:-1px;border-color:#795B42}
 select.pos.changed{background-image:linear-gradient(225deg,#795B42 6px,transparent 6px)}
 .muted{color:#8A92A1}
 .pill{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;background:#F1ECE5;color:#5C4432}
@@ -329,7 +329,7 @@ window.__deltaImport = verarbeite;
     document.documentElement.classList.remove('pruefe');
       } catch (e) {
     document.documentElement.classList.remove('pruefe');
-    document.body.innerHTML = '<p style="font:14px Inter,system-ui,sans-serif;padding:40px;color:#A23B2A">' + String(e.message).replace(/[<>&]/g, '') + ' <a href="anmeldung.html">Zur Anmeldung</a></p>';
+    document.body.innerHTML = '<p style="font:14px Inter,system-ui,sans-serif;padding:40px;color:#B3211A">' + String(e.message).replace(/[<>&]/g, '') + ' <a href="anmeldung.html">Zur Anmeldung</a></p>';
   }
 })();
 </script>
