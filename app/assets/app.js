@@ -974,7 +974,7 @@
       const mx = Math.max(k.ziel[1] * 1.3, k.v * 1.15, (ref || 0) * 1.15) || 1;
       return '<button class="kpi" data-act="kpi" data-id="' + k.id + '"><div style="display:flex;justify-content:space-between;gap:6px;width:100%"><span style="font-size:11.5px;font-weight:500;color:var(--ink2)">' + k.name + '</span><span data-act="fav" data-id="' + k.id + '" role="button" aria-label="Favorit" style="color:' + (favs()[k.id] ? '#795B42' : '#AEB6C4') + '">' + (favs()[k.id] ? '♥' : '♡') + '</span></div><span class="v">' + k.txt(k.v) + '</span>' +
         '<div class="bar" style="width:100%"><u style="left:' + (k.ziel[0] / mx * 100) + '%;width:' + ((k.ziel[1] - k.ziel[0]) / mx * 100) + '%"></u><i style="width:' + Math.min(100, Math.max(0, k.v) / mx * 100) + '%;background:' + col + '"></i>' + (ref != null ? '<b style="left:' + Math.min(99, ref / mx * 100) + '%"></b>' : '') + '</div>' +
-        '<div class="small" style="display:flex;justify-content:space-between;width:100%"><span>' + (S.kzRef === 'plan' ? 'Plan ' + k.txt(k.plan) + planMarke(k) : S.kzRef === 'bra' ? 'Branche ' + k.txt(k.bra) : 'Ziel ' + k.txt(k.ziel[0]) + '–' + k.txt(k.ziel[1])) + '</span><b style="color:' + col + '">' + (S.kzRef === 'ziel' ? (inZiel ? 'im Ziel' : 'außerhalb') : sg(abw, nf1.format) + ' %') + '</b></div></button>';
+        '<div class="small" style="display:flex;justify-content:space-between;gap:8px;width:100%"><span>' + (S.kzRef === 'plan' ? 'Plan ' + k.txt(k.plan) + planMarke(k) : S.kzRef === 'bra' ? 'Branche ' + k.txt(k.bra) : 'Ziel ' + k.txt(k.ziel[0]) + '–' + k.txt(k.ziel[1])) + '</span><b style="white-space:nowrap;color:' + col + '">' + (S.kzRef === 'ziel' ? (inZiel ? 'im Ziel' : 'außerhalb') : sg(abw, nf1.format) + ' %') + '</b></div></button>';
     };
     return { title: 'Kennzahlen', crumb: 'Stand ' + M[i].lang + ' · grünes Band = Zielbereich, Strich = Vergleichswert',
       right: select('kzBasis', [[1, 'Aktueller Monat'], [3, 'Letzte 3 Monate'], [6, 'Letzte 6 Monate'], [12, 'Letzte 12 Monate']], S.kzBasis, 'Berechnungsbasis') + pills('kzRef', [['plan', 'Plan'], ['bra', 'Branche'], ['ziel', 'Zielbereich']], S.kzRef),
@@ -3070,7 +3070,7 @@
     const right = select('kzBasis', [[1, 'Aktueller Monat'], [3, 'Letzte 3 Monate'], [6, 'Letzte 6 Monate'], [12, 'Letzte 12 Monate']], S.kzBasis, 'Berechnungsbasis');
     if (!B.liste.length) return { title: titel, crumb, html: '<div class="hint">Für dieses Branchenpaket sind noch keine Datenreihen und Branchenkennzahlen hinterlegt.</div>' };
     const karten = '<div class="kpis">' + ks.map((k) => '<button class="kpi" data-act="kpi" data-id="' + k.id + '"><div style="display:flex;justify-content:space-between;gap:6px;width:100%"><span style="font-size:11.5px;font-weight:500;color:var(--ink2)">' + k.name + '</span><span class="ampel" title="' + AMPEL[k.st][0] + '"><i style="background:' + AMPEL[k.st][1] + '"></i></span></div><span class="v">' + k.txt(k.v) + '</span>' +
-      '<div class="small" style="display:flex;justify-content:space-between;width:100%"><span>Plan ' + k.txt(k.plan) + planMarke(k) + ' · Ziel ' + k.txt(k.ziel[0]) + ' bis ' + k.txt(k.ziel[1]) + '</span><b style="color:' + AMPEL[k.st][2] + '">' + sg(k.abw, nf1.format) + ' %</b></div></button>').join('') + '</div>';
+      '<div class="small" style="display:flex;justify-content:space-between;gap:8px;width:100%"><span>Plan ' + k.txt(k.plan) + planMarke(k) + ' · Ziel ' + k.txt(k.ziel[0]) + ' bis ' + k.txt(k.ziel[1]) + '</span><b style="white-space:nowrap;color:' + AMPEL[k.st][2] + '">' + sg(k.abw, nf1.format) + ' %</b></div></button>').join('') + '</div>';
     // je Dimension des Pakets: Kennzahlen, deren Datenreihen alle nach dieser Dimension vorliegen
     const dimKarten = Object.entries(B.dimensionen).map(([dk, dim]) => {
       const sp = ks.filter((k) => B.dimVon(k.pk) === dk); if (!sp.length) return '';
@@ -5569,20 +5569,22 @@
     return B;
   }
   // Logos mit absoluter Adresse: funktionieren in der Vorschau, beim Drucken und in archivierten Fassungen
-  const LOGO = { sii: new URL('assets/soll-ist-iq-logo.png', location.href).href, delta: new URL('assets/delta-logo.png', location.href).href, inter: new URL('assets/InterVariable.woff2', location.href).href, dneg: new URL('assets/delta-logo-negativ.png', location.href).href };
+  const LOGO = { sii: new URL('assets/soll-ist-iq-logo.png', location.href).href, delta: new URL('assets/delta-logo.png', location.href).href, plex: (w, st) => new URL('assets/schrift/IBMPlexSans-' + w + '-' + st + '.woff2', location.href).href, dneg: new URL('assets/delta-logo-negativ.png', location.href).href };
+  // Schrift für Berichte und PDFs: IBM Plex Sans aus den eigenen Dateien, mit absoluter Adresse (Vorschau, Druck, Archiv)
+  const plexFaces = () => [400, 500, 600, 700].flatMap((w) => ['normal', 'italic'].map((st) => "@font-face{font-family:'IBM Plex Sans';font-style:" + st + ';font-weight:' + w + ";font-display:block;size-adjust:105%;src:url('" + LOGO.plex(w, st) + "') format('woff2')}")).join('');
   const rbZahl = (v) => (typeof v === 'number' ? (Math.abs(v) >= 100 || Number.isInteger(v) ? z0(v) : nf1.format(v)) : esc(v));
   function berichtHtml(empf, teile, text) {
     const m = md(), E = RB_EMPF[empf], bl = rbDaten(empf, teile), stand = STAND_TXT();
     const fussTxt = (m.name + ' · Risiko- und Frühwarnbericht · Stichtag ' + deIso(D.HEUTE) + ' · für ' + E.name + ' · Steuerungsinstrument, keine Prüfung').replace(/["\\]/g, '');
-    // Schrift wie in Delta: Inter mit optischer Größe 18 (Laufweite, nicht Schriftgröße), Zahlen immer tabellarisch (gleich breite Ziffern)
-    const SCHRIFT = "font-family:Inter,'Segoe UI',Arial,sans-serif;font-optical-sizing:none;font-variation-settings:'opsz' 18;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1";
-    const css = "@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:block;src:url('" + LOGO.inter + "') format('woff2')}" +
+    // Schrift wie in Delta: IBM Plex Sans, Zahlen immer tabellarisch (gleich breite Ziffern)
+    const SCHRIFT = "font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1";
+    const css = plexFaces() +
       '@page{size:A4;margin:16mm 14mm 20mm;@bottom-left{content:"' + fussTxt + '";' + SCHRIFT + ';font-size:7.5pt;color:#5A6372}@bottom-right{content:"Seite " counter(page) " von " counter(pages);' + SCHRIFT + ';font-size:7.5pt;color:#5A6372;white-space:nowrap;width:22mm}}*{box-sizing:border-box}body{' + SCHRIFT + ';font-size:10pt;color:#1F2733;margin:0}table,td,th,svg text,.z{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}h1{font-size:18pt;color:#17253F;margin:0 0 4px}h2{font-size:12pt;color:#17253F;margin:18px 0 6px;break-after:avoid}' +
       '.logos{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.logos .sii{height:10mm;width:auto}.logos .dl{height:5mm;width:auto}.logos span{font-size:7.5pt;color:#5A6372;display:flex;align-items:center;gap:6px}' +
       '.kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #17253F;padding-bottom:6px;margin-bottom:12px}.klein{font-size:8.5pt;color:#5A6372}' +
       'table{width:100%;border-collapse:collapse;margin:4px 0 6px;break-inside:auto}th{background:#17253F;color:#fff;font-weight:600;text-align:left;padding:4px 6px;font-size:8.5pt}td{padding:3px 6px;border-bottom:1px solid #D8DBE1;font-size:8.5pt;vertical-align:top}td.z{text-align:right;white-space:nowrap}tr{break-inside:avoid}' +
       '.aussage{border:1px solid #D9C7B4;background:#FBF7EF;border-radius:6px;padding:8px 10px;font-size:8.5pt;margin:8px 0 12px}.text{background:#F4F5F7;border-radius:6px;padding:8px 10px;margin:6px 0 10px;line-height:1.5}.hinweis{font-size:8pt;color:#5A6372;margin:2px 0 10px}' +
-      '.legende{display:flex;gap:14px;font-size:8pt;color:#5A6372;margin:2px 0 6px}.legende i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}svg text{font-family:inherit;font-variation-settings:inherit}' +
+      '.legende{display:flex;gap:14px;font-size:8pt;color:#5A6372;margin:2px 0 6px}.legende i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}svg text{font-family:inherit}' +
       '.fuss{font-size:7.5pt;color:#5A6372;border-top:1px solid #D7DBE2;padding-top:3px;display:flex;justify-content:space-between;gap:12px}@media print{.fuss{display:none}}.rot{color:#B3211A;font-weight:600}.gelb{color:#8A5A00;font-weight:600}.gruen{color:#176350}' +
       '@media screen{body{background:#E9ECF1;padding:20px}.blatt{background:#fff;max-width:210mm;margin:0 auto;padding:16mm 14mm 26mm;box-shadow:0 2px 12px rgba(0,0,0,.12);position:relative}.fuss{position:absolute;bottom:8mm;left:14mm;right:14mm}}';
     const ampKl = (t) => (t === AMP.rot[0] || t === 'verletzt' || t === 'Prüfanlass' ? 'rot' : t === AMP.gelb[0] || t === 'knapp' || /keine Entwarnung/.test(t) ? 'gelb' : t === AMP.gruen[0] || t === 'eingehalten' ? 'gruen' : '');
@@ -5597,7 +5599,7 @@
   }
   function berichtDrucken(html) {
     const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
-    // erst drucken, wenn Inter geladen ist, sonst setzt der Browser die Ersatzschrift ins PDF
+    // erst drucken, wenn die Schrift geladen ist, sonst setzt der Browser die Ersatzschrift ins PDF
     f.onload = () => { const doc = f.contentDocument, bereit = doc && doc.fonts ? Promise.race([doc.fonts.ready, new Promise((r) => setTimeout(r, 3000))]) : Promise.resolve();
       bereit.then(() => setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { alertHint('Drucken ist in diesem Browser nicht möglich.'); } setTimeout(() => f.remove(), 60000); }, 150)); };
     f.srcdoc = html;
@@ -5939,12 +5941,12 @@
     const td = (z, n) => (z === null ? '<td></td>' : '<td class="z' + crKl(z) + hk(z) + '">' + crFmt(z) + '</td>');
     const titel = 'Controlling-Report ' + crZeit(c.von, c.bis);
     const fussTxt = (m.name + ' · Controlling-Report ' + crZeit(c.von, c.bis) + ' · für ' + E.name + ' · Datenstand ' + stand).replace(/["\\]/g, '');
-    // Zahlen tabellarisch (gleich breite Ziffern); Fließtext ohne, sonst setzt Inter auch Bindestriche in Ziffernbreite
-    const SCHRIFT = "font-family:Inter,'Segoe UI',Arial,sans-serif;font-optical-sizing:none;font-variation-settings:'opsz' 18";
-    const css = "@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:block;src:url('" + LOGO.inter + "') format('woff2')}" +
+    // Zahlen tabellarisch (gleich breite Ziffern), Fließtext ohne
+    const SCHRIFT = "font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif";
+    const css = plexFaces() +
       'td.z,.kachel .w,.kachel .v,svg text,.meta td{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}' +
       '@page{size:A4 landscape;margin:11mm 13mm 14mm;@bottom-left{content:"' + fussTxt + '";' + SCHRIFT + ';font-size:7pt;color:#5A6372}@bottom-right{content:"Seite " counter(page) " von " counter(pages);' + SCHRIFT + ';font-size:7pt;color:#5A6372;white-space:nowrap;width:24mm}}' +
-      '*{box-sizing:border-box}html,body{margin:0}body{' + SCHRIFT + ';font-size:8.5pt;color:#1F2733;line-height:1.35}svg text{font-family:inherit;font-variation-settings:inherit}' +
+      '*{box-sizing:border-box}html,body{margin:0}body{' + SCHRIFT + ';font-size:8.5pt;color:#1F2733;line-height:1.35}svg text{font-family:inherit}' +
       '.seite{break-after:page;position:relative}.seite:last-child{break-after:auto}' +
       '.kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid #17253F;padding-bottom:5px;margin-bottom:10px}.kopf h1{font-size:15pt;color:#17253F;margin:0;font-weight:650;letter-spacing:-.01em}.kopf .nr{color:#795B42;margin-right:8px}.kopf .rechts{text-align:right;font-size:7.5pt;color:#5A6372}.kopf img{height:6.5mm;width:auto;display:block;margin-left:auto;margin-bottom:3px}' +
       '.sub{font-size:7.5pt;color:#5A6372;margin:-5px 0 9px}' +

@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{--navy:#17253F;--navy2:#22355A;--bronze:#795B42;--bronze-l:#F0E2D4;--sand:#D9C7B4;--ground:#F2F0ED;--ink:#15253E;--ink2:#3D4555;--mut:#566073;--mut2:#8A92A1;--line:#D8DBE1;--line2:#F1F2F4;--gut:#176350;--warn:#8A5A00;--warnDot:#B07A12;--krit:#B3211A}
 html,body{margin:0;height:100%}
-body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--ground);font-size:13px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);background:var(--ground);font-size:13px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 a{color:var(--bronze);text-decoration:none}a:hover{color:var(--fg-5C4432)}
 button,select,input,textarea{font-family:inherit;font-size:inherit}
 button{cursor:pointer}
@@ -108,9 +108,9 @@ input.cell.man{background:var(--bronze-l);color:var(--fg-5C4432)}
 .vchart .hv.on{opacity:1}
 
 /* ---- Erweiterungen 01.12.2026 ---- */
-@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('InterVariable.woff2') format('woff2')}
-body{font-optical-sizing:none;font-variation-settings:'opsz' 18}
-button,select,input,textarea{font-variation-settings:inherit;font-variant-numeric:tabular-nums}
+/* Schrift: IBM Plex Sans (SIL Open Font License, schrift/OFL-IBM-Plex-Sans.txt); size-adjust gleicht die kleinere x-Höhe gegenüber Inter aus */
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;size-adjust:105%;src:url('schrift/IBMPlexSans-400-normal.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:400;font-display:swap;size-adjust:105%;src:url('schrift/IBMPlexSans-400-italic.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;size-adjust:105%;src:url('schrift/IBMPlexSans-500-normal.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:500;font-display:swap;size-adjust:105%;src:url('schrift/IBMPlexSans-500-italic.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-display:swap;size-adjust:105%;src:url('schrift/IBMPlexSans-600-normal.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:600;font-display:swap;size-adjust:105%;src:url('schrift/IBMPlexSans-600-italic.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-display:swap;size-adjust:105%;src:url('schrift/IBMPlexSans-700-normal.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:700;font-display:swap;size-adjust:105%;src:url('schrift/IBMPlexSans-700-italic.woff2') format('woff2')}
+button,select,input,textarea{font-variant-numeric:tabular-nums}
 :root{--feld-bg:#FAF7F2;--feld-rand:#E2D8CA;--feld-hover:#CDBFAC}
 /* Einheitlicher Stil für alle bearbeitbaren Felder */
 input.cell,.eingabe,input.search,textarea{background:var(--feld-bg);border:1px solid var(--feld-rand);border-radius:6px;color:var(--ink);transition:border-color .12s,background-color .12s}

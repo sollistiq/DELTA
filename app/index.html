@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delta</title>
 <link rel="icon" type="image/png" href="assets/delta-logo.png">
-<link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/schrift/IBMPlexSans-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/app.css">
 <script>
 // Einladungs- und Rücksetz-Links von Supabase landen auf der Startseite: weiter zur Anmeldeseite
@@ -38,7 +38,7 @@ document.documentElement.classList.add('pruefe');
     window.dispatchEvent(new CustomEvent('delta:angemeldet', { detail: ich }));
   } catch (e) {
     document.documentElement.classList.remove('pruefe');
-    document.body.innerHTML = '<p style="font:14px Inter,system-ui,sans-serif;padding:40px;color:#B3211A">' + String(e.message).replace(/[<>&]/g, '') + ' <a href="anmeldung.html">Zur Anmeldung</a></p>';
+    document.body.innerHTML = '<p style="font:14px \'IBM Plex Sans\',system-ui,sans-serif;padding:40px;color:#B3211A">' + String(e.message).replace(/[<>&]/g, '') + ' <a href="anmeldung.html">Zur Anmeldung</a></p>';
   }
 })();
 </script>

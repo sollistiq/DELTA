@@ -32,7 +32,7 @@ module.exports = {
     ['08.12.2026', 'Kanzlei-Ebene: Mandanten und Benutzer gehören zu einer Kanzlei; der Betreiber sieht Mandanten anderer Kanzleien nur als Gast oder mit befristetem Support-Zugriff der Kanzlei (G-06). Muster-Kanzleien Wirtschaftsprüfung und Steuerberatung mit vier Mustermandanten (A-25).'],
     ['29.12.2026', 'Kreditorenlaufzeit: kürzer ist besser (Richtung −1), passend zur Frühwarnung, die eine steigende Kreditorenlaufzeit als Warnsignal wertet. Die Ampel bleibt allein gegen den Plan; der Zielbereich steht als eigene Spanne daneben. Liegt der Plan außerhalb des Zielbereichs, markiert Delta ihn (Kennzahlen, Detailfenster, Controlling-Report).'],
     ['28.12.2026', 'Controlling-Report nach dem Grundgerüst von DATEV und Agenda mit Branchenkennzahlen, Vorlagen je Empfänger und Mandant, PDF und Datenexport im Langformat (G-07); Hochrechnung, Abweichung, Kapitalfluss aus Bankumsätzen und Planerreichung (F-CR-HOCHR, F-CR-ABW, F-CR-KF, F-CR-ERREICHT); Tendenz ab 2 % (CR-TENDENZ). Kennzahlen öffnen sich aus dem Report für dessen Monat und Zeitraum.'],
-    ['02.01.2027', 'Kräftigere Farben der Oberfläche (Ampel, Schrift, Linien, Hintergrund). Nur die Darstellung ändert sich; Regeln, Schwellen und Formeln bleiben gleich.'],
+    ['02.01.2027', 'Kräftigere Farben der Oberfläche (Ampel, Schrift, Linien, Hintergrund) und Schrift IBM Plex Sans statt Inter, auch in Berichten und PDFs. Nur die Darstellung ändert sich; Regeln, Schwellen und Formeln bleiben gleich.'],
   ],
 
   // -------------------------------------------------------------------------------------------------------------

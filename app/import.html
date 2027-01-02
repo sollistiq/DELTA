@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delta – SuSa einlesen</title>
 <link rel="icon" type="image/png" href="assets/delta-logo.png">
-<link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/schrift/IBMPlexSans-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#15253E;background:#F2F0ED;font-size:13px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#15253E;background:#F2F0ED;font-size:13px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 a{color:#795B42;text-decoration:none}a:hover{color:#5C4432}
 button,select,input{font-family:inherit}
 .shell{min-height:100vh;display:flex;flex-wrap:wrap}
@@ -41,7 +41,7 @@ th.l,td.l{text-align:left}
 td{padding:5px 8px;border-bottom:1px solid #F1F2F4;text-align:right;white-space:nowrap}
 tr.sum td{font-weight:600;background:#F7F5F1}
 tr.grp td{font-weight:600;color:#795B42;background:#fff;padding-top:12px}
-@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('assets/InterVariable.woff2') format('woff2')}body{font-optical-sizing:none;font-variation-settings:'opsz' 18}select,input,button{font-variation-settings:inherit}select.pos{height:28px;border:1px solid #E2D8CA;border-radius:6px;font-size:12px;padding:0 6px;background-color:#FAF7F2;max-width:250px;color:#15253E}select.pos:hover{border-color:#CDBFAC}select.pos:focus{outline:2px solid #795B42;outline-offset:-1px;border-color:#795B42}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;size-adjust:105%;src:url('assets/schrift/IBMPlexSans-400-normal.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:400;font-display:swap;size-adjust:105%;src:url('assets/schrift/IBMPlexSans-400-italic.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;size-adjust:105%;src:url('assets/schrift/IBMPlexSans-500-normal.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:500;font-display:swap;size-adjust:105%;src:url('assets/schrift/IBMPlexSans-500-italic.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-display:swap;size-adjust:105%;src:url('assets/schrift/IBMPlexSans-600-normal.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:600;font-display:swap;size-adjust:105%;src:url('assets/schrift/IBMPlexSans-600-italic.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-display:swap;size-adjust:105%;src:url('assets/schrift/IBMPlexSans-700-normal.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:700;font-display:swap;size-adjust:105%;src:url('assets/schrift/IBMPlexSans-700-italic.woff2') format('woff2')}select.pos{height:28px;border:1px solid #E2D8CA;border-radius:6px;font-size:12px;padding:0 6px;background-color:#FAF7F2;max-width:250px;color:#15253E}select.pos:hover{border-color:#CDBFAC}select.pos:focus{outline:2px solid #795B42;outline-offset:-1px;border-color:#795B42}
 select.pos.changed{background-image:linear-gradient(225deg,#795B42 6px,transparent 6px)}
 .muted{color:#8A92A1}
 .pill{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;background:#F1ECE5;color:#5C4432}
@@ -329,7 +329,7 @@ window.__deltaImport = verarbeite;
     document.documentElement.classList.remove('pruefe');
       } catch (e) {
     document.documentElement.classList.remove('pruefe');
-    document.body.innerHTML = '<p style="font:14px Inter,system-ui,sans-serif;padding:40px;color:#B3211A">' + String(e.message).replace(/[<>&]/g, '') + ' <a href="anmeldung.html">Zur Anmeldung</a></p>';
+    document.body.innerHTML = '<p style="font:14px \'IBM Plex Sans\',system-ui,sans-serif;padding:40px;color:#B3211A">' + String(e.message).replace(/[<>&]/g, '') + ' <a href="anmeldung.html">Zur Anmeldung</a></p>';
   }
 })();
 </script>

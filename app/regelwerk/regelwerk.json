@@ -1,6 +1,6 @@
 {
  "stand": "02.01.2027",
- "fassung": "adf5ef99",
+ "fassung": "1195c0e1",
  "aenderungen": [
   [
    "05.12.2026",
@@ -68,7 +68,7 @@
   ],
   [
    "02.01.2027",
-   "Kräftigere Farben der Oberfläche (Ampel, Schrift, Linien, Hintergrund). Nur die Darstellung ändert sich; Regeln, Schwellen und Formeln bleiben gleich."
+   "Kräftigere Farben der Oberfläche (Ampel, Schrift, Linien, Hintergrund) und Schrift IBM Plex Sans statt Inter, auch in Berichten und PDFs. Nur die Darstellung ändert sich; Regeln, Schwellen und Formeln bleiben gleich."
   ]
  ],
  "regeln": [
@@ -5998,7 +5998,7 @@
   {
    "ref": "claude:Controlling-Report",
    "ort": "CLAUDE.md · Controlling-Report",
-   "summe": "44de370f3c25"
+   "summe": "ae11accbc81f"
   },
   {
    "ref": "claude:Grundsatz Nachvollziehbarkeit",
