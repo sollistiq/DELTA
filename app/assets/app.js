@@ -246,6 +246,22 @@
       '<button class="pin-knopf keep" data-act="menuepin" aria-pressed="' + !!S.menuePin + '">' + (S.menuePin ? 'Menü lösen' : 'Menü anheften') + '</button>' +
       '<div class="foot">Soll-Ist-IQ · Delta Prototyp<br>Alle Werte sind Musterdaten.</div></nav>';
   }
+  // Waagerechte Menüleiste wie in ZIFF3RN (02.01.2027, Wunsch von Patrick): die Bereiche des Menüs als Reiter,
+  // ihre Ansichten klappen darunter auf; Bereiche mit nur einer Ansicht sind ein direkter Link. Rechts die Mandantenauswahl.
+  const bereichName = (g) => g.charAt(0) + g.slice(1).toLowerCase();
+  function reiter(route) {
+    const pfeil = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
+    const tabs = NAV.map(([g, it], gi) => {
+      const items = it.filter(([r]) => permR(r) >= 1); if (!items.length) return '';
+      const on = items.some(([r]) => r === route);
+      if (!g) return items.map(([r, l]) => '<a class="rt' + (r === route ? ' on' : '') + '" href="#/' + r + '"' + (r === route ? ' aria-current="page"' : '') + '>' + (r === 'mandanten' ? 'Start' : l) + '</a>').join('');
+      if (items.length === 1) { const [r, l] = items[0]; return '<a class="rt' + (on ? ' on' : '') + '" href="#/' + r + '"' + (on ? ' aria-current="page"' : '') + ' title="' + l + '">' + bereichName(g) + '</a>'; }
+      const auf = S.reiterAuf === gi;
+      return '<div class="rb"><button class="rt keep' + (on ? ' on' : '') + '" data-act="reiter" data-i="' + gi + '" aria-expanded="' + auf + '" aria-haspopup="true">' + bereichName(g) + pfeil + '</button>' +
+        (auf ? '<div class="rm" role="menu">' + items.map(([r, l, ic]) => '<a role="menuitem" href="#/' + r + '"' + (r === route ? ' class="on" aria-current="page"' : '') + '>' + ico(ic) + '<span>' + l + '</span></a>').join('') + '</div>' : '') + '</div>';
+    }).join('');
+    return '<nav class="reiter" aria-label="Bereiche"><div class="reiter-l">' + tabs + '</div><div class="reiter-r">' + mandantWahl() + '</div></nav>';
+  }
   function leiste() {
     const offen = !!(S.menueAuf || S.menuePin), t = offen ? 'Menü schließen' : 'Menü öffnen';
     return '<header class="leiste"><button class="menue-knopf keep" data-act="menue" aria-controls="hauptmenue" aria-expanded="' + offen + '" aria-label="' + t + '"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>' +
@@ -261,7 +277,7 @@
   function top(title, crumb, right) {
     const m = md();
     return '<header class="top"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h1>' + title + '</h1><span class="crumb">' + (crumb || '') + '</span></div><div class="right">' + (right || '') +
-      mandantWahl() + (!mandantZugeordnet(ich(), m.id) && !(m.muster && siehtMuster(ich())) && supportFuer(ich(), m.id) ? '<span class="badge wn" title="Befristeter Support-Zugriff, von der Kanzlei erteilt: nur lesen, ohne Befunde, Gehälter und Einzelbuchungen">Support · nur lesen</span>' : '') + (m.muster ? '<span class="badge gy" title="Mustermandant für Präsentationen: erzeugte Daten, nie in der Datenbank">Muster</span>' : '') + '<span class="badge ' + (m.buchungen ? 'gr' : 'gb') + '" title="Datenstand">' + (m.buchungen ? 'SuSa + Einzelbuchungen' : 'nur SuSa') + '</span><span class="badge wkz" title="Alle Beträge dieses Mandanten in ' + (WKZ[wkz()] || [, wkz()])[1] + ' (' + wkz() + '). Tabellen zeigen sie ohne Währungszeichen.">Währung ' + wkz() + '</span>' + (S.ro ? '<span class="badge gy">nur lesen</span>' : '') +
+      (!mandantZugeordnet(ich(), m.id) && !(m.muster && siehtMuster(ich())) && supportFuer(ich(), m.id) ? '<span class="badge wn" title="Befristeter Support-Zugriff, von der Kanzlei erteilt: nur lesen, ohne Befunde, Gehälter und Einzelbuchungen">Support · nur lesen</span>' : '') + (m.muster ? '<span class="badge gy" title="Mustermandant für Präsentationen: erzeugte Daten, nie in der Datenbank">Muster</span>' : '') + '<span class="badge ' + (m.buchungen ? 'gr' : 'gb') + '" title="Datenstand">' + (m.buchungen ? 'SuSa + Einzelbuchungen' : 'nur SuSa') + '</span><span class="badge wkz" title="Alle Beträge dieses Mandanten in ' + (WKZ[wkz()] || [, wkz()])[1] + ' (' + wkz() + '). Tabellen zeigen sie ohne Währungszeichen.">Währung ' + wkz() + '</span>' + (S.ro ? '<span class="badge gy">nur lesen</span>' : '') +
       '</div></header>';
   }
 
@@ -6177,7 +6193,7 @@
     S.ro = recht === 1;
     const view = recht < 1 ? V.keinzugriff : V[route] || V.mandanten;
     const v = view();
-    document.getElementById('app').innerHTML = leiste() + '<div class="rumpf">' + side(route) + '<div class="menue-bg" data-act="menuezu"></div><div class="main">' + top(v.title, v.crumb, v.right) + '<main class="page' + (S.ro ? ' ro' : '') + '">' + (S.ro ? '<div class="hint" style="padding:8px 12px">Nur-Lese-Zugriff: Ihre Rolle „' + U.rollen[ich().rolle].name + '“ kann diesen Bereich ansehen, aber nicht ändern.</div>' : '') + v.html + '</main></div></div>';
+    document.getElementById('app').innerHTML = leiste() + reiter(route) + '<div class="rumpf">' + side(route) + '<div class="menue-bg" data-act="menuezu"></div><div class="main">' + top(v.title, v.crumb, v.right) + '<main class="page' + (S.ro ? ' ro' : '') + '">' + (S.ro ? '<div class="hint" style="padding:8px 12px">Nur-Lese-Zugriff: Ihre Rolle „' + U.rollen[ich().rolle].name + '“ kann diesen Bereich ansehen, aber nicht ändern.</div>' : '') + v.html + '</main></div></div>';
     document.title = 'Delta – ' + v.title;
     document.getElementById('app').classList.toggle('menue-auf', !!S.menueAuf && !S.menuePin);
     document.getElementById('app').classList.toggle('menue-pin', !!S.menuePin);
@@ -6195,6 +6211,7 @@
       '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-act="musterja">Jetzt zurücksetzen</button><button class="btn gh keep" data-act="close">Abbrechen</button></div>'); return; }
     if (a === 'musterja') { if (!siehtMuster(ich())) return; musterZuruecksetzen(); return; }
     if (a === 'menue') { if (S.menuePin) { S.menuePin = false; S.menueAuf = false; try { localStorage.setItem('delta-menue', 'zu'); } catch (x) {} } else S.menueAuf = !S.menueAuf; render(); if (S.menueAuf) { const f = document.querySelector('#hauptmenue a.nav.on') || document.querySelector('#hauptmenue a.nav'); if (f) f.focus(); } return; }
+    if (a === 'reiter') { const i = +el.dataset.i; S.reiterAuf = S.reiterAuf === i ? null : i; render(); const f = document.querySelector('.reiter .rm a.on') || document.querySelector('.reiter .rm a'); if (f && S.reiterAuf != null && e.detail === 0) f.focus(); return; }
     if (a === 'menuezu') { S.menueAuf = false; render(); return; }
     if (a === 'menuepin') { S.menuePin = !S.menuePin; S.menueAuf = false; try { localStorage.setItem('delta-menue', S.menuePin ? 'angeheftet' : 'zu'); } catch (x) {} render(); return; }
     if (a === 'erwtog') { S.erwOpen[el.dataset.p] = !S.erwOpen[el.dataset.p]; render(); return; }
@@ -6598,10 +6615,11 @@
     }
   });
   let tmr; document.addEventListener('input', (e) => { if (e.target.dataset.inp === 'txQ') { clearTimeout(tmr); const pos = e.target.selectionStart; tmr = setTimeout(() => { S.txQ = e.target.value; render(); const n = document.querySelector('[data-inp="txQ"]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); } });
-  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (S.menueAuf) { S.menueAuf = false; render(); const k = document.querySelector('.menue-knopf'); if (k) k.focus(); return; } closeDrawer(); });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (S.reiterAuf != null) { const i = S.reiterAuf; S.reiterAuf = null; render(); const k = document.querySelector('.reiter [data-i="' + i + '"]'); if (k) k.focus(); return; } if (S.menueAuf) { S.menueAuf = false; render(); const k = document.querySelector('.menue-knopf'); if (k) k.focus(); return; } closeDrawer(); });
   document.getElementById('drawer-bg').addEventListener('click', closeDrawer);
-  // Auswahl im Menü schließt es, auch wenn die Ansicht schon offen ist
+  // Klick außerhalb schließt einen aufgeklappten Reiter, Auswahl im Menü schließt es, auch wenn die Ansicht schon offen ist
+  document.addEventListener('click', (e) => { if (S.reiterAuf == null || !e.target.closest) return; if (e.target.closest('.reiter .rb')) { const a = e.target.closest('.rm a'); if (a && a.getAttribute('href') === location.hash) { S.reiterAuf = null; render(); } return; } S.reiterAuf = null; render(); }, true);
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('#hauptmenue a.nav'); if (a && S.menueAuf && a.getAttribute('href') === location.hash) { S.menueAuf = false; render(); } });
-  window.addEventListener('hashchange', () => { closeDrawer(); S.menueAuf = false; render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { closeDrawer(); S.menueAuf = false; S.reiterAuf = null; render(); window.scrollTo(0, 0); });
   render();
 })();
