@@ -335,7 +335,7 @@
     const maxV = Math.max(...ein, ...aus, ...best) * 1.12, minV = Math.min(0, kk * 1.1, ...best);
     const y = (v) => pt + (maxV - v) / (maxV - minV) * (H - pt - pb);
     const cw = (W - pl - pr) / range.length, bw = Math.min(30, cw * 0.34), mitBalken = bw >= 15;
-    const T = (x, yy, txt, o) => '<text x="' + x + '" y="' + yy + '" font-size="' + FS + '" text-anchor="' + ((o && o.a) || 'middle') + '" fill="' + ((o && o.c) || '#6B7383') + '"' + (o && o.b ? ' font-weight="600"' : '') + ' style="pointer-events:none">' + txt + '</text>';
+    const T = (x, yy, txt, o) => '<text x="' + x + '" y="' + yy + '" font-size="' + FS + '" text-anchor="' + ((o && o.a) || 'middle') + '" fill="' + ((o && o.c) || '#566073') + '"' + (o && o.b ? ' font-weight="600"' : '') + ' style="pointer-events:none">' + txt + '</text>';
     const tk = (v) => te(v);
     let labs = '';
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Ein- und Auszahlungen sowie Liquiditätsbestand je Monat" style="display:block;font-family:inherit"><defs><pattern id="hat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#C7CFDD"/><line x1="0" y1="0" x2="0" y2="5" stroke="#8FA0BF" stroke-width="2"/></pattern><pattern id="hat2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#EADFD3"/><line x1="0" y1="0" x2="0" y2="5" stroke="#C9A889" stroke-width="2"/></pattern></defs>';
@@ -343,7 +343,7 @@
     for (let v = Math.ceil(minV / step) * step; v <= maxV; v += step) { s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#EEF0F3"/>' + T(pl - 8, y(v) + 4, tk(v), { a: 'end' }); }
     s += T(pl - 8, pt - 14, TW(), { a: 'end' });
     s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#B9C0CC"/>';
-    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(kk) + '" y2="' + y(kk) + '" stroke="#A23B2A" stroke-dasharray="5 4"/>' + T(W - pr, y(kk) - 6, 'Kontokorrentlinie −' + te(-kk) + ' ' + TW(), { a: 'end', c: '#A23B2A' });
+    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(kk) + '" y2="' + y(kk) + '" stroke="#B3211A" stroke-dasharray="5 4"/>' + T(W - pr, y(kk) - 6, 'Kontokorrentlinie −' + te(-kk) + ' ' + TW(), { a: 'end', c: '#B3211A' });
     range.forEach((i, j) => {
       const x = pl + j * cw + cw / 2, ist = i <= iBank;
       if (i === iBank) s += '<rect x="' + (pl + j * cw) + '" y="' + pt + '" width="' + cw + '" height="' + (H - pt - pb) + '" fill="#EEF1F7"/>';
@@ -353,15 +353,15 @@
       s += '<g class="hvg" data-hv="e' + j + '"><rect x="' + xe + '" y="' + ye + '" width="' + bw + '" height="' + (y(0) - ye) + '" fill="' + (ist ? '#17253F' : 'url(#hat)') + '" rx="2" data-act="liqcell" data-id="ein" data-i="' + i + '" style="cursor:pointer" aria-label="Einzahlungen ' + M[i].kurz + ' ' + eur(ein[j]) + '"/></g>';
       labs += lab(xa + bw / 2, ya, 'Aus ' + tk(aus[j]), '#795B42', 'a' + j);
       s += '<g class="hvg" data-hv="a' + j + '"><rect x="' + xa + '" y="' + ya + '" width="' + bw + '" height="' + (y(0) - ya) + '" fill="' + (ist ? '#795B42' : 'url(#hat2)') + '" rx="2" data-act="liqcell" data-id="aus" data-i="' + i + '" style="cursor:pointer" aria-label="Auszahlungen ' + M[i].kurz + ' ' + eur(aus[j]) + '"/></g>';
-      if (cw >= 56 || j % 2 === 0 || i === iBank) s += T(x, H - 9, M[i].kurz, { c: i === iBank ? '#17253F' : '#6B7383', b: i === iBank });
+      if (cw >= 56 || j % 2 === 0 || i === iBank) s += T(x, H - 9, M[i].kurz, { c: i === iBank ? '#17253F' : '#566073', b: i === iBank });
     });
-    s += '<polyline fill="none" stroke="#2F6B4F" stroke-width="2" points="' + range.map((i, j) => (pl + j * cw + cw / 2) + ',' + y(best[j])).join(' ') + '" style="pointer-events:none"/>';
+    s += '<polyline fill="none" stroke="#176350" stroke-width="2" points="' + range.map((i, j) => (pl + j * cw + cw / 2) + ',' + y(best[j])).join(' ') + '" style="pointer-events:none"/>';
     range.forEach((i, j) => {
-      const x = pl + j * cw + cw / 2, c = best[j] < 0 ? '#A23B2A' : '#2F6B4F', txt = 'Bestand ' + tk(best[j]), w = txt.length * 7.4 + 12;
+      const x = pl + j * cw + cw / 2, c = best[j] < 0 ? '#B3211A' : '#176350', txt = 'Bestand ' + tk(best[j]), w = txt.length * 7.4 + 12;
       s += '<g class="hvg" data-hv="b' + j + '"><circle cx="' + x + '" cy="' + y(best[j]) + '" r="10" fill="transparent" data-act="bestand" data-i="' + i + '" style="cursor:pointer" aria-label="Bestand Ende ' + M[i].kurz + ' ' + eur(best[j]) + '"/><circle class="pk" cx="' + x + '" cy="' + y(best[j]) + '" r="4" fill="' + c + '" style="pointer-events:none"/></g>';
       labs += '<g class="hv" data-lab="b' + j + '" style="pointer-events:none"><rect x="' + (x - w / 2) + '" y="' + (y(best[j]) - 32) + '" width="' + w + '" height="19" rx="4" fill="' + c + '"/>' + T(x, y(best[j]) - 18, txt, { c: '#fff', b: 1 }) + '</g>';
     });
-    return s + labs + '</svg><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mut)"><span><span class="dot" style="background:#17253F"></span> Einzahlungen</span><span><span class="dot" style="background:#795B42"></span> Auszahlungen</span><span>schraffiert = Prognose</span><span><span class="dot" style="background:#2F6B4F"></span> Liquiditätsbestand Monatsende</span><span>Mit der Maus auf Balken oder Punkt zeigt den Wert in ' + TW() + ' · Klick zeigt die Herkunft</span></div>';
+    return s + labs + '</svg><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mut)"><span><span class="dot" style="background:#17253F"></span> Einzahlungen</span><span><span class="dot" style="background:#795B42"></span> Auszahlungen</span><span>schraffiert = Prognose</span><span><span class="dot" style="background:#176350"></span> Liquiditätsbestand Monatsende</span><span>Mit der Maus auf Balken oder Punkt zeigt den Wert in ' + TW() + ' · Klick zeigt die Herkunft</span></div>';
   }
   function bestandDrawer(i) {
     const L = data().liq[S.szen], ist = i <= iBank;
@@ -479,7 +479,7 @@
     const frei = end.map((v) => v + md().kkLinie), krit = mind == null ? [] : wochen.map((w, j) => [w, frei[j]]).filter(([, v]) => v <= mind), vsM = mind == null ? mindVorschlag() : null;
     return { title: '13-Wochen-Prognose', crumb: 'Woche für Woche aus Zahlungsterminen der Kategorien', right: select('szen', [['haupt', 'Hauptszenario'], ['opt', 'Optimistisch'], ['pess', 'Pessimistisch']], S.szen, 'Szenario'),
       html: '<div class="card"><div class="hd"><h2>Freie Liquidität inkl. Kontokorrentlinie gegen Mindestliquidität ' + (mind == null ? '<span class="wn">(nicht festgelegt)</span>' : eur(mind)) + '</h2>' + (mind == null ? '<span class="badge gb">Mindestliquidität nicht festgelegt</span>' : krit.length ? '<span class="badge rt">' + krit.length + ' Wochen bis zur Mindestliquidität</span>' : '<span class="badge gr">Mindestliquidität gehalten</span>') + '</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;align-items:end;height:120px;border-bottom:1px solid var(--line)">' + frei.map((v, j) => { const mx = Math.max(...frei.map(Math.abs)); return '<div title="KW ' + kw(wochen[j].a) + ': ' + eur(v) + '" style="height:' + Math.max(3, Math.abs(v) / mx * 116) + 'px;border-radius:4px 4px 0 0;background:' + (v <= 0 ? '#A23B2A' : mind == null ? '#8A94A6' : v <= mind ? '#D4A23A' : '#2F6B4F') + '"></div>'; }).join('') + '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;align-items:end;height:120px;border-bottom:1px solid var(--line)">' + frei.map((v, j) => { const mx = Math.max(...frei.map(Math.abs)); return '<div title="KW ' + kw(wochen[j].a) + ': ' + eur(v) + '" style="height:' + Math.max(3, Math.abs(v) / mx * 116) + 'px;border-radius:4px 4px 0 0;background:' + (v <= 0 ? '#B3211A' : mind == null ? '#8A94A6' : v <= mind ? '#D4A23A' : '#176350') + '"></div>'; }).join('') + '</div>' +
         (mind == null ? '<p class="small"><b class="wn">Für diesen Mandanten ist keine Mindestliquidität festgelegt.</b> Vorschlag aus der Planung: ' + eur(vsM.wert) + ' (Pflichtzahlungen um den Monatswechsel). Festlegen unter <a href="#/risiko">Frühwarnung</a> → Freie Liquidität in 13 Wochen.</p>' : '') +
         '<p class="small">Grün über der Mindestliquidität, gelb bis zur Mindestliquidität, rot bei null oder darunter. Zahlungstage: Löhne am 28., Sozialversicherung am 26., USt am 10., Miete am 3., Kunden und Lieferanten verteilt über die Arbeitstage.</p></div>' +
         '<div class="card"><div class="hd"><h2>Wochenwerte</h2><span class="small">Klick auf einen Wert zeigt, woraus er sich zusammensetzt</span></div><div class="tbox"><table class="t">' + head + rows + '</table></div>' +
@@ -885,7 +885,7 @@
     oee: 'Stillstände und Rüstzeiten an der Engpassanlage auswerten.', aus: 'Fehlerarten nach Linie und Artikel auswerten, Sofortmaßnahme festlegen.',
     lt: 'Terminverzug nach Ursache trennen: Material, Kapazität, Planung.', prod: 'Stillstände, Rüstaufwand und Personaleinsatz prüfen.'
   };
-  const AMPEL = { gut: ['im Plan', '#2F6B4F', '#2F6B4F'], warn: ['beobachten', '#B07A12', '#8A5A00'], krit: ['handeln', '#A23B2A', '#A23B2A'] };
+  const AMPEL = { gut: ['im Plan', '#176350', '#176350'], warn: ['beobachten', '#B07A12', '#8A5A00'], krit: ['handeln', '#B3211A', '#B3211A'] };
   // Plan außerhalb des Zielbereichs (29.12.2026): dezent markiert, die Ampel bleibt allein gegen den Plan
   const planAus = (k) => !!(k.ziel && isFinite(k.plan) && (k.plan < k.ziel[0] || k.plan > k.ziel[1]));
   const planMarke = (k) => (planAus(k) ? ' <span class="planaus" title="Der Plan liegt außerhalb des Zielbereichs ' + k.txt(k.ziel[0]) + ' – ' + k.txt(k.ziel[1]) + '">außerhalb Ziel</span>' : '');
@@ -970,11 +970,11 @@
       const inZiel = k.v >= k.ziel[0] && k.v <= k.ziel[1];
       const abw = ref != null ? (k.v - ref) / Math.abs(ref) * 100 * k.dir : 0;
       const st = S.kzRef === 'ziel' ? (inZiel ? 'gut' : 'krit') : abw < -8 ? 'krit' : abw < -2 ? 'warn' : 'gut';
-      const col = st === 'gut' ? '#2F6B4F' : st === 'warn' ? '#B07A12' : '#A23B2A';
+      const col = st === 'gut' ? '#176350' : st === 'warn' ? '#B07A12' : '#B3211A';
       const mx = Math.max(k.ziel[1] * 1.3, k.v * 1.15, (ref || 0) * 1.15) || 1;
       return '<button class="kpi" data-act="kpi" data-id="' + k.id + '"><div style="display:flex;justify-content:space-between;gap:6px;width:100%"><span style="font-size:11.5px;font-weight:500;color:var(--ink2)">' + k.name + '</span><span data-act="fav" data-id="' + k.id + '" role="button" aria-label="Favorit" style="color:' + (favs()[k.id] ? '#795B42' : '#AEB6C4') + '">' + (favs()[k.id] ? '♥' : '♡') + '</span></div><span class="v">' + k.txt(k.v) + '</span>' +
         '<div class="bar" style="width:100%"><u style="left:' + (k.ziel[0] / mx * 100) + '%;width:' + ((k.ziel[1] - k.ziel[0]) / mx * 100) + '%"></u><i style="width:' + Math.min(100, Math.max(0, k.v) / mx * 100) + '%;background:' + col + '"></i>' + (ref != null ? '<b style="left:' + Math.min(99, ref / mx * 100) + '%"></b>' : '') + '</div>' +
-        '<div class="small" style="display:flex;justify-content:space-between;width:100%"><span>' + (S.kzRef === 'plan' ? 'Plan ' + k.txt(k.plan) + planMarke(k) : S.kzRef === 'bra' ? 'Branche ' + k.txt(k.bra) : 'Ziel ' + k.txt(k.ziel[0]) + '–' + k.txt(k.ziel[1])) + '</span><b style="color:' + col + '">' + (S.kzRef === 'ziel' ? (inZiel ? 'im Ziel' : 'außerhalb') : sg(abw, nf1.format) + ' %') + '</b></div></button>';
+        '<div class="small" style="display:flex;justify-content:space-between;gap:8px;width:100%"><span>' + (S.kzRef === 'plan' ? 'Plan ' + k.txt(k.plan) + planMarke(k) : S.kzRef === 'bra' ? 'Branche ' + k.txt(k.bra) : 'Ziel ' + k.txt(k.ziel[0]) + '–' + k.txt(k.ziel[1])) + '</span><b style="white-space:nowrap;color:' + col + '">' + (S.kzRef === 'ziel' ? (inZiel ? 'im Ziel' : 'außerhalb') : sg(abw, nf1.format) + ' %') + '</b></div></button>';
     };
     return { title: 'Kennzahlen', crumb: 'Stand ' + M[i].lang + ' · grünes Band = Zielbereich, Strich = Vergleichswert',
       right: select('kzBasis', [[1, 'Aktueller Monat'], [3, 'Letzte 3 Monate'], [6, 'Letzte 6 Monate'], [12, 'Letzte 12 Monate']], S.kzBasis, 'Berechnungsbasis') + pills('kzRef', [['plan', 'Plan'], ['bra', 'Branche'], ['ziel', 'Zielbereich']], S.kzRef),
@@ -3070,7 +3070,7 @@
     const right = select('kzBasis', [[1, 'Aktueller Monat'], [3, 'Letzte 3 Monate'], [6, 'Letzte 6 Monate'], [12, 'Letzte 12 Monate']], S.kzBasis, 'Berechnungsbasis');
     if (!B.liste.length) return { title: titel, crumb, html: '<div class="hint">Für dieses Branchenpaket sind noch keine Datenreihen und Branchenkennzahlen hinterlegt.</div>' };
     const karten = '<div class="kpis">' + ks.map((k) => '<button class="kpi" data-act="kpi" data-id="' + k.id + '"><div style="display:flex;justify-content:space-between;gap:6px;width:100%"><span style="font-size:11.5px;font-weight:500;color:var(--ink2)">' + k.name + '</span><span class="ampel" title="' + AMPEL[k.st][0] + '"><i style="background:' + AMPEL[k.st][1] + '"></i></span></div><span class="v">' + k.txt(k.v) + '</span>' +
-      '<div class="small" style="display:flex;justify-content:space-between;width:100%"><span>Plan ' + k.txt(k.plan) + planMarke(k) + ' · Ziel ' + k.txt(k.ziel[0]) + ' bis ' + k.txt(k.ziel[1]) + '</span><b style="color:' + AMPEL[k.st][2] + '">' + sg(k.abw, nf1.format) + ' %</b></div></button>').join('') + '</div>';
+      '<div class="small" style="display:flex;justify-content:space-between;gap:8px;width:100%"><span>Plan ' + k.txt(k.plan) + planMarke(k) + ' · Ziel ' + k.txt(k.ziel[0]) + ' bis ' + k.txt(k.ziel[1]) + '</span><b style="white-space:nowrap;color:' + AMPEL[k.st][2] + '">' + sg(k.abw, nf1.format) + ' %</b></div></button>').join('') + '</div>';
     // je Dimension des Pakets: Kennzahlen, deren Datenreihen alle nach dieser Dimension vorliegen
     const dimKarten = Object.entries(B.dimensionen).map(([dk, dim]) => {
       const sp = ks.filter((k) => B.dimVon(k.pk) === dk); if (!sp.length) return '';
@@ -4533,7 +4533,7 @@
   const dat = (iso) => (iso ? iso.split('-').reverse().join('.') : '–');
   const RD = (m) => D.RISIKO[m || S.mandant] || { gf: 'Geschäftsführung', finanzierungen: [], covenants: [], auffaellig: [], risiken: [], massnahmen: [], befunde: [] };
   const mitMandant = (m, fn) => { const alt = S.mandant; S.mandant = m; try { return fn(); } finally { S.mandant = alt; } };
-  const AMP = { gruen: ['unauffällig', '#2F6B4F', 'gr'], gelb: ['Rückfrage', '#B07A12', 'gb'], rot: ['Hinweis prüfen', '#A23B2A', 'rt'], na: ['nicht verfügbar', '#8A93A3', 'gy'], nicht: ['nicht anwendbar', '#8A93A3', 'gy'] };
+  const AMP = { gruen: ['unauffällig', '#176350', 'gr'], gelb: ['Rückfrage', '#B07A12', 'gb'], rot: ['Hinweis prüfen', '#B3211A', 'rt'], na: ['nicht verfügbar', '#8A93A3', 'gy'], nicht: ['nicht anwendbar', '#8A93A3', 'gy'] };
   // Frühwarnung je Branchenpaket (pakete.js → risiko): nicht anwendbare Kennzahlen, eigene Bezeichnungen, Sammelkonten.
   // „nicht verfügbar“ = Daten fehlen; „nicht anwendbar“ = die Kennzahl passt nicht zur Branche. Beides zählt nicht für das Segment.
   const RK = () => PK().risiko || {};
@@ -4543,9 +4543,9 @@
   const STUFEN = [null, ['Warnsignal', 'beobachten, Wiedervorlage'], ['Rückfrageanlass', 'gezielt nachfragen, Antwort festhalten'], ['Hinweisanlass', 'Geschäftsführung auf möglichen Insolvenzgrund und Prüfpflicht hinweisen'], ['Prüfanlass', 'Prüfung durch die Geschäftsführung bzw. beauftragte Spezialisten'], ['Feststellung', 'nur nach Prüfung durch Rechtsanwalt oder Sachverständige']];
   const stufeChip = (n) => (n ? '<span class="stufe s' + n + '">' + n + ' · ' + STUFEN[n][0] + '</span>' : '<span class="small">–</span>');
   const SEGMENT = {
-    gruen: ['Grün', 'jährlich beim Jahresabschluss, Frühwarnung quartalsweise', 'Sachbearbeitung', '#2F6B4F'],
+    gruen: ['Grün', 'jährlich beim Jahresabschluss, Frühwarnung quartalsweise', 'Sachbearbeitung', '#176350'],
     gelb: ['Gelb', 'Frühwarnung monatlich, Rückfrage dokumentieren', 'Sachbearbeitung und Mandatsverantwortung', '#B07A12'],
-    rot: ['Rot', 'sofortige Bewertung durch die Mandatsverantwortung, Wiedervorlage 14 Tage', 'Mandatsverantwortung', '#A23B2A'],
+    rot: ['Rot', 'sofortige Bewertung durch die Mandatsverantwortung, Wiedervorlage 14 Tage', 'Mandatsverantwortung', '#B3211A'],
     akut: ['Akut', 'Bewertung am selben Tag, Gespräch mit der Geschäftsführung, Hinweis in Textform', 'Mandatsverantwortung und Leitung', '#6E1F14']
   };
   const segChip = (s) => '<span class="seg seg-' + s + '">' + SEGMENT[s][0] + '</span>';
@@ -5047,7 +5047,7 @@
     const alle = reihen.flatMap((r) => r.werte.concat(r.band || [])).filter(da).concat((linien || []).map((l) => l[0]), [0]);
     const mx = Math.max(...alle), mn = Math.min(...alle), rand = (mx - mn) * 0.08 || 1, top = mx + rand, bot = mn - rand, n = labels.length, cw = (W - pl - pr) / n;
     const y = (v) => pt + (top - v) / (top - bot) * (H - pt - pb), x = (j) => pl + j * cw + cw / 2;
-    const T = (xx, yy, txt, o) => '<text x="' + xx + '" y="' + yy + '" font-size="' + FS + '" text-anchor="' + ((o && o.a) || 'middle') + '" fill="' + ((o && o.c) || '#6B7383') + '"' + (o && o.b ? ' font-weight="600"' : '') + ' style="pointer-events:none">' + txt + '</text>';
+    const T = (xx, yy, txt, o) => '<text x="' + xx + '" y="' + yy + '" font-size="' + FS + '" text-anchor="' + ((o && o.a) || 'middle') + '" fill="' + ((o && o.c) || '#566073') + '"' + (o && o.b ? ' font-weight="600"' : '') + ' style="pointer-events:none">' + txt + '</text>';
     const roh = (top - bot) / 5, p10 = Math.pow(10, Math.floor(Math.log10(roh))), step = [1, 2, 2.5, 5, 10].map((f) => f * p10).find((st) => st >= roh);
     const pts = (r) => (r.anschluss ? [r.anschluss] : []).concat(r.werte.map((v, j) => [j, v])).filter(([, v]) => da(v));
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" ' + (dr ? 'width="100%"' : 'width="' + W + '" height="' + H + '"') + ' role="img" aria-label="' + (opt.titel || 'Liquiditätsverlauf') + '" style="display:block;font-family:inherit">';
@@ -5091,7 +5091,7 @@
         kopfStat('Tiefster Punkt (Stress)', eur(v.minStress), 'Kunden −10 %, eine Woche später', { t: 'v13', f: 'stress' }, v.minStress < 0 ? 'neg' : '') +
         kopfStat('Maßnahmen in der Basis', eur(v.mb[12]), 'erhalten und zugesagt · verhandelt ' + te(v.mv[12] - v.mb[12]) + ' ' + TW(), { t: 'v13', f: 'mass' }) + '</div>';
       html += '<div class="card"><div class="hd"><h2>Freie Liquidität inklusive Kontokorrentlinie</h2><span class="small">Basis = Planung + erhaltene und zugesagte Maßnahmen · Szenario zusätzlich verhandelte · Band = Stress</span></div>' +
-        vorschauChart([{ name: 'Basis mit zugesagten Maßnahmen', farbe: '#17253F', werte: v.frei, punkte: 1, band: v.stress.map((x) => x + v.kk), hk: (j) => ({ t: 'v13w', f: 'frei', j }) }, { name: 'Szenario mit verhandelten Maßnahmen', farbe: '#2F6B4F', strich: '3 4', werte: v.mitV.map((x) => x + v.kk), hk: (j) => ({ t: 'v13w', f: 'szen', j }) }, { name: 'Stress: Kunden −10 %, eine Woche später', farbe: '#A23B2A', strich: '2 3', werte: v.stress.map((x) => x + v.kk), hk: (j) => ({ t: 'v13w', f: 'stress', j }) }], labels, w.mind == null ? [] : [[w.mind, 'Mindestliquidität ' + te(w.mind) + ' ' + TW(), '#B07A12']], { id: 'v13', titel: 'Freie Liquidität inklusive Kontokorrentlinie, 13 Wochen', zusatz: (j) => w.wochen[j].a.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + '–' + w.wochen[j].e.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) }) +
+        vorschauChart([{ name: 'Basis mit zugesagten Maßnahmen', farbe: '#17253F', werte: v.frei, punkte: 1, band: v.stress.map((x) => x + v.kk), hk: (j) => ({ t: 'v13w', f: 'frei', j }) }, { name: 'Szenario mit verhandelten Maßnahmen', farbe: '#176350', strich: '3 4', werte: v.mitV.map((x) => x + v.kk), hk: (j) => ({ t: 'v13w', f: 'szen', j }) }, { name: 'Stress: Kunden −10 %, eine Woche später', farbe: '#B3211A', strich: '2 3', werte: v.stress.map((x) => x + v.kk), hk: (j) => ({ t: 'v13w', f: 'stress', j }) }], labels, w.mind == null ? [] : [[w.mind, 'Mindestliquidität ' + te(w.mind) + ' ' + TW(), '#B07A12']], { id: 'v13', titel: 'Freie Liquidität inklusive Kontokorrentlinie, 13 Wochen', zusatz: (j) => w.wochen[j].a.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + '–' + w.wochen[j].e.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) }) +
         (v.erste >= 0 ? '<div class="fs-einordnung fs-rot" style="margin-top:10px"><b>Unterdeckung in der Basisprognose ab ' + labels[v.erste] + '.</b> Das ist ein Prüfanlass: Die Geschäftsführung muss die Zahlungsfähigkeit sofort prüfen (lassen). Maßnahmen schaffen Zeit, beseitigen aber keine Insolvenzreife.</div>' : '') + '</div>';
       const rows = (name, arr, o, cls) => '<tr class="' + (cls || '') + '"><td class="l">' + name + '</td>' + arr.map((x, j) => rLink(Object.assign({ j }, o), z0(x), x < 0 ? 'neg' : '')).join('') + '</tr>';
       html += '<div class="card"><div class="hd"><h2>Wochenwerte in ' + WS() + '</h2><span class="small">Klick zeigt die Zusammensetzung</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Woche</th>' + labels.map((l) => '<th>' + l + '</th>').join('') + '</tr></thead><tbody>' +
@@ -5124,7 +5124,7 @@
         kopfStat('Tiefster Stand inkl. Linie', eur(st.minS), 'Basis ' + eur(st.minB), { t: 'st', f: 'min' }, st.minS < 0 ? 'neg' : '') + kopfStat('Ergebniswirkung 12 Monate', sg(st.dErg) + ' ' + WS(), 'aus den gewählten Schocks', { t: 'st', f: 'erg' }, st.dErg < 0 ? 'neg' : '') +
         kopfStat('Eigenkapitalquote in 12 Monaten', p1(st.ekqS), 'Basis ' + p1(st.ekqB), { t: 'st', f: 'ekq' }, st.ekqS < st.ekqB - 0.05 ? 'wn' : '') + '</div>';
       html += '<div class="card"><div class="hd"><h2>Liquidität Monatsende, 24 Monate</h2><span class="small">' + M[st.mon[0]].lang + ' bis ' + M[st.mon[st.mon.length - 1]].lang + ' · Prognose aus der Liquiditätsplanung (Hauptszenario)</span></div>' +
-        vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: st.basis, punkte: 1, hk: (j) => ({ t: 'stm', f: 'basis', j }) }, { name: 'Stress', farbe: '#A23B2A', strich: '5 4', werte: st.stress, band: st.basis, hk: (j) => ({ t: 'stm', f: 'stress', j }) }], labels, [[-kk, 'Kontokorrentlinie −' + te(kk) + ' ' + TW(), '#A23B2A']], { id: 'm24', titel: 'Liquidität Monatsende, 24 Monate', fmt: (v) => te(v) + ' ' + TW() }) + '</div>';
+        vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: st.basis, punkte: 1, hk: (j) => ({ t: 'stm', f: 'basis', j }) }, { name: 'Stress', farbe: '#B3211A', strich: '5 4', werte: st.stress, band: st.basis, hk: (j) => ({ t: 'stm', f: 'stress', j }) }], labels, [[-kk, 'Kontokorrentlinie −' + te(kk) + ' ' + TW(), '#B3211A']], { id: 'm24', titel: 'Liquidität Monatsende, 24 Monate', fmt: (v) => te(v) + ' ' + TW() }) + '</div>';
       const zeileM = (n, arr, o, cls, fmt) => '<tr class="' + (cls || '') + '"><td class="l">' + n + '</td>' + arr.map((x, j) => (o ? rLink(Object.assign({ j }, o), (fmt || te)(x), x < 0 ? 'neg' : '') : '<td class="' + (x < 0 ? 'neg' : '') + '">' + (fmt || te)(x) + '</td>')).join('') + '</tr>';
       html += '<div class="card"><div class="hd"><h2>Monatswerte in ' + TW() + '</h2><span class="small">Ergebnis und Eigenkapital aus demselben Modell wie Liquidität (Plan-GuV, Plan-Bilanz, Liquidität)</span></div><div class="tbox"><table class="t"><thead><tr><th class="l">Monat</th>' + labels.map((l) => '<th>' + l + '</th>').join('') + '</tr></thead><tbody>' +
         zeileM('Ergebnis nach Steuern (Prognose)', st.mon.map((i) => bwaW('jue', i, 'fc'))) + zeileM('Eigenkapitalquote', st.mon.map((i) => data().bilanz[i].ek / data().bilanz[i].aktiva * 100), null, '', p1) +
@@ -5209,7 +5209,7 @@
     ms.forEach((m) => { if (rechtFuer(ich(), 'befunde', m.id) < 1) return; rs(m.id).befunde.filter((b) => b.status === 'offen' && b.wv && b.wv <= isoTag(D.HEUTE, 7)).forEach((b) => wv.push({ m, b })); });
     return '<div class="card"><div class="hd"><h2>Frühwarnung Mandantenbestand</h2><span class="small">' + zeilen.length + ' Mandanten · ' + ['gruen', 'gelb', 'rot', 'akut'].map((s) => segChip(s) + ' ' + n(s)).join(' ') + ' · Ampel = Prüfanlass für die Mandatsverantwortung, keine Feststellung</span></div><div class="tbox"><table class="t pzt"><thead><tr><th class="l">Mandant</th><th class="l">Segment</th><th>Finanzstatus</th><th>Kontokorrent</th><th>Rückstände FA/SV</th><th>DSO ggü. VJ</th><th>DPO ggü. VJ</th><th>Marge ggü. VJ</th><th>EK-Quote</th><th>Ergebnis 12 M</th><th>Buchung</th></tr></thead><tbody>' +
       zeilen.map(({ m, fw }) => '<tr><td class="l click" data-act="rmand" data-v="' + m.id + '"><b>' + esc(m.name) + '</b></td><td class="l">' + segChip(fw.seg) + '</td><td class="pz pz-' + fw.ein.st + '">' + (m.buchungen ? (fw.fs.basis.luecke > 0 ? 'Lücke ' + p1(fw.fs.basis.quote) : 'keine Lücke') : '–') + '</td>' + ['kka', 'rueck', 'dso', 'dpo', 'roh', 'ekq', 'erg', 'buch'].map((id) => zelle(fw, id)).join('') + '</tr>').join('') + '</tbody></table></div>' +
-      (wv.length ? '<h2 style="font-size:13px;margin:14px 0 6px">Wiedervorlagen dieser Woche</h2>' + wv.map(({ m, b }) => '<div class="wvz"><span class="dot" style="background:' + (befundStufe(b) >= 4 ? '#A23B2A' : '#B07A12') + '"></span><b class="click" data-act="rmand" data-v="' + m.id + '" data-z="befunde">' + esc(m.name) + '</b> · ' + b.nr + ' ' + esc(b.titel) + ' · ' + dat(b.wv) + ' · ' + esc(b.verantw) + '</div>').join('') : '') + '</div>';
+      (wv.length ? '<h2 style="font-size:13px;margin:14px 0 6px">Wiedervorlagen dieser Woche</h2>' + wv.map(({ m, b }) => '<div class="wvz"><span class="dot" style="background:' + (befundStufe(b) >= 4 ? '#B3211A' : '#B07A12') + '"></span><b class="click" data-act="rmand" data-v="' + m.id + '" data-z="befunde">' + esc(m.name) + '</b> · ' + b.nr + ' ' + esc(b.titel) + ' · ' + dat(b.wv) + ' · ' + esc(b.verantw) + '</div>').join('') : '') + '</div>';
   }
   // ---------- Herkunft der Risikowerte (jede Zahl per Klick, bis zur untersten Ebene) ----------
   const tz = (v) => nf0.format(v) + ' Tage';
@@ -5541,7 +5541,7 @@
     if (teile.includes('v13')) {
       const v = fw.v13, w = v.w, l = w.wochen.map((x) => 'KW ' + w.kw(x.a));
       blatt('13 Wochen', '13 Wochen: freie Liquidität inklusive Kontokorrentlinie', ['Woche', 'Planung', 'Maßnahmen (Basis)', 'Basis frei', 'mit verhandelten', 'Stress frei'], l.map((x, j) => [x].concat([w.end[j], v.mb[j], v.frei[j], v.mitV[j] + v.kk, v.stress[j] + v.kk].map(Math.round))),
-        'Basis: Planung plus erhaltene und zugesagte Maßnahmen. Stress: Kundenzahlungen −10 % und eine Woche später. Mindestliquidität ' + (w.mind == null ? 'nicht festgelegt' : eur(w.mind)) + '.', vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: v.frei, punkte: 1 }, { name: 'mit verhandelten Maßnahmen', farbe: '#2F6B4F', strich: '3 4', werte: v.mitV.map((x) => x + v.kk) }, { name: 'Stress', farbe: '#A23B2A', strich: '2 3', werte: v.stress.map((x) => x + v.kk) }], l, w.mind == null ? [] : [[w.mind, 'Mindestliquidität', '#B07A12']], { druck: 1 }));
+        'Basis: Planung plus erhaltene und zugesagte Maßnahmen. Stress: Kundenzahlungen −10 % und eine Woche später. Mindestliquidität ' + (w.mind == null ? 'nicht festgelegt' : eur(w.mind)) + '.', vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: v.frei, punkte: 1 }, { name: 'mit verhandelten Maßnahmen', farbe: '#176350', strich: '3 4', werte: v.mitV.map((x) => x + v.kk) }, { name: 'Stress', farbe: '#B3211A', strich: '2 3', werte: v.stress.map((x) => x + v.kk) }], l, w.mind == null ? [] : [[w.mind, 'Mindestliquidität', '#B07A12']], { druck: 1 }));
       const ms = rs().massnahmen; if (ms.length) blatt('Maßnahmen', 'Maßnahmen nach Status', ['Maßnahme', 'Woche', 'Wirkung', 'Status', 'Verantwortlich', 'Nachweis'], ms.map((x) => [x.titel, l[x.woche - 1], x.betrag, MASS_ST[x.status][0], x.verantw, x.nachweis || '–']), 'In der Basis zählen nur erhaltene und zugesagte Maßnahmen.');
     }
     if (teile.includes('m24')) {
@@ -5549,7 +5549,7 @@
       const gew = [cfg.ums ? 'Umsatz −' + cfg.ums + ' %' : ''].concat(SCHOCKS.filter(([k]) => cfg[k]).map(([, n]) => n)).filter(Boolean);
       blatt('24 Monate', '24 Monate: Liquidität und Stresstest (Quartalsenden)', ['Monat', 'Liquidität Basis', 'Liquidität Stress', 'frei inkl. Linie (Stress)', 'Ergebnis Quartal', 'EK-Quote %'], q.map((i) => { const n = st.mon.indexOf(i); return [M[i].lang].concat([st.basis[n], st.stress[n], st.stress[n] + st.kk, bwaW('jue', i, 'fc') + bwaW('jue', i - 1, 'fc') + bwaW('jue', i - 2, 'fc')].map(Math.round), [Math.round(data().bilanz[i].ek / data().bilanz[i].aktiva * 1000) / 10]); }),
         'Gewählte Schocks: ' + (gew.length ? gew.join(', ') : 'keine') + '. Reichweite Stress: ' + (st.reichS == null ? 'über 24 Monate' : M[st.mon[st.reichS]].lang) + ', Basis: ' + (st.reichB == null ? 'über 24 Monate' : M[st.mon[st.reichB]].lang) + '. Ergebniswirkung 12 Monate ' + eur(st.dErg) + '.',
-        vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: st.basis, punkte: 1 }, { name: 'Stress', farbe: '#A23B2A', strich: '5 4', werte: st.stress }], st.mon.map((i) => M[i].kurz), [[-st.kk, 'Kontokorrentlinie', '#A23B2A']], { druck: 1 }));
+        vorschauChart([{ name: 'Basis', farbe: '#17253F', werte: st.basis, punkte: 1 }, { name: 'Stress', farbe: '#B3211A', strich: '5 4', werte: st.stress }], st.mon.map((i) => M[i].kurz), [[-st.kk, 'Kontokorrentlinie', '#B3211A']], { druck: 1 }));
     }
     if (teile.includes('cov') && RD().finanzierungen.length) {
       const cov = covenants();
@@ -5569,21 +5569,23 @@
     return B;
   }
   // Logos mit absoluter Adresse: funktionieren in der Vorschau, beim Drucken und in archivierten Fassungen
-  const LOGO = { sii: new URL('assets/soll-ist-iq-logo.png', location.href).href, delta: new URL('assets/delta-logo.png', location.href).href, inter: new URL('assets/InterVariable.woff2', location.href).href, dneg: new URL('assets/delta-logo-negativ.png', location.href).href };
+  const LOGO = { sii: new URL('assets/soll-ist-iq-logo.png', location.href).href, delta: new URL('assets/delta-logo.png', location.href).href, plex: (w, st) => new URL('assets/schrift/IBMPlexSans-' + w + '-' + st + '.woff2', location.href).href, dneg: new URL('assets/delta-logo-negativ.png', location.href).href };
+  // Schrift für Berichte und PDFs: IBM Plex Sans aus den eigenen Dateien, mit absoluter Adresse (Vorschau, Druck, Archiv)
+  const plexFaces = () => [400, 500, 600, 700].flatMap((w) => ['normal', 'italic'].map((st) => "@font-face{font-family:'IBM Plex Sans';font-style:" + st + ';font-weight:' + w + ";font-display:block;size-adjust:105%;src:url('" + LOGO.plex(w, st) + "') format('woff2')}")).join('');
   const rbZahl = (v) => (typeof v === 'number' ? (Math.abs(v) >= 100 || Number.isInteger(v) ? z0(v) : nf1.format(v)) : esc(v));
   function berichtHtml(empf, teile, text) {
     const m = md(), E = RB_EMPF[empf], bl = rbDaten(empf, teile), stand = STAND_TXT();
     const fussTxt = (m.name + ' · Risiko- und Frühwarnbericht · Stichtag ' + deIso(D.HEUTE) + ' · für ' + E.name + ' · Steuerungsinstrument, keine Prüfung').replace(/["\\]/g, '');
-    // Schrift wie in Delta: Inter mit optischer Größe 18 (Laufweite, nicht Schriftgröße), Zahlen immer tabellarisch (gleich breite Ziffern)
-    const SCHRIFT = "font-family:Inter,'Segoe UI',Arial,sans-serif;font-optical-sizing:none;font-variation-settings:'opsz' 18;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1";
-    const css = "@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:block;src:url('" + LOGO.inter + "') format('woff2')}" +
+    // Schrift wie in Delta: IBM Plex Sans, Zahlen immer tabellarisch (gleich breite Ziffern)
+    const SCHRIFT = "font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1";
+    const css = plexFaces() +
       '@page{size:A4;margin:16mm 14mm 20mm;@bottom-left{content:"' + fussTxt + '";' + SCHRIFT + ';font-size:7.5pt;color:#5A6372}@bottom-right{content:"Seite " counter(page) " von " counter(pages);' + SCHRIFT + ';font-size:7.5pt;color:#5A6372;white-space:nowrap;width:22mm}}*{box-sizing:border-box}body{' + SCHRIFT + ';font-size:10pt;color:#1F2733;margin:0}table,td,th,svg text,.z{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}h1{font-size:18pt;color:#17253F;margin:0 0 4px}h2{font-size:12pt;color:#17253F;margin:18px 0 6px;break-after:avoid}' +
       '.logos{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.logos .sii{height:10mm;width:auto}.logos .dl{height:5mm;width:auto}.logos span{font-size:7.5pt;color:#5A6372;display:flex;align-items:center;gap:6px}' +
       '.kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #17253F;padding-bottom:6px;margin-bottom:12px}.klein{font-size:8.5pt;color:#5A6372}' +
-      'table{width:100%;border-collapse:collapse;margin:4px 0 6px;break-inside:auto}th{background:#17253F;color:#fff;font-weight:600;text-align:left;padding:4px 6px;font-size:8.5pt}td{padding:3px 6px;border-bottom:1px solid #E3E6EB;font-size:8.5pt;vertical-align:top}td.z{text-align:right;white-space:nowrap}tr{break-inside:avoid}' +
+      'table{width:100%;border-collapse:collapse;margin:4px 0 6px;break-inside:auto}th{background:#17253F;color:#fff;font-weight:600;text-align:left;padding:4px 6px;font-size:8.5pt}td{padding:3px 6px;border-bottom:1px solid #D8DBE1;font-size:8.5pt;vertical-align:top}td.z{text-align:right;white-space:nowrap}tr{break-inside:avoid}' +
       '.aussage{border:1px solid #D9C7B4;background:#FBF7EF;border-radius:6px;padding:8px 10px;font-size:8.5pt;margin:8px 0 12px}.text{background:#F4F5F7;border-radius:6px;padding:8px 10px;margin:6px 0 10px;line-height:1.5}.hinweis{font-size:8pt;color:#5A6372;margin:2px 0 10px}' +
-      '.legende{display:flex;gap:14px;font-size:8pt;color:#5A6372;margin:2px 0 6px}.legende i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}svg text{font-family:inherit;font-variation-settings:inherit}' +
-      '.fuss{font-size:7.5pt;color:#5A6372;border-top:1px solid #D7DBE2;padding-top:3px;display:flex;justify-content:space-between;gap:12px}@media print{.fuss{display:none}}.rot{color:#A23B2A;font-weight:600}.gelb{color:#8A5A00;font-weight:600}.gruen{color:#2F6B4F}' +
+      '.legende{display:flex;gap:14px;font-size:8pt;color:#5A6372;margin:2px 0 6px}.legende i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}svg text{font-family:inherit}' +
+      '.fuss{font-size:7.5pt;color:#5A6372;border-top:1px solid #D7DBE2;padding-top:3px;display:flex;justify-content:space-between;gap:12px}@media print{.fuss{display:none}}.rot{color:#B3211A;font-weight:600}.gelb{color:#8A5A00;font-weight:600}.gruen{color:#176350}' +
       '@media screen{body{background:#E9ECF1;padding:20px}.blatt{background:#fff;max-width:210mm;margin:0 auto;padding:16mm 14mm 26mm;box-shadow:0 2px 12px rgba(0,0,0,.12);position:relative}.fuss{position:absolute;bottom:8mm;left:14mm;right:14mm}}';
     const ampKl = (t) => (t === AMP.rot[0] || t === 'verletzt' || t === 'Prüfanlass' ? 'rot' : t === AMP.gelb[0] || t === 'knapp' || /keine Entwarnung/.test(t) ? 'gelb' : t === AMP.gruen[0] || t === 'eingehalten' ? 'gruen' : '');
     const tab = (b) => '<table><thead><tr>' + b.kopf.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + b.zeilen.map((z) => '<tr>' + z.map((c) => '<td class="' + (typeof c === 'number' ? 'z' : ampKl(c)) + '">' + rbZahl(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
@@ -5597,7 +5599,7 @@
   }
   function berichtDrucken(html) {
     const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
-    // erst drucken, wenn Inter geladen ist, sonst setzt der Browser die Ersatzschrift ins PDF
+    // erst drucken, wenn die Schrift geladen ist, sonst setzt der Browser die Ersatzschrift ins PDF
     f.onload = () => { const doc = f.contentDocument, bereit = doc && doc.fonts ? Promise.race([doc.fonts.ready, new Promise((r) => setTimeout(r, 3000))]) : Promise.resolve();
       bereit.then(() => setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { alertHint('Drucken ist in diesem Browser nicht möglich.'); } setTimeout(() => f.remove(), 60000); }, 150)); };
     f.srcdoc = html;
@@ -5904,7 +5906,7 @@
     const ax = crAchse(Math.max(...alle, 0), Math.min(...alle, 0)), y = (v) => pt + (ax.top - v) / (ax.top - ax.bot) * (H - pt - pb), x = (j) => pl + j * cw + cw / 2;
     const lin = (w, f, st) => { const p = w.map((v, j) => (v == null ? null : x(j) + ',' + y(v))).filter(Boolean); return '<polyline points="' + p.join(' ') + '" fill="none" stroke="' + f + '" stroke-width="2"' + (st ? ' stroke-dasharray="' + st + '"' : '') + '/>'; };
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Bankbestand">' + crRaster(W, H, pl, pt, pb, ax, y);
-    s += '<line x1="' + pl + '" x2="' + (W - 6) + '" y1="' + y(linie) + '" y2="' + y(linie) + '" stroke="#A23B2A" stroke-dasharray="5 4"/>' + crT(W - 8, y(linie) - 5, 'Kontokorrentlinie', 'end', '#A23B2A');
+    s += '<line x1="' + pl + '" x2="' + (W - 6) + '" y1="' + y(linie) + '" y2="' + y(linie) + '" stroke="#B3211A" stroke-dasharray="5 4"/>' + crT(W - 8, y(linie) - 5, 'Kontokorrentlinie', 'end', '#B3211A');
     s += lin(vj, CRF.vj) + lin(ist, CRF.ist) + ist.map((v, j) => (v == null ? '' : '<circle cx="' + x(j) + '" cy="' + y(v) + '" r="2.5" fill="' + CRF.ist + '"/>')).join('');
     lab.forEach((l, j) => { s += crT(x(j), H - 6, l); });
     return s + '</svg>' + crLeg([['Ist', CRF.ist], ['Vorjahr', CRF.vj]]);
@@ -5939,27 +5941,27 @@
     const td = (z, n) => (z === null ? '<td></td>' : '<td class="z' + crKl(z) + hk(z) + '">' + crFmt(z) + '</td>');
     const titel = 'Controlling-Report ' + crZeit(c.von, c.bis);
     const fussTxt = (m.name + ' · Controlling-Report ' + crZeit(c.von, c.bis) + ' · für ' + E.name + ' · Datenstand ' + stand).replace(/["\\]/g, '');
-    // Zahlen tabellarisch (gleich breite Ziffern); Fließtext ohne, sonst setzt Inter auch Bindestriche in Ziffernbreite
-    const SCHRIFT = "font-family:Inter,'Segoe UI',Arial,sans-serif;font-optical-sizing:none;font-variation-settings:'opsz' 18";
-    const css = "@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:block;src:url('" + LOGO.inter + "') format('woff2')}" +
+    // Zahlen tabellarisch (gleich breite Ziffern), Fließtext ohne
+    const SCHRIFT = "font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif";
+    const css = plexFaces() +
       'td.z,.kachel .w,.kachel .v,svg text,.meta td{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}' +
       '@page{size:A4 landscape;margin:11mm 13mm 14mm;@bottom-left{content:"' + fussTxt + '";' + SCHRIFT + ';font-size:7pt;color:#5A6372}@bottom-right{content:"Seite " counter(page) " von " counter(pages);' + SCHRIFT + ';font-size:7pt;color:#5A6372;white-space:nowrap;width:24mm}}' +
-      '*{box-sizing:border-box}html,body{margin:0}body{' + SCHRIFT + ';font-size:8.5pt;color:#1F2733;line-height:1.35}svg text{font-family:inherit;font-variation-settings:inherit}' +
+      '*{box-sizing:border-box}html,body{margin:0}body{' + SCHRIFT + ';font-size:8.5pt;color:#1F2733;line-height:1.35}svg text{font-family:inherit}' +
       '.seite{break-after:page;position:relative}.seite:last-child{break-after:auto}' +
       '.kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid #17253F;padding-bottom:5px;margin-bottom:10px}.kopf h1{font-size:15pt;color:#17253F;margin:0;font-weight:650;letter-spacing:-.01em}.kopf .nr{color:#795B42;margin-right:8px}.kopf .rechts{text-align:right;font-size:7.5pt;color:#5A6372}.kopf img{height:6.5mm;width:auto;display:block;margin-left:auto;margin-bottom:3px}' +
       '.sub{font-size:7.5pt;color:#5A6372;margin:-5px 0 9px}' +
       '.raster{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:7mm;align-items:start}.raster.voll{grid-template-columns:1fr}.raster.drei{grid-template-columns:repeat(3,minmax(0,1fr));gap:5mm}' +
       'table{width:100%;border-collapse:collapse}th{font-weight:600;text-align:right;padding:3px 5px;font-size:7pt;color:#5A6372;border-bottom:1.5px solid #17253F;white-space:nowrap;vertical-align:bottom}th.l{text-align:left}' +
-      'td{padding:2.1px 5px;border-bottom:.5px solid #E3E6EB;font-size:7.8pt;white-space:nowrap}td.l{text-align:left;white-space:normal}td.z{text-align:right}tr.s td{font-weight:650;border-top:1px solid #9AA3B2;background:#F4F5F7}tr.e1 td.l{padding-left:14px}tr.q td{color:#5A6372;font-style:normal;font-size:7.3pt}tr{break-inside:avoid}' +
-      '.gut{color:#2F6B4F}.schl{color:#A23B2A}.k{cursor:pointer;text-decoration:underline dotted #9AA3B2;text-underline-offset:2px}.k:hover{background:#FBF7EF}' +
-      '.kacheln{display:grid;grid-template-columns:repeat(5,1fr);gap:4mm;margin-bottom:6mm}.kachel{border:1px solid #E3E6EB;border-top:3px solid #17253F;border-radius:4px;padding:3mm 3.5mm}.kachel .n{font-size:7.5pt;color:#5A6372}.kachel .w{font-size:14pt;font-weight:650;color:#17253F;margin:1.5mm 0 1mm;display:block}.kachel .v{font-size:7.3pt;color:#5A6372}.kachel .v b{font-weight:600}' +
-      '.pf{font-weight:700;margin-right:3px}.ampeln{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 4mm;margin:-2mm 0 5mm}.ampk{display:grid;grid-template-columns:1fr auto;gap:0 3mm;padding:1.6mm 2.5mm;border:1px solid #E3E6EB;border-radius:3px;font-size:7.5pt;text-decoration:none}.ampk .n{color:#1F2733}.ampk b{text-align:right;font-variant-numeric:tabular-nums}.ampk .p{color:#5A6372;font-size:7pt;font-variant-numeric:tabular-nums}.ampk .amp{justify-self:end;font-size:7pt}' +
-      '.chart{border:1px solid #E3E6EB;border-radius:4px;padding:3mm 3mm 2mm;margin-bottom:4mm;break-inside:avoid}.chart h3{font-size:8pt;margin:0 0 2mm;color:#17253F}.leg{display:flex;gap:10px;font-size:7pt;color:#5A6372;margin-top:1mm;flex-wrap:wrap}.leg i{display:inline-block;width:11px;height:7px;border-radius:1.5px;margin-right:4px;vertical-align:middle}' +
+      'td{padding:2.1px 5px;border-bottom:.5px solid #D8DBE1;font-size:7.8pt;white-space:nowrap}td.l{text-align:left;white-space:normal}td.z{text-align:right}tr.s td{font-weight:650;border-top:1px solid #9AA3B2;background:#F4F5F7}tr.e1 td.l{padding-left:14px}tr.q td{color:#5A6372;font-style:normal;font-size:7.3pt}tr{break-inside:avoid}' +
+      '.gut{color:#176350}.schl{color:#B3211A}.k{cursor:pointer;text-decoration:underline dotted #9AA3B2;text-underline-offset:2px}.k:hover{background:#FBF7EF}' +
+      '.kacheln{display:grid;grid-template-columns:repeat(5,1fr);gap:4mm;margin-bottom:6mm}.kachel{border:1px solid #D8DBE1;border-top:3px solid #17253F;border-radius:4px;padding:3mm 3.5mm}.kachel .n{font-size:7.5pt;color:#5A6372}.kachel .w{font-size:14pt;font-weight:650;color:#17253F;margin:1.5mm 0 1mm;display:block}.kachel .v{font-size:7.3pt;color:#5A6372}.kachel .v b{font-weight:600}' +
+      '.pf{font-weight:700;margin-right:3px}.ampeln{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 4mm;margin:-2mm 0 5mm}.ampk{display:grid;grid-template-columns:1fr auto;gap:0 3mm;padding:1.6mm 2.5mm;border:1px solid #D8DBE1;border-radius:3px;font-size:7.5pt;text-decoration:none}.ampk .n{color:#1F2733}.ampk b{text-align:right;font-variant-numeric:tabular-nums}.ampk .p{color:#5A6372;font-size:7pt;font-variant-numeric:tabular-nums}.ampk .amp{justify-self:end;font-size:7pt}' +
+      '.chart{border:1px solid #D8DBE1;border-radius:4px;padding:3mm 3mm 2mm;margin-bottom:4mm;break-inside:avoid}.chart h3{font-size:8pt;margin:0 0 2mm;color:#17253F}.leg{display:flex;gap:10px;font-size:7pt;color:#5A6372;margin-top:1mm;flex-wrap:wrap}.leg i{display:inline-block;width:11px;height:7px;border-radius:1.5px;margin-right:4px;vertical-align:middle}' +
       '.text{background:#F4F5F7;border-left:3px solid #795B42;padding:3mm 4mm;margin:0 0 4mm;line-height:1.5;font-size:8.3pt}.info td{font-size:7.8pt}.info{margin-top:3mm}' +
       '.vorl{font-size:7pt;color:#5A6372;border-top:.5px solid #D7DBE2;margin-top:4mm;padding-top:2mm}.leer{padding:8mm;border:1px dashed #C5CBD5;border-radius:4px;color:#5A6372;text-align:center}' +
-      '.planaus{color:#795B42;font-size:6.5pt;margin-left:3px;vertical-align:1px}' + '.amp{display:inline-flex;align-items:center;gap:4px}.amp i{width:7px;height:7px;border-radius:50%;display:inline-block}.amp.gut i{background:#2F6B4F}.amp.warn i{background:#B07A12}.amp.warn{color:#8A5A00}.amp.krit i{background:#A23B2A}.amp.krit{color:#A23B2A}' +
+      '.planaus{color:#795B42;font-size:6.5pt;margin-left:3px;vertical-align:1px}' + '.amp{display:inline-flex;align-items:center;gap:4px}.amp i{width:7px;height:7px;border-radius:50%;display:inline-block}.amp.gut i{background:#176350}.amp.warn i{background:#B07A12}.amp.warn{color:#8A5A00}.amp.krit i{background:#B3211A}.amp.krit{color:#B3211A}' +
       '.deck{height:176mm;display:grid;grid-template-columns:1.05fr 1fr;gap:12mm}.deck .band{background:#17253F;color:#fff;border-radius:4px;padding:14mm 12mm;display:flex;flex-direction:column}.deck .band .marke{font-size:8pt;letter-spacing:.16em;color:#D9C7B4;font-weight:600}.deck .band h1{font-size:28pt;margin:auto 0 3mm;line-height:1.1;font-weight:650;letter-spacing:-.015em}.deck .band .zr{font-size:13pt;color:#D9C7B4}.deck .band .mn{font-size:11pt;margin-top:8mm}.deck .band .lg{display:flex;align-items:center;gap:6px;margin-top:10mm;font-size:7.5pt;color:#AEB8CC}.deck .band .lg img{height:5mm}' +
-      '.deck .rechts{display:flex;flex-direction:column;gap:5mm;padding-top:2mm}.deck .rechts img.sii{height:13mm;width:auto;align-self:flex-start}.meta td{padding:2.5px 0;border-bottom:.5px solid #E3E6EB}.meta td:first-child{color:#5A6372;width:34mm}.inh{columns:1}.inh div{display:flex;gap:6px;padding:1.6px 0;font-size:8.3pt}.inh b{color:#795B42;width:6mm}' +
+      '.deck .rechts{display:flex;flex-direction:column;gap:5mm;padding-top:2mm}.deck .rechts img.sii{height:13mm;width:auto;align-self:flex-start}.meta td{padding:2.5px 0;border-bottom:.5px solid #D8DBE1}.meta td:first-child{color:#5A6372;width:34mm}.inh{columns:1}.inh div{display:flex;gap:6px;padding:1.6px 0;font-size:8.3pt}.inh b{color:#795B42;width:6mm}' +
       '.aussage{border:1px solid #D9C7B4;background:#FBF7EF;border-radius:4px;padding:3mm 4mm;font-size:7.5pt;line-height:1.45}' +
       '.anh h3{font-size:8.5pt;color:#17253F;margin:4mm 0 1.5mm}.anh td.l{white-space:normal}.anh td{vertical-align:top}' +
       '.fuss{display:none}@media screen{html{background:#E9ECF1}body{padding:14px}.seite{background:#fff;width:297mm;min-height:210mm;margin:0 auto 14px;padding:11mm 13mm 16mm;box-shadow:0 2px 10px rgba(23,37,63,.14)}.fuss{display:flex;justify-content:space-between;position:absolute;left:13mm;right:13mm;bottom:6mm;font-size:7pt;color:#5A6372}}';
