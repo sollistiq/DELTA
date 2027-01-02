@@ -353,6 +353,8 @@
     const tk = (v) => te(v);
     let labs = '';
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Ein- und Auszahlungen sowie Liquiditätsbestand je Monat" style="display:block;font-family:inherit"><defs><pattern id="hat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#C7CFDD"/><line x1="0" y1="0" x2="0" y2="5" stroke="#8FA0BF" stroke-width="2"/></pattern><pattern id="hat2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#EADFD3"/><line x1="0" y1="0" x2="0" y2="5" stroke="#C9A889" stroke-width="2"/></pattern></defs>';
+    // Markierung des laufenden Monats zuerst zeichnen, damit Raster, Nulllinie und Kontokorrentlinie darüber liegen
+    range.forEach((i, j) => { if (i === iBank) s += '<rect x="' + (pl + j * cw) + '" y="' + pt + '" width="' + cw + '" height="' + (H - pt - pb) + '" fill="#EEF1F7"/>'; });
     const roh = (maxV - minV) / 5, p10 = Math.pow(10, Math.floor(Math.log10(roh))), step = [1, 2, 2.5, 5, 10].map((f) => f * p10).find((st) => st >= roh);
     for (let v = Math.ceil(minV / step) * step; v <= maxV; v += step) { s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#EEF0F3"/>' + T(pl - 8, y(v) + 4, tk(v), { a: 'end' }); }
     s += T(pl - 8, pt - 14, TW(), { a: 'end' });
@@ -360,7 +362,6 @@
     s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(kk) + '" y2="' + y(kk) + '" stroke="#B3211A" stroke-dasharray="5 4"/>' + T(W - pr, y(kk) - 6, 'Kontokorrentlinie −' + te(-kk) + ' ' + TW(), { a: 'end', c: '#B3211A' });
     range.forEach((i, j) => {
       const x = pl + j * cw + cw / 2, ist = i <= iBank;
-      if (i === iBank) s += '<rect x="' + (pl + j * cw) + '" y="' + pt + '" width="' + cw + '" height="' + (H - pt - pb) + '" fill="#EEF1F7"/>';
       const xe = x - bw - 1, xa = x + 1, ye = y(ein[j]), ya = y(aus[j]);
       const lab = (cx, cy, txt, farbe, k) => { const w = txt.length * 7.4 + 12; return '<g class="hv" data-lab="' + k + '" style="pointer-events:none"><rect x="' + (cx - w / 2) + '" y="' + (cy - 22) + '" width="' + w + '" height="19" rx="4" fill="#fff" stroke="' + farbe + '" stroke-width="1"/>' + T(cx, cy - 8, txt, { c: farbe, b: 1 }) + '</g>'; };
       labs += lab(xe + bw / 2, ye, 'Ein ' + tk(ein[j]), '#17253F', 'e' + j);
@@ -5065,10 +5066,11 @@
     const roh = (top - bot) / 5, p10 = Math.pow(10, Math.floor(Math.log10(roh))), step = [1, 2, 2.5, 5, 10].map((f) => f * p10).find((st) => st >= roh);
     const pts = (r) => (r.anschluss ? [r.anschluss] : []).concat(r.werte.map((v, j) => [j, v])).filter(([, v]) => da(v));
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" ' + (dr ? 'width="100%"' : 'width="' + W + '" height="' + H + '"') + ' role="img" aria-label="' + (opt.titel || 'Liquiditätsverlauf') + '" style="display:block;font-family:inherit">';
+    // Prognosebereich zuerst zeichnen, damit Raster und Linien (z. B. Kontokorrentlinie) darüber liegen
+    if (opt.ab != null) s += '<rect x="' + (pl + opt.ab * cw) + '" y="' + pt + '" width="' + (W - pr - pl - opt.ab * cw) + '" height="' + (H - pt - pb) + '" fill="#F6F3EF"/>';
     for (let v = Math.ceil(bot / step) * step; v <= top; v += step) s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#EEF0F3"/>' + T(pl - 8, y(v) + 4, te(Math.abs(v) < 1 ? 0 : v), { a: 'end' });
     s += T(pl - 8, pt - 14, TW(), { a: 'end' }) + '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#B9C0CC"/>';
     (linien || []).forEach(([v, t, c]) => { s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + c + '" stroke-dasharray="5 4"/>' + T(W - pr, y(v) - 6, t, { a: 'end', c }); });
-    if (opt.ab != null) s += '<rect x="' + (pl + opt.ab * cw) + '" y="' + pt + '" width="' + (W - pr - pl - opt.ab * cw) + '" height="' + (H - pt - pb) + '" fill="#F6F3EF"/>';
     // Spalten für Hover und Klick liegen unter den Linien
     const ersteMitWert = (j) => reihen.find((r) => da(r.werte[j]));
     if (!dr) labels.forEach((l, j) => { const r0 = ersteMitWert(j); s += '<g class="hvg" data-hv="c' + j + '"><rect x="' + (pl + j * cw) + '" y="' + pt + '" width="' + cw + '" height="' + (H - pt - pb) + '" fill="transparent"' + (r0 && r0.hk ? ' ' + rhk(r0.hk(j)) + ' style="cursor:pointer"' : '') + '/></g>'; });
